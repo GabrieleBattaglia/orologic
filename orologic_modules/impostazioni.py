@@ -325,7 +325,7 @@ class Impostazioni:
                                             _("Inserisci nuovo volume (0-100): "), round(prima * 100), "intero", 0, 100)
         if nuovo is None:
             return
-        config.VOLUME = nuovo / 100.0
+        config.imposta_il_volume(nuovo / 100.0)
         storage.SetValue("volume", config.VOLUME)
         # Come nel terminale: il suono col volume di prima, poi con quello nuovo.
         Acusticator(["c5", 0.2, 0, prima], sync=True)

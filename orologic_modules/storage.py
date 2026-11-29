@@ -390,6 +390,17 @@ def _riserva_illeggibile(errore):
     return DatabaseNonLetto(_predefiniti())
 
 
+def _riparto_dalla_riserva():
+    """La riga che dice da quale copia si riparte, e di quando e': poteva
+    essere vecchia, e non si diceva (R163)."""
+    percorso = copia_di_riserva()
+    try:
+        quando = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(percorso)))
+    except OSError:
+        return _("Riparto dall'ultima copia buona: {percorso}").format(percorso=percorso)
+    return _("Riparto dall'ultima copia buona, del {quando}: {percorso}").format(quando=quando, percorso=percorso)
+
+
 def _dalla_riserva_se_manca():
     """Il database che manca: dall'ultima copia buona, se c'e', dicendolo, e
     rimesso al suo posto; altrimenti i predefiniti. Prima i predefiniti, e
@@ -401,7 +412,7 @@ def _dalla_riserva_se_manca():
     if riserva is None:
         return DatabasePredefinito(_predefiniti())
     _di(_("Il database delle impostazioni manca."))
-    _di(_("Riparto dall'ultima copia buona: {percorso}").format(percorso=copia_di_riserva()))
+    _di(_riparto_dalla_riserva())
     db, _scartati, _completati = _normalizza(riserva)
     SaveDB(db)
     return db
@@ -421,7 +432,7 @@ def _da_danneggiato(errore):
     except OSError as e:
         return _riserva_illeggibile(e)
     if riserva is not None:
-        _di(_("Riparto dall'ultima copia buona: {percorso}").format(percorso=copia_di_riserva()))
+        _di(_riparto_dalla_riserva())
         db, _scartati, _completati = _normalizza(riserva)
         SaveDB(db)
         return db
@@ -460,9 +471,12 @@ def _quando_torna_leggibile(db):
     quelli predefiniti per tutta la sessione (R136)."""
     import sys
 
+    # Il volume solo se non e' gia' quello vero: quello scelto dall'utente
+    # mentre il database non si scriveva tornava a quello vecchio (R163).
+    if not getattr(config, "VOLUME_LETTO", True):
+        with contextlib.suppress(TypeError, ValueError):
+            config.VOLUME = min(1.0, max(0.0, float(db.get("volume", config.VOLUME))))
     config.VOLUME_LETTO = True
-    with contextlib.suppress(TypeError, ValueError):
-        config.VOLUME = min(1.0, max(0.0, float(db.get("volume", config.VOLUME))))
     localizzazione = sys.modules.get(__package__ + ".localizzazione")
     # Mentre localizzazione si importa, L10N non c'e' ancora, e nascera'
     # proprio da questa lettura: su un'installazione nuova la prima lettura

@@ -182,3 +182,21 @@ def test_alt_backspace_non_annulla_nell_area(finestra):
     evento.SetAltDown(True)
     finestra._tasto_giu(evento)
     assert not evento.GetSkipped()
+
+
+def test_una_scrittura_che_rientra_nel_registro_non_ferma_il_filo(tmp_path, monkeypatch):
+    """R163: il lucchetto del registro non era rientrante, e una scrittura
+    che rientrava, per esempio su stderr mentre il registro scrive, fermava
+    il filo per sempre."""
+    file = tmp_path / "errori.log"
+    monkeypatch.setattr(registro, "percorso", lambda: str(file))
+    finito = threading.Event()
+
+    def dentro():
+        with registro._LUCCHETTO:
+            registro.scrivi("una voce scritta da dentro")
+        finito.set()
+
+    threading.Thread(target=dentro, daemon=True).start()
+    assert finito.wait(3)
+    assert "una voce scritta da dentro" in file.read_text(encoding="utf-8")

@@ -480,3 +480,51 @@ def test_senza_la_copia_il_database_non_si_sfoltisce(database, monkeypatch):
     assert storage.LoadDB()["localization"] == intero
     assert _copie_dello_sfoltimento(database) == []
     storage.avvisi_in_sospeso()
+
+
+def test_il_volume_scelto_resta_quando_il_database_torna_leggibile(database, monkeypatch):
+    """R163: dopo una lettura fallita il volume appena scelto, che il
+    database non aveva salvato, tornava a quello vecchio alla prima lettura
+    riuscita, per tutta la sessione."""
+    monkeypatch.setattr(config, "VOLUME_LETTO", False)
+    monkeypatch.setattr(config, "VOLUME", 1.0)
+    config.imposta_il_volume(0.4)
+    _scrivi(database, {"volume": 0.9})
+    monkeypatch.setitem(storage._ULTIMA_LETTURA, "riuscita", False)
+    storage.LoadDB()
+    assert config.VOLUME == 0.4
+
+
+def test_la_riserva_ripresa_dice_di_quando_e(database, capsys):
+    """R163: ripartendo dall'ultima copia buona non si diceva di quando
+    fosse: poteva essere molto vecchia."""
+    import time
+
+    _scrivi(database, {"launch_count": 1})
+    storage.SaveDB(storage.LoadDB())
+    riserva = storage.copia_di_riserva()
+    assert os.path.isfile(riserva)
+    quando = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(riserva)))
+    os.remove(database)
+    capsys.readouterr()
+    storage.LoadDB()
+    assert quando in capsys.readouterr().out
+
+
+def test_eliminare_un_orologio_nel_terminale_dice_solo_il_vero(database, monkeypatch, capsys):
+    """R163: nel terminale l'orologio si diceva eliminato anche quando il
+    database non si scriveva."""
+    from orologic_modules import clock
+
+    _scrivi(database, {"clocks": [{"name": "Resta", "note": "", "same_time": True, "phases": [], "alarms": []}]})
+    monkeypatch.setattr(clock, "SelectClock", lambda _db=None: {"name": "Resta"})
+    monkeypatch.setattr(clock, "enter_escape", lambda _domanda: True)
+    monkeypatch.setattr(clock, "Acusticator", lambda *_argomenti, **_opzioni: None)
+
+    def rifiuta(*_argomenti, **_opzioni):
+        raise OSError("disco pieno")
+
+    monkeypatch.setattr(storage, "scrivi_json", rifiuta)
+    capsys.readouterr()
+    clock.DeleteClock()
+    assert "Orologio eliminato." not in capsys.readouterr().out

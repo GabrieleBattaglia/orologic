@@ -304,3 +304,41 @@ def test_gli_allarmi_controllati(prova):
     _scegli(d.allarme["secondi"], 30)
     d.salva()
     assert storage.LoadDB()["clocks"][0]["alarms"] == [270, 299]
+
+
+def _database_che_non_si_scrive(monkeypatch):
+    def rifiuta(*_argomenti, **_opzioni):
+        raise OSError("disco pieno")
+
+    monkeypatch.setattr(storage, "scrivi_json", rifiuta)
+    monkeypatch.setattr(storage, "PAUSA_FRA_I_TENTATIVI", 0)
+
+
+def test_col_database_che_non_si_scrive_la_bozza_resta(prova, monkeypatch):
+    """R163: nella finestra chi salvava un orologio col database che non si
+    scrive sentiva il suono del salvataggio e perdeva la bozza; eliminando,
+    il suono dell'eliminato. Ora il no, l'avviso, e la bozza aperta."""
+    p = prova()
+    d = p.dialogo
+    p.tasto(d.elenco, wx.WXK_RETURN)
+    d.nome.ChangeValue("Rifiutato")
+    _scegli(d.gruppi["white"]["minuti"], 5)
+    _database_che_non_si_scrive(monkeypatch)
+    d.salva()
+    assert p.suoni[-1] == "no"
+    assert d.editor.IsShown() and d.bozza is not None
+    assert p.avvisi and "non si e' salvato" in p.avvisi[-1]
+    assert storage.LoadDB()["clocks"] == []
+
+
+def test_eliminare_col_database_che_non_si_scrive_lo_dice(prova, collezione, monkeypatch):
+    """R163: eliminando un orologio col database che non si scrive, la
+    finestra diceva eliminato, e l'orologio restava."""
+    collezione([{"name": "Resta", "note": "", "same_time": True, "phases": [{"white_time": 300, "black_time": 300, "white_inc": 0, "black_inc": 0, "moves": 0}], "alarms": []}])
+    p = prova()
+    d = p.dialogo
+    d.elenco.SetSelection(0)
+    _database_che_non_si_scrive(monkeypatch)
+    d.elimina()
+    assert p.suoni[-1] == "no"
+    assert p.avvisi and "non si e' eliminato" in p.avvisi[-1]

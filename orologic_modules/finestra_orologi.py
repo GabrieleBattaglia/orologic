@@ -324,6 +324,11 @@ class FinestraOrologi(wx.Dialog):
             db["clocks"] = [c for c in db.get("clocks", []) if c.get("name") != nome]
 
         storage.UpdateDB(togli)
+        # Eliminato solo se lo e' (R163).
+        if not storage.salvataggio_riuscito():
+            suona("no")
+            self._avvisa(self, _("L'orologio non si e' eliminato: il database delle impostazioni non si scrive."))
+            return
         suona("eliminato")
         self._riempi_l_elenco(indice)
         self.elenco.SetFocus()
@@ -647,6 +652,12 @@ class FinestraOrologi(wx.Dialog):
 
             posizione = indice
         storage.UpdateDB(scrivi)
+        # Salvato solo se lo e': col database che non si scrive, prima si
+        # sentiva il suono del salvataggio e la bozza si perdeva (R163).
+        if not storage.salvataggio_riuscito():
+            suona("no")
+            self._avvisa(self, _("L'orologio non si e' salvato: il database delle impostazioni non si scrive. La bozza resta aperta."))
+            return
         suona("salvato")
         self.bozza = None
         self.in_modifica = None

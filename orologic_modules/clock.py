@@ -443,5 +443,7 @@ def DeleteClock(db=None):
             ]
 
         storage.UpdateDB(elimina)
-        Acusticator(["c4", 0.025, 0, config.VOLUME])
-        print(_("Orologio eliminato."))
+        # Eliminato solo se lo e': SaveDB dice da se' perche' no (R163).
+        if storage.salvataggio_riuscito():
+            Acusticator(["c4", 0.025, 0, config.VOLUME])
+            print(_("Orologio eliminato."))

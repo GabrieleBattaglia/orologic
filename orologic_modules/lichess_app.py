@@ -44,10 +44,12 @@ def _leggi_i_segreti():
 
 def togli_le_copie_dei_segreti():
     """Le copie di secrets.json messe da parte perche' guaste tengono il
-    token in chiaro: al logout se ne vanno anche loro (R106). Restituisce
-    quante ne ha tolte."""
+    token in chiaro: al logout se ne vanno anche loro (R106), coi file
+    provvisori di una scrittura interrotta, che restavano (R163).
+    Restituisce quante ne ha tolte."""
     tolte = 0
-    for copia in glob.glob(glob.escape(SECRETS_FILE) + ".danneggiato-*"):
+    copie = glob.glob(glob.escape(SECRETS_FILE) + ".danneggiato-*") + glob.glob(glob.escape(SECRETS_FILE) + ".*.tmp")
+    for copia in copie:
         try:
             os.remove(copia)
             tolte += 1
@@ -78,16 +80,19 @@ def load_secrets():
 def save_secrets(secrets):
     """Le credenziali in modo atomico, e solo se cambiano: prima si
     riscrivevano a ogni ingresso in Orolichess, e un'interruzione durante la
-    scrittura faceva perdere il token (R38)."""
+    scrittura faceva perdere il token (R38). Vero se il file dice quello
+    che deve (R163)."""
     try:
         if _leggi_i_segreti() == secrets:
-            return
+            return True
     except (OSError, ValueError):
         pass
     try:
         storage.scrivi_json(SECRETS_FILE, secrets)
     except (OSError, TypeError, ValueError) as e:
         print(_("Errore salvataggio segreti: {e}").format(e=e))
+        return False
+    return True
 
 
 def fetch_profile_info(token, silenzioso=True):
@@ -191,7 +196,11 @@ def menu_logout(db):
             del secrets["lichess_token"]
             if "lichess_username" in secrets:
                 del secrets["lichess_username"]
-            save_secrets(secrets)
+            # Riuscito solo se il file non ha piu' il token: prima si diceva
+            # anche quando il salvataggio falliva (R163).
+            if not save_secrets(secrets):
+                print(_("Logout non riuscito: il token resta nel file {file}.").format(file=SECRETS_FILE))
+                return False
             print(_("Logout effettuato con successo. Token rimosso."))
             _di_le_copie_tolte(togli_le_copie_dei_segreti())
             return True

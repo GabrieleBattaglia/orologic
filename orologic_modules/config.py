@@ -116,6 +116,15 @@ except (OSError, ValueError, AttributeError, TypeError):
     # (R136).
     VOLUME_LETTO = False
 
+
+def imposta_il_volume(volume):
+    """Il volume scelto dall'utente: vale per la sessione anche se il
+    database non lo salva, e la prima lettura riuscita non lo riporta a
+    quello di prima (R163)."""
+    global VOLUME, VOLUME_LETTO
+    VOLUME = min(1.0, max(0.0, float(volume)))
+    VOLUME_LETTO = True
+
 PIECE_VALUES = {
     "R": 5,
     "r": 5,

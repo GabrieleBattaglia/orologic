@@ -33,7 +33,7 @@ def percorso():
 
 
 # Un filo per volta scrive nel registro (R136).
-_LUCCHETTO = threading.Lock()
+_LUCCHETTO = threading.RLock()
 
 
 def _apri_in_fondo():

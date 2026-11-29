@@ -718,3 +718,39 @@ def test_con_piu_file_ne_i_nomi_ne_i_sorgenti_nella_cartella(tmp_path):
     dentro = str(tmp_path / "archivio.pgn")
     assert pgn_extract.sorgente_nella_cartella(per_eco, ["C:/altrove/a.pgn", dentro], str(tmp_path)) == dentro
     assert pgn_extract.sorgente_nella_cartella([_scelto("-C", None, None)], [dentro], str(tmp_path)) is None
+
+
+class _RispostaTroncata:
+    """Una risposta del sito che dichiara piu' byte di quanti ne manda, o
+    che si tronca con IncompleteRead."""
+
+    def __init__(self, dati, dichiarati=None, tronca=False):
+        self.dati = [dati]
+        self.headers = {"Content-Length": str(dichiarati)} if dichiarati is not None else {}
+        self.tronca = tronca
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_errore):
+        return False
+
+    def read(self, _quanto=None):
+        import http.client
+
+        if self.tronca:
+            raise http.client.IncompleteRead(b"meta'")
+        return self.dati.pop(0) if self.dati else b""
+
+
+def test_la_versione_e_lo_scaricamento_troncati_non_passano(monkeypatch, tmp_path):
+    """R163: IncompleteRead non si prendeva nella lettura della versione dal
+    sito, e uno scaricamento troncato si prendeva per buono."""
+    monkeypatch.setattr(pgn_extract, "_apri", lambda _indirizzo, _attesa: (_RispostaTroncata(b"", tronca=True), None))
+    versione, errore = pgn_extract.versione_sul_sito()
+    assert versione is None and errore
+    monkeypatch.setattr(pgn_extract, "_apri", lambda _indirizzo, _attesa: (_RispostaTroncata(b"x" * 50, dichiarati=100), None))
+    errore = pgn_extract._scarica_un_file("https://example.invalid/pe.exe", str(tmp_path / "pe.exe"), lambda: False)
+    assert errore and "50" in errore and "100" in errore
+    monkeypatch.setattr(pgn_extract, "_apri", lambda _indirizzo, _attesa: (_RispostaTroncata(b"x" * 100, dichiarati=100), None))
+    assert pgn_extract._scarica_un_file("https://example.invalid/pe.exe", str(tmp_path / "pe.exe"), lambda: False) is None

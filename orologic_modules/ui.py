@@ -1316,7 +1316,7 @@ def RegolaVolume():
     print(_("Volume attuale: {vol:.0f}%").format(vol=config.VOLUME * 100))
     nuovo = dgt(_("Inserisci nuovo volume (0-100): "), kind="i", imin=0, imax=100)
     vecchio = config.VOLUME
-    config.VOLUME = nuovo / 100.0
+    config.imposta_il_volume(nuovo / 100.0)
     storage.SetValue("volume", config.VOLUME)
     Acusticator(["c5", 0.2, 0, vecchio], sync=True)
     time.sleep(0.3)
@@ -1415,5 +1415,6 @@ def ImpostazioniAnalisi():
         print(_("Soglie analisi aggiornate."))
         Acusticator(["f7", 0.09, 0, config.VOLUME, "d4", 0.07, 0, config.VOLUME])
 
-    storage.SaveDB(db)
-    print(_("Impostazioni dell'analisi aggiornate."))
+    # Aggiornate solo se salvate: SaveDB dice da se' perche' no (R163).
+    if storage.SaveDB(db):
+        print(_("Impostazioni dell'analisi aggiornate."))

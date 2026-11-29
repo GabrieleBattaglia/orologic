@@ -97,9 +97,14 @@ def e_di_lichess(indirizzo, solo_https=True):
     """Vero per un indirizzo di lichess.org o di un suo sottodominio, e con
     solo_https soltanto in https: e' la regola per mandare il token. Prima
     in pgn_search bastava la scritta lichess.org in un punto qualunque, e il
-    token arrivava anche a https://lichess.org.altro.example (R39)."""
-    parti = urllib.parse.urlsplit((indirizzo or "").strip())
-    host = (parti.hostname or "").lower()
+    token arrivava anche a https://lichess.org.altro.example (R39). Un
+    indirizzo malformato non e' di Lichess: prima sollevava, fuori dal try
+    di apri (R163)."""
+    try:
+        parti = urllib.parse.urlsplit((indirizzo or "").strip())
+        host = (parti.hostname or "").lower()
+    except ValueError:
+        return False
     if solo_https and parti.scheme.lower() != "https":
         return False
     return host == "lichess.org" or host.endswith(".lichess.org")

@@ -505,3 +505,39 @@ def test_l_attesa_del_torneo_parla_quando_cambiano_posto_punti_o_stato():
     assert stato(vista(300, 12), "prova") != stato(vista(300, 11), "prova")
     assert stato(vista(300, 12, 4), "prova") != stato(vista(300, 12, 6), "prova")
     assert stato(vista(300, 12, iniziato=False), "prova") != stato(vista(300, 12), "prova")
+
+
+def test_un_indirizzo_malformato_non_fa_cadere_la_rete():
+    """R163: e_di_lichess stava fuori dal try di rete.apri, e un indirizzo
+    malformato sollevava invece di dare l'errore."""
+    assert rete.e_di_lichess("http://[::1") is False
+    risposta, errore = rete.apri("http://[::1")
+    assert risposta is None and errore
+
+
+def test_il_logout_che_non_si_salva_non_dice_il_falso(tmp_path, monkeypatch, capsys):
+    """R163: Logout effettuato con successo, Token rimosso si diceva anche
+    quando il salvataggio falliva e il token restava; e il provvisorio dei
+    segreti, col token in chiaro, restava dopo il logout."""
+    import json
+
+    from orologic_modules import lichess_app, storage
+
+    file = tmp_path / "secrets.json"
+    file.write_text(json.dumps({"lichess_token": "finto"}), encoding="utf-8")
+    (tmp_path / "secrets.json.abc123.tmp").write_text('{"lichess_token": "finto"}', encoding="utf-8")
+    monkeypatch.setattr(lichess_app, "SECRETS_FILE", str(file))
+    monkeypatch.setattr(lichess_app, "enter_escape", lambda *_argomenti: True)
+    vera = storage.scrivi_json
+
+    def rifiuta(*_argomenti, **_opzioni):
+        raise OSError("disco in sola lettura")
+
+    monkeypatch.setattr(storage, "scrivi_json", rifiuta)
+    capsys.readouterr()
+    lichess_app.menu_logout({})
+    assert "Logout effettuato con successo" not in capsys.readouterr().out
+    assert json.loads(file.read_text(encoding="utf-8")) == {"lichess_token": "finto"}
+    monkeypatch.setattr(storage, "scrivi_json", vera)
+    lichess_app.menu_logout({})
+    assert [percorso.name for percorso in tmp_path.iterdir()] == ["secrets.json"]
