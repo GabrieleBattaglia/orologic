@@ -428,7 +428,7 @@ def run(partita=None):
             with strato.salvataggio_d_emergenza(_salva_la_partita_aperta):
                 _esegui(partita)
         finally:
-            _APERTA.update(game=None, modificata=False, testo=None)
+            _APERTA.update(game=None, modificata=False, testo=None, salvata=None)
 
 
 # La partita aperta in Easyfish, se e' modificata secondo la bandiera, e il
@@ -437,18 +437,21 @@ def run(partita=None):
 # la bandiera si rinfresca solo in testa al ciclo, e una modifica fatta
 # dentro un comando, come un commento scritto nell'esploratore, sfuggiva
 # chiudendo Orologic da li' (R107).
-_APERTA = {"game": None, "modificata": False, "testo": None}
+# In salvata la partita gia' salvata d'emergenza: il nucleo puo' tornare in
+# testa al ciclo, che la rimette in game, e prima la si scriveva due volte
+# (R157).
+_APERTA = {"game": None, "modificata": False, "testo": None, "salvata": None}
 
 
 def _salva_la_partita_aperta():
     """Il salvataggio d'emergenza: la partita aperta, se e' cambiata, una
-    volta sola."""
+    volta sola, e segnata solo a salvataggio riuscito (R157)."""
     game = _APERTA["game"]
-    if game is None or (not _APERTA["modificata"] and str(game) == _APERTA["testo"]):
+    if game is None or game is _APERTA.get("salvata") or (not _APERTA["modificata"] and str(game) == _APERTA["testo"]):
         return
-    _APERTA["game"] = None
     print(_("Orologic si chiude con la partita modificata: la salvo."))
-    SaveGameToFile(game)
+    if SaveGameToFile(game):
+        _APERTA["salvata"] = game
 
 
 def _ricorda_la_partita_aperta(game, modificata):

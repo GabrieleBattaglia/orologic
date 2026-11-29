@@ -37,6 +37,7 @@ import functools
 import io
 import os
 import shutil
+import threading
 
 try:
     import msvcrt
@@ -212,7 +213,8 @@ def salvataggio_d_emergenza(salva):
     _emergenze.append(salva)
     try:
         yield
-    except (KeyboardInterrupt, Exception):
+    # Anche SystemExit e le altre uscite che non sono Exception (R157).
+    except BaseException:
         _salva_senza_cadere(salva)
         raise
     finally:
@@ -227,14 +229,23 @@ def salva_le_partite_aperte():
         _salva_senza_cadere(salva)
 
 
+# Un salvataggio d'emergenza alla volta: lo chiamano il nucleo e il filo
+# della finestra, e senza lucchetto due fili potevano scrivere la stessa
+# partita insieme (R157). Rientrante: un salvataggio puo' chiamarne un altro.
+LUCCHETTO_DEI_SALVATAGGI = threading.RLock()
+
+
 def _salva_senza_cadere(salva):
     """Un salvataggio d'emergenza che non fa cadere chi lo chiama: si e' gia'
     dentro un errore, o all'uscita."""
     try:
-        salva()
+        with LUCCHETTO_DEI_SALVATAGGI:
+            salva()
     # Qualunque cosa vada storta qui non deve coprire l'errore di prima ne'
-    # fermare l'uscita: il motivo va nel registro degli errori.
-    except Exception:  # noqa: BLE001
+    # fermare l'uscita, nemmeno una seconda interruzione, che prima fermava
+    # anche gli altri salvataggi (R157): il motivo va nel registro degli
+    # errori.
+    except BaseException:  # noqa: BLE001
         import traceback
 
         from . import registro

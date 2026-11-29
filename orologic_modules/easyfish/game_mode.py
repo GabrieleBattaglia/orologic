@@ -655,13 +655,16 @@ def _chiudi_se_finita(board, current_node, game_state):
 
 
 @strato.in_partita
-def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=False):
+def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=False, al_via=None):
     """Una partita contro il motore dalla posizione di game_node, con
     l'orologio in un thread a parte.
 
     carriera vero: la partita conta per il tuo Elo, e il motore ha l'Elo del
     modello; falso: partita libera, con la forza che scegli tu. Restituisce
     l'ultimo nodo e lo stato della partita, None se non e' cominciata.
+    al_via(stato), se c'e', riceve lo stato appena scelto il colore: serve
+    al salvataggio d'emergenza, che scrive i due lati (R157). L'interruzione,
+    come Alt+F4, sale a chi chiama.
     """
     if sharing_window and sharing_window.is_active():
         sharing_window.update_board(game_node.board(), game_node)
@@ -768,6 +771,8 @@ def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=Fa
     game_state.iniziale_nero = game_state.black_remaining or None
 
     _nomi_dei_contendenti(game_state, game_node, engine_instance)
+    if al_via is not None:
+        al_via(game_state)
 
     # La forza che il motore ha davvero adesso, e che cosa succedera' a fine
     # partita: la carriera, o la forza dell'ultima partita libera.
@@ -1089,8 +1094,13 @@ def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=Fa
                     print(_("Errore motore: {e}").format(e=e))
                     break
 
+    # L'interruzione, come Alt+F4 o Ctrl+C, sale a chi chiama: la prende il
+    # salvataggio d'emergenza, col PGN e interrotta nel nome, come dice il
+    # manuale. Prima la partita finiva come le altre, e si salvava col nome
+    # normale (R157).
     except KeyboardInterrupt:
         print(_("\nPartita interrotta."))
+        raise
     finally:
         game_state.game_over = True
         # Il riepilogo che segue si legge nella console, non nel cruscotto.

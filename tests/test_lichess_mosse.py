@@ -229,7 +229,8 @@ def test_la_ricostruzione_locale_si_salva_prima_della_rete(monkeypatch):
     """R107: il salvataggio di fine partita scaricava per primo il PGN
     ufficiale, e chiudendo Orologic durante lo scaricamento non si salvava
     niente. Ora la ricostruzione locale c'e' gia' quando si chiede la rete,
-    e il PGN ufficiale, se arriva, ne prende il posto nello stesso file."""
+    e il PGN ufficiale, se arriva, ne prende il posto, in un file col suo
+    nome (R157)."""
     import os
     import pathlib
 
@@ -446,3 +447,61 @@ def test_il_reclamo_della_vittoria_dice_il_motivo_e_c_e_l_annullamento(monkeypat
     ha."""
     righe = lichess_board._righe_del_gioco(_stato())
     assert any(riga.startswith("abort : ") for riga in righe)
+
+
+# R157: la patta e il PGN ufficiale.
+
+
+def test_una_patta_di_lichess_ha_il_suo_risultato(monkeypatch):
+    """R157: Lichess manda la patta senza vincitore, e la ricostruzione
+    locale usciva con l'asterisco."""
+    stato, _uscita, _risposta = _gioca_i_messaggi(monkeypatch, [_partita_intera(MOSSE), {"type": "gameState", "moves": " ".join(MOSSE), "wtime": 1, "btime": 1, "status": "draw"}])
+    assert stato.winner == "draw"
+    assert lichess_board.esito_della_fine("aborted", None) == "*"
+    assert lichess_board.esito_della_fine("mate", "black") == "black"
+
+
+def test_il_pgn_ufficiale_guasto_non_prende_il_posto_della_ricostruzione(monkeypatch):
+    """R157: il PGN ufficiale sostituiva la ricostruzione senza guardare se
+    era una partita: una pagina d'errore la cambiava in una partita vuota."""
+    import os
+
+    from orologic_modules import rete
+    from orologic_modules.easyfish import pgn_handler
+
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda _testo: None)
+    monkeypatch.setattr(rete, "leggi", lambda _indirizzo, token=None: ("<html><body>Errore</body></html>", None))
+    prima = _pgn_di_adesso()
+    try:
+        lichess_board.save_lichess_game(_partita_di_dodici_semimosse(), "white")
+        nuovi = _pgn_nuovi(prima)
+        assert len(nuovi) == 1
+        with open(nuovi[0], encoding="utf-8") as file:
+            assert "6. Re1 b5" in file.read()
+    finally:
+        for percorso in _pgn_nuovi(prima):
+            os.remove(percorso)
+
+
+def test_il_pgn_ufficiale_va_nel_file_col_suo_risultato(monkeypatch):
+    """R157: il PGN ufficiale prendeva il posto della ricostruzione nel suo
+    file, e il nome restava quello col risultato di prima, col trattino
+    basso dell'asterisco."""
+    import os
+
+    from orologic_modules import rete
+    from orologic_modules.easyfish import pgn_handler
+
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda _testo: None)
+    ufficiale = '[Event "Rated rapid game"]\n[White "Bianco"]\n[Black "Nero"]\n[Result "1/2-1/2"]\n\n1. e4 e5 2. Nf3 Nc6 1/2-1/2\n'
+    monkeypatch.setattr(rete, "leggi", lambda _indirizzo, token=None: (ufficiale, None))
+    prima = _pgn_di_adesso()
+    try:
+        lichess_board.save_lichess_game(_partita_di_dodici_semimosse(), "*")
+        nuovi = _pgn_nuovi(prima)
+        assert len(nuovi) == 1 and "1_2-1_2" in os.path.basename(nuovi[0])
+        with open(nuovi[0], encoding="utf-8") as file:
+            assert '[Event "Rated rapid game"]' in file.read()
+    finally:
+        for percorso in _pgn_nuovi(prima):
+            os.remove(percorso)

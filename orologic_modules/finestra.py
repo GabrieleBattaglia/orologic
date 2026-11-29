@@ -123,6 +123,10 @@ RIGHE_MINIME = 20
 RIGHE_MASSIME = 10000
 # Quanti secondi il nucleo ha per chiudersi da solo, quando si chiude la finestra.
 ATTESA_DELLA_CHIUSURA = 5.0
+# Quanti secondi hanno i salvataggi d'emergenza, uscendo col nucleo fermo,
+# prima che Orologic esca comunque: un salvataggio fermo, per esempio su un
+# disco di rete, teneva vivo il processo per sempre (R157).
+TEMPO_DEI_SALVATAGGI = 10.0
 # Quante risposte la plancia da' da sola per arrivare a una voce: oltre,
 # Orologic e' andato dove la plancia non se l'aspettava, e la strada si ferma.
 PASSI_MASSIMI = 20
@@ -2221,12 +2225,31 @@ class Finestra(wx.Frame):
     def _esci_col_nucleo_fermo():
         """Il nucleo e' fermo dove non legge tasti, per esempio in rete o in
         un'analisi lunga: le partite aperte si salvano, il motore si chiude e
-        si esce comunque. Prima si usciva senza salvare (R107)."""
+        si esce comunque. Prima si usciva senza salvare (R107). I salvataggi
+        hanno TEMPO_DEI_SALVATAGGI secondi, in un filo loro: prima un
+        salvataggio fermo teneva vivo il processo (R157)."""
         from . import engine
 
-        strato.salva_le_partite_aperte()
-        engine.CloseEngine()
+        def salva():
+            strato.salva_le_partite_aperte()
+            engine.CloseEngine()
+
+        filo = threading.Thread(target=salva, name="salvataggi dell'uscita", daemon=True)
+        filo.start()
+        filo.join(TEMPO_DEI_SALVATAGGI)
         os._exit(0)
+
+
+def _fine_della_sessione(evento):
+    """Windows chiude la sessione: le partite aperte si salvano subito, e
+    il motore si chiude, prima che wx chiuda le finestre. Prima la chiusura
+    della sessione non si guardava, e col nucleo fermo non si salvava niente
+    (R157)."""
+    from . import engine
+
+    strato.salva_le_partite_aperte()
+    engine.CloseEngine()
+    evento.Skip()
 
 
 _SALVATI = {}
@@ -2238,6 +2261,8 @@ def prepara():
     wx.App gia' nata. ripristina rimette tutto com'era."""
     faccia = FacciaFinestra()
     finestra = Finestra(faccia)
+    # La fine della sessione di Windows arriva alla wx.App (R157).
+    wx.GetApp().Bind(wx.EVT_END_SESSION, _fine_della_sessione)
     _SALVATI.update(
         faccia=strato.imposta_faccia(faccia),
         sorgente=sorgente_dei_tasti(faccia.tasto_per_key),
@@ -2283,6 +2308,9 @@ def ripristina():
     sys.stdin = _SALVATI["stdin"]
     getpass.getpass = _SALVATI["getpass"]
     _SALVATI.clear()
+    app = wx.GetApp()
+    if app:
+        app.Unbind(wx.EVT_END_SESSION, handler=_fine_della_sessione)
 
 
 def avvia(corpo):

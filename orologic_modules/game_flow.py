@@ -198,11 +198,13 @@ def _gioca_e_finalizza(game_state, eco_database, autosave_is_on):
 
 
 def _salvataggio_d_emergenza(game_state):
-    """Il PGN della partita interrotta, se ha mosse e non e' gia' scritto."""
+    """Il PGN della partita interrotta, se ha mosse e non e' gia' scritto.
+    Scritto si segna solo a salvataggio riuscito: prima la bandiera veniva
+    prima della scrittura, e un salvataggio fallito non si riprovava (R157)."""
     if not game_state.move_history or getattr(game_state, "pgn_salvato", False):
         return
-    game_state.pgn_salvato = True
-    salva_la_partita_interrotta(game_state.pgn_game)
+    if salva_la_partita_interrotta(game_state.pgn_game):
+        game_state.pgn_salvato = True
 
 
 def salva_la_partita_interrotta(pgn_game):

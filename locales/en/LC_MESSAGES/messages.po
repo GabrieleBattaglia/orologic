@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:40+0100\n"
+"POT-Creation-Date: 2026-11-29 20:57+0100\n"
 "PO-Revision-Date: 2025-07-08 09:44+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -140,7 +140,7 @@ msgstr "Sound volume: {vol}%"
 
 #: orologic.py:206 orologic_modules/config.py:255
 #: orologic_modules/easyfish/constants.py:124
-#: orologic_modules/easyfish/drawing.py:17 orologic_modules/gioca.py:470
+#: orologic_modules/easyfish/drawing.py:17 orologic_modules/gioca.py:485
 msgid "Torna al menu principale"
 msgstr "Return to the main menu"
 
@@ -272,7 +272,7 @@ msgstr ""
 "\n"
 "Loading game from clipboard..."
 
-#: orologic.py:416 orologic_modules/game_flow.py:949
+#: orologic.py:416 orologic_modules/game_flow.py:951
 #: orologic_modules/gioca.py:89 orologic_modules/pgn_search.py:1409
 msgid ""
 "Il motore scacchistico non e' configurato. Vuoi configurarlo ora? (INVIO per"
@@ -281,12 +281,12 @@ msgstr ""
 "The chess engine is not configured. Do you want to set it up now? (ENTER for"
 " yes, ESC for no): "
 
-#: orologic.py:422 orologic_modules/game_flow.py:960
+#: orologic.py:422 orologic_modules/game_flow.py:962
 #: orologic_modules/pgn_search.py:1415
 msgid "Impossibile inizializzare il motore. Analisi annullata."
 msgstr "Could not initialize engine. Analysis cancelled."
 
-#: orologic.py:428 orologic_modules/game_flow.py:968
+#: orologic.py:428 orologic_modules/game_flow.py:970
 #: orologic_modules/pgn_search.py:1422
 msgid "Desideri l'analisi automatica? (INVIO per si', ESC per manuale): "
 msgstr "Do you want automatic analysis? (ENTER for yes, ESC for manual): "
@@ -821,7 +821,7 @@ msgstr "Draw by the 50-move rule!"
 msgid "Patta per triplice ripetizione della posizione!"
 msgstr "Draw by threefold repetition!"
 
-#: orologic_modules/board_utils.py:425 orologic_modules/game_flow.py:796
+#: orologic_modules/board_utils.py:425 orologic_modules/game_flow.py:798
 #: orologic_modules/localizzazione.py:83
 msgid "proposta di patta"
 msgstr "draw proposal"
@@ -902,17 +902,17 @@ msgstr "Unexpected error parsing PGN: {error}"
 #: orologic_modules/board_utils.py:1091 orologic_modules/controlli.py:289
 #: orologic_modules/cruscotto.py:69 orologic_modules/cruscotto.py:225
 #: orologic_modules/easyfish/constants.py:26
-#: orologic_modules/easyfish/easyfish_app.py:679
-#: orologic_modules/easyfish/easyfish_app.py:996
+#: orologic_modules/easyfish/easyfish_app.py:682
+#: orologic_modules/easyfish/easyfish_app.py:999
 #: orologic_modules/easyfish/game_mode.py:42
 #: orologic_modules/easyfish/game_mode.py:571
 #: orologic_modules/easyfish/interaction.py:156
 #: orologic_modules/easyfish/interaction.py:556
 #: orologic_modules/engine.py:1764 orologic_modules/finestra_editor.py:84
-#: orologic_modules/game_flow.py:1017 orologic_modules/lichess_app.py:1662
+#: orologic_modules/game_flow.py:1019 orologic_modules/lichess_app.py:1662
 #: orologic_modules/lichess_app.py:2221 orologic_modules/lichess_app.py:2356
-#: orologic_modules/lichess_board.py:21 orologic_modules/lichess_board.py:715
-#: orologic_modules/lichess_board.py:1193
+#: orologic_modules/lichess_board.py:23 orologic_modules/lichess_board.py:753
+#: orologic_modules/lichess_board.py:1231
 #: orologic_modules/memoboard_app.py:966
 #: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
 #: orologic_modules/tempo_app.py:44 orologic_modules/ui.py:1220
@@ -922,17 +922,17 @@ msgstr "White"
 #: orologic_modules/board_utils.py:1091 orologic_modules/controlli.py:289
 #: orologic_modules/cruscotto.py:70 orologic_modules/cruscotto.py:226
 #: orologic_modules/easyfish/constants.py:28
-#: orologic_modules/easyfish/easyfish_app.py:679
-#: orologic_modules/easyfish/easyfish_app.py:996
+#: orologic_modules/easyfish/easyfish_app.py:682
+#: orologic_modules/easyfish/easyfish_app.py:999
 #: orologic_modules/easyfish/game_mode.py:43
 #: orologic_modules/easyfish/game_mode.py:571
 #: orologic_modules/easyfish/interaction.py:156
 #: orologic_modules/easyfish/interaction.py:556
 #: orologic_modules/engine.py:1765 orologic_modules/finestra_editor.py:84
-#: orologic_modules/game_flow.py:1018 orologic_modules/lichess_app.py:1662
+#: orologic_modules/game_flow.py:1020 orologic_modules/lichess_app.py:1662
 #: orologic_modules/lichess_app.py:2221 orologic_modules/lichess_app.py:2356
-#: orologic_modules/lichess_board.py:22 orologic_modules/lichess_board.py:716
-#: orologic_modules/lichess_board.py:1193
+#: orologic_modules/lichess_board.py:24 orologic_modules/lichess_board.py:754
+#: orologic_modules/lichess_board.py:1231
 #: orologic_modules/memoboard_app.py:966
 #: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
 #: orologic_modules/tempo_app.py:45 orologic_modules/ui.py:1221
@@ -2138,7 +2138,7 @@ msgstr "Control panel background"
 msgid "Sfondo area"
 msgstr "Area background"
 
-#: orologic_modules/dialoghi.py:868 orologic_modules/finestra.py:696
+#: orologic_modules/dialoghi.py:868 orologic_modules/finestra.py:700
 msgid "Plancia"
 msgstr "Control panel"
 
@@ -2289,7 +2289,7 @@ msgstr "No engine found: you can choose one in the settings."
 msgid "Motore {n} pronto."
 msgstr "Engine {n} ready."
 
-#: orologic_modules/easyfish/game_mode.py:1089 orologic_modules/engine.py:416
+#: orologic_modules/easyfish/game_mode.py:1094 orologic_modules/engine.py:416
 #: orologic_modules/impostazioni.py:727
 #, python-brace-format
 msgid "Errore motore: {e}"
@@ -2593,7 +2593,7 @@ msgstr ""
 msgid "Comandi dell'analisi"
 msgstr "Analysis commands"
 
-#: orologic_modules/engine.py:1040 orologic_modules/lichess_board.py:696
+#: orologic_modules/engine.py:1040 orologic_modules/lichess_board.py:734
 msgid ""
 "\n"
 "Comandi disponibili:"
@@ -2895,8 +2895,8 @@ msgstr "White wins"
 msgid "Vince il Nero"
 msgstr "Black wins"
 
-#: orologic_modules/engine.py:1744 orologic_modules/lichess_board.py:541
-#: orologic_modules/lichess_board.py:1359
+#: orologic_modules/engine.py:1744 orologic_modules/lichess_board.py:579
+#: orologic_modules/lichess_board.py:1397
 msgid "Patta"
 msgstr "Draw"
 
@@ -3283,46 +3283,46 @@ msgstr "Enter the move overhead in milliseconds (min: 0, max: 500): "
 msgid "Configurazione del motore salvata."
 msgstr "Engine configuration saved."
 
-#: orologic_modules/finestra.py:691
+#: orologic_modules/finestra.py:695
 #, python-brace-format
 msgid "Orologic {versione}"
 msgstr "Orologic {versione}"
 
-#: orologic_modules/finestra.py:699
+#: orologic_modules/finestra.py:703
 msgid "Console"
 msgstr "Console"
 
-#: orologic_modules/finestra.py:1027
+#: orologic_modules/finestra.py:1031
 msgid "Copia"
 msgstr "Copy"
 
-#: orologic_modules/finestra.py:1028
+#: orologic_modules/finestra.py:1032
 msgid "Seleziona tutto"
 msgstr "Select all"
 
-#: orologic_modules/finestra.py:1409
+#: orologic_modules/finestra.py:1413
 msgid "Un'altra riga nell'area."
 msgstr "One more line in the area."
 
-#: orologic_modules/finestra.py:1409
+#: orologic_modules/finestra.py:1413
 #, python-brace-format
 msgid "Altre {n} righe nell'area."
 msgstr "{n} more lines in the area."
 
-#: orologic_modules/finestra.py:1599
+#: orologic_modules/finestra.py:1603
 msgid "Spazio: per accedere alla scacchiera interattiva"
 msgstr "Space: to open the interactive board"
 
-#: orologic_modules/finestra.py:2169
+#: orologic_modules/finestra.py:2173
 msgid "Orologic si e' fermato per un errore."
 msgstr "Orologic stopped because of an error."
 
-#: orologic_modules/finestra.py:2171
+#: orologic_modules/finestra.py:2175
 #, python-brace-format
 msgid "Il testo resta nel registro degli errori: {file}"
 msgstr "The text is kept in the error log: {file}"
 
-#: orologic_modules/finestra.py:2178
+#: orologic_modules/finestra.py:2182
 msgid "Errore di Orologic"
 msgstr "Orologic error"
 
@@ -4058,30 +4058,30 @@ msgid "Commento della mossa"
 msgstr "Comment on the move"
 
 #: orologic_modules/easyfish/easyfish_app.py:294
-#: orologic_modules/easyfish/easyfish_app.py:953
+#: orologic_modules/easyfish/easyfish_app.py:956
 #: orologic_modules/easyfish/interaction.py:576
 #: orologic_modules/finestra_navigatore.py:176
 msgid "Commento registrato."
 msgstr "Comment recorded."
 
-#: orologic_modules/easyfish/easyfish_app.py:824
+#: orologic_modules/easyfish/easyfish_app.py:827
 #: orologic_modules/easyfish/interaction.py:514
 #: orologic_modules/finestra_navigatore.py:193
 msgid "Impossibile eliminare l'inizio della partita."
 msgstr "Unable to delete the start of the game."
 
-#: orologic_modules/easyfish/easyfish_app.py:831
+#: orologic_modules/easyfish/easyfish_app.py:834
 #: orologic_modules/easyfish/interaction.py:505
 #: orologic_modules/finestra_navigatore.py:204
 msgid "Mossa/Variante eliminata. Tornati indietro."
 msgstr "Move or variation deleted. Back to the previous position."
 
-#: orologic_modules/easyfish/easyfish_app.py:633
+#: orologic_modules/easyfish/easyfish_app.py:636
 #: orologic_modules/finestra_navigatore.py:212
 msgid "Questa linea è già la principale."
 msgstr "This line is already the main one."
 
-#: orologic_modules/easyfish/easyfish_app.py:631
+#: orologic_modules/easyfish/easyfish_app.py:634
 #: orologic_modules/finestra_navigatore.py:219
 msgid "Variante promossa a linea principale!"
 msgstr "Variation promoted to main line!"
@@ -4091,7 +4091,7 @@ msgstr "Variation promoted to main line!"
 msgid "Analisi in corso..."
 msgstr "Analysis in progress..."
 
-#: orologic_modules/easyfish/easyfish_app.py:921
+#: orologic_modules/easyfish/easyfish_app.py:924
 #: orologic_modules/easyfish/game_mode.py:597
 #: orologic_modules/easyfish/interaction.py:522
 #: orologic_modules/finestra_navigatore.py:241
@@ -4906,15 +4906,15 @@ msgstr "Last move: {move}"
 msgid "Tocca a: {player}"
 msgstr "It's up to: {player}"
 
-#: orologic_modules/game_flow.py:211
+#: orologic_modules/game_flow.py:213
 msgid "Orologic si chiude a partita in corso: salvo il PGN."
 msgstr "Orologic is closing during a game: saving the PGN."
 
-#: orologic_modules/game_flow.py:215
+#: orologic_modules/game_flow.py:217
 msgid "interrotta"
 msgstr "interrupted"
 
-#: orologic_modules/game_flow.py:254
+#: orologic_modules/game_flow.py:256
 #, python-brace-format
 msgid ""
 "\n"
@@ -4923,22 +4923,22 @@ msgstr ""
 "\n"
 "[Error during autosave: {error}]"
 
-#: orologic_modules/game_flow.py:352
+#: orologic_modules/game_flow.py:354
 msgid "Comandi disponibili:"
 msgstr "Available commands:"
 
-#: orologic_modules/game_flow.py:379
+#: orologic_modules/game_flow.py:381
 msgid ""
 "Per annullare una mossa bisogna prima fermare gli orologi con il comando "
 "punto p."
 msgstr ""
 "To cancel a move you must first stop the clocks with the dot p command."
 
-#: orologic_modules/game_flow.py:385
+#: orologic_modules/game_flow.py:387
 msgid "Non c'e' nessuna mossa da annullare."
 msgstr "There is no move to undo."
 
-#: orologic_modules/game_flow.py:391
+#: orologic_modules/game_flow.py:393
 msgid ""
 "Questa mossa non si puo' annullare: la partita ripresa non ha la sua linea "
 "di mosse."
@@ -4946,60 +4946,60 @@ msgstr ""
 "This move cannot be undone: the resumed game does not have its line of "
 "moves."
 
-#: orologic_modules/game_flow.py:440 orologic_modules/tempo_app.py:213
+#: orologic_modules/game_flow.py:442 orologic_modules/tempo_app.py:213
 msgid "Rientro nella fase precedente, tolto il tempo aggiunto."
 msgstr "Return to the previous phase, minus the added time."
 
-#: orologic_modules/game_flow.py:450
+#: orologic_modules/game_flow.py:452
 #, python-brace-format
 msgid "Ultima mossa annullata: {mossa}"
 msgstr "Last move undone: {mossa}"
 
-#: orologic_modules/game_flow.py:457 orologic_modules/game_flow.py:804
+#: orologic_modules/game_flow.py:459 orologic_modules/game_flow.py:806
 #, python-brace-format
 msgid "Mosse annullate: {mosse}"
 msgstr "Moves undone: {mosse}"
 
-#: orologic_modules/game_flow.py:495
+#: orologic_modules/game_flow.py:497
 #, python-brace-format
 msgid "Risultato assegnato: {risultato}"
 msgstr "Result awarded: {risultato}"
 
-#: orologic_modules/game_flow.py:528
+#: orologic_modules/game_flow.py:530
 #, python-brace-format
 msgid "Commento registrato per la mossa {mossa}"
 msgstr "Comment recorded for move {mossa}"
 
-#: orologic_modules/game_flow.py:533
+#: orologic_modules/game_flow.py:535
 msgid "Nessuna mossa da commentare."
 msgstr "No move to comment on."
 
-#: orologic_modules/game_flow.py:594
+#: orologic_modules/game_flow.py:596
 #, python-brace-format
 msgid "La cartella di sempre non era scrivibile: {errore}"
 msgstr "The usual folder was not writable: {errore}"
 
 #: orologic_modules/easyfish/pgn_handler.py:425
-#: orologic_modules/game_flow.py:598
+#: orologic_modules/game_flow.py:600
 #, python-brace-format
 msgid "PGN salvato come {percorso}."
 msgstr "PGN saved as {percorso}."
 
-#: orologic_modules/game_flow.py:601
+#: orologic_modules/game_flow.py:603
 #, python-brace-format
 msgid "Non sono riuscita a salvare il PGN su disco: {errore}"
 msgstr "I was unable to save the PGN to disk: {errore}"
 
-#: orologic_modules/game_flow.py:609
+#: orologic_modules/game_flow.py:611
 msgid "La partita resta negli appunti, incollala subito da qualche parte."
 msgstr "The game remains in the clipboard, paste it somewhere immediately."
 
-#: orologic_modules/game_flow.py:611
+#: orologic_modules/game_flow.py:613
 msgid ""
 "Non e' finita nemmeno negli appunti: gli appunti di Windows sono occupati."
 msgstr "It did not reach the clipboard either: the Windows clipboard is busy."
 
-#: orologic_modules/game_flow.py:636 orologic_modules/tempo_app.py:115
+#: orologic_modules/game_flow.py:638 orologic_modules/tempo_app.py:115
 msgid ""
 "\n"
 "Tempo scaduto!"
@@ -5007,7 +5007,7 @@ msgstr ""
 "\n"
 "Time's up!"
 
-#: orologic_modules/game_flow.py:639
+#: orologic_modules/game_flow.py:641
 msgid ""
 "Premere INVIO per continuare la partita senza orologio, oppure ESC per "
 "terminare e assegnare la vittoria."
@@ -5015,24 +5015,24 @@ msgstr ""
 "Press ENTER to continue the game without a clock, or ESC to end and award "
 "the victory."
 
-#: orologic_modules/game_flow.py:643
+#: orologic_modules/game_flow.py:645
 msgid "Scegli, INVIO o ESC: "
 msgstr "Choose, ENTER or ESC: "
 
-#: orologic_modules/easyfish/game_mode.py:809
-#: orologic_modules/game_flow.py:653
+#: orologic_modules/easyfish/game_mode.py:814
+#: orologic_modules/game_flow.py:655
 msgid "Patta: il tempo e' scaduto, ma l'avversario non puo' dare matto."
 msgstr "Draw: time ran out, but the opponent cannot checkmate."
 
-#: orologic_modules/game_flow.py:655
+#: orologic_modules/game_flow.py:657
 msgid "Vince il Nero per tempo."
 msgstr "Black wins on time."
 
-#: orologic_modules/game_flow.py:657
+#: orologic_modules/game_flow.py:659
 msgid "Vince il Bianco per tempo."
 msgstr "White wins on time."
 
-#: orologic_modules/game_flow.py:665
+#: orologic_modules/game_flow.py:667
 msgid ""
 "Partita continuata senza limiti di tempo. Usa i comandi .1-0, .0-1, .1/2, .*"
 " per terminare."
@@ -5040,11 +5040,11 @@ msgstr ""
 "Game continued without time limits. Use the commands .1-0, .0-1, .1/2, .* to"
 " finish."
 
-#: orologic_modules/game_flow.py:717 orologic_modules/tempo_app.py:236
+#: orologic_modules/game_flow.py:719 orologic_modules/tempo_app.py:236
 msgid "Comando non riconosciuto."
 msgstr "Unrecognized command."
 
-#: orologic_modules/game_flow.py:722
+#: orologic_modules/game_flow.py:724
 msgid ""
 "Non e' possibile inserire nuove mosse mentre il tempo e' in pausa. Riavvia "
 "il tempo con .p"
@@ -5052,16 +5052,16 @@ msgstr ""
 "It is not possible to insert new moves while time is paused. Restart time "
 "with .p"
 
-#: orologic_modules/game_flow.py:793
+#: orologic_modules/game_flow.py:795
 msgid " proposta di patta"
 msgstr " draw proposal"
 
-#: orologic_modules/game_flow.py:834
+#: orologic_modules/game_flow.py:836
 #, python-brace-format
 msgid "Apertura rilevata: {apertura}"
 msgstr "Opening detected: {apertura}"
 
-#: orologic_modules/game_flow.py:862
+#: orologic_modules/game_flow.py:864
 #, python-brace-format
 msgid ""
 "Mossa '{move}' non valida. Alternative:\n"
@@ -5070,13 +5070,13 @@ msgstr ""
 "Invalid move '{move}'. Alternatives:\n"
 "{alternatives}"
 
-#: orologic_modules/easyfish/game_mode.py:1099
-#: orologic_modules/game_flow.py:874
+#: orologic_modules/easyfish/game_mode.py:1109
+#: orologic_modules/game_flow.py:876
 msgid "Partita terminata."
 msgstr "Game over."
 
-#: orologic_modules/game_flow.py:882 orologic_modules/gioca.py:182
-#: orologic_modules/lichess_board.py:1690
+#: orologic_modules/game_flow.py:884 orologic_modules/gioca.py:193
+#: orologic_modules/lichess_board.py:1728
 msgid ""
 "Vuoi vedere come hai usato il tempo a tua disposizione? (INVIO per si', ESC "
 "per no): "
@@ -5084,27 +5084,27 @@ msgstr ""
 "Do you want to see how you used the time available to you? (ENTER for yes, "
 "ESC for no): "
 
-#: orologic_modules/game_flow.py:888 orologic_modules/gioca.py:189
-#: orologic_modules/lichess_board.py:1698
+#: orologic_modules/game_flow.py:890 orologic_modules/gioca.py:200
+#: orologic_modules/lichess_board.py:1736
 msgid "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
 msgstr "Want to save move times in PGN? (ENTER for yes, ESC for no): "
 
 #: orologic_modules/easyfish/pgn_handler.py:32
-#: orologic_modules/game_flow.py:916 orologic_modules/gioca.py:211
+#: orologic_modules/game_flow.py:918 orologic_modules/gioca.py:222
 msgid "PGN copiato negli appunti."
 msgstr "PGN copied to clipboard."
 
-#: orologic_modules/game_flow.py:919 orologic_modules/gioca.py:213
+#: orologic_modules/game_flow.py:921 orologic_modules/gioca.py:224
 #: orologic_modules/lichess_profiler.py:634
 #, python-brace-format
 msgid "Errore durante la copia del PGN negli appunti: {error}"
 msgstr "Error copying PGN to clipboard: {error}"
 
-#: orologic_modules/game_flow.py:933
+#: orologic_modules/game_flow.py:935
 msgid "File di salvataggio automatico eliminato."
 msgstr "Autosave file deleted."
 
-#: orologic_modules/game_flow.py:937
+#: orologic_modules/game_flow.py:939
 #, python-brace-format
 msgid ""
 "\n"
@@ -5113,15 +5113,15 @@ msgstr ""
 "\n"
 "[Warning: Unable to delete autosave file: {error}]"
 
-#: orologic_modules/game_flow.py:942
+#: orologic_modules/game_flow.py:944
 msgid "Vuoi analizzare la partita? (INVIO per si', ESC per no): "
 msgstr "Do you want to analyze the game? (ENTER for yes, ESC for no): "
 
-#: orologic_modules/game_flow.py:957
+#: orologic_modules/game_flow.py:959
 msgid "Motore non configurato. Ritorno al menu'."
 msgstr "Engine not configured. Return to the menu."
 
-#: orologic_modules/game_flow.py:983
+#: orologic_modules/game_flow.py:985
 msgid ""
 "\n"
 "Avvio partita\n"
@@ -5129,7 +5129,7 @@ msgstr ""
 "\n"
 "Start game\n"
 
-#: orologic_modules/game_flow.py:986
+#: orologic_modules/game_flow.py:988
 msgid ""
 "Vuoi giocare alla variante standard (scacchi standard)? (INVIO per si', ESC "
 "per Fischer Random): "
@@ -5137,44 +5137,44 @@ msgstr ""
 "Do you want to play the standard variant (standard chess)? (ENTER for yes, "
 "ESC for Fischer Random): "
 
-#: orologic_modules/game_flow.py:1022
+#: orologic_modules/game_flow.py:1024
 msgid "Sede sconosciuta"
 msgstr "Unknown site"
 
-#: orologic_modules/game_flow.py:1028
+#: orologic_modules/game_flow.py:1030
 msgid "Nome del bianco"
 msgstr "White name"
 
-#: orologic_modules/game_flow.py:1029
+#: orologic_modules/game_flow.py:1031
 msgid "Nome del nero"
 msgstr "Name of black"
 
-#: orologic_modules/game_flow.py:1030
+#: orologic_modules/game_flow.py:1032
 msgid "Elo del bianco"
 msgstr "Elo of white"
 
-#: orologic_modules/game_flow.py:1031
+#: orologic_modules/game_flow.py:1033
 msgid "Elo del nero"
 msgstr "Elo of black"
 
-#: orologic_modules/game_flow.py:1032
+#: orologic_modules/game_flow.py:1034
 msgid "Evento"
 msgstr "Event"
 
-#: orologic_modules/game_flow.py:1033
+#: orologic_modules/game_flow.py:1035
 msgid "Sede"
 msgstr "Site"
 
-#: orologic_modules/game_flow.py:1034
+#: orologic_modules/game_flow.py:1036
 msgid "Round"
 msgstr "Round"
 
-#: orologic_modules/game_flow.py:1039
+#: orologic_modules/game_flow.py:1041
 #, python-brace-format
 msgid "{domanda} [{predefinito}]: "
 msgstr "{domanda} [{predefinito}]: "
 
-#: orologic_modules/game_flow.py:1090
+#: orologic_modules/game_flow.py:1092
 msgid "Premi un tasto qualsiasi per iniziare la partita quando sei pronto..."
 msgstr "Press any key to start the game when you are ready..."
 
@@ -5211,7 +5211,7 @@ msgstr "Orologic, career against the engine"
 msgid "Orologic, partita libera"
 msgstr "Orologic, free game"
 
-#: orologic_modules/gioca.py:226
+#: orologic_modules/gioca.py:237
 msgid ""
 "Vuoi aprire la partita in Easyfish, per analizzarla tu? (INVIO per si', ESC "
 "per no): "
@@ -5219,14 +5219,14 @@ msgstr ""
 "Do you want to open the game in Easyfish, to analyse it yourself? (ENTER for"
 " yes, ESC for no): "
 
-#: orologic_modules/gioca.py:235
+#: orologic_modules/gioca.py:246
 msgid ""
 "Vuoi l'analisi automatica OAA della partita? (INVIO per si', ESC per no): "
 msgstr ""
 "Do you want the automatic OAA analysis of the game? (ENTER for yes, ESC for "
 "no): "
 
-#: orologic_modules/gioca.py:250
+#: orologic_modules/gioca.py:261
 msgid ""
 "Vuoi giocare alla variante standard (scacchi standard)? (INVIO per si', ESC "
 "per no): "
@@ -5234,23 +5234,23 @@ msgstr ""
 "Do you want to play the standard variant (standard chess)? (ENTER for yes, "
 "ESC for no): "
 
-#: orologic_modules/gioca.py:259
+#: orologic_modules/gioca.py:270
 msgid "Configurazione Fischer Random annullata."
 msgstr "Fischer Random configuration canceled."
 
-#: orologic_modules/gioca.py:305
+#: orologic_modules/gioca.py:320
 msgid "Uguale: il motore ha il tuo stesso Elo"
 msgstr "Same: the engine has your own Elo"
 
-#: orologic_modules/gioca.py:306
+#: orologic_modules/gioca.py:321
 msgid "Delta assoluto: il tuo Elo piu' o meno un valore fisso"
 msgstr "Fixed delta: your Elo plus or minus a fixed value"
 
-#: orologic_modules/gioca.py:307
+#: orologic_modules/gioca.py:322
 msgid "Delta casuale: il tuo Elo piu' un valore a caso fra due limiti"
 msgstr "Random delta: your Elo plus a random value between two limits"
 
-#: orologic_modules/gioca.py:308
+#: orologic_modules/gioca.py:323
 msgid ""
 "Inseguimento: il motore ti insegue, a passi che dipendono da distanza e "
 "risultato"
@@ -5258,16 +5258,16 @@ msgstr ""
 "Pursuit: the engine chases you, with steps that depend on distance and "
 "result"
 
-#: orologic_modules/gioca.py:309
+#: orologic_modules/gioca.py:324
 msgid "Lascia il modello com'e'"
 msgstr "Leave the model as it is"
 
-#: orologic_modules/gioca.py:311
+#: orologic_modules/gioca.py:326
 #, python-brace-format
 msgid "Modello attuale: {m}."
 msgstr "Current model: {m}."
 
-#: orologic_modules/gioca.py:316
+#: orologic_modules/gioca.py:331
 msgid ""
 "\n"
 "Modello del motore: "
@@ -5275,7 +5275,7 @@ msgstr ""
 "\n"
 "Engine model: "
 
-#: orologic_modules/gioca.py:324
+#: orologic_modules/gioca.py:339
 #, python-brace-format
 msgid ""
 "Di quanti punti il motore sta sopra o sotto il tuo Elo, da -1000 a 1000 "
@@ -5284,51 +5284,51 @@ msgstr ""
 "How many points the engine stays above or below your Elo, from -1000 to 1000"
 " (ENTER for {d}): "
 
-#: orologic_modules/gioca.py:334
+#: orologic_modules/gioca.py:349
 #, python-brace-format
 msgid "Limite in basso, da -1000 a 0 (INVIO per {d}): "
 msgstr "Lower limit, from -1000 to 0 (ENTER for {d}): "
 
-#: orologic_modules/gioca.py:341
+#: orologic_modules/gioca.py:356
 #, python-brace-format
 msgid "Limite in alto, da 0 a 1000 (INVIO per {d}): "
 msgstr "Upper limit, from 0 to 1000 (ENTER for {d}): "
 
 #: orologic_modules/easyfish/statistiche_motore.py:381
-#: orologic_modules/gioca.py:349
+#: orologic_modules/gioca.py:364
 #, python-brace-format
 msgid "Modello del motore: {m}."
 msgstr "Engine model: {m}."
 
 #: orologic_modules/easyfish/statistiche_motore.py:369
-#: orologic_modules/gioca.py:360
+#: orologic_modules/gioca.py:375
 #, python-brace-format
 msgid "Alla prossima partita il motore gioca a Elo {e}."
 msgstr "In the next game the engine plays at Elo {e}."
 
-#: orologic_modules/gioca.py:383
+#: orologic_modules/gioca.py:398
 #, python-brace-format
 msgid "Per la sonificazione servono almeno 5 partite di carriera: ne hai {n}."
 msgstr "Sonification needs at least 5 career games: you have {n}."
 
-#: orologic_modules/gioca.py:388 orologic_modules/lichess_stats.py:376
+#: orologic_modules/gioca.py:403 orologic_modules/lichess_stats.py:376
 msgid "Abilitare il portamento? (Invio = Si', Esc = No): "
 msgstr "Enable portamento? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/gioca.py:390 orologic_modules/lichess_stats.py:380
+#: orologic_modules/gioca.py:405 orologic_modules/lichess_stats.py:380
 msgid "Durata in secondi, da 1 a 30: "
 msgstr "Duration in seconds, from 1 to 30: "
 
-#: orologic_modules/gioca.py:394
+#: orologic_modules/gioca.py:409
 #, python-brace-format
 msgid "La serie del tuo Elo, {n} valori da {a} a {b}."
 msgstr "The series of your Elo, {n} values from {a} to {b}."
 
-#: orologic_modules/gioca.py:405
+#: orologic_modules/gioca.py:420
 msgid "La carriera e' gia' vuota."
 msgstr "The career is already empty."
 
-#: orologic_modules/gioca.py:409
+#: orologic_modules/gioca.py:424
 msgid ""
 "Cancellare la carriera, cioe' il tuo Elo, le statistiche e i record? Non si "
 "torna indietro. (INVIO per cancellare, ESC per lasciarla): "
@@ -5336,46 +5336,46 @@ msgstr ""
 "Delete the career, that is your Elo, statistics and records? There's no "
 "going back. (ENTER to delete, ESC to keep it): "
 
-#: orologic_modules/gioca.py:414
+#: orologic_modules/gioca.py:429
 msgid "Carriera lasciata com'era."
 msgstr "Career left as it was."
 
-#: orologic_modules/gioca.py:420
+#: orologic_modules/gioca.py:435
 msgid ""
 "Carriera cancellata. Alla prossima partita ti chiedo il tuo Elo e quello del"
 " motore."
 msgstr "Career deleted. In the next game I'll ask your Elo and the engine's."
 
-#: orologic_modules/gioca.py:429
+#: orologic_modules/gioca.py:444
 msgid "Gioca una partita di carriera"
 msgstr "Play a career game"
 
-#: orologic_modules/gioca.py:430
+#: orologic_modules/gioca.py:445
 msgid "Statistiche"
 msgstr "Statistics"
 
-#: orologic_modules/gioca.py:431
+#: orologic_modules/gioca.py:446
 #, python-brace-format
 msgid "Modello del motore: {m}"
 msgstr "Engine model: {m}"
 
-#: orologic_modules/gioca.py:434
+#: orologic_modules/gioca.py:449
 msgid "Record"
 msgstr "Records"
 
-#: orologic_modules/gioca.py:435
+#: orologic_modules/gioca.py:450
 msgid "Sonifica la serie del tuo Elo"
 msgstr "Sonify the series of your Elo"
 
-#: orologic_modules/gioca.py:436
+#: orologic_modules/gioca.py:451
 msgid "Inizializza la carriera"
 msgstr "Reset the career"
 
-#: orologic_modules/gioca.py:437
+#: orologic_modules/gioca.py:452
 msgid "Torna al menu gioca"
 msgstr "Back to the play menu"
 
-#: orologic_modules/gioca.py:443
+#: orologic_modules/gioca.py:458
 msgid ""
 "\n"
 "Carriera, scegli: "
@@ -5383,15 +5383,15 @@ msgstr ""
 "\n"
 "Career, choose: "
 
-#: orologic_modules/gioca.py:468
+#: orologic_modules/gioca.py:483
 msgid "Carriera: il tuo Elo contro il motore"
 msgstr "Career: your Elo against the engine"
 
-#: orologic_modules/gioca.py:469
+#: orologic_modules/gioca.py:484
 msgid "Libero: la partita con la forza che scegli tu"
 msgstr "Free: the game at the strength you choose"
 
-#: orologic_modules/gioca.py:474
+#: orologic_modules/gioca.py:489
 msgid ""
 "\n"
 "Gioca contro il motore: "
@@ -5836,7 +5836,7 @@ msgstr ""
 
 #: orologic_modules/lichess_app.py:338 orologic_modules/lichess_app.py:451
 #: orologic_modules/lichess_app.py:514 orologic_modules/lichess_app.py:1294
-#: orologic_modules/lichess_app.py:2399 orologic_modules/lichess_board.py:1631
+#: orologic_modules/lichess_app.py:2399 orologic_modules/lichess_board.py:1669
 #: orologic_modules/lichess_stats.py:187 orologic_modules/lichess_stats.py:197
 #: orologic_modules/lichess_stats.py:207 orologic_modules/lichess_stats.py:222
 #: orologic_modules/lichess_stats.py:444
@@ -6245,8 +6245,8 @@ msgstr "Long (3 moves)"
 msgid "Partite di Maestri"
 msgstr "Master games"
 
-#: orologic_modules/lichess_app.py:763 orologic_modules/lichess_board.py:537
-#: orologic_modules/lichess_board.py:1355
+#: orologic_modules/lichess_app.py:763 orologic_modules/lichess_board.py:575
+#: orologic_modules/lichess_board.py:1393
 msgid "Scacco matto"
 msgstr "Checkmate"
 
@@ -6602,9 +6602,9 @@ msgstr "TV channels not retrieved. {motivo}"
 
 #: orologic_modules/lichess_app.py:1348 orologic_modules/lichess_app.py:1530
 #: orologic_modules/lichess_app.py:2220 orologic_modules/lichess_app.py:2355
-#: orologic_modules/lichess_board.py:1132
-#: orologic_modules/lichess_board.py:1137
-#: orologic_modules/lichess_board.py:1538
+#: orologic_modules/lichess_board.py:1170
+#: orologic_modules/lichess_board.py:1175
+#: orologic_modules/lichess_board.py:1576
 #: orologic_modules/lichess_eventi.py:73
 #: orologic_modules/lichess_eventi.py:123
 #: orologic_modules/lichess_profiler.py:566
@@ -7259,7 +7259,7 @@ msgstr ""
 "\r"
 "Do you want to cancel this challenge? ENTER cancels it, ESC keeps it\r"
 
-#: orologic_modules/lichess_board.py:111
+#: orologic_modules/lichess_board.py:113
 #, python-brace-format
 msgid ""
 "Orologic su Lichess gioca solo gli scacchi standard e Chess960: questa "
@@ -7268,12 +7268,16 @@ msgstr ""
 "On Lichess Orologic only plays standard chess and Chess960: follow this "
 "{variante} game on the website."
 
-#: orologic_modules/lichess_board.py:141
+#: orologic_modules/lichess_board.py:143
 #, python-brace-format
 msgid "PGN ufficiale non scaricato. {motivo}"
 msgstr "Official PGN not downloaded. {motivo}"
 
-#: orologic_modules/lichess_board.py:152
+#: orologic_modules/lichess_board.py:154
+msgid "Il PGN ufficiale non e' una partita: resta la ricostruzione locale."
+msgstr "The official PGN is not a game: the local reconstruction stays."
+
+#: orologic_modules/lichess_board.py:166
 msgid ""
 "La partita e' stata scaricata da Lichess, salvata nella cartella PGN e "
 "copiata negli appunti."
@@ -7281,7 +7285,7 @@ msgstr ""
 "The game was downloaded from Lichess, saved in the PGN folder and copied to "
 "the clipboard."
 
-#: orologic_modules/lichess_board.py:209
+#: orologic_modules/lichess_board.py:231
 #, python-brace-format
 msgid ""
 "Attenzione: la mossa {san}, numero {n}, non e' interpretabile. Il PGN "
@@ -7290,185 +7294,185 @@ msgstr ""
 "Warning: the move {san}, number {n}, is not interpretable. The saved PGN "
 "stops at the previous move."
 
-#: orologic_modules/lichess_board.py:227
+#: orologic_modules/lichess_board.py:249
 #, python-brace-format
 msgid "Errore nel salvataggio della partita PGN: {e}"
 msgstr "Error saving PGN game: {e}"
 
-#: orologic_modules/lichess_board.py:232
+#: orologic_modules/lichess_board.py:254
 msgid "La partita e' stata salvata nella cartella PGN (ricostruzione locale)."
 msgstr "The game was saved in the PGN folder (local reconstruction)."
 
-#: orologic_modules/lichess_board.py:333
+#: orologic_modules/lichess_board.py:371
 msgid ".1 : Tempo Bianco"
 msgstr ".1 : White Time"
 
-#: orologic_modules/lichess_board.py:334
+#: orologic_modules/lichess_board.py:372
 msgid ".2 : Tempo Nero"
 msgstr ".2 : Black Time"
 
-#: orologic_modules/lichess_board.py:335
+#: orologic_modules/lichess_board.py:373
 msgid ".3 : Tempo di entrambi"
 msgstr ".3 : Time for both"
 
-#: orologic_modules/lichess_board.py:336
+#: orologic_modules/lichess_board.py:374
 msgid ".4 : Confronto tempi"
 msgstr ".4 : Time comparison"
 
-#: orologic_modules/lichess_board.py:337
+#: orologic_modules/lichess_board.py:375
 msgid ".5 : A chi tocca muovere"
 msgstr ".5 : Whose turn it is to move"
 
-#: orologic_modules/lichess_board.py:338
+#: orologic_modules/lichess_board.py:376
 msgid ".6 : Modifica timing aggiornamento orologio"
 msgstr ".6 : Change clock update timing"
 
-#: orologic_modules/lichess_board.py:339
+#: orologic_modules/lichess_board.py:377
 msgid ".m : Materiale in gioco"
 msgstr ".m : Material in play"
 
-#: orologic_modules/lichess_board.py:340
+#: orologic_modules/lichess_board.py:378
 msgid ".l : Lista mosse"
 msgstr ".l : Move list"
 
-#: orologic_modules/lichess_board.py:341
+#: orologic_modules/lichess_board.py:379
 msgid ".s oppure .b : Mostra scacchiera"
 msgstr ".s or .b : Show chessboard"
 
-#: orologic_modules/lichess_board.py:347
+#: orologic_modules/lichess_board.py:385
 msgid ".  : Esci"
 msgstr ".  : Exit"
 
-#: orologic_modules/lichess_board.py:354
+#: orologic_modules/lichess_board.py:392
 msgid "draw : Proponi patta"
 msgstr "draw : Offer a draw"
 
-#: orologic_modules/lichess_board.py:355
+#: orologic_modules/lichess_board.py:393
 msgid "nodraw : Rifiuta la patta offerta dall'avversario"
 msgstr "nodraw : Decline the draw offered by the opponent"
 
-#: orologic_modules/lichess_board.py:356
+#: orologic_modules/lichess_board.py:394
 msgid "resign : Abbandona la partita"
 msgstr "resign : Resign the game"
 
-#: orologic_modules/lichess_board.py:357
+#: orologic_modules/lichess_board.py:395
 msgid "takeback : Chiedi di ritirare la mossa"
 msgstr "takeback : Ask to take back the move"
 
-#: orologic_modules/lichess_board.py:358
+#: orologic_modules/lichess_board.py:396
 msgid "notakeback : Rifiuta il ritiro chiesto dall'avversario"
 msgstr "notakeback : Decline the takeback asked by the opponent"
 
-#: orologic_modules/lichess_board.py:359
+#: orologic_modules/lichess_board.py:397
 msgid "claim : Reclama vittoria per abbandono avversario"
 msgstr "claim : Claim victory because the opponent left"
 
-#: orologic_modules/lichess_board.py:360
+#: orologic_modules/lichess_board.py:398
 msgid "claimdraw : Reclama la patta per abbandono avversario"
 msgstr "claimdraw : Claim a draw because the opponent left"
 
-#: orologic_modules/lichess_board.py:361
+#: orologic_modules/lichess_board.py:399
 msgid "abort : Annulla la partita, finche' le prime mosse lo permettono"
 msgstr "abort : Abort the game, while the first moves allow it"
 
-#: orologic_modules/lichess_board.py:364
+#: orologic_modules/lichess_board.py:402
 msgid ".berserk : Dimezza il tuo tempo per un punto in piu', torneo arena"
 msgstr ".berserk : Halve your time for an extra point, arena tournament"
 
-#: orologic_modules/lichess_board.py:365
+#: orologic_modules/lichess_board.py:403
 msgid "_[testo] : Invia un messaggio in chat (es. _Ciao)"
 msgstr "_[text] : Send a message in chat (e.g. _Hello)"
 
-#: orologic_modules/lichess_board.py:366
+#: orologic_modules/lichess_board.py:404
 msgid ".  : Esci dalla visuale (non abbandona la partita)"
 msgstr ".  : Exit view (does not leave the game)"
 
-#: orologic_modules/lichess_board.py:416
+#: orologic_modules/lichess_board.py:454
 msgid "Partita terminata o connessione chiusa."
 msgstr "Game over or connection closed."
 
-#: orologic_modules/lichess_board.py:422
+#: orologic_modules/lichess_board.py:460
 #, python-brace-format
 msgid "Errore durante lo streaming: {e}"
 msgstr "Error while streaming: {e}"
 
-#: orologic_modules/lichess_board.py:449
+#: orologic_modules/lichess_board.py:487
 #, python-brace-format
 msgid ""
 "Mossa {uci} non riconosciuta: la scacchiera torna alla posizione di Lichess."
 msgstr ""
 "Move {uci} not recognized: the board goes back to the Lichess position."
 
-#: orologic_modules/lichess_board.py:480
-#: orologic_modules/lichess_board.py:1277
+#: orologic_modules/lichess_board.py:518
+#: orologic_modules/lichess_board.py:1315
 #, python-brace-format
 msgid "{turn} gioca: {desc}\n"
 msgstr "{turn} plays: {desc}\n"
 
-#: orologic_modules/lichess_board.py:528
-#: orologic_modules/lichess_board.py:1188
+#: orologic_modules/lichess_board.py:566
+#: orologic_modules/lichess_board.py:1226
 #, python-brace-format
 msgid "Partita: {wp} vs {bp}\n"
 msgstr "Game: {wp} vs {bp}\n"
 
-#: orologic_modules/lichess_board.py:538
-#: orologic_modules/lichess_board.py:1356
+#: orologic_modules/lichess_board.py:576
+#: orologic_modules/lichess_board.py:1394
 msgid "Abbandono"
 msgstr "Resignation"
 
-#: orologic_modules/lichess_board.py:539
-#: orologic_modules/lichess_board.py:1357
+#: orologic_modules/lichess_board.py:577
+#: orologic_modules/lichess_board.py:1395
 msgid "Stallo"
 msgstr "Stalemate"
 
-#: orologic_modules/lichess_board.py:540 orologic_modules/lichess_board.py:542
-#: orologic_modules/lichess_board.py:1358
-#: orologic_modules/lichess_board.py:1360
+#: orologic_modules/lichess_board.py:578 orologic_modules/lichess_board.py:580
+#: orologic_modules/lichess_board.py:1396
+#: orologic_modules/lichess_board.py:1398
 msgid "Tempo scaduto"
 msgstr "Time's up"
 
-#: orologic_modules/lichess_board.py:543
-#: orologic_modules/lichess_board.py:1361
+#: orologic_modules/lichess_board.py:581
+#: orologic_modules/lichess_board.py:1399
 msgid "Vittoria a tavolino (Cheat)"
 msgstr "Forfeit victory (Cheat)"
 
-#: orologic_modules/lichess_board.py:544
-#: orologic_modules/lichess_board.py:1362
+#: orologic_modules/lichess_board.py:582
+#: orologic_modules/lichess_board.py:1400
 msgid "Partita non iniziata"
 msgstr "Game not started"
 
-#: orologic_modules/lichess_board.py:545
-#: orologic_modules/lichess_board.py:1363
+#: orologic_modules/lichess_board.py:583
+#: orologic_modules/lichess_board.py:1401
 msgid "Fine sconosciuta"
 msgstr "End unknown"
 
-#: orologic_modules/lichess_board.py:546
-#: orologic_modules/lichess_board.py:1364
+#: orologic_modules/lichess_board.py:584
+#: orologic_modules/lichess_board.py:1402
 msgid "Fine variante"
 msgstr "End of variant"
 
-#: orologic_modules/lichess_board.py:547
-#: orologic_modules/lichess_board.py:1365
+#: orologic_modules/lichess_board.py:585
+#: orologic_modules/lichess_board.py:1403
 msgid "Partita annullata"
 msgstr "Game cancelled"
 
-#: orologic_modules/lichess_board.py:551
-#: orologic_modules/lichess_board.py:1370
+#: orologic_modules/lichess_board.py:589
+#: orologic_modules/lichess_board.py:1408
 msgid "Il Bianco vince"
 msgstr "White wins"
 
-#: orologic_modules/lichess_board.py:553
-#: orologic_modules/lichess_board.py:1372
+#: orologic_modules/lichess_board.py:591
+#: orologic_modules/lichess_board.py:1410
 msgid "Il Nero vince"
 msgstr "Black wins"
 
-#: orologic_modules/lichess_board.py:555
-#: orologic_modules/lichess_board.py:1374
+#: orologic_modules/lichess_board.py:593
+#: orologic_modules/lichess_board.py:1412
 msgid "Nessun vincitore"
 msgstr "No winner"
 
-#: orologic_modules/lichess_board.py:559
-#: orologic_modules/lichess_board.py:1378
+#: orologic_modules/lichess_board.py:597
+#: orologic_modules/lichess_board.py:1416
 #, python-brace-format
 msgid ""
 "\n"
@@ -7477,15 +7481,15 @@ msgstr ""
 "\n"
 "Game over: {s}. {w}.\n"
 
-#: orologic_modules/lichess_board.py:594
+#: orologic_modules/lichess_board.py:632
 msgid "Partita terminata con 5 o meno mosse. Salto il salvataggio."
 msgstr "Game ended in 5 or fewer moves. I skip the save."
 
-#: orologic_modules/lichess_board.py:603
+#: orologic_modules/lichess_board.py:641
 msgid "La scacchiera e' pronta!\n"
 msgstr "The chessboard is ready!\n"
 
-#: orologic_modules/lichess_board.py:658
+#: orologic_modules/lichess_board.py:696
 msgid ""
 "\n"
 "Connessione al tavolo in corso... (Premi ESC o digita . per interrompere l'osservazione)"
@@ -7493,7 +7497,7 @@ msgstr ""
 "\n"
 "Connecting to the table... (Press ESC or type . to stop observing)"
 
-#: orologic_modules/lichess_board.py:682
+#: orologic_modules/lichess_board.py:720
 msgid ""
 "\n"
 "Osservazione interrotta."
@@ -7501,7 +7505,7 @@ msgstr ""
 "\n"
 "Observation interrupted."
 
-#: orologic_modules/lichess_board.py:700
+#: orologic_modules/lichess_board.py:738
 msgid ""
 "\n"
 "Comando non riconosciuto. Usa .? per l'aiuto."
@@ -7509,48 +7513,48 @@ msgstr ""
 "\n"
 "Command not recognized. Use .? for help."
 
-#: orologic_modules/lichess_board.py:769
+#: orologic_modules/lichess_board.py:807
 #, python-brace-format
 msgid "Hai {s} secondi per la prima mossa: dopo, Lichess annulla la partita."
 msgstr ""
 "You have {s} seconds for the first move: after that, Lichess aborts the "
 "game."
 
-#: orologic_modules/lichess_board.py:821
+#: orologic_modules/lichess_board.py:859
 msgid "La partita non e' ancora collegata: riprova fra un attimo."
 msgstr "The game isn't connected yet: try again in a moment."
 
-#: orologic_modules/lichess_board.py:824
+#: orologic_modules/lichess_board.py:862
 msgid "Il berserk vale solo nelle partite dei tornei arena."
 msgstr "Berserk only works in arena tournament games."
 
-#: orologic_modules/lichess_board.py:827
+#: orologic_modules/lichess_board.py:865
 msgid "Sei gia' in berserk."
 msgstr "You have already gone berserk."
 
-#: orologic_modules/lichess_board.py:830
+#: orologic_modules/lichess_board.py:868
 msgid "Il berserk si dichiara prima della tua prima mossa."
 msgstr "Berserk must be declared before your first move."
 
-#: orologic_modules/lichess_board.py:838
+#: orologic_modules/lichess_board.py:876
 msgid ""
 "Berserk: il tuo tempo e' dimezzato, e se vinci prendi un punto in piu'."
 msgstr "Berserk: your time is halved, and if you win you get an extra point."
 
-#: orologic_modules/lichess_board.py:845
+#: orologic_modules/lichess_board.py:883
 #, python-brace-format
 msgid "Berserk non riuscito. {motivo}"
 msgstr "Berserk failed. {motivo}"
 
-#: orologic_modules/lichess_board.py:952
+#: orologic_modules/lichess_board.py:990
 msgid "Lichess ha chiuso il collegamento."
 msgstr "Lichess closed the connection."
 
-#: orologic_modules/lichess_board.py:995
+#: orologic_modules/lichess_board.py:1033
 msgid "L'avversario offre patta: draw accetta, nodraw rifiuta."
 msgstr "The opponent offers a draw: draw accepts, nodraw declines."
 
-#: orologic_modules/lichess_board.py:996
+#: orologic_modules/lichess_board.py:1034
 msgid ""
 "L'avversario chiede di ritirare la mossa: takeback accetta, notakeback "
 "rifiuta."
@@ -7558,98 +7562,98 @@ msgstr ""
 "The opponent asks to take back the move: takeback accepts, notakeback "
 "declines."
 
-#: orologic_modules/lichess_board.py:1046
+#: orologic_modules/lichess_board.py:1084
 #, python-brace-format
 msgid " [RECLAMA TRA {rem}s] "
 msgstr " [CLAIM IN {rem}s] "
 
-#: orologic_modules/lichess_board.py:1048
+#: orologic_modules/lichess_board.py:1086
 msgid " [RECLAMA] "
 msgstr " [CLAIM] "
 
-#: orologic_modules/lichess_board.py:1092
+#: orologic_modules/lichess_board.py:1130
 msgid "Connessione al server chiusa."
 msgstr "Connection to server closed."
 
-#: orologic_modules/lichess_board.py:1101
+#: orologic_modules/lichess_board.py:1139
 msgid "connessione interrotta"
 msgstr "connection interrupted"
 
-#: orologic_modules/lichess_board.py:1105
+#: orologic_modules/lichess_board.py:1143
 #, python-brace-format
 msgid "Riprovo a collegarmi alla partita, tentativo {n}. {motivo}"
 msgstr "I try to connect to the game again, attempt {n}. {motivo}"
 
-#: orologic_modules/lichess_board.py:1114
+#: orologic_modules/lichess_board.py:1152
 #, python-brace-format
 msgid "Collegamento alla partita perduto. {motivo}"
 msgstr "Connection to the game lost. {motivo}"
 
-#: orologic_modules/lichess_board.py:1134
-#: orologic_modules/lichess_board.py:1139
+#: orologic_modules/lichess_board.py:1172
+#: orologic_modules/lichess_board.py:1177
 #, python-brace-format
 msgid "Stockfish livello {level}"
 msgstr "Stockfish level {level}"
 
-#: orologic_modules/lichess_board.py:1195
+#: orologic_modules/lichess_board.py:1233
 #, python-brace-format
 msgid "Tu sei il {c}!\n"
 msgstr "You are the {c}!\n"
 
-#: orologic_modules/lichess_board.py:1217
+#: orologic_modules/lichess_board.py:1255
 msgid "Mosse ritirate: la scacchiera torna alla posizione di Lichess."
 msgstr "Moves taken back: the board returns to the Lichess position."
 
-#: orologic_modules/lichess_board.py:1347
+#: orologic_modules/lichess_board.py:1385
 msgid "L'avversario e' andato in berserk: il suo tempo e' dimezzato."
 msgstr "Your opponent went berserk: their time is halved."
 
-#: orologic_modules/lichess_board.py:1419
+#: orologic_modules/lichess_board.py:1457
 #, python-brace-format
 msgid "Eseguo premove: {m}...\n"
 msgstr "Executing premove: {m}...\n"
 
-#: orologic_modules/lichess_board.py:1423
-#: orologic_modules/lichess_board.py:1845
+#: orologic_modules/lichess_board.py:1461
+#: orologic_modules/lichess_board.py:1883
 #, python-brace-format
 msgid "La mossa {m} non e' arrivata a Lichess."
 msgstr "The move {m} did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1430
+#: orologic_modules/lichess_board.py:1468
 #, python-brace-format
 msgid "La premove ({m}) non e' piu' valida.\n"
 msgstr "The premove ({m}) is no longer valid.\n"
 
-#: orologic_modules/lichess_board.py:1438
+#: orologic_modules/lichess_board.py:1476
 msgid "Sistema"
 msgstr "System"
 
-#: orologic_modules/lichess_board.py:1442
+#: orologic_modules/lichess_board.py:1480
 #, python-brace-format
 msgid "{u} dice: {t}\n"
 msgstr "{u} says: {t}\n"
 
-#: orologic_modules/lichess_board.py:1458
+#: orologic_modules/lichess_board.py:1496
 msgid ""
 "L'avversario ha lasciato la partita. Puoi reclamare la vittoria (comando: "
 "claim).\n"
 msgstr ""
 "The opponent has left the game. You can claim victory (command: claim).\n"
 
-#: orologic_modules/lichess_board.py:1471
+#: orologic_modules/lichess_board.py:1509
 msgid "L'avversario e' tornato in partita.\n"
 msgstr "The opponent is back in the game.\n"
 
-#: orologic_modules/lichess_board.py:1522
+#: orologic_modules/lichess_board.py:1560
 msgid "Recupero Report Partita da Lichess (Attendi...)"
 msgstr "Retrieving Game Report from Lichess (Wait...)"
 
-#: orologic_modules/lichess_board.py:1528
+#: orologic_modules/lichess_board.py:1566
 #, python-brace-format
 msgid "Report della partita non recuperato. {motivo}"
 msgstr "Game report not retrieved. {motivo}"
 
-#: orologic_modules/lichess_board.py:1533
+#: orologic_modules/lichess_board.py:1571
 msgid ""
 "\n"
 "[Risultato Elo]"
@@ -7657,17 +7661,17 @@ msgstr ""
 "\n"
 "[Elo result]"
 
-#: orologic_modules/lichess_board.py:1544
+#: orologic_modules/lichess_board.py:1582
 #, python-brace-format
 msgid "Bianco ({b})"
 msgstr "White ({b})"
 
-#: orologic_modules/lichess_board.py:1545
+#: orologic_modules/lichess_board.py:1583
 #, python-brace-format
 msgid "Nero ({n})"
 msgstr "Black ({n})"
 
-#: orologic_modules/lichess_board.py:1593
+#: orologic_modules/lichess_board.py:1631
 #, python-brace-format
 msgid ""
 "\n"
@@ -7676,7 +7680,7 @@ msgstr ""
 "\n"
 "The Elo {nelo} has never been registered on this list before."
 
-#: orologic_modules/lichess_board.py:1599
+#: orologic_modules/lichess_board.py:1637
 #, python-brace-format
 msgid ""
 "\n"
@@ -7685,7 +7689,7 @@ msgstr ""
 "\n"
 "The entered rating, {nelo}, appears {celo} other times in this list."
 
-#: orologic_modules/lichess_board.py:1609
+#: orologic_modules/lichess_board.py:1647
 #, python-brace-format
 msgid ""
 "Minimo / Valore inserito (posizionamento) / Massimo:\n"
@@ -7694,11 +7698,11 @@ msgstr ""
 "Minimum / Value entered (positioning) / Maximum:\n"
 "\t{min_elo} / {nelo}=({pct:.3f}%) / {max_elo}."
 
-#: orologic_modules/lichess_board.py:1619
+#: orologic_modules/lichess_board.py:1657
 msgid "Nuovo ELO aggiunto."
 msgstr "New ELO added."
 
-#: orologic_modules/lichess_board.py:1623
+#: orologic_modules/lichess_board.py:1661
 #, python-brace-format
 msgid ""
 "Variazione della media, prima / dopo / differenza:\n"
@@ -7707,11 +7711,11 @@ msgstr ""
 "Change in the mean, before / after / difference:\n"
 "\t{omed:.3f} / {nmed:.3f} / {diff:.3f}"
 
-#: orologic_modules/lichess_board.py:1627
+#: orologic_modules/lichess_board.py:1665
 msgid "Partita amichevole (nessuna variazione Elo)."
 msgstr "Friendly game (no Elo change)."
 
-#: orologic_modules/lichess_board.py:1661
+#: orologic_modules/lichess_board.py:1699
 msgid ""
 "\n"
 "Connessione al tavolo in corso... (Premi ESC o digita . per abbandonare la visuale)"
@@ -7719,7 +7723,7 @@ msgstr ""
 "\n"
 "Connecting to the table... (Press ESC or type . to leave the view)"
 
-#: orologic_modules/lichess_board.py:1708
+#: orologic_modules/lichess_board.py:1746
 msgid ""
 "\n"
 "Partita terminata con 5 o meno mosse. Salto l'analisi e il salvataggio."
@@ -7727,11 +7731,11 @@ msgstr ""
 "\n"
 "Game ended in 5 or fewer moves. Skipping analysis and saving."
 
-#: orologic_modules/lichess_board.py:1717
+#: orologic_modules/lichess_board.py:1755
 msgid "Premove annullata."
 msgstr "Premove cancelled."
 
-#: orologic_modules/lichess_board.py:1723
+#: orologic_modules/lichess_board.py:1761
 msgid ""
 "Vuoi davvero disconnetterti da questa partita? Non la abbandonerai su "
 "Lichess (Invio = Si', Esc = No): "
@@ -7739,80 +7743,80 @@ msgstr ""
 "Do you really want to disconnect from this game? You will not resign it on "
 "Lichess (Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_board.py:1735
+#: orologic_modules/lichess_board.py:1773
 msgid "Messaggio inviato."
 msgstr "Message sent."
 
-#: orologic_modules/lichess_board.py:1735
+#: orologic_modules/lichess_board.py:1773
 msgid "Il messaggio non e' arrivato a Lichess."
 msgstr "The message did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1742
+#: orologic_modules/lichess_board.py:1780
 msgid "Sei sicuro di voler abbandonare (resign)? (Invio = Si', Esc = No): "
 msgstr "Are you sure you want to resign? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_board.py:1744
+#: orologic_modules/lichess_board.py:1782
 msgid "L'abbandono non e' arrivato a Lichess."
 msgstr "The resignation did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1749
+#: orologic_modules/lichess_board.py:1787
 msgid "Offerta di patta inviata."
 msgstr "Draw offer sent."
 
-#: orologic_modules/lichess_board.py:1749
+#: orologic_modules/lichess_board.py:1787
 msgid "L'offerta di patta non e' arrivata a Lichess."
 msgstr "The draw offer did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1758
+#: orologic_modules/lichess_board.py:1796
 msgid "Richiesta di annullamento mossa inviata."
 msgstr "Request to cancel move sent."
 
-#: orologic_modules/lichess_board.py:1759
+#: orologic_modules/lichess_board.py:1797
 msgid "La richiesta di annullamento non e' arrivata a Lichess."
 msgstr "The takeback request did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1765
+#: orologic_modules/lichess_board.py:1803
 msgid "Patta rifiutata."
 msgstr "Draw declined."
 
-#: orologic_modules/lichess_board.py:1765
+#: orologic_modules/lichess_board.py:1803
 msgid "Il rifiuto della patta non e' arrivato a Lichess."
 msgstr "The draw refusal did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1768
+#: orologic_modules/lichess_board.py:1806
 msgid "Ritiro della mossa rifiutato."
 msgstr "Takeback declined."
 
-#: orologic_modules/lichess_board.py:1768
+#: orologic_modules/lichess_board.py:1806
 msgid "Il rifiuto del ritiro non e' arrivato a Lichess."
 msgstr "The takeback refusal did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1771
+#: orologic_modules/lichess_board.py:1809
 msgid "Patta reclamata."
 msgstr "Draw claimed."
 
-#: orologic_modules/lichess_board.py:1771
+#: orologic_modules/lichess_board.py:1809
 msgid "Il reclamo della patta non e' arrivato a Lichess."
 msgstr "The draw claim did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1780
+#: orologic_modules/lichess_board.py:1818
 #, python-brace-format
 msgid "Troppo presto. Potrai reclamare la vittoria tra {s} secondi."
 msgstr "Too soon. You will be able to claim victory in {s} seconds."
 
-#: orologic_modules/lichess_board.py:1784
+#: orologic_modules/lichess_board.py:1822
 msgid "Tentativo di reclamare la vittoria (claim victory)..."
 msgstr "Attempt to claim victory..."
 
-#: orologic_modules/lichess_board.py:1788
+#: orologic_modules/lichess_board.py:1826
 msgid "Vittoria reclamata con successo!"
 msgstr "Victory successfully claimed!"
 
-#: orologic_modules/lichess_board.py:1788
+#: orologic_modules/lichess_board.py:1826
 msgid "Impossibile reclamare la vittoria in questo momento."
 msgstr "Impossible to claim victory at this time."
 
-#: orologic_modules/lichess_board.py:1794
+#: orologic_modules/lichess_board.py:1832
 msgid ""
 "Vuoi annullare la partita? Lichess lo permette solo nelle prime mosse (Invio"
 " = Si', Esc = No): "
@@ -7820,15 +7824,15 @@ msgstr ""
 "Do you want to abort the game? Lichess only allows it in the first moves "
 "(Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_board.py:1795
+#: orologic_modules/lichess_board.py:1833
 msgid "Richiesta di annullamento inviata."
 msgstr "Abort request sent."
 
-#: orologic_modules/lichess_board.py:1795
+#: orologic_modules/lichess_board.py:1833
 msgid "L'annullamento non e' arrivato a Lichess."
 msgstr "The abort did not reach Lichess."
 
-#: orologic_modules/lichess_board.py:1807
+#: orologic_modules/lichess_board.py:1845
 msgid ""
 "\n"
 "Comandi disponibili per giocare:"
@@ -7836,16 +7840,16 @@ msgstr ""
 "\n"
 "Commands available to play:"
 
-#: orologic_modules/lichess_board.py:1812
+#: orologic_modules/lichess_board.py:1850
 msgid "La partita non e' ancora iniziata!"
 msgstr "The game hasn't started yet!"
 
-#: orologic_modules/lichess_board.py:1825
-#: orologic_modules/lichess_board.py:1849
+#: orologic_modules/lichess_board.py:1863
+#: orologic_modules/lichess_board.py:1887
 msgid "Mossa non valida. Digita .? per l'aiuto."
 msgstr "Invalid move. Type .? for the help."
 
-#: orologic_modules/lichess_board.py:1828
+#: orologic_modules/lichess_board.py:1866
 #, python-brace-format
 msgid "Premove impostata: {m}. Verra' giocata al tuo turno."
 msgstr "Premove set: {m}. It will be played on your turn."
@@ -12064,7 +12068,7 @@ msgstr "The lines:"
 
 #: orologic_modules/easyfish/analysis_utils.py:104
 #: orologic_modules/easyfish/easyfish_app.py:281
-#: orologic_modules/easyfish/game_mode.py:934
+#: orologic_modules/easyfish/game_mode.py:939
 msgid "Nessuna linea trovata."
 msgstr "No lines found."
 
@@ -12595,11 +12599,11 @@ msgstr ""
 "\n"
 "Board sharing disabled."
 
-#: orologic_modules/easyfish/easyfish_app.py:450
+#: orologic_modules/easyfish/easyfish_app.py:452
 msgid "Orologic si chiude con la partita modificata: la salvo."
 msgstr "Orologic is closing with the game modified: saving it."
 
-#: orologic_modules/easyfish/easyfish_app.py:466
+#: orologic_modules/easyfish/easyfish_app.py:469
 msgid ""
 "\n"
 "Benvenuto in Easyfish, la tua interfaccia testuale con il motore scacchistico.\n"
@@ -12609,7 +12613,7 @@ msgstr ""
 "Welcome to Easyfish, your text-based chess engine interface.\n"
 "\tHave fun!"
 
-#: orologic_modules/easyfish/easyfish_app.py:479
+#: orologic_modules/easyfish/easyfish_app.py:482
 msgid ""
 "Il motore scacchistico non e' configurato, ma e' necessario per Easyfish. "
 "Vuoi configurarlo ora? (INVIO per si', ESC per no): "
@@ -12617,17 +12621,17 @@ msgstr ""
 "The chess engine is not configured, but is required for Easyfish. Do you "
 "want to set it up now? (ENTER for yes, ESC for no): "
 
-#: orologic_modules/easyfish/easyfish_app.py:484
+#: orologic_modules/easyfish/easyfish_app.py:487
 msgid "Inizializzazione Motore Orologic per Easyfish..."
 msgstr "Orologic Engine Initialization for Easyfish..."
 
-#: orologic_modules/easyfish/easyfish_app.py:497
-#: orologic_modules/easyfish/easyfish_app.py:812
-#: orologic_modules/easyfish/easyfish_app.py:846
+#: orologic_modules/easyfish/easyfish_app.py:500
+#: orologic_modules/easyfish/easyfish_app.py:815
+#: orologic_modules/easyfish/easyfish_app.py:849
 msgid "Nuova partita caricata."
 msgstr "New game loaded."
 
-#: orologic_modules/easyfish/easyfish_app.py:541
+#: orologic_modules/easyfish/easyfish_app.py:544
 msgid ""
 "\n"
 "Finestra di condivisione scacchiera chiusa."
@@ -12635,104 +12639,104 @@ msgstr ""
 "\n"
 "Board sharing window closed."
 
-#: orologic_modules/easyfish/easyfish_app.py:593
+#: orologic_modules/easyfish/easyfish_app.py:596
 msgid "Chiusa variante. Ritorno al nodo padre."
 msgstr "Variation closed. Returning to the parent node."
 
-#: orologic_modules/easyfish/easyfish_app.py:599
-#: orologic_modules/easyfish/easyfish_app.py:839
+#: orologic_modules/easyfish/easyfish_app.py:602
+#: orologic_modules/easyfish/easyfish_app.py:842
 msgid "Salvataggio partita in corso..."
 msgstr "Saving game in progress..."
 
-#: orologic_modules/easyfish/easyfish_app.py:602
+#: orologic_modules/easyfish/easyfish_app.py:605
 msgid "La partita non si e' salvata. Esco lo stesso? (INVIO si', ESC no): "
 msgstr "The game was not saved. Exit anyway? (ENTER yes, ESC no): "
 
-#: orologic_modules/easyfish/easyfish_app.py:635
+#: orologic_modules/easyfish/easyfish_app.py:638
 msgid "Errore: nodo non trovato nelle varianti."
 msgstr "Error: Node not found in variations."
 
-#: orologic_modules/easyfish/easyfish_app.py:639
+#: orologic_modules/easyfish/easyfish_app.py:642
 msgid "Non sei in una variante o non ci sono alternative da promuovere."
 msgstr "You are not in a variation or there are no alternatives to promote."
 
-#: orologic_modules/easyfish/easyfish_app.py:658
+#: orologic_modules/easyfish/easyfish_app.py:661
 #: orologic_modules/easyfish/interaction.py:236
 msgid "Numero mossa: "
 msgstr "Move number: "
 
-#: orologic_modules/easyfish/easyfish_app.py:666
+#: orologic_modules/easyfish/easyfish_app.py:669
 msgid "B per Bianco, N per Nero: "
 msgstr "B for White, N for Black: "
 
-#: orologic_modules/easyfish/easyfish_app.py:681
+#: orologic_modules/easyfish/easyfish_app.py:684
 #, python-brace-format
 msgid "Salto alla mossa {n} ({c})..."
 msgstr "Jump to move {n} ({c})..."
 
-#: orologic_modules/easyfish/easyfish_app.py:723
+#: orologic_modules/easyfish/easyfish_app.py:726
 #, python-brace-format
 msgid "Mossa {n} {c} non raggiunta (fine partita)."
 msgstr "Move {n} {c} not reached (game over)."
 
-#: orologic_modules/easyfish/easyfish_app.py:732
+#: orologic_modules/easyfish/easyfish_app.py:735
 msgid "Accesso alla modalità esplorazione..."
 msgstr "Entering exploration mode..."
 
-#: orologic_modules/easyfish/easyfish_app.py:743
+#: orologic_modules/easyfish/easyfish_app.py:746
 msgid "Il navigatore della partita c'e' nella finestra: nel terminale usa .e"
 msgstr "The game navigator is in the window: in the terminal use .e"
 
-#: orologic_modules/easyfish/easyfish_app.py:780
+#: orologic_modules/easyfish/easyfish_app.py:783
 msgid "Opzione non valida. Usa: .cso on oppure .cso off"
 msgstr "Invalid option. Use: .cso on or .cso off"
 
-#: orologic_modules/easyfish/easyfish_app.py:784
+#: orologic_modules/easyfish/easyfish_app.py:787
 msgid "attivata"
 msgstr "activated"
 
-#: orologic_modules/easyfish/easyfish_app.py:784
+#: orologic_modules/easyfish/easyfish_app.py:787
 msgid "disattivata"
 msgstr "deactivated"
 
-#: orologic_modules/easyfish/easyfish_app.py:787
+#: orologic_modules/easyfish/easyfish_app.py:790
 #, python-brace-format
 msgid "Visualizzazione dell'output di testo sotto la scacchiera {status}."
 msgstr "Display of text output below the board {status}."
 
-#: orologic_modules/easyfish/easyfish_app.py:797
+#: orologic_modules/easyfish/easyfish_app.py:800
 msgid "Incolla una nuova posizione PGN dagli appunti..."
 msgstr "Paste a new PGN position from the clipboard..."
 
-#: orologic_modules/easyfish/easyfish_app.py:803
+#: orologic_modules/easyfish/easyfish_app.py:806
 msgid "ATTENZIONE: La partita corrente verrà salvata e ne inizierà una nuova."
 msgstr "ATTENTION: The current game will be saved and a new one will begin."
 
-#: orologic_modules/easyfish/easyfish_app.py:807
-#: orologic_modules/easyfish/easyfish_app.py:841
-#: orologic_modules/easyfish/easyfish_app.py:876
-#: orologic_modules/easyfish/easyfish_app.py:888
-#: orologic_modules/easyfish/easyfish_app.py:911
+#: orologic_modules/easyfish/easyfish_app.py:810
+#: orologic_modules/easyfish/easyfish_app.py:844
+#: orologic_modules/easyfish/easyfish_app.py:879
+#: orologic_modules/easyfish/easyfish_app.py:891
+#: orologic_modules/easyfish/easyfish_app.py:914
 msgid "La partita corrente non si e' salvata: resta aperta."
 msgstr "The current game was not saved: it stays open."
 
-#: orologic_modules/easyfish/easyfish_app.py:815
+#: orologic_modules/easyfish/easyfish_app.py:818
 msgid "PGN non valido o appunti vuoti."
 msgstr "Invalid PGN or blank clipboard."
 
-#: orologic_modules/easyfish/easyfish_app.py:854
+#: orologic_modules/easyfish/easyfish_app.py:857
 msgid "Spiacente, appunti vuoti. Copia prima un FEN valido."
 msgstr "Sorry, blank clipboard. Copy a valid FEN first."
 
-#: orologic_modules/easyfish/easyfish_app.py:857
+#: orologic_modules/easyfish/easyfish_app.py:860
 msgid "Incolla una nuova posizione FEN dagli appunti..."
 msgstr "Paste a new FEN position from the clipboard..."
 
-#: orologic_modules/easyfish/easyfish_app.py:864
+#: orologic_modules/easyfish/easyfish_app.py:867
 msgid "La posizione del FEN non e' legale:"
 msgstr "The FEN position is not legal:"
 
-#: orologic_modules/easyfish/easyfish_app.py:872
+#: orologic_modules/easyfish/easyfish_app.py:875
 msgid ""
 "FEN valido. ATTENZIONE: La partita corrente verrà salvata e ne inizierà una "
 "nuova da questa posizione."
@@ -12740,19 +12744,19 @@ msgstr ""
 "Valid FEN. ATTENTION: The current game will be saved and a new one will "
 "start from this position."
 
-#: orologic_modules/easyfish/easyfish_app.py:883
+#: orologic_modules/easyfish/easyfish_app.py:886
 msgid "Stringa FEN non valida."
 msgstr "Invalid FEN string."
 
-#: orologic_modules/easyfish/easyfish_app.py:886
+#: orologic_modules/easyfish/easyfish_app.py:889
 msgid "Nuova partita. La corrente verrà salvata."
 msgstr "New game. The current will be saved."
 
-#: orologic_modules/easyfish/easyfish_app.py:890
+#: orologic_modules/easyfish/easyfish_app.py:893
 msgid "Nuova scacchiera pronta. Si parte!"
 msgstr "New chessboard ready. Let's go!"
 
-#: orologic_modules/easyfish/easyfish_app.py:898
+#: orologic_modules/easyfish/easyfish_app.py:901
 msgid ""
 "Accesso all'editor. ATTENZIONE: Al termine dell'editing, la partita corrente"
 " verrà salvata e ne inizierà una nuova dalla posizione impostata."
@@ -12760,15 +12764,15 @@ msgstr ""
 "Access to the editor. ATTENTION: At the end of the editing, the current game"
 " will be saved and a new one will start from the set position."
 
-#: orologic_modules/easyfish/easyfish_app.py:917
+#: orologic_modules/easyfish/easyfish_app.py:920
 msgid "Nuova partita avviata dalla posizione editata."
 msgstr "New game started from the edited position."
 
-#: orologic_modules/easyfish/easyfish_app.py:936
+#: orologic_modules/easyfish/easyfish_app.py:939
 msgid "Lista delle mosse"
 msgstr "Move list"
 
-#: orologic_modules/easyfish/easyfish_app.py:944
+#: orologic_modules/easyfish/easyfish_app.py:947
 #, python-brace-format
 msgid ""
 "Spiacente, {cmd} non è un comando valido.\n"
@@ -12777,24 +12781,24 @@ msgstr ""
 "Sorry, {cmd} is not a valid command.\n"
 "Type '.?' for the menu."
 
-#: orologic_modules/easyfish/easyfish_app.py:977
+#: orologic_modules/easyfish/easyfish_app.py:980
 msgid "Mossa diversa trovata."
 msgstr "Different move found."
 
-#: orologic_modules/easyfish/easyfish_app.py:979
+#: orologic_modules/easyfish/easyfish_app.py:982
 msgid "Sovrascrivi linea (Invio) o Aggiungi Variante (Esc)? "
 msgstr "Overwrite Line (Enter) or Add Variation (Esc)? "
 
-#: orologic_modules/easyfish/easyfish_app.py:987
+#: orologic_modules/easyfish/easyfish_app.py:990
 msgid "Linea sovrascritta."
 msgstr "Overwritten line."
 
-#: orologic_modules/easyfish/easyfish_app.py:991
+#: orologic_modules/easyfish/easyfish_app.py:994
 #: orologic_modules/easyfish/interaction.py:568
 msgid "Nuova variante creata."
 msgstr "New variation created."
 
-#: orologic_modules/easyfish/easyfish_app.py:998
+#: orologic_modules/easyfish/easyfish_app.py:1001
 #: orologic_modules/easyfish/interaction.py:557
 #, python-brace-format
 msgid "{k}: mossa illegale per il {c}."
@@ -12978,11 +12982,11 @@ msgstr "Engine skill level set to {n} (Skill Level)."
 msgid "Il livello deve essere compreso tra 0 e 20."
 msgstr "The level must be between 0 and 20."
 
-#: orologic_modules/easyfish/game_mode.py:669
+#: orologic_modules/easyfish/game_mode.py:672
 msgid "Motore non disponibile. Configuralo nelle impostazioni."
 msgstr "Engine not available. Configure it in the settings."
 
-#: orologic_modules/easyfish/game_mode.py:676
+#: orologic_modules/easyfish/game_mode.py:679
 msgid ""
 "La posizione e' gia' conclusa: torna a una mossa precedente per giocare "
 "contro il motore."
@@ -12990,119 +12994,119 @@ msgstr ""
 "The position is already over: go back to an earlier move to play against the"
 " engine."
 
-#: orologic_modules/easyfish/game_mode.py:682
+#: orologic_modules/easyfish/game_mode.py:685
 msgid "Nuova Partita contro il Motore"
 msgstr "New Game against the Engine"
 
-#: orologic_modules/easyfish/game_mode.py:686
+#: orologic_modules/easyfish/game_mode.py:689
 msgid "Partita a tempo"
 msgstr "Timed game"
 
-#: orologic_modules/easyfish/game_mode.py:687
+#: orologic_modules/easyfish/game_mode.py:690
 msgid "Tempo per mossa motore"
 msgstr "Time for engine move"
 
-#: orologic_modules/easyfish/game_mode.py:688
+#: orologic_modules/easyfish/game_mode.py:691
 msgid "Senza tempo (Amichevole)"
 msgstr "No time limit (Friendly)"
 
-#: orologic_modules/easyfish/game_mode.py:690
+#: orologic_modules/easyfish/game_mode.py:693
 msgid "Modalita' di gioco: "
 msgstr "Game modes: "
 
-#: orologic_modules/easyfish/game_mode.py:707
+#: orologic_modules/easyfish/game_mode.py:710
 msgid "Tuo tempo partita"
 msgstr "Your game time"
 
-#: orologic_modules/easyfish/game_mode.py:712
+#: orologic_modules/easyfish/game_mode.py:715
 msgid "Usare stesso tempo per il motore? (INVIO per no, ESC per si'): "
 msgstr "Use same time for engine? (ENTER for no, ESC for yes): "
 
-#: orologic_modules/easyfish/game_mode.py:718
+#: orologic_modules/easyfish/game_mode.py:721
 msgid "Tempo partita motore"
 msgstr "Engine game time"
 
-#: orologic_modules/easyfish/game_mode.py:726
+#: orologic_modules/easyfish/game_mode.py:729
 msgid "Secondi per mossa motore: "
 msgstr "Seconds per engine move: "
 
-#: orologic_modules/easyfish/game_mode.py:732
+#: orologic_modules/easyfish/game_mode.py:735
 msgid "Secondi riflessione motore: "
 msgstr "Engine thinking seconds: "
 
-#: orologic_modules/easyfish/game_mode.py:758
+#: orologic_modules/easyfish/game_mode.py:761
 msgid "Giochi col BIANCO."
 msgstr "You play with WHITE."
 
-#: orologic_modules/easyfish/game_mode.py:764
+#: orologic_modules/easyfish/game_mode.py:767
 msgid "Giochi col NERO."
 msgstr "You play with BLACK."
 
-#: orologic_modules/easyfish/game_mode.py:796
+#: orologic_modules/easyfish/game_mode.py:801
 msgid "Tempo scaduto! Partita terminata."
 msgstr "Time's up! Game over."
 
-#: orologic_modules/easyfish/game_mode.py:856
+#: orologic_modules/easyfish/game_mode.py:861
 msgid "Vuoi davvero abbandonare? (INVIO per si', ESC per no): "
 msgstr "Do you really want to resign? (ENTER for yes, ESC for no): "
 
-#: orologic_modules/easyfish/game_mode.py:859
+#: orologic_modules/easyfish/game_mode.py:864
 msgid "Hai abbandonato."
 msgstr "You resigned."
 
-#: orologic_modules/easyfish/game_mode.py:883
+#: orologic_modules/easyfish/game_mode.py:888
 msgid "Formato non valido. Usa .e1200 o .e 1200."
 msgstr "Invalid format. Use .e1200 or .e 1200."
 
-#: orologic_modules/easyfish/game_mode.py:890
+#: orologic_modules/easyfish/game_mode.py:895
 msgid "Il motore non supporta la configurazione diretta dell'Elo."
 msgstr "The engine does not support direct Elo configuration."
 
-#: orologic_modules/easyfish/game_mode.py:904
+#: orologic_modules/easyfish/game_mode.py:909
 #, python-brace-format
 msgid "Forza del motore impostata a Rating Elo: {n}."
 msgstr "Engine strength set to Elo Rating: {n}."
 
-#: orologic_modules/easyfish/game_mode.py:910
+#: orologic_modules/easyfish/game_mode.py:915
 msgid "Valore Elo non accettato dal motore."
 msgstr "Elo value not accepted by the engine."
 
-#: orologic_modules/easyfish/game_mode.py:913
+#: orologic_modules/easyfish/game_mode.py:918
 #, python-brace-format
 msgid " Range consentito per questo motore: {min}-{max}."
 msgstr " Allowed range for this engine: {min}-{max}."
 
-#: orologic_modules/easyfish/game_mode.py:920
+#: orologic_modules/easyfish/game_mode.py:925
 #, python-brace-format
 msgid "Errore durante l'impostazione dell'Elo: {e}"
 msgstr "Error setting Elo: {e}"
 
-#: orologic_modules/easyfish/game_mode.py:932
+#: orologic_modules/easyfish/game_mode.py:937
 msgid "Variante suggerita aggiunta all'albero."
 msgstr "Suggested variation added to the tree."
 
-#: orologic_modules/easyfish/game_mode.py:963
+#: orologic_modules/easyfish/game_mode.py:968
 #, python-brace-format
 msgid "Annullate {n} semimosse. Tocca a te."
 msgstr "{n} half-moves undone. It's your turn."
 
-#: orologic_modules/easyfish/game_mode.py:969
+#: orologic_modules/easyfish/game_mode.py:974
 msgid "Impossibile annullare."
 msgstr "Unable to cancel."
 
-#: orologic_modules/easyfish/game_mode.py:1003
+#: orologic_modules/easyfish/game_mode.py:1008
 msgid "Mossa illegale."
 msgstr "Illegal move."
 
-#: orologic_modules/easyfish/game_mode.py:1006
+#: orologic_modules/easyfish/game_mode.py:1011
 msgid "Input non valido."
 msgstr "Invalid input."
 
-#: orologic_modules/easyfish/game_mode.py:1082
+#: orologic_modules/easyfish/game_mode.py:1087
 msgid "Il motore abbandona o stallo."
 msgstr "The engine resigns or it is stalemate."
 
-#: orologic_modules/easyfish/game_mode.py:1093
+#: orologic_modules/easyfish/game_mode.py:1102
 msgid ""
 "\n"
 "Partita interrotta."
@@ -13110,7 +13114,7 @@ msgstr ""
 "\n"
 "Game interrupted."
 
-#: orologic_modules/easyfish/game_mode.py:1117
+#: orologic_modules/easyfish/game_mode.py:1127
 #, python-brace-format
 msgid "Risultato: {r}"
 msgstr "Result: {r}"

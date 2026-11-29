@@ -152,19 +152,30 @@ def _colori(partita, stato, nome, elo_utente=None, elo_motore=None):
 class _Emergenza:
     """Il salvataggio d'emergenza della partita contro il motore: chiudendo
     Orologic a partita in corso, o su un errore del nucleo, il PGN con
-    interrotta nel nome, come in arbitraggio. Prima si perdeva (R107)."""
+    interrotta nel nome, come in arbitraggio. Prima si perdeva (R107).
+    colori(stato) scrive i due lati, che StartEngineGame dice con al_via
+    appena scelto il colore: prima il file usciva col nome dell'utente da
+    tutte e due le parti, senza il motore (R157). Salvata si segna solo a
+    salvataggio riuscito, perche' la volta dopo si riprovi (R157)."""
 
-    def __init__(self, partita):
+    def __init__(self, partita, colori):
         self.partita = partita
+        self.colori = colori
+        self.stato = None
         self.salvata = False
+
+    def al_via(self, stato):
+        self.stato = stato
 
     def __call__(self):
         if self.salvata or not self.partita.variations:
             return
-        self.salvata = True
+        if self.stato is not None:
+            self.colori(self.stato)
         from . import game_flow
 
-        game_flow.salva_la_partita_interrotta(self.partita)
+        if game_flow.salva_la_partita_interrotta(self.partita):
+            self.salvata = True
 
 
 def _dopo_la_partita(partita, stato, emergenza=None):
@@ -263,9 +274,9 @@ def libero():
         chess960_utils.setup_pgn_headers_chess960(partita, scacchiera, fen)
         chess960_utils.verifica_motore_chess960(motore, True)
     _intestazioni(partita, nome, carriera=False)
-    emergenza = _Emergenza(partita)
+    emergenza = _Emergenza(partita, lambda stato: _colori(partita, stato, nome))
     with strato.salvataggio_d_emergenza(emergenza):
-        _nodo, stato = game_mode.StartEngineGame(partita, motore, carriera=False)
+        _nodo, stato = game_mode.StartEngineGame(partita, motore, carriera=False, al_via=emergenza.al_via)
         if stato is None:
             return
         _colori(partita, stato, nome)
@@ -283,14 +294,18 @@ def _gioca_in_carriera():
     elo_prima = dati["punteggio"] if dati else None
     partita = chess.pgn.Game()
     _intestazioni(partita, nome, carriera=True)
-    emergenza = _Emergenza(partita)
-    with strato.salvataggio_d_emergenza(emergenza):
-        _nodo, stato = game_mode.StartEngineGame(partita, motore, carriera=True)
-        if stato is None:
-            return
+
+    def colori(stato):
         elo_utente = elo_prima if elo_prima is not None else stato.elo_di_partenza
         elo_motore = engine.forza["valore"] if stato.a_punteggio else None
         _colori(partita, stato, nome, elo_utente, elo_motore)
+
+    emergenza = _Emergenza(partita, colori)
+    with strato.salvataggio_d_emergenza(emergenza):
+        _nodo, stato = game_mode.StartEngineGame(partita, motore, carriera=True, al_via=emergenza.al_via)
+        if stato is None:
+            return
+        colori(stato)
         _dopo_la_partita(partita, stato, emergenza)
 
 

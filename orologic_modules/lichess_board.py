@@ -1,8 +1,10 @@
 # Orologic, Orolichess: partite giocate e osservate.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
 
+import contextlib
 import http.client
 import json
+import os
 import queue
 import sys
 import threading
@@ -146,7 +148,19 @@ def save_lichess_game(game_state, result_str="*"):
     # resta la ricostruzione locale.
     except Exception:  # noqa: BLE001
         game = None
-    if game is not None and pgn_handler.salva_la_partita(game, percorso):
+    # Solo una partita vera prende il posto della ricostruzione: una pagina
+    # d'errore la cambiava in una partita vuota (R157).
+    if game is None or game.errors or game.next() is None:
+        print(_("Il PGN ufficiale non e' una partita: resta la ricostruzione locale."))
+        return
+    # In un file col nome del PGN ufficiale, col suo risultato: la
+    # ricostruzione aveva il nome col risultato di prima, e il trattino basso
+    # dell'asterisco restava anche dopo (R157).
+    ufficiale = pgn_handler.salva_la_partita(game)
+    if ufficiale:
+        if percorso and os.path.normcase(os.path.abspath(percorso)) != os.path.normcase(os.path.abspath(ufficiale)):
+            with contextlib.suppress(OSError):
+                os.remove(percorso)
         print(
             _(
                 "La partita e' stata scaricata da Lichess, salvata nella cartella PGN e copiata negli appunti."
@@ -160,9 +174,17 @@ def salva_la_ricostruzione(game_state, result_str="*"):
     della partita e il salvataggio d'emergenza (R107)."""
     from .easyfish import pgn_handler
 
-    if hasattr(game_state, "ricostruzione_salvata"):
-        return game_state.ricostruzione_salvata
-    game_state.ricostruzione_salvata = None
+    # Una volta sola, ma solo a salvataggio riuscito: prima la bandiera
+    # veniva prima della scrittura, e un salvataggio fallito non si
+    # riprovava; e un salvataggio alla volta, fra il nucleo e la finestra
+    # (R157).
+    with strato.LUCCHETTO_DEI_SALVATAGGI:
+        if getattr(game_state, "ricostruzione_salvata", None):
+            return game_state.ricostruzione_salvata
+        return _salva_la_ricostruzione(game_state, result_str, pgn_handler)
+
+
+def _salva_la_ricostruzione(game_state, result_str, pgn_handler):
     game = chess.pgn.Game()
 
     def clean_name(name_str):
@@ -232,6 +254,22 @@ def salva_la_ricostruzione(game_state, result_str="*"):
             _("La partita e' stata salvata nella cartella PGN (ricostruzione locale).")
         )
     return percorso
+
+
+# Gli stati di fine partita senza vincitore che non sono una patta: la
+# partita annullata, mai cominciata, o finita in un modo che Lichess non dice
+# (R157).
+FINI_SENZA_RISULTATO = ("aborted", "noStart", "unknownFinish")
+
+
+def esito_della_fine(stato, vincitore):
+    """Il vincitore come lo vuole la ricostruzione: white, black, draw per
+    una partita finita senza vincitore, l'asterisco se un risultato non
+    c'e'. Lichess manda la patta senza vincitore, e la ricostruzione usciva
+    con l'asterisco (R157)."""
+    if vincitore in ("white", "black"):
+        return vincitore
+    return "*" if stato in FINI_SENZA_RISULTATO else "draw"
 
 
 def _salvataggio_d_emergenza(game_state):
@@ -586,7 +624,7 @@ def async_spectator_loop(q, game_state):
                 # di nuovo, e nemmeno dopo "Salto il salvataggio" (R78).
                 game_state.salvataggio_fatto = True
                 if len(game_state.move_history) > 10:
-                    save_lichess_game(game_state, winner)
+                    save_lichess_game(game_state, esito_della_fine(status_name, winner))
                 else:
                     sys.stdout.write(
                         "\n"
@@ -1401,7 +1439,7 @@ def async_play_loop(q, game_state):
                         kind=1,
                         adsr=[2, 8, 90, 0],
                     )
-                    game_state.winner = winner
+                    game_state.winner = esito_della_fine(status, winner)
                     return None
 
                 # Evaluate premove
