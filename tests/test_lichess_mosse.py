@@ -621,3 +621,43 @@ def test_un_rifiuto_di_lichess_non_dice_che_non_e_arrivato(monkeypatch):
     monkeypatch.setattr(lichess_board, "send_action", senza_rete)
     lichess_board.invia_e_riferisci(coda, "abcd1234", "token", "abort", fallita="L'annullamento non e' arrivato a Lichess.")
     assert coda.get(timeout=5)["testo"].startswith("L'annullamento non e' arrivato a Lichess.")
+
+
+def test_l_osservazione_salva_una_volta_sola_e_solo_una_partita_vista(monkeypatch):
+    """R78, rimasto senza prova (R165): l'osservazione salvava a fine
+    partita e di nuovo all'uscita, anche dopo "Salto il salvataggio", e
+    all'uscita anche quando il flusso non si era mai aperto. Col ciclo vero
+    dell'osservazione e il suo filo: una partita di dodici semimosse si
+    salva una volta, una di sei mai, e un flusso che non si apre neppure."""
+    import io
+    import json
+    import sys
+
+    from orologic_modules import board_utils, strato
+
+    mosse = ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6", "b5a4", "g8f6", "e1g1", "f8e7", "f1e1", "b7b5"]
+
+    def righe(quante):
+        board = chess.Board()
+        uscita = [{"id": "abcd1234", "variant": {"key": "standard"}, "players": {"white": {"user": {"name": "A"}}, "black": {"user": {"name": "B"}}}, "fen": chess.STARTING_FEN, "status": {"name": "started"}}]
+        for uci in mosse[:quante]:
+            board.push_uci(uci)
+            uscita.append({"fen": board.fen(), "lm": uci, "wc": 300, "bc": 300})
+        uscita.append({"id": "abcd1234", "variant": {"key": "standard"}, "fen": board.fen(), "status": {"name": "resign"}, "winner": "white"})
+        return [json.dumps(riga) + "\n" for riga in uscita]
+
+    salvate = []
+    monkeypatch.setattr(lichess_board, "save_lichess_game", lambda stato, _esito: salvate.append(len(stato.move_history)))
+    monkeypatch.setattr(lichess_board, "Acusticator", lambda *_a, **_k: None)
+    monkeypatch.setattr(board_utils, "Acusticator", lambda *_a, **_k: None)
+    monkeypatch.setattr(strato, "kbhit", lambda: False)
+    monkeypatch.setattr(sys, "stdout", io.StringIO())
+    for quante, attese in ((12, [12]), (6, [])):
+        salvate.clear()
+        flusso = righe(quante)
+        monkeypatch.setattr(lichess_board.rete, "apri", lambda *_a, flusso=flusso, **_k: (_Flusso(flusso), None))
+        lichess_board.spectate_game("abcd1234")
+        assert salvate == attese, quante
+    monkeypatch.setattr(lichess_board.rete, "apri", lambda *_a, **_k: (None, "senza rete"))
+    lichess_board.spectate_game("abcd1234")
+    assert salvate == []

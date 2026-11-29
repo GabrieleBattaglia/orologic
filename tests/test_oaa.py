@@ -322,14 +322,49 @@ def test_la_riga_semimossa_si_pulisce_prima_di_riscriverla(monkeypatch, tmp_path
     fondo la coda della precedente, per esempio tempo 00:1800:17."""
     import sys
 
+    from orologic_modules import strato
+
     uscita = io.StringIO()
     monkeypatch.setattr(sys, "stdout", uscita)
-    monkeypatch.setattr(engine.ui, "pulisci_riga", lambda: uscita.write("<PULITA>"))
+    # La pulizia vera di ui, larga quaranta colonne: la prova di prima
+    # sostituiva pulisci_riga (R165).
+    monkeypatch.setattr(strato, "larghezza", lambda: 40)
     partita = chess.pgn.read_game(io.StringIO(PARTITA))
     _analizza(monkeypatch, tmp_path, partita, MotoreFinto(partita, {}))
     testo = uscita.getvalue()
+    pulita = "\r" + " " * 39 + "\r"
     assert testo.count("\rSemimossa ") >= 3
-    assert testo.count("\rSemimossa ") == testo.count("<PULITA>\rSemimossa ")
+    assert testo.count("\rSemimossa ") == testo.count(pulita + "\rSemimossa ")
+
+
+def test_due_analisi_nello_stesso_giorno_non_si_sovrascrivono(monkeypatch, tmp_path):
+    """R47, rimasto senza prova (R165): il nome del file dell'analisi
+    automatica aveva solo la data, e due analisi nello stesso giorno fra gli
+    stessi giocatori si sovrascrivevano. Ora ha anche l'ora."""
+    import datetime as vero
+
+    class Ora(vero.datetime):
+        adesso = vero.datetime(2026, 11, 29, 10, 0, 0)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.adesso
+
+    class Modulo:
+        datetime = Ora
+
+        def __getattr__(self, nome):
+            return getattr(vero, nome)
+
+    monkeypatch.setattr(engine, "datetime", Modulo())
+    monkeypatch.setattr(engine.pyperclip, "copy", lambda *_a: None)
+    for adesso in (vero.datetime(2026, 11, 29, 10, 0, 0), vero.datetime(2026, 11, 29, 16, 30, 5)):
+        Ora.adesso = adesso
+        partita = chess.pgn.read_game(io.StringIO(PARTITA))
+        _analizza(monkeypatch, tmp_path, partita, MotoreFinto(partita, {}))
+    nomi = sorted(percorso.name for percorso in (tmp_path / "pgn").glob("*.pgn"))
+    assert len(nomi) == 2
+    assert "20261129-100000" in nomi[0] and "20261129-163005" in nomi[1]
 
 
 def test_l_analisi_interrotta_non_si_dice_completata(monkeypatch, tmp_path):
