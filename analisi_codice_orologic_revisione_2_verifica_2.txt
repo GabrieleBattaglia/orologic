@@ -12,7 +12,7 @@ Frase dopo Esc durante Classifica. Scelta: "Classificazione fermata: {n} partite
 Testi unici della fine partita. Scelta: sì. Easyfish tiene le frasi dell'arbitraggio, cioè 50 mosse, 75 mosse, triplice ripetizione e quintupla, e nelle linee del motore il matto si scrive M3 e -M3. Resta da mettere d'accordo il segno del matto con quello dei centesimi, vedi R158.
 Decisioni del 26 novembre: come sono state applicate.
 Applicate e verificate: R9 e R94, R11, R20 con la issue 77, R56 nel codice, R102, R103, Esc durante Classifica, attesa del torneo, barre verticali e prompt di Tempo.
-Non ancora applicata: R100, i due suoni nuovi per Tempo e Novità, da proporre e da far ascoltare a Gabriele. R88 e la parte di R94 sullo scaricamento aspettano le issue 66 e 68 di GBUtils.
+Applicata dopo questa verifica: R100, coi due suoni nuovi per Tempo e Novità. R88 e la parte di R94 sullo scaricamento aspettano le issue 66 e 68 di GBUtils, e stanno nella issue 80 di Orologic.
 Una cosa da sapere su R9: in arbitraggio l'annuncio "Patta richiedibile" esce una volta per ogni tratto continuo in cui la patta resta richiedibile, non a ogni mossa; dalle 50 mosse si può arrivare alle 75 senza un secondo richiamo. È una scelta della correzione, coerente con la decisione.
 Esito sui 39 rilievi da R105 a R143.
 Risolti, 20: R105, R106, R107, R108, R114, R115, R116, R117, R119, R120, R122, R124, R125, R126, R134, R135, R139, R140, R142 e R143. Alcuni hanno accanto difetti minori nuovi, scritti fra i bassi.
@@ -27,22 +27,9 @@ I rinvii senza token e il freno del 429, provati con due server locali. La ricon
 I nomi fuori dalla codepage in pgn-extract, su E: e su C:, in tutti i casi provati: lavoro fermato, lavoro fallito, due lavori di fila.
 I cataloghi: 2728 voci per lingua, nessuna non tradotta né fuzzy, file .mo allineati, le 44 voci nuove rilette nelle quattro lingue. Changelog e manuale ben formati, una voce per ogni versione fino alla 9.5.135.
 Memoboard dopo l'unione dell'esercizio misto: 238 esecuzioni identiche su 240, le altre due diverse all'ultima cifra dei punti.
-Prove per Gabriele, da mettere in collaudo.txt dopo le correzioni, perché vogliono NVDA, la barra, le orecchie o Lichess vero.
-R144: con la destinazione degli annunci sul braille, nella ricerca PGN o in PGN gestione archivi, gli annunci del dialogo arrivano alla barra?
-R156: dopo un'uscita lunga, per esempio l'aiuto dei comandi, la riga "Altre n righe nell'area." arriva dopo l'ultima riga, e ognuna resta il tempo di leggerla?
-R155: nell'area, Alt+X dopo aver scritto e4, e Ctrl+Spazio, lasciano il testo com'è?
-R100: la sessione di ascolto dei due suoni nuovi, Tempo e Novità.
-R9: in arbitraggio l'annuncio della patta richiedibile arriva una volta sola per ripetizione: basta, o lo vuoi ripetuto?
-Lichess vero: un abbinamento dalla ricerca di un avversario, per R162; l'attesa di un torneo, per sentire quando la voce annuncia posto e punti.
 Riepilogo.
 Dei 39 rilievi da R105 a R143, 20 sono risolti e 19 lo sono in parte o con una regressione.
 Rilievi nuovi 24, da R144 a R167: medi 11, bassi 13. Nessun critico e nessun alto.
 Provati da me 2, R144 e R155; provati in lettura, per intero o in parte, 19; letti gli altri 3.
 Decisioni nuove di Gabriele scritte in testa: 4.
 Nei rapporti di prima restano: R129 e R141, ora seguiti da R165 e R164; R88, R94 per lo scaricamento e R100.
-Ordine di lavorazione proposto.
-Prima del rilascio, senza eccezioni: R149, che agisce da solo sui dati dell'utente al primo avvio; R144, che toglie gli annunci alla barra; R145 e R146, il risultato dei PGN in Easyfish; R148, la forza del motore in carriera.
-Nello stesso giro: R147, R153 con le due decisioni, R154, R150, R151 e R152.
-Poi i bassi per area, cominciando da quelli che dicono il falso o perdono un dato: R157, R161, R162 e R163.
-Prima di compilare: R164, i documenti, e R100, i due suoni.
-Per ogni correzione, una prova col codice vero, scritta prima e fatta fallire: è il punto in cui tutte e due le tornate di correzioni hanno lasciato passare le regressioni, vedi R165.
