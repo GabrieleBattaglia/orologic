@@ -121,6 +121,19 @@ def _dialoghi_aperti():
 RIGHE_PREDEFINITE = 200
 RIGHE_MINIME = 20
 RIGHE_MASSIME = 10000
+# I tasti che con Ctrl arrivano all'area: muovono, selezionano e copiano.
+# Con Alt la chiusura, il menu della finestra, il tasto stesso e i codici
+# del tastierino. Tutti gli altri si fermano (R155).
+TASTI_CON_CTRL = frozenset((
+    wx.WXK_LEFT, wx.WXK_RIGHT, wx.WXK_UP, wx.WXK_DOWN, wx.WXK_HOME, wx.WXK_END, wx.WXK_PAGEUP, wx.WXK_PAGEDOWN,
+    wx.WXK_NUMPAD_LEFT, wx.WXK_NUMPAD_RIGHT, wx.WXK_NUMPAD_UP, wx.WXK_NUMPAD_DOWN, wx.WXK_NUMPAD_HOME, wx.WXK_NUMPAD_END,
+    wx.WXK_NUMPAD_PAGEUP, wx.WXK_NUMPAD_PAGEDOWN, wx.WXK_INSERT, wx.WXK_NUMPAD_INSERT, wx.WXK_TAB, wx.WXK_CONTROL, wx.WXK_SHIFT,
+    ord("A"), ord("C"),
+))
+TASTI_CON_ALT = frozenset((
+    wx.WXK_F4, wx.WXK_SPACE, wx.WXK_ALT, wx.WXK_SHIFT,
+    *(getattr(wx, f"WXK_NUMPAD{numero}") for numero in range(10)),
+))
 # Quanti secondi il nucleo ha per chiudersi da solo, quando si chiude la finestra.
 ATTESA_DELLA_CHIUSURA = 5.0
 # Quanti secondi hanno i salvataggi d'emergenza, uscendo col nucleo fermo,
@@ -989,8 +1002,11 @@ class Finestra(wx.Frame):
             self._manda("\r")
         elif codice == wx.WXK_BACK:
             self._manda("\x08")
-        elif codice != wx.WXK_NONE and codice >= 32 and not (evento.ControlDown() and not evento.AltDown()):
-            self._manda(chr(codice))
+        elif codice != wx.WXK_NONE and codice >= 32:
+            # Con Ctrl e senza Alt un carattere non si scrive e non arriva
+            # all'area: Ctrl+Spazio vi metteva uno spazio (R155).
+            if not (evento.ControlDown() and not evento.AltDown()):
+                self._manda(chr(codice))
         else:
             # Frecce, pagine, Home, Fine e il resto: all'area, per leggere.
             evento.Skip()
@@ -1013,14 +1029,32 @@ class Finestra(wx.Frame):
         if ctrl and codice == wx.WXK_BACK:
             self._togli_la_parola()
             return
-        # Tagliare, cancellare, annullare e ripetere cambierebbero l'area
-        # alle spalle del nucleo; anche Alt e Backspace, che nei campi di
-        # Windows annulla (R128).
-        if codice in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE) or (ctrl and codice in (ord("X"), ord("Z"), ord("Y"))):
-            return
-        if evento.AltDown() and codice == wx.WXK_BACK:
+        # L'elenco dei tasti che arrivano all'area: tagliare, cancellare,
+        # annullare, ripetere e gli altri tasti del RichEdit cambierebbero
+        # l'area alle spalle del nucleo (R128). Prima si fermavano uno per
+        # uno, e restavano Alt+X, che trasforma in carattere il codice
+        # esadecimale prima del cursore, e Ctrl+Spazio (R155).
+        if not self._tasto_permesso(evento):
             return
         evento.Skip()
+
+    @staticmethod
+    def _tasto_permesso(evento):
+        """Vero se il tasto puo' arrivare all'area: senza Ctrl e senza Alt
+        tutti, tranne Canc, perche' scrivono e muovono, e il testo lo scrive
+        il nucleo; con Ctrl solo quelli che muovono, selezionano e copiano;
+        con Ctrl e Alt insieme, che e' AltGr, i caratteri delle tastiere che
+        lo usano; con Alt solo la chiusura, il menu della finestra e i
+        codici del tastierino."""
+        codice = evento.GetKeyCode()
+        ctrl, alt = evento.ControlDown(), evento.AltDown()
+        if ctrl and alt:
+            return True
+        if ctrl:
+            return codice in TASTI_CON_CTRL
+        if alt:
+            return codice in TASTI_CON_ALT
+        return codice not in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE)
 
     def _menu_contestuale(self, _evento):
         """Il menu contestuale dell'area, col tasto Applicazioni o Maiuscolo

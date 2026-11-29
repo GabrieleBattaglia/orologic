@@ -357,3 +357,51 @@ def test_l_analisi_del_navigatore_si_ferma_alla_chiusura(monkeypatch):
     inizio = time.monotonic()
     finestra_navigatore.analisi_fermabile(ferma).analyse(chess.Board(), chess.engine.Limit(time=1800), multipv=1)
     assert time.monotonic() - inizio < 5 and fermate
+
+
+def _messaggio_vero(controllo, messaggio, tasto, *modificatori):
+    """Un messaggio di tastiera di Windows mandato al controllo, col filo
+    che tiene premuti i modificatori: lo stato dei tasti e' quello del solo
+    filo delle prove, e la tastiera vera non si tocca."""
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+    stato = (ctypes.c_ubyte * 256)()
+    user32.GetKeyboardState(stato)
+    prima = bytes(stato)
+    codici = {"alt": 0x12, "ctrl": 0x11}
+    for modificatore in modificatori:
+        stato[codici[modificatore]] = 0x80
+    user32.SetKeyboardState(stato)
+    try:
+        parametro = 1 | (user32.MapVirtualKeyW(tasto, 0) << 16) | (0x20000000 if "alt" in modificatori else 0)
+        user32.SendMessageW(controllo.GetHandle(), messaggio, tasto, parametro)
+        if messaggio in (0x0100, 0x0104):
+            carattere = {0x20: " "}.get(tasto)
+            if carattere and "ctrl" in modificatori:
+                user32.SendMessageW(controllo.GetHandle(), 0x0102, ord(carattere), parametro)
+    finally:
+        ripristino = (ctypes.c_ubyte * 256).from_buffer_copy(prima)
+        user32.SetKeyboardState(ripristino)
+    pompa(lambda: False, 0.1)
+
+
+def test_alt_x_e_ctrl_spazio_non_cambiano_l_area(finestra):
+    """R155: nell'area restavano due tasti che cambiano il testo alle
+    spalle del nucleo: Alt+X, che trasforma in carattere il codice
+    esadecimale prima del cursore, e e4 diventa a con la dieresi, e
+    Ctrl+Spazio, che inserisce uno spazio. Ora l'area ha l'elenco dei tasti
+    permessi. Coi messaggi veri di Windows, non con eventi finti di wx."""
+    import wx
+
+    finestra.area.SetValue("La mossa e4")
+    finestra.area.SetFocus()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.area, 2)
+    finestra.area.SetInsertionPointEnd()
+    _messaggio_vero(finestra.area, 0x0104, ord("X"), "alt")
+    assert finestra.area.GetValue() == "La mossa e4"
+    _messaggio_vero(finestra.area, 0x0100, 0x20, "ctrl")
+    assert finestra.area.GetValue() == "La mossa e4"

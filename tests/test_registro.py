@@ -172,16 +172,28 @@ def test_il_menu_contestuale_dell_area_ha_solo_copia_e_seleziona_tutto(finestra,
     assert aperti == [["Copia", "Seleziona tutto"]]
 
 
-def test_alt_backspace_non_annulla_nell_area(finestra):
+def test_alt_backspace_non_annulla_nell_area(finestra, monkeypatch):
     """R128: Alt e Backspace annullava l'ultima modifica dell'area, come nei
-    campi di Windows."""
-    import wx
+    campi di Windows. R165: la prova di prima usava un evento finto di wx;
+    ora il messaggio vero di Windows. Lasciato passare, annullerebbe
+    davvero: lo si vede, poi si guarda che l'area lo ferma."""
+    from test_finestra import _messaggio_vero
 
-    evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
-    evento.SetKeyCode(wx.WXK_BACK)
-    evento.SetAltDown(True)
-    finestra._tasto_giu(evento)
-    assert not evento.GetSkipped()
+    from orologic_modules import finestra as modulo_finestra
+
+    def scrivi():
+        finestra.area.SetValue("Prima")
+        finestra.area.SetInsertionPointEnd()
+        finestra.area.WriteText(" e dopo")
+
+    scrivi()
+    with monkeypatch.context() as aperta:
+        aperta.setattr(modulo_finestra.Finestra, "_tasto_permesso", staticmethod(lambda _evento: True))
+        _messaggio_vero(finestra.area, 0x0104, 0x08, "alt")
+        assert finestra.area.GetValue() != "Prima e dopo"
+    scrivi()
+    _messaggio_vero(finestra.area, 0x0104, 0x08, "alt")
+    assert finestra.area.GetValue() == "Prima e dopo"
 
 
 def test_una_scrittura_che_rientra_nel_registro_non_ferma_il_filo(tmp_path, monkeypatch):
