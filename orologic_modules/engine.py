@@ -491,9 +491,12 @@ def interroga(board, limit, **opzioni):
 def _riavviato():
     """Il motore morto si chiude e si riavvia, una volta, dicendolo: vero se
     e' ripartito; se no ENGINE resta None. Il tempo d'analisi e le linee
-    restano quelli scelti: InitEngine li rimetteva ai predefiniti (R131)."""
+    restano quelli scelti: InitEngine li rimetteva ai predefiniti (R131). E
+    la forza, quella della partita: InitEngine la riporta al livello della
+    configurazione, e chi la rimetteva dopo la leggeva gia' azzerata, cosi'
+    in carriera il motore rinato giocava a piena forza senza dirlo (R148)."""
     global ENGINE, analysis_time, multipv
-    tempo, linee = analysis_time, multipv
+    tempo, linee, di_prima = analysis_time, multipv, dict(forza)
     print(_("Il motore si e' fermato: lo riavvio."))
     CloseEngine()
     ENGINE = None
@@ -501,6 +504,11 @@ def _riavviato():
         ENGINE = None
         return False
     analysis_time, multipv = tempo, linee
+    if di_prima != forza:
+        from .easyfish import game_mode
+
+        if not game_mode.applica_forza(ENGINE, di_prima):
+            print(_("Il motore e' ripartito, ma senza la forza di prima: ora ha quella della configurazione."))
     return True
 
 
@@ -516,12 +524,11 @@ def motore_vivo():
     return True
 
 
-def gioca_la_mossa(board, limit, rimetti_la_forza=None, **opzioni):
+def gioca_la_mossa(board, limit, **opzioni):
     """ENGINE.play con la ripresa di interroga: se il motore e' morto lo si
-    riavvia una volta, e rimetti_la_forza(motore), se c'e', gli ridà la
-    forza della partita prima di riprovare. Prima la partita contro il
-    motore non passava da qui: usciva Errore motore, e la partita dopo
-    cadeva (R111)."""
+    riavvia una volta, con la forza della partita, e si riprova. Prima la
+    partita contro il motore non passava da qui: usciva Errore motore, e la
+    partita dopo cadeva (R111). La forza la rimette _riavviato (R148)."""
     if ENGINE is None:
         raise chess.engine.EngineTerminatedError(_("Il motore non c'e'."))
     try:
@@ -530,8 +537,6 @@ def gioca_la_mossa(board, limit, rimetti_la_forza=None, **opzioni):
         if not _riavviato():
             print(_("Il motore non riparte: la partita si ferma."))
             raise
-        if rimetti_la_forza is not None:
-            rimetti_la_forza(ENGINE)
         return ENGINE.play(board, limit, **opzioni)
 
 

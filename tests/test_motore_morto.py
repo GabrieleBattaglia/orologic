@@ -194,25 +194,6 @@ def test_la_partita_dopo_una_morte_del_motore_lo_riavvia(monkeypatch):
     assert motore.id == {"name": "Buono"}
 
 
-def test_la_mossa_del_motore_morto_si_riprova_con_la_forza(monkeypatch):
-    """R111: la mossa del motore passa da gioca_la_mossa, che riavvia il
-    motore morto una volta e gli rimette la forza della partita."""
-    from orologic_modules.easyfish import game_mode
-
-    buono = BuonoInPartita()
-    monkeypatch.setattr(engine, "ENGINE", MortoInPartita())
-    monkeypatch.setattr(engine, "CloseEngine", lambda: None)
-
-    def avvia():
-        engine.ENGINE = buono
-        return True
-
-    monkeypatch.setattr(engine, "InitEngine", avvia)
-    monkeypatch.setattr(engine, "forza", {"tipo": "elo", "valore": 1500, "profondita": None})
-    risultato = engine.gioca_la_mossa(chess.Board(), chess.engine.Limit(time=0.1), rimetti_la_forza=lambda motore: game_mode.applica_forza(motore, dict(engine.forza)))
-    assert risultato.move in chess.Board().legal_moves
-    assert {"UCI_Elo": 1500} in buono.configurazioni
-
 
 class SordoAlQuit:
     """Un motore che non risponde a quit: close lo chiude comunque."""
@@ -281,3 +262,81 @@ def test_il_motore_mancante_si_dice_una_volta(monkeypatch, capsys):
     assert not engine.InitEngine()
     uscita = capsys.readouterr().out
     assert uscita.count("non si trova piu'") == 1 and uscita.count("Nessun motore trovato") == 1
+
+
+# R148: la forza della partita dopo il riavvio, con InitEngine vera.
+
+
+def _motori_che_muoiono(monkeypatch):
+    """Motori finti aperti al posto di popen_uci, con le opzioni della
+    forza: ognuno segna come lo si configura, e il primo che nasce muore
+    alla prima mossa o alla prima analisi. Restituisce l'elenco dei nati."""
+    import os
+
+    from orologic_modules import config, storage
+
+    nati = []
+
+    class Motore:
+        def __init__(self):
+            self.id = {"name": "Finto"}
+            self.options = dict.fromkeys(("Hash", "Threads", "Skill Level", "Move Overhead", "UCI_LimitStrength", "UCI_Elo"))
+            self.configurazioni = {}
+            self.morto = not nati
+            nati.append(self)
+
+        def configure(self, opzioni):
+            self.configurazioni.update(opzioni)
+
+        def _vivo(self):
+            if self.morto:
+                raise chess.engine.EngineTerminatedError("engine process died unexpectedly")
+
+        def play(self, _board, _limit, **_opzioni):
+            self._vivo()
+            return chess.engine.PlayResult(chess.Move.from_uci("e2e4"), None)
+
+        def analyse(self, _board, _limit, **_opzioni):
+            self._vivo()
+            return [{"score": chess.engine.PovScore(chess.engine.Cp(0), chess.WHITE), "pv": [chess.Move.from_uci("e2e4")]}]
+
+        def quit(self):
+            pass
+
+        def close(self):
+            pass
+
+    cartella = config.percorso_salvataggio("motore_di_prova")
+    os.makedirs(cartella, exist_ok=True)
+    open(os.path.join(cartella, "finto.exe"), "wb").close()
+    monkeypatch.setattr(engine.chess.engine.SimpleEngine, "popen_uci", lambda _percorso, **_opzioni: Motore())
+    monkeypatch.setattr(engine, "ENGINE", None)
+    monkeypatch.setattr(engine, "forza", dict(engine.forza))
+    storage.SetValue("engine_config", {"engine_path": os.path.join(cartella, "finto.exe"), "engine_is_relative": False, "skill_level": 20})
+    return nati
+
+
+@pytest.mark.parametrize("come", ["mossa", "analisi"])
+def test_il_motore_riavviato_tiene_la_forza_della_partita(impostazioni_rimesse, monkeypatch, come):
+    """R148: il motore riavviato a meta' partita teneva tempo d'analisi e
+    linee, ma non la forza: InitEngine la riportava al livello della
+    configurazione, e chi doveva rimetterla la leggeva dopo. In carriera a
+    Elo 1500 il motore rinato giocava a piena forza senza dirlo. Lo stesso
+    per il riavvio dentro interroga. La prova di prima sostituiva InitEngine
+    con una funzione che non azzerava."""
+    from orologic_modules.easyfish import game_mode
+
+    nati = _motori_che_muoiono(monkeypatch)
+    try:
+        assert engine.InitEngine()
+        partita = {"tipo": "elo", "valore": 1500, "profondita": None}
+        assert game_mode.applica_forza(engine.ENGINE, partita)
+        if come == "mossa":
+            assert engine.gioca_la_mossa(chess.Board(), chess.engine.Limit(time=0.1)).move == chess.Move.from_uci("e2e4")
+        else:
+            assert engine.interroga(chess.Board(), chess.engine.Limit(time=0.1), multipv=1)[0]["pv"] == [chess.Move.from_uci("e2e4")]
+        assert len(nati) == 2
+        assert nati[1].configurazioni.get("UCI_LimitStrength") is True and nati[1].configurazioni.get("UCI_Elo") == 1500
+        assert engine.forza == partita
+    finally:
+        engine.CloseEngine()
