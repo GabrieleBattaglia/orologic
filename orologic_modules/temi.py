@@ -281,37 +281,24 @@ TEMI_MENU = {
         kind=1,
         adsr=[10, 5, 80, 5],
     ),
+    # Parente di arbitra, che aveva lo stesso suono: lo stesso accordo, ma
+    # in discesa, piu' breve e in onda triangolare (R100).
     "tempo": lambda: Acusticator(
-        [
-            "c4",
-            0.2,
-            -1,
-            config.VOLUME,
-            "e4",
-            0.2,
-            -0.3,
-            config.VOLUME,
-            "g4",
-            0.2,
-            0.3,
-            config.VOLUME,
-            "c5",
-            0.4,
-            1,
-            config.VOLUME,
-        ],
-        kind=1,
-        adsr=[10, 5, 80, 5],
+        ["c5", 0.1, 1, config.VOLUME, "g4", 0.1, 0.3, config.VOLUME, "e4", 0.1, -0.3, config.VOLUME, "c4", 0.2, -1, config.VOLUME],
+        kind=3,
+        adsr=[5, 5, 80, 10],
     ),
     "manuale": lambda: Acusticator(
         [400.0, 0.2, 0, config.VOLUME, 600.0, 0.2, 0, config.VOLUME],
         kind=1,
         adsr=[10, 10, 80, 10],
     ),
+    # Parente del manuale, che aveva lo stesso suono: una nota in piu' che
+    # sale, piu' breve e in onda triangolare (R100).
     "novita": lambda: Acusticator(
-        [400.0, 0.2, 0, config.VOLUME, 600.0, 0.2, 0, config.VOLUME],
-        kind=1,
-        adsr=[10, 10, 80, 10],
+        [600.0, 0.08, -0.4, config.VOLUME, 800.0, 0.08, 0.4, config.VOLUME, 1200.0, 0.14, 0, config.VOLUME],
+        kind=3,
+        adsr=[5, 10, 80, 10],
     ),
     "vedi": lambda: Acusticator(
         [1000.0, 0.1, 0, config.VOLUME, "p", 0.1, 0, 0, 1000.0, 0.1, 0, config.VOLUME],

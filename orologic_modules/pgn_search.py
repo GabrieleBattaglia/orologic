@@ -1014,7 +1014,9 @@ def _albero_aperture(
         # Prompt con \r all'inizio e alla fine, con padding per pulire residui
         # Il breadcrumb finisce coi due punti: dopo, il numero delle partite
         # senza virgola (R142).
-        raw_prompt = f"{prompt_str} {n_part} part., {stats_str}. Azione: "
+        # Nella traduzione: part. e Azione erano scritti cosi' in tutte le
+        # lingue (R164).
+        raw_prompt = _("{percorso} {n} part., {statistiche}. Azione: ").format(percorso=prompt_str, n=n_part, statistiche=stats_str)
         prompt = f"\r{raw_prompt.ljust(75)}\r"
 
         tasto = key(prompt)
@@ -1213,9 +1215,11 @@ def _stampa_lista_rami(rami, board, info_list, filtri_attivi, giocatore_comune=N
         stats_str = _formato_statistiche(
             info_list, idx_list, filtri_attivi, giocatore_comune
         )
-        print(
-            f"  {i + 1}. {desc_mossa} ({mossa}) ({n} partite) = {pct:.1f}%, {stats_str}"
-        )
+        # La riga dei rami della ricerca nella finestra, tradotta: prima
+        # partite restava in italiano in tutte le lingue (R164).
+        riga = _("{descrizione} ({mossa}) ({n} partite) = {pct:.1f}%, {statistiche}").format(
+            descrizione=desc_mossa, mossa=mossa, n=n, pct=pct, statistiche=stats_str)
+        print(f"  {i + 1}. {riga}")
 
 
 def _mostra_aiuto():

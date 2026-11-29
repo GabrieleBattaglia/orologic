@@ -266,3 +266,16 @@ def test_ctrl_virgola_suona_il_tema_delle_impostazioni(registro, finestra):
     evento.SetControlDown(True)
     finestra._tasto_della_finestra(evento)
     assert registro.prendi() == tema
+
+
+def test_ogni_voce_del_menu_principale_ha_il_suo_suono(monkeypatch):
+    """R100: arbitra e tempo avevano lo stesso tema, manuale e novita'
+    anche: due eventi con lo stesso suono, contro la regola dei suoni
+    distinti di Gabriele."""
+    suonati = {}
+    for voce, tema in temi.TEMI_MENU.items():
+        chiamate = []
+        monkeypatch.setattr(temi, "Acusticator", lambda *argomenti, chiamate=chiamate, **opzioni: chiamate.append(repr((argomenti, sorted(opzioni.items())))))
+        tema()
+        suonati.setdefault(tuple(chiamate), []).append(voce)
+    assert [voci for voci in suonati.values() if len(voci) > 1] == []
