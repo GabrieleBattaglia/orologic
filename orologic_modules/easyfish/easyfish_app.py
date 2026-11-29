@@ -198,13 +198,15 @@ def _comandi_informativi(cmd, board, node, game, sharing_window):
     return True
 
 
-_NUMERO_DEL_COMANDO = re.compile(r"\d+(?:[.,]\d+)?")
+_NUMERO_DEL_COMANDO = re.compile(r"\d+(?:[.,]\d+)?|[.,]\d+")
 
 
 def numero_del_comando(testo):
     """Il primo numero del comando, coi decimali se ci sono: .a 2.5 sono due
     secondi e mezzo. Prima erano tutte le cifre del comando messe insieme, e
-    .a 2.5 analizzava per venticinque secondi (R135). 0 se non c'e'."""
+    .a 2.5 analizzava per venticinque secondi (R135). Anche senza lo zero
+    davanti: .a .5 e' mezzo secondo, e prima ne leggeva cinque (R166). 0 se
+    non c'e'."""
     trovato = _NUMERO_DEL_COMANDO.search(testo)
     if not trovato:
         return 0

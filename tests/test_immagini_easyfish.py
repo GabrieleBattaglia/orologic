@@ -157,3 +157,22 @@ def test_la_scacchiera_condivisa_senza_pygame_non_fa_cadere(monkeypatch, capsys)
     monkeypatch.setattr(easyfish_app, "Acusticator", lambda *_a, **_k: None)
     assert easyfish_app._apri_condivisione(chess.Board(), None, None) is None
     assert "pygame" in capsys.readouterr().out
+
+
+def test_i_valori_fuori_dai_limiti_tornano_ai_predefiniti(impostazioni_rimesse, tmp_path, monkeypatch, capsys):
+    """R166: una dimensione zero salvata nel database dava "division by
+    zero" nel messaggio, e il PDF non nasceva. I valori fuori dai limiti
+    delle domande di .ii tornano ai predefiniti."""
+    from orologic_modules import config
+
+    storage.SetValue("image_settings", {"size": 0, "piece_stroke_width": -1, "square_light": [94, 85, 710], "square_dark": [40, 30, 20]})
+    impostazioni = image_exporter.get_image_settings()
+    assert impostazioni["size"] == 600 and impostazioni["piece_stroke_width"] == 1.4
+    assert impostazioni["square_light"] == [94, 85, 71] and impostazioni["square_dark"] == [40, 30, 20]
+    monkeypatch.setattr(image_exporter, "Acusticator", lambda *a, **k: None)
+    risposte = iter(["prova", ""])
+    monkeypatch.setattr(image_exporter, "dgt", lambda *a, **k: next(risposte))
+    monkeypatch.setattr(config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    image_exporter.export_board_pdf(chess.Board())
+    assert "Errore" not in capsys.readouterr().out
+    assert len(list((tmp_path / "images").glob("prova_*.pdf"))) == 1

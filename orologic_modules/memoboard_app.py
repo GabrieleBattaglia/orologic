@@ -8,6 +8,7 @@
 
 import datetime
 import json
+import math
 import os
 import random
 import statistics
@@ -118,6 +119,25 @@ def _misura(ex_name, valore):
     return f"{valore:.0f}" if ex_name == "mixed" else f"{valore:.1f}"
 
 
+# I campi numerici dei record, che la classifica divide e formatta (R166).
+CAMPI_NUMERICI_DEL_RECORD = ("wins", "repetitions", "duration", "score", "score_per_minute", "average_time_per_guess", "net_per_minute")
+
+
+def _numero_del_record(valore):
+    """Il valore di un campo numerico del record come numero: quello scritto
+    come testo, per esempio "12.5", diventa numero (R114); uno che non e' un
+    numero, o non e' finito, solleva ValueError o TypeError, e il record si
+    scarta. Prima passava la lettura e faceva cadere la classifica (R166)."""
+    if isinstance(valore, bool):
+        raise TypeError(valore)
+    if isinstance(valore, str):
+        valore = float(valore)
+        valore = int(valore) if valore.is_integer() else valore
+    if not isinstance(valore, (int, float)) or not math.isfinite(valore):
+        raise ValueError(valore)
+    return valore
+
+
 def _deduplicate_scores(data):
     """
     Assicura che in ciascun esercizio ogni utente abbia un unico record (il migliore).
@@ -134,6 +154,9 @@ def _deduplicate_scores(data):
             # Un record malformato si scarta da solo: prima faceva mettere
             # da parte tutto il file (R58).
             try:
+                for campo in CAMPI_NUMERICI_DEL_RECORD:
+                    if campo in rec:
+                        rec[campo] = _numero_del_record(rec[campo])
                 user = config.maiuscole_nomi(str(rec.get("username", _("Anonimo"))))
                 rec["username"] = user
                 if metric_key == "net_per_minute" and "net_per_minute" not in rec:
@@ -170,7 +193,9 @@ def load_scores():
     if not os.path.exists(SCORES_FILE):
         return default_structure
     try:
-        with open(SCORES_FILE, encoding="utf-8") as f:
+        # Col BOM, per esempio dal Blocco note: prima un file buono andava
+        # da parte come guasto (R166).
+        with open(SCORES_FILE, encoding="utf-8-sig") as f:
             data = json.load(f)
     except ValueError as e:
         return _punteggi_guasti(e, default_structure)

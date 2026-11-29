@@ -90,12 +90,25 @@ IMPOSTAZIONI_PREDEFINITE = {
 # rosso, e le loro chiavi salvate si lasciano cadere (R56, R134).
 
 
-def _valore_buono(predefinito, valore):
-    """Vero se il valore salvato ha la forma del predefinito: una terna di
-    percentuali per i colori, un numero per spessore e dimensione."""
+# I limiti delle domande di .ii: un valore salvato fuori dai limiti torna al
+# predefinito. Prima una dimensione zero dava "division by zero", e il PDF
+# non nasceva (R166).
+LIMITI_DELLE_IMPOSTAZIONI = {"piece_stroke_width": (0.0, 5.0), "size": (100, 1200)}
+LIMITI_DEI_COLORI = (0, 100)
+
+
+def _valore_buono(chiave, valore):
+    """Vero se il valore salvato ha la forma del predefinito, entro i limiti
+    delle domande di .ii: una terna di percentuali per i colori, un numero
+    per spessore e dimensione."""
+    predefinito = IMPOSTAZIONI_PREDEFINITE[chiave]
+
+    def numero(parte, limiti):
+        return isinstance(parte, (int, float)) and not isinstance(parte, bool) and limiti[0] <= parte <= limiti[1]
+
     if isinstance(predefinito, list):
-        return isinstance(valore, list) and len(valore) == len(predefinito) and all(isinstance(parte, (int, float)) and not isinstance(parte, bool) for parte in valore)
-    return isinstance(valore, (int, float)) and not isinstance(valore, bool)
+        return isinstance(valore, list) and len(valore) == len(predefinito) and all(numero(parte, LIMITI_DEI_COLORI) for parte in valore)
+    return numero(valore, LIMITI_DELLE_IMPOSTAZIONI.get(chiave, (float("-inf"), float("inf"))))
 
 
 def get_image_settings():
@@ -106,7 +119,7 @@ def get_image_settings():
     settings = {chiave: list(valore) if isinstance(valore, list) else valore for chiave, valore in IMPOSTAZIONI_PREDEFINITE.items()}
     if isinstance(salvate, dict):
         for chiave, valore in salvate.items():
-            if chiave in settings and _valore_buono(IMPOSTAZIONI_PREDEFINITE[chiave], valore):
+            if chiave in settings and _valore_buono(chiave, valore):
                 settings[chiave] = list(valore) if isinstance(valore, list) else valore
     return settings
 

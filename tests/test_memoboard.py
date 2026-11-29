@@ -242,3 +242,45 @@ def test_l_esercizio_misto_e_i_suoi_errori(monkeypatch, capsys):
         else:
             assert (errore["user_answer"], errore["correct_answer"]) == ("n", "y")
     assert {errore["question"].split()[0] for errore in errori} == {"Colore", "Mossa", "Stessa"}
+
+
+def _punteggi_su_file(tmp_path, monkeypatch, dati, codifica="utf-8"):
+    import json
+
+    file = tmp_path / "memoboard.json"
+    file.write_text(json.dumps(dati), encoding=codifica)
+    monkeypatch.setattr(memoboard_app, "SCORES_FILE", str(file))
+    return file
+
+
+def test_un_record_coi_tipi_sbagliati_non_fa_cadere_la_classifica(tmp_path, monkeypatch, capsys):
+    """R166: un record con vittorie, ripetizioni o durata di tipo sbagliato
+    passava la lettura e faceva cadere la classifica. Ora si scarta da solo,
+    come gli altri record guasti (R58); i numeri scritti come testo restano
+    buoni (R114)."""
+    buono = {"username": "Gabry", "score": 1000, "wins": 18, "repetitions": 20, "duration": 60.0, "score_per_minute": 1000, "average_time_per_guess": 3.0, "net_per_minute": 16.0}
+    guasti = [
+        dict(buono, username="Primo", wins="diciotto"),
+        dict(buono, username="Secondo", repetitions=[20]),
+        dict(buono, username="Terzo", duration="un minuto"),
+        dict(buono, username="Quarto", average_time_per_guess=None),
+    ]
+    testuale = dict(buono, username="Testo", wins="18", score=900)
+    _punteggi_su_file(tmp_path, monkeypatch, {"mixed": [buono, testuale, *guasti], "knights": [buono, testuale, *guasti]})
+    monkeypatch.setattr(memoboard_app, "key", lambda *_a, **_k: "\r")
+    for esercizio in ("mista", "cavalli"):
+        monkeypatch.setattr(memoboard_app, "menu", lambda *_a, scelta=esercizio, **_k: scelta)
+        memoboard_app.show_leaderboard(memoboard_app.load_scores())
+        uscita = capsys.readouterr().out
+        assert "Gabry" in uscita and "Testo" in uscita
+        assert not any(nome in uscita for nome in ("Primo", "Secondo", "Terzo", "Quarto"))
+
+
+def test_un_file_dei_punteggi_col_bom_si_legge(tmp_path, monkeypatch):
+    """R166: un file buono salvato col BOM, per esempio dal Blocco note,
+    veniva messo da parte come guasto, e le classifiche ripartivano da
+    zero."""
+    file = _punteggi_su_file(tmp_path, monkeypatch, {"mixed": [{"username": "Gabry", "score": 1000, "wins": 18, "repetitions": 20, "duration": 60.0}]}, "utf-8-sig")
+    punteggi = memoboard_app.load_scores()
+    assert [voce["username"] for voce in punteggi["mixed"]] == ["Gabry"]
+    assert list(tmp_path.iterdir()) == [file]

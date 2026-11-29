@@ -369,6 +369,14 @@ def test_il_numero_dei_comandi_di_easyfish():
     assert numero(".al3") == 3 and numero(".a") == 0 and numero(".k 12") == 12
 
 
+def test_mezzo_secondo_senza_lo_zero_davanti():
+    """R166: ".a .5" leggeva 5 secondi: il numero senza lo zero davanti
+    perdeva il suo punto."""
+    numero = easyfish_app.numero_del_comando
+    assert numero(".a .5") == 0.5 and numero(".a ,5") == 0.5 and numero(".a.5") == 0.5
+    assert numero(".a5") == 5 and numero(".a 2.5") == 2.5
+
+
 def _letta(testo):
     import io
 
