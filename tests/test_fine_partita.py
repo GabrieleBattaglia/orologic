@@ -101,3 +101,36 @@ def test_in_easyfish_la_patta_solo_a_fatto_avvenuto(capsys):
     easyfish_app.CheckGameOver(nodo.board(), nodo)
     assert partita.headers["Result"] == "1/2-1/2"
     assert "Patta per triplice ripetizione della posizione!" in capsys.readouterr().out
+
+
+def test_il_suono_della_fine_sta_in_una_funzione_sola():
+    """R167: board_utils.suona_la_fine c'era, ma la stessa sequenza di note
+    restava copiata nel risultato dell'arbitro, nel puzzle risolto e nella
+    fine della partita osservata su Lichess. Le note, senza spazi e a capo,
+    si trovano solo nella funzione."""
+    import pathlib
+    import re
+
+    note = '"c5",0.1,-0.5,config.VOLUME,"e5",0.1,0,config.VOLUME,"g5",0.1,0.5,config.VOLUME,"c6",0.2,0,config.VOLUME'
+    radice = pathlib.Path(__file__).resolve().parents[1] / "orologic_modules"
+    trovate = [
+        str(percorso.relative_to(radice))
+        for percorso in radice.rglob("*.py")
+        for _volta in range(re.sub(r"\s", "", percorso.read_text(encoding="utf-8")).count(note))
+    ]
+    assert trovate == ["board_utils.py"]
+
+
+def test_il_risultato_dell_arbitro_suona_la_fine(monkeypatch):
+    """R167: il risultato assegnato dall'arbitro suona la fine con la
+    funzione di tutti."""
+    import types
+
+    from orologic_modules import game_flow
+
+    suonate = []
+    monkeypatch.setattr(game_flow.board_utils, "suona_la_fine", lambda: suonate.append(True))
+    monkeypatch.setattr(game_flow, "Acusticator", lambda *_argomenti, **_opzioni: None)
+    stato = types.SimpleNamespace(pgn_game=chess.pgn.Game(), game_over=False)
+    game_flow.assegna_risultato(".1-0", stato)
+    assert suonate == [True] and stato.pgn_game.headers["Result"] == "1-0"

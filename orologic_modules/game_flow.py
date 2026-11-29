@@ -481,28 +481,8 @@ def _tempi_del_pgn(game_state):
 
 def assegna_risultato(cmd, game_state):
     """Chiude la partita con il risultato indicato dall'arbitro."""
-    Acusticator(
-        [
-            "c5",
-            0.1,
-            -0.5,
-            config.VOLUME,
-            "e5",
-            0.1,
-            0,
-            config.VOLUME,
-            "g5",
-            0.1,
-            0.5,
-            config.VOLUME,
-            "c6",
-            0.2,
-            0,
-            config.VOLUME,
-        ],
-        kind=1,
-        adsr=[2, 8, 90, 0],
-    )
+    # Il suono di tutte le fini (R167).
+    board_utils.suona_la_fine()
     if cmd == ".1-0":
         result = "1-0"
     elif cmd == ".0-1":

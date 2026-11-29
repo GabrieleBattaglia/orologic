@@ -648,28 +648,8 @@ def async_spectator_loop(q, game_state):
                         s=status_tr, w=winner_str
                     )
                 )
-                Acusticator(
-                    [
-                        "c5",
-                        0.1,
-                        -0.5,
-                        config.VOLUME,
-                        "e5",
-                        0.1,
-                        0,
-                        config.VOLUME,
-                        "g5",
-                        0.1,
-                        0.5,
-                        config.VOLUME,
-                        "c6",
-                        0.2,
-                        0,
-                        config.VOLUME,
-                    ],
-                    kind=1,
-                    adsr=[2, 8, 90, 0],
-                )
+                # Il suono di tutte le fini (R167).
+                board_utils.suona_la_fine()
                 # Una volta sola: all'uscita dall'osservazione non si salva
                 # di nuovo, e nemmeno dopo "Salto il salvataggio" (R78).
                 game_state.salvataggio_fatto = True

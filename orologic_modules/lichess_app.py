@@ -1120,28 +1120,8 @@ def risolvi_il_puzzle(token, puzzle_data):
         if not result_sent:
             send_puzzle_result(token, puz.get("id"), win=True)
             result_sent = True
-        Acusticator(
-            [
-                "c5",
-                0.1,
-                -0.5,
-                config.VOLUME,
-                "e5",
-                0.1,
-                0,
-                config.VOLUME,
-                "g5",
-                0.1,
-                0.5,
-                config.VOLUME,
-                "c6",
-                0.2,
-                0,
-                config.VOLUME,
-            ],
-            kind=1,
-            adsr=[2, 8, 90, 0],
-        )
+        # Il suono di tutte le fini (R167).
+        board_utils.suona_la_fine()
         print(_("\nCongratulazioni! Hai risolto il puzzle!"))
         end_time = time.time()
         elapsed = int(end_time - start_time)
