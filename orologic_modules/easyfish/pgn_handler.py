@@ -14,7 +14,13 @@ from GBUtils import Acusticator, dgt, key, menu
 
 from .. import ui
 from ..board_utils import format_pgn_comments, validate_and_clean_pgn
-from ..config import _, maiuscole_nomi, percorso_salvataggio, sanitize_filename
+from ..config import (
+    _,
+    e_un_numero,
+    maiuscole_nomi,
+    percorso_salvataggio,
+    sanitize_filename,
+)
 from ..lettura_pgn import RighePGN
 from .constants import (
     DEFAULT_BLACK_SURENAME,
@@ -124,7 +130,7 @@ def _data_filtro(testo):
     if not testo:
         return ""
     parti = re.split(r"[./\-\s]+", testo)
-    if len(parti) > 3 or not all(p.isdigit() for p in parti):
+    if len(parti) > 3 or not all(e_un_numero(p) for p in parti):
         return None
     if len(parti[0]) != 4:
         parti.reverse()

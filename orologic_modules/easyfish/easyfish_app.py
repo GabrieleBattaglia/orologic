@@ -570,7 +570,7 @@ def _esegui(partita=None):
             # Il comando e' la prima parola senza le cifre: ".cso on", ".a 5"
             # e ".k 12" tenevano lo spazio e la parola, e non arrivavano al
             # loro ramo (R95).
-            cmd_clean = "".join([char for char in cmd.split()[0] if not char.isdigit()])
+            cmd_clean = "".join([char for char in cmd.split()[0] if not config.e_un_numero(char)])
 
             if cmd == ".":  # ESCI o RISALI
                 # Logica di risalita variante

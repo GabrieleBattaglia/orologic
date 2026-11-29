@@ -21,7 +21,7 @@ import chess.pgn
 
 from .. import board_utils
 from ..board_utils import CustomBoard, DescribeMove, NormalizeMove
-from ..config import _
+from ..config import _, e_un_numero
 from .drawing import verbalize_drawings
 
 # I comandi fra quadre del PGN, come i disegni e gli orologi: [%cal Ge2e4].
@@ -175,7 +175,7 @@ def leggi_la_mossa(board, testo):
         return board.parse_san(move_san)
     except ValueError:
         pass
-    if len(move_san) == 3 and move_san[0].islower() and move_san[1].islower() and move_san[2].isdigit():
+    if len(move_san) == 3 and move_san[0].islower() and move_san[1].islower() and e_un_numero(move_san[2]):
         try:
             return board.parse_san(move_san[0] + "x" + move_san[1:])
         except ValueError:

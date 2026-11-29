@@ -710,7 +710,7 @@ class FinestraRicerca(wx.Dialog):
         codice = evento.GetUnicodeKey()
         carattere = chr(codice) if codice not in (wx.WXK_NONE, 0) else ""
         campo = evento.GetEventObject()
-        if not carattere.isdigit() or not campo.GetCount():
+        if not config.e_un_numero(carattere) or not campo.GetCount():
             evento.Skip()
             return
         adesso = time.monotonic()

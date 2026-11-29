@@ -289,9 +289,9 @@ def analizza(testo):
             indice += 1
             continue
         seguente = testo[indice + 1] if indice + 1 < len(testo) else ""
-        if seguente.isdigit():
+        if config.e_un_numero(seguente):
             fine = indice + 1
-            while fine < len(testo) and testo[fine].isdigit():
+            while fine < len(testo) and config.e_un_numero(testo[fine]):
                 fine += 1
             secondi = int(testo[indice + 1 : fine])
             if 1 <= secondi <= INTERVALLO_MASSIMO:
@@ -664,8 +664,8 @@ def errori_del_modello(nuovo):
         )
     _pezzi, sconosciuti = analizza(nuovo)
     lettere_ignote = [c for c in sconosciuti if c.strip() != "%"]
-    numeri_fuori = [c for c in lettere_ignote if c[1:].isdigit()]
-    codici = [c for c in lettere_ignote if not c[1:].isdigit()]
+    numeri_fuori = [c for c in lettere_ignote if config.e_un_numero(c[1:])]
+    codici = [c for c in lettere_ignote if not config.e_un_numero(c[1:])]
     if numeri_fuori:
         errori.append(
             _("Il numero dopo il percento va da 1 a 120 secondi: {c} non va.").format(

@@ -864,7 +864,7 @@ def menu_puzzle(db):
                 )
             ).strip()
 
-            if scelta_elo.isdigit():
+            if config.e_un_numero(scelta_elo):
                 target_elo = int(scelta_elo)
                 difficulty = calcola_difficolta(user_puzzle_elo, target_elo)
                 print(
@@ -1637,11 +1637,11 @@ def get_game_params(for_seek=False, for_bot=False):
             days_str = dgt(
                 _("Giorni per mossa (es. 1, 2, 3... o invio per 1): ")
             ).strip()
-            days = int(days_str) if days_str.isdigit() else 1
+            days = int(days_str) if config.e_un_numero(days_str) else 1
             break
         if "+" in tempo:
             parts = tempo.split("+")
-            if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+            if len(parts) == 2 and config.e_un_numero(parts[0]) and config.e_un_numero(parts[1]):
                 limit = int(parts[0]) * 60
                 inc = int(parts[1])
                 # La Board API gioca solo rapid, classica e corrispondenza; il
@@ -2171,7 +2171,7 @@ def menu_gioca(db):
             ).strip()
             level = (
                 int(level_str)
-                if level_str.isdigit() and 1 <= int(level_str) <= 8
+                if config.e_un_numero(level_str) and 1 <= int(level_str) <= 8
                 else 3
             )
             print(_("\nImpostazioni della partita:"))

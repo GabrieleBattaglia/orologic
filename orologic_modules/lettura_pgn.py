@@ -33,6 +33,8 @@ OGNI_QUANTO = 3.0
 FINE_DELLA_PARTITA = frozenset(("1-0", "0-1", "1/2-1/2", "*"))
 # Le date come le vuole il PGN.
 DATA = re.compile(r"^(\d{4}|\?{4})\.(\d{2}|\?{2})\.(\d{2}|\?{2})$")
+# Un Elo del PGN: solo cifre da 0 a 9 (R160).
+ELO = re.compile(r"[0-9]+\Z")
 # Il messaggio di python-chess per una mossa che non va: la mossa e la
 # posizione, col colore che muove e il numero della mossa in fondo.
 MOSSA_SBAGLIATA = re.compile(r"san: '([^']*)' in \S+ ([wb]) \S+ \S+ \d+ (\d+)")
@@ -358,7 +360,10 @@ def _problemi(game, presenti, scacchiera, segno):
     data = game.headers.get("Date")
     if data is not None and not DATA.match(data):
         trovati["data"] = data
-    elo = [f"{tag} {valore}" for tag in ("WhiteElo", "BlackElo") if (valore := game.headers.get(tag)) not in (None, "", "?", "-") and not valore.isdigit()]
+    # Le cifre vere, come config.e_un_numero, che qui non si importa: la
+    # lettura gira anche nei processi paralleli, che non caricano config.
+    # isdigit lasciava passare le cifre in apice (R160).
+    elo = [f"{tag} {valore}" for tag in ("WhiteElo", "BlackElo") if (valore := game.headers.get(tag)) not in (None, "", "?", "-") and not ELO.match(valore)]
     if elo:
         trovati["elo"] = ", ".join(elo)
     return trovati or None

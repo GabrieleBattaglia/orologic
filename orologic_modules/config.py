@@ -297,3 +297,11 @@ def sanitize_filename(filename):
     s = re.sub(r'[\\/:*?"<>|]', "_", filename)
     s = re.sub(r"[\x00-\x1f]", "", s)
     return s.strip().strip(". ") or "default"
+
+
+def e_un_numero(testo):
+    """Vero se il testo e' fatto di sole cifre vere, da 0 a 9: il due in
+    apice della tastiera francese passa isdigit, e int lo rifiuta facendo
+    cadere il nucleo (R130). La funzione sola per tutto Orologic: prima la
+    stessa forma, isdigit e poi int, era sparsa nei moduli (R160)."""
+    return isinstance(testo, str) and testo.isascii() and testo.isdigit()

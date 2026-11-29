@@ -238,3 +238,44 @@ def test_il_due_in_apice_non_fa_cadere_ne_l_esplorazione_ne_i_comandi_di_forza(c
     stato = game_mode.EasyfishGameState()
     game_mode._imposta_profondita(".p²", chess.Board(), stato)
     game_mode._imposta_livello_lichess(".l²", chess.Board(), stato, object())
+
+
+def test_il_due_in_apice_non_fa_cadere_le_altre_domande(monkeypatch):
+    """R160: la forma di R130, isdigit e poi int, restava nella data del
+    filtro PGN, nel modello del prompt, nella cadenza di Orolichess e nella
+    scelta della partita da analizzare, e il due in apice faceva ancora
+    cadere il nucleo."""
+    from orologic_modules import lichess_app, lichess_profiler, modello_prompt
+    from orologic_modules.easyfish import pgn_handler
+
+    assert pgn_handler._data_filtro("2026.1²") is None
+    assert modello_prompt.errori_del_modello("Mossa %² del Bianco")
+    cadenze = iter(["5²+3", "10+0"])
+    monkeypatch.setattr(lichess_app, "dgt", lambda *_argomenti, **_opzioni: next(cadenze))
+    monkeypatch.setattr(lichess_app, "enter_escape", lambda *_argomenti, **_opzioni: True)
+    monkeypatch.setattr(lichess_app, "menu", lambda *_argomenti, **_opzioni: "1")
+    assert lichess_app.get_game_params()
+    scelte = iter(["²", None])
+    monkeypatch.setattr(lichess_profiler, "menu", lambda *_argomenti, **_opzioni: next(scelte))
+    partite = [{"pgn": "1. e4 *", "players": {"white": {"user": {"name": "a"}}, "black": {"user": {"name": "b"}}}}]
+    lichess_profiler.choose_game_for_analysis(partite)
+
+
+def test_le_cifre_si_riconoscono_con_una_funzione_sola():
+    """R160: una funzione sola, config.e_un_numero, al posto di isdigit
+    sparso nei moduli, che lascia passare le cifre in apice: fuori da
+    config non resta nessun isdigit."""
+    import pathlib
+
+    from orologic_modules import config
+
+    assert config.e_un_numero("1500") and not config.e_un_numero("1²") and not config.e_un_numero("")
+    radice = pathlib.Path(__file__).resolve().parents[1] / "orologic_modules"
+    trovati = [
+        f"{percorso.relative_to(radice)}:{numero}"
+        for percorso in radice.rglob("*.py")
+        if percorso.name != "config.py"
+        for numero, riga in enumerate(percorso.read_text(encoding="utf-8").splitlines(), 1)
+        if ".isdigit(" in riga
+    ]
+    assert trovati == []

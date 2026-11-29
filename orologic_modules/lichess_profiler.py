@@ -616,7 +616,7 @@ def choose_game_for_analysis(games_list):
             current_page += 1
         elif scelta == "p" and start_idx > 0:
             current_page -= 1
-        elif scelta.isdigit() and 1 <= int(scelta) <= len(page_games):
+        elif config.e_un_numero(scelta) and 1 <= int(scelta) <= len(page_games):
             idx = int(scelta) - 1
             selected_game = page_games[idx]
             pgn_str = selected_game["pgn"]

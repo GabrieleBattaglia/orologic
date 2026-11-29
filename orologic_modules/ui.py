@@ -552,7 +552,7 @@ def esplora_scacchiera(comando, origine):
             read_file(origine, parametro)
         # Solo le cifre vere: il due in apice della tastiera francese passa
         # isdigit, e int lo rifiutava facendo cadere il nucleo (R130).
-        elif len(parametro) == 1 and parametro.isascii() and parametro.isdigit():
+        elif len(parametro) == 1 and config.e_un_numero(parametro):
             traversa = int(parametro)
             if 1 <= traversa <= 8:
                 Acusticator(_traversa_sonora(), kind=3, adsr=[0, 0, 100, 100])
