@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:27+0100\n"
+"POT-Creation-Date: 2026-11-29 20:29+0100\n"
 "PO-Revision-Date: 2025-07-18 22:56+0200\n"
 "Last-Translator: Marcos Antonio Schllosser <escoladexadrez@gmail.com>\n"
 "Language-Team: pt <LL@li.org>\n"
@@ -69,10 +69,10 @@ msgstr ""
 "\n"
 "Relógios, escolha uma ação: "
 
-#: orologic.py:189 orologic_modules/easyfish/interaction.py:168
-#: orologic_modules/easyfish/interaction.py:177
-#: orologic_modules/easyfish/interaction.py:186
-#: orologic_modules/easyfish/interaction.py:195
+#: orologic.py:189 orologic_modules/easyfish/interaction.py:185
+#: orologic_modules/easyfish/interaction.py:194
+#: orologic_modules/easyfish/interaction.py:203
+#: orologic_modules/easyfish/interaction.py:212
 #: orologic_modules/impostazioni.py:147 orologic_modules/impostazioni.py:175
 msgid "attivo"
 msgstr "ativo"
@@ -908,8 +908,8 @@ msgstr "Erro inesperado durante a análise do PGN: {error}"
 #: orologic_modules/easyfish/easyfish_app.py:996
 #: orologic_modules/easyfish/game_mode.py:42
 #: orologic_modules/easyfish/game_mode.py:571
-#: orologic_modules/easyfish/interaction.py:139
-#: orologic_modules/easyfish/interaction.py:539
+#: orologic_modules/easyfish/interaction.py:156
+#: orologic_modules/easyfish/interaction.py:556
 #: orologic_modules/engine.py:1764 orologic_modules/finestra_editor.py:84
 #: orologic_modules/game_flow.py:1017 orologic_modules/lichess_app.py:1662
 #: orologic_modules/lichess_app.py:2221 orologic_modules/lichess_app.py:2356
@@ -928,8 +928,8 @@ msgstr "Brancas"
 #: orologic_modules/easyfish/easyfish_app.py:996
 #: orologic_modules/easyfish/game_mode.py:43
 #: orologic_modules/easyfish/game_mode.py:571
-#: orologic_modules/easyfish/interaction.py:139
-#: orologic_modules/easyfish/interaction.py:539
+#: orologic_modules/easyfish/interaction.py:156
+#: orologic_modules/easyfish/interaction.py:556
 #: orologic_modules/engine.py:1765 orologic_modules/finestra_editor.py:84
 #: orologic_modules/game_flow.py:1018 orologic_modules/lichess_app.py:1662
 #: orologic_modules/lichess_app.py:2221 orologic_modules/lichess_app.py:2356
@@ -2569,7 +2569,7 @@ msgstr ""
 "Inspeção inteligente? (ENTER sim, ESC não): "
 
 #: orologic_modules/easyfish/easyfish_app.py:157
-#: orologic_modules/easyfish/interaction.py:472
+#: orologic_modules/easyfish/interaction.py:489
 #: orologic_modules/engine.py:1029 orologic_modules/finestra_scacchiera.py:358
 #: orologic_modules/finestra_scacchiera.py:375
 #: orologic_modules/lichess_app.py:996
@@ -3997,17 +3997,17 @@ msgstr "&Esvaziar"
 msgid "Nessuna"
 msgstr "Nenhuma"
 
-#: orologic_modules/easyfish/interaction.py:112
+#: orologic_modules/easyfish/interaction.py:129
 #: orologic_modules/finestra_editor.py:168
 msgid "Scacchiera reimpostata alla posizione iniziale standard."
 msgstr "Tabuleiro redefinido para a posição inicial padrão."
 
-#: orologic_modules/easyfish/interaction.py:107
+#: orologic_modules/easyfish/interaction.py:124
 #: orologic_modules/finestra_editor.py:169
 msgid "Scacchiera svuotata. Re posizionati in case di partenza."
 msgstr "Tabuleiro de xadrez vazio. Reis colocados nas casas iniciais."
 
-#: orologic_modules/easyfish/interaction.py:119
+#: orologic_modules/easyfish/interaction.py:136
 #: orologic_modules/finestra_editor.py:184
 msgid "Posizione illegale:"
 msgstr "Posição ilegal:"
@@ -4065,19 +4065,19 @@ msgstr "Comentário do lance"
 
 #: orologic_modules/easyfish/easyfish_app.py:294
 #: orologic_modules/easyfish/easyfish_app.py:953
-#: orologic_modules/easyfish/interaction.py:559
+#: orologic_modules/easyfish/interaction.py:576
 #: orologic_modules/finestra_navigatore.py:176
 msgid "Commento registrato."
 msgstr "Comentário gravado."
 
 #: orologic_modules/easyfish/easyfish_app.py:824
-#: orologic_modules/easyfish/interaction.py:497
+#: orologic_modules/easyfish/interaction.py:514
 #: orologic_modules/finestra_navigatore.py:193
 msgid "Impossibile eliminare l'inizio della partita."
 msgstr "Não foi possível excluir o início da partida."
 
 #: orologic_modules/easyfish/easyfish_app.py:831
-#: orologic_modules/easyfish/interaction.py:488
+#: orologic_modules/easyfish/interaction.py:505
 #: orologic_modules/finestra_navigatore.py:204
 msgid "Mossa/Variante eliminata. Tornati indietro."
 msgstr "Lance ou variante eliminado. De volta à posição anterior."
@@ -4092,14 +4092,14 @@ msgstr "Essa linha já é a principal."
 msgid "Variante promossa a linea principale!"
 msgstr "Variante promovida para linha principal!"
 
-#: orologic_modules/easyfish/interaction.py:503
+#: orologic_modules/easyfish/interaction.py:520
 #: orologic_modules/finestra_navigatore.py:227
 msgid "Analisi in corso..."
 msgstr "Análise em andamento..."
 
 #: orologic_modules/easyfish/easyfish_app.py:921
 #: orologic_modules/easyfish/game_mode.py:597
-#: orologic_modules/easyfish/interaction.py:505
+#: orologic_modules/easyfish/interaction.py:522
 #: orologic_modules/finestra_navigatore.py:241
 msgid "Analisi"
 msgstr "Análise"
@@ -11651,7 +11651,7 @@ msgid "{piece_desc} in {col_name} {rank_name}"
 msgstr "{piece_desc} em {col_name} {rank_name}"
 
 #: orologic_modules/easyfish/drawing.py:187
-#: orologic_modules/easyfish/interaction.py:215 orologic_modules/ui.py:603
+#: orologic_modules/easyfish/interaction.py:232 orologic_modules/ui.py:603
 msgid "Casa non valida."
 msgstr "Casa inválida."
 
@@ -12046,7 +12046,7 @@ msgid "Opzioni del motore:"
 msgstr "Opções do motor:"
 
 #: orologic_modules/easyfish/analysis_utils.py:89
-#: orologic_modules/easyfish/interaction.py:509
+#: orologic_modules/easyfish/interaction.py:526
 msgid "Motore non disponibile."
 msgstr "Motor não disponível."
 
@@ -12663,7 +12663,7 @@ msgid "Non sei in una variante o non ci sono alternative da promuovere."
 msgstr "Você não está em uma variante ou não há alternativas para promover."
 
 #: orologic_modules/easyfish/easyfish_app.py:658
-#: orologic_modules/easyfish/interaction.py:219
+#: orologic_modules/easyfish/interaction.py:236
 msgid "Numero mossa: "
 msgstr "Número do lance: "
 
@@ -12797,12 +12797,12 @@ msgid "Linea sovrascritta."
 msgstr "Linha substituída."
 
 #: orologic_modules/easyfish/easyfish_app.py:991
-#: orologic_modules/easyfish/interaction.py:551
+#: orologic_modules/easyfish/interaction.py:568
 msgid "Nuova variante creata."
 msgstr "Nova variante criada."
 
 #: orologic_modules/easyfish/easyfish_app.py:998
-#: orologic_modules/easyfish/interaction.py:540
+#: orologic_modules/easyfish/interaction.py:557
 #, python-brace-format
 msgid "{k}: mossa illegale per il {c}."
 msgstr "{k}: Lance ilegal para {c}."
@@ -13311,7 +13311,7 @@ msgstr "- Direitos de roque inválidos."
 msgid "- Casa en passant non valida."
 msgstr "- Casa en passant inválida."
 
-#: orologic_modules/easyfish/interaction.py:57
+#: orologic_modules/easyfish/interaction.py:74
 msgid ""
 "I diritti d'arrocco del FEN sono quelli degli scacchi 960: la posizione si "
 "gioca come Chess960."
@@ -13319,18 +13319,18 @@ msgstr ""
 "Os direitos de roque do FEN são os do Chess960: a posição é jogada como "
 "Chess960."
 
-#: orologic_modules/easyfish/interaction.py:60
+#: orologic_modules/easyfish/interaction.py:77
 msgid ""
 "Il FEN dava diritti d'arrocco senza il re o la torre al loro posto: li ho "
 "tolti."
 msgstr ""
 "O FEN dava direitos de roque sem o rei ou a torre no lugar: eu os removi."
 
-#: orologic_modules/easyfish/interaction.py:63
+#: orologic_modules/easyfish/interaction.py:80
 msgid "Il FEN dava una casa en passant impossibile: l'ho tolta."
 msgstr "O FEN dava uma casa en passant impossível: eu a removi."
 
-#: orologic_modules/easyfish/interaction.py:76
+#: orologic_modules/easyfish/interaction.py:93
 msgid ""
 "\n"
 "Editor avviato dalla posizione corrente."
@@ -13338,7 +13338,7 @@ msgstr ""
 "\n"
 "Editor iniciado a partir da posição atual."
 
-#: orologic_modules/easyfish/interaction.py:78
+#: orologic_modules/easyfish/interaction.py:95
 msgid ""
 "\n"
 "Errore FEN posizione iniziale, reset scacchiera."
@@ -13346,7 +13346,7 @@ msgstr ""
 "\n"
 "Erro de posição inicial FEN, reset do tabuleiro."
 
-#: orologic_modules/easyfish/interaction.py:83
+#: orologic_modules/easyfish/interaction.py:100
 msgid ""
 "\n"
 "Editor avviato con scacchiera standard."
@@ -13354,7 +13354,7 @@ msgstr ""
 "\n"
 "Editor começou com tabuleiro padrão."
 
-#: orologic_modules/easyfish/interaction.py:91
+#: orologic_modules/easyfish/interaction.py:108
 msgid ""
 "Comandi principali: Pe4 per piazzare, e4 per svuotare, .v per svuotare "
 "tutto, .i per posizione iniziale, .? per menu."
@@ -13362,7 +13362,7 @@ msgstr ""
 "Comandos principais: Pe4 para posicionar, e4 para limpar, .v para limpar "
 "tudo, .i para posição inicial, .? para o menu."
 
-#: orologic_modules/easyfish/interaction.py:124
+#: orologic_modules/easyfish/interaction.py:141
 msgid ""
 "\n"
 "Correggi la posizione per poter uscire o usa '.i' / '.v' per resettare."
@@ -13370,148 +13370,148 @@ msgstr ""
 "\n"
 "Corrija a posição para poder sair ou use '.i' / '.v' para redefinir."
 
-#: orologic_modules/easyfish/interaction.py:140
+#: orologic_modules/easyfish/interaction.py:157
 #, python-brace-format
 msgid "Turno impostato al: {c}"
 msgstr "Turno definido em: {c}"
 
-#: orologic_modules/easyfish/interaction.py:147
+#: orologic_modules/easyfish/interaction.py:164
 msgid "Modifica diritti arrocco (es. KQkq o -): "
 msgstr "Direitos de roque (por exemplo, KQkq ou -): "
 
-#: orologic_modules/easyfish/interaction.py:157
+#: orologic_modules/easyfish/interaction.py:174
 msgid "Tutti i diritti di arrocco sono stati rimossi."
 msgstr "Todos os direitos de roque foram removidos."
 
-#: orologic_modules/easyfish/interaction.py:161
+#: orologic_modules/easyfish/interaction.py:178
 msgid "Formato non valido. Usa combinazioni di KQkq o -."
 msgstr "Formato inválido. Use combinações de KQkq ou -."
 
-#: orologic_modules/easyfish/interaction.py:168
-#: orologic_modules/easyfish/interaction.py:177
-#: orologic_modules/easyfish/interaction.py:186
-#: orologic_modules/easyfish/interaction.py:195
+#: orologic_modules/easyfish/interaction.py:185
+#: orologic_modules/easyfish/interaction.py:194
+#: orologic_modules/easyfish/interaction.py:203
+#: orologic_modules/easyfish/interaction.py:212
 msgid "disattivato"
 msgstr "desativado"
 
-#: orologic_modules/easyfish/interaction.py:170
+#: orologic_modules/easyfish/interaction.py:187
 #, python-brace-format
 msgid "Arrocco corto Bianco (K): {status}"
 msgstr "Roque curto das brancas (K): {status}"
 
-#: orologic_modules/easyfish/interaction.py:179
+#: orologic_modules/easyfish/interaction.py:196
 #, python-brace-format
 msgid "Arrocco lungo Bianco (Q): {status}"
 msgstr "Roque longo das brancas (Q): {status}"
 
-#: orologic_modules/easyfish/interaction.py:188
+#: orologic_modules/easyfish/interaction.py:205
 #, python-brace-format
 msgid "Arrocco corto Nero (k): {status}"
 msgstr "Roque curto das pretas (k): {status}"
 
-#: orologic_modules/easyfish/interaction.py:197
+#: orologic_modules/easyfish/interaction.py:214
 #, python-brace-format
 msgid "Arrocco lungo Nero (q): {status}"
 msgstr "Roque longo das pretas (q): {status}"
 
-#: orologic_modules/easyfish/interaction.py:206
+#: orologic_modules/easyfish/interaction.py:223
 msgid "Casa en passant (es. e3 o invio): "
 msgstr "Casa en passant (por exemplo, e3 ou ENTER): "
 
-#: orologic_modules/easyfish/interaction.py:213
+#: orologic_modules/easyfish/interaction.py:230
 msgid "Casa en passant impostata."
 msgstr "Casa en passant definida."
 
-#: orologic_modules/easyfish/interaction.py:229
+#: orologic_modules/easyfish/interaction.py:246
 msgid "Orologio semimosse (halfmove): "
 msgstr "Relógio de meio lance: "
 
-#: orologic_modules/easyfish/interaction.py:242
-#: orologic_modules/easyfish/interaction.py:307
+#: orologic_modules/easyfish/interaction.py:259
+#: orologic_modules/easyfish/interaction.py:324
 msgid "Input non riconosciuto."
 msgstr "Entrada não reconhecida."
 
-#: orologic_modules/easyfish/interaction.py:253
+#: orologic_modules/easyfish/interaction.py:270
 msgid "Formato non valido. Usa Pe4 o e4 o Pe4,f4."
 msgstr "Formato inválido. Use Pe4 ou e4 ou Pe4,f4."
 
-#: orologic_modules/easyfish/interaction.py:260
+#: orologic_modules/easyfish/interaction.py:277
 msgid "I Re sono unici, non puoi specificare più case contemporaneamente."
 msgstr ""
 "Os reis são únicos, você não pode especificar várias casas ao mesmo tempo."
 
-#: orologic_modules/easyfish/interaction.py:272
+#: orologic_modules/easyfish/interaction.py:289
 #, python-brace-format
 msgid "Formato casa '{part}' non valido."
 msgstr "Formato de casa '{part}' inválido."
 
-#: orologic_modules/easyfish/interaction.py:286
+#: orologic_modules/easyfish/interaction.py:303
 msgid "Non puoi rimuovere il Re. Spostalo usando Ke4 o ke4."
 msgstr "Você não pode remover o Rei. Mova-o usando Ke4 ou ke4."
 
-#: orologic_modules/easyfish/interaction.py:297
+#: orologic_modules/easyfish/interaction.py:314
 #, python-brace-format
 msgid "Casa occupata dal Re. Sposta prima il Re in {sq}."
 msgstr "Casa ocupada pelo Rei. Mova primeiro o Rei que está em {sq}."
 
-#: orologic_modules/easyfish/interaction.py:309
+#: orologic_modules/easyfish/interaction.py:326
 msgid "Editing completato."
 msgstr "Edição concluída."
 
-#: orologic_modules/easyfish/interaction.py:381
+#: orologic_modules/easyfish/interaction.py:398
 msgid "inizio"
 msgstr "início"
 
-#: orologic_modules/easyfish/interaction.py:393
+#: orologic_modules/easyfish/interaction.py:410
 msgid "fine"
 msgstr "fim"
 
-#: orologic_modules/easyfish/interaction.py:425
+#: orologic_modules/easyfish/interaction.py:442
 msgid "Nessuna mossa precedente"
 msgstr "Nenhum lance anterior"
 
-#: orologic_modules/easyfish/interaction.py:427
+#: orologic_modules/easyfish/interaction.py:444
 msgid "Comandi dell'esploratore"
 msgstr "Comandos do explorador"
 
-#: orologic_modules/easyfish/interaction.py:437
+#: orologic_modules/easyfish/interaction.py:454
 msgid "fine della partita"
 msgstr "fim da partida"
 
-#: orologic_modules/easyfish/interaction.py:441
-#: orologic_modules/easyfish/interaction.py:447
+#: orologic_modules/easyfish/interaction.py:458
+#: orologic_modules/easyfish/interaction.py:464
 #, python-brace-format
 msgid "Variante {n}: {mossa}"
 msgstr "Variante {n}: {mossa}"
 
-#: orologic_modules/easyfish/interaction.py:443
-#: orologic_modules/easyfish/interaction.py:449
+#: orologic_modules/easyfish/interaction.py:460
+#: orologic_modules/easyfish/interaction.py:466
 msgid "Nessuna variante alternativa."
 msgstr "Sem variantes alternativas."
 
-#: orologic_modules/easyfish/interaction.py:493
+#: orologic_modules/easyfish/interaction.py:510
 msgid "Errore: Impossibile trovare la mossa nella lista varianti del padre."
 msgstr ""
 "Erro: não foi possível encontrar o lance na lista de variantes do pai."
 
-#: orologic_modules/easyfish/interaction.py:514
+#: orologic_modules/easyfish/interaction.py:531
 msgid "Secondi analisi: "
 msgstr "Segundos de análise: "
 
-#: orologic_modules/easyfish/interaction.py:523
+#: orologic_modules/easyfish/interaction.py:540
 msgid "Linee analisi: "
 msgstr "Linhas de análise: "
 
-#: orologic_modules/easyfish/interaction.py:529
+#: orologic_modules/easyfish/interaction.py:546
 #, python-brace-format
 msgid "Linee impostate a {n}"
 msgstr "Linhas definidas como {n}"
 
-#: orologic_modules/easyfish/interaction.py:534
+#: orologic_modules/easyfish/interaction.py:551
 msgid "Mossa da aggiungere: "
 msgstr "Lance a adicionar: "
 
-#: orologic_modules/easyfish/interaction.py:556
+#: orologic_modules/easyfish/interaction.py:573
 msgid "Commento: "
 msgstr "Comentário: "
 

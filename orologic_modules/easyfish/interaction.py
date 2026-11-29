@@ -36,13 +36,30 @@ def errori_della_posizione(board):
     return [testo for bandiera, testo in voci if status & bandiera]
 
 
+def _da_scacchi_960(fen, prova):
+    """Vero se il FEN e' degli scacchi 960, e non di una partita normale coi
+    diritti d'arrocco rimasti dopo una mossa del Re, come il gambetto di Re
+    dopo Kf1: i diritti scritti con le lettere delle colonne, come HAha, o
+    una partenza degli scacchi 960 diversa da quella normale, che una
+    partita normale non puo' avere. prova e' la scacchiera letta come 960
+    (R147)."""
+    campi = fen.split()
+    diritti = campi[2] if len(campi) > 2 else "-"
+    if any(lettera in "abcdefghABCDEFGH" for lettera in diritti):
+        return True
+    numero = prova.chess960_pos()
+    # 518 e' la partenza normale.
+    return numero is not None and numero != 518
+
+
 def posizione_dal_fen(fen):
     """(scacchiera, correzioni, errori) del FEN. Se a non andare sono solo i
     campi accessori, si correggono e lo si dice: i diritti d'arrocco senza
-    re o torre al loro posto valgono per gli scacchi 960 se la posizione e'
-    di quelle, altrimenti si tolgono; la casa en passant impossibile si
+    re o torre al loro posto valgono per gli scacchi 960 se il FEN e' di
+    quelli, altrimenti si tolgono; la casa en passant impossibile si
     toglie. Prima di R54 passava tutto, dopo .fg rifiutava anche questi FEN,
-    copiati da libri e siti, che python-chess gioca (R113). Un FEN che non
+    copiati da libri e siti, che python-chess gioca (R113). Prima il 960
+    vinceva anche su un FEN normale col Re spostato (R147). Un FEN che non
     si legge solleva ValueError."""
     from ..board_utils import CustomBoard
 
@@ -52,7 +69,7 @@ def posizione_dal_fen(fen):
     if board.status() & chess.STATUS_BAD_CASTLING_RIGHTS:
         prova = board.copy()
         prova.chess960 = True
-        if not prova.status() & chess.STATUS_BAD_CASTLING_RIGHTS:
+        if not prova.status() & chess.STATUS_BAD_CASTLING_RIGHTS and _da_scacchi_960(fen, prova):
             board.chess960 = True
             correzioni.append(_("I diritti d'arrocco del FEN sono quelli degli scacchi 960: la posizione si gioca come Chess960."))
         else:

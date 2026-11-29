@@ -505,3 +505,21 @@ def test_dopo_vm_la_fine_partita_non_si_ripete(finestra, monkeypatch):
     pompa(lambda: False, 0.5)
     assert suonate == [True]
     _esci_da_easyfish(finestra)
+
+
+def test_il_fen_normale_col_re_spostato_non_diventa_960():
+    """R147: la prova degli scacchi 960 veniva prima della pulizia, e un FEN
+    normale coi diritti d'arrocco rimasti dopo una mossa del Re, come il
+    gambetto di Re dopo Kf1, si giocava come Chess960, con arrocchi che
+    nella partita non esistono e il motore in 960. Il 960 vale coi diritti
+    scritti con le lettere delle colonne, o con una partenza del 960 diversa
+    da quella normale."""
+    import chess
+
+    from orologic_modules.easyfish import interaction
+
+    board, correzioni, errori = interaction.posizione_dal_fen("rnb1kbnr/pppp1ppp/8/8/2B1Pp1q/8/PPPP2PP/RNBQ1KNR b KQkq - 3 4")
+    assert errori == [] and not board.chess960 and len(correzioni) == 1
+    assert board.castling_rights == chess.BB_A8 | chess.BB_H8
+    board, _correzioni, errori = interaction.posizione_dal_fen("bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN w KQkq - 0 1")
+    assert errori == [] and board.chess960 and board.castling_rights
