@@ -538,8 +538,11 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
     stesse mosse, stessa partenza, stessi giocatori, evento, data e
     risultato. avanzamento(percentuale) ogni tre secondi; fermato(), vero,
     ferma la ricerca e restituisce None."""
+    # La prima partita di ogni chiave, e le chiavi con piu' copie con tutti
+    # i loro indici: la lista nasce alla seconda copia, e le partite uniche
+    # costano un intero solo (R152).
     viste = {}
-    doppioni = {}
+    copie = {}
     ultima = time.time()
     totale = len(archivio)
     for indice, scheda in enumerate(archivio.schede):
@@ -563,22 +566,18 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
             scheda.mosse.tobytes(), scheda.fuori, info["White"], info["Black"], info["Event"], info["Date"], info["Result"],
             info.get("Round", "?"), info.get("FEN", ""),
         )
-        primo = viste.get(chiave)
-        if primo is None:
-            viste[chiave] = indice
-            continue
-        # Delle copie della stessa partita resta quella col testo piu' lungo,
-        # cioe' la piu' annotata: prima si toglieva la seconda, anche quando
-        # era lei ad avere i commenti (R138).
-        tenuta = archivio.schede[primo]
-        if scheda.fine - scheda.inizio > tenuta.fine - tenuta.inizio:
-            for altra, prima in list(doppioni.items()):
-                if prima == primo:
-                    doppioni[altra] = indice
-            doppioni[primo] = indice
-            viste[chiave] = indice
-        else:
-            doppioni[indice] = primo
+        primo = viste.setdefault(chiave, indice)
+        if primo != indice:
+            copie.setdefault(chiave, [primo]).append(indice)
+    # Delle copie della stessa partita resta quella col testo piu' lungo,
+    # cioe' la piu' annotata, e a parita' la prima: prima si toglieva la
+    # seconda, anche quando era lei ad avere i commenti (R138). Si sceglie
+    # alla fine, in una passata: a ogni copia piu' lunga arrivata dopo si
+    # scorrevano tutti i doppioni, e il tempo cresceva col quadrato (R152).
+    doppioni = {}
+    for indici in copie.values():
+        tenuta = max(indici, key=lambda numero: (archivio.schede[numero].fine - archivio.schede[numero].inizio, -numero))
+        doppioni.update({numero: tenuta for numero in indici if numero != tenuta})
     return doppioni
 
 

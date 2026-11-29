@@ -164,3 +164,41 @@ def test_il_terminale_legge_un_archivio_latin1_e_non_sovrascrive(tmp_path, monke
     pgn_search._salva_pgn_filtrato([chess.pgn.Game()], [0], {"White": "Müller"})
     assert (tmp_path / "pgn" / "filtrato.pgn").read_text(encoding="utf-8") == "vecchio"
     assert domande and "c'e' gia'" in domande[-1]
+
+
+def test_i_doppioni_con_la_copia_lunga_dopo_si_cercano_in_una_passata():
+    """R152: quando la copia piu' lunga di una partita arrivava dopo, si
+    scorreva tutto il dizionario dei doppioni, e il tempo cresceva col
+    quadrato: 11 secondi per 20000 coppie, minuti per un archivio unito alla
+    sua copia annotata. Ora gli indici si raccolgono per chiave, e il piu'
+    lungo si sceglie alla fine; a parita' resta il primo."""
+    import array
+    import time
+    import types
+
+    coppie = 20000
+    schede, info = [], []
+    for numero in range(2 * coppie):
+        partita = numero % coppie
+        lunga = numero >= coppie
+        schede.append(types.SimpleNamespace(mosse=array.array("H", [partita % 65536, partita // 65536]), fuori=False, problemi=None, inizio=0, fine=200 if lunga else 100))
+        info.append({"White": "A", "Black": "B", "Event": "E", "Date": "?", "Result": "*"})
+    # Una terza copia lunga quanto la seconda: resta la seconda, la prima
+    # delle piu' lunghe.
+    schede.append(types.SimpleNamespace(mosse=array.array("H", [0, 0]), fuori=False, problemi=None, inizio=0, fine=200))
+    info.append(dict(info[0]))
+
+    class Archivio:
+        def __init__(self):
+            self.schede, self.info = schede, info
+
+        def __len__(self):
+            return len(self.schede)
+
+    inizio = time.perf_counter()
+    doppioni = archivio_pgn.cerca_i_doppioni(Archivio())
+    durata = time.perf_counter() - inizio
+    attesi = {numero: numero + coppie for numero in range(coppie)}
+    attesi[2 * coppie] = coppie
+    assert doppioni == attesi
+    assert durata < 3, durata
