@@ -88,3 +88,72 @@ def test_l_aggiornamento_tiene_i_file_dell_utente(motore):
     assert not os.path.exists(os.path.join(cartella, "stockfish", "AUTHORS"))
     assert _leggi(os.path.join(cartella, "Stockfish_note.txt")) == "le mie note"
     assert _leggi(os.path.join(cartella, "stockfish", "libri", "apertura.bin")) == "il mio libro"
+
+
+def test_la_riga_dei_file_rimasti_dice_il_numero_e_le_cartelle(motore, capsys):
+    """R150: dopo un aggiornamento la riga Nella cartella del motore
+    restano anche nominava ogni file dell'utente uno per uno: con 290 file
+    erano 5840 caratteri per la voce e la barra. Ora il numero e i soli
+    nomi di primo livello."""
+    cartella, scaricati, tmp_path = motore
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
+    for numero in range(30):
+        _scrivi(os.path.join(cartella, "libri", f"libro{numero:02d}.bin"), "un libro")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    capsys.readouterr()
+    stockfish_installer.DownloadAndInstallEngine()
+    riga = next(riga for riga in capsys.readouterr().out.splitlines() if "restano" in riga)
+    assert "31" in riga and "libri" in riga and "note.txt" in riga and "libro07" not in riga
+    assert _leggi(os.path.join(cartella, "libri", "libro07.bin")) == "un libro"
+
+
+def test_senza_elenco_l_eseguibile_configurato_non_resta(motore, impostazioni_rimesse):
+    """R150: da un'installazione senza l'elenco, come la cartella engine di
+    oggi, l'eseguibile vecchio restava come file dell'utente quando il nuovo
+    ha un altro nome, e la ricerca del motore lo trovava per primo."""
+    from orologic_modules import storage
+
+    cartella, scaricati, tmp_path = motore
+    vecchio = os.path.join(cartella, "stockfish", "stockfish-vecchio.exe")
+    _scrivi(vecchio, "vecchio")
+    _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
+    storage.SetValue("engine_config", {"engine_path": os.path.join("engine", "stockfish", "stockfish-vecchio.exe"), "engine_is_relative": True})
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    stockfish_installer.DownloadAndInstallEngine()
+    assert not os.path.exists(vecchio)
+    assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
+    assert _leggi(os.path.join(cartella, "note.txt")) == "le mie note"
+
+
+def test_la_cartella_vecchia_rimasta_non_si_cancella_coi_file_dentro(motore):
+    """R150: se un aggiornamento non aveva potuto riportare tutto, la
+    cartella di prima restava, con dentro file dell'utente; l'aggiornamento
+    dopo la cancellava per prima cosa, senza riportarli. Con l'elenco del
+    suo programma i file dell'utente tornano nella cartella del motore, e il
+    programma vecchio no; senza elenco la cartella si mette da parte, col
+    nome e l'ora, perche' i file dell'utente non si distinguono."""
+    cartella, scaricati, tmp_path = motore
+    vecchia = cartella + ".vecchio"
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(vecchia, "stockfish", "stockfish-di-prima.exe"), "di prima")
+    _scrivi(os.path.join(vecchia, stockfish_installer.ELENCO), os.path.join("stockfish", "stockfish-di-prima.exe") + "\n")
+    _scrivi(os.path.join(vecchia, "rimasto.bin"), "rimasto da prima")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    stockfish_installer.DownloadAndInstallEngine()
+    assert _leggi(os.path.join(cartella, "rimasto.bin")) == "rimasto da prima"
+    assert not os.path.exists(os.path.join(cartella, "stockfish", "stockfish-di-prima.exe"))
+    assert not os.path.exists(vecchia)
+    # Senza elenco.
+    _scrivi(os.path.join(vecchia, "stockfish", "stockfish-di-prima.exe"), "di prima")
+    _scrivi(os.path.join(vecchia, "altro.bin"), "rimasto da prima")
+    scaricati.append(_archivio(tmp_path / "dopo.zip", {f"stockfish/{ESEGUIBILE}": "dopo"}))
+    stockfish_installer.DownloadAndInstallEngine()
+    messe_da_parte = [nome for nome in os.listdir(os.path.dirname(cartella)) if nome.startswith(os.path.basename(vecchia) + "-")]
+    assert len(messe_da_parte) == 1
+    da_parte = os.path.join(os.path.dirname(cartella), messe_da_parte[0])
+    try:
+        assert _leggi(os.path.join(da_parte, "altro.bin")) == "rimasto da prima"
+        assert not os.path.exists(os.path.join(cartella, "stockfish", "stockfish-di-prima.exe"))
+    finally:
+        shutil.rmtree(da_parte, ignore_errors=True)

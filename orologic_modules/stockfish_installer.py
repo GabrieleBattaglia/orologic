@@ -1,9 +1,11 @@
 # Orologic, modulo stockfish_installer: scarica e aggiorna il motore.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
 
+import contextlib
 import os
 import re
 import shutil
+import time
 import zipfile
 
 from . import config, rete, storage
@@ -175,6 +177,9 @@ def DownloadAndInstallEngine():
     # Solo adesso, a nuovo motore pronto, si sostituisce il vecchio.
     cartella_relativa = os.path.relpath(eseguibile[0], lavorazione)
     vecchio = destinazione + ".vecchio"
+    configurato = _eseguibile_configurato(destinazione)
+    if os.path.exists(vecchio):
+        _rimetti_la_cartella_rimasta(vecchio, destinazione)
     try:
         shutil.rmtree(vecchio, ignore_errors=True)
         if os.path.exists(destinazione):
@@ -192,13 +197,23 @@ def DownloadAndInstallEngine():
     # sottocartelle: della cartella di prima se ne va solo il programma
     # vecchio, cioe' i file del suo archivio (R36, R109). Senza l'elenco,
     # per un'installazione di prima, resta tutto quello che il programma
-    # nuovo non sostituisce.
+    # nuovo non sostituisce, tranne l'eseguibile della configurazione, che
+    # restava come file dell'utente e la ricerca del motore trovava per
+    # primo (R150).
     di_prima = leggi_l_elenco(vecchio)
-    riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, lambda relativo: relativo == ELENCO or (di_prima is not None and relativo in di_prima))
+
+    def del_programma(relativo):
+        if relativo == ELENCO:
+            return True
+        if di_prima is not None:
+            return relativo in di_prima
+        return configurato is not None and os.path.normcase(relativo) == os.path.normcase(configurato)
+
+    riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, del_programma)
     if riportati:
-        print(_("Nella cartella del motore restano anche: {nomi}.").format(nomi=", ".join(sorted(riportati))))
+        print(_("Nella cartella del motore restano anche {n} file che non sono di Stockfish: {nomi}.").format(n=len(riportati), nomi=_in_breve(riportati)))
     if rimasti:
-        print(_("Non sono riuscita a riportare {nomi}: la cartella di prima resta in {cartella}.").format(nomi=", ".join(sorted(rimasti)), cartella=vecchio))
+        print(_("Non sono riuscita a riportare {n} file: {nomi}. La cartella di prima resta in {cartella}.").format(n=len(rimasti), nomi=_in_breve(rimasti), cartella=vecchio))
     else:
         shutil.rmtree(vecchio, ignore_errors=True)
     cartella_finale = os.path.normpath(os.path.join(destinazione, cartella_relativa))
@@ -209,6 +224,53 @@ def DownloadAndInstallEngine():
 # L'elenco dei file venuti dall'archivio di Stockfish, nella cartella del
 # motore, un percorso relativo per riga (R109).
 ELENCO = "orologic_file_di_stockfish.txt"
+# Quanti nomi di primo livello dice al massimo la riga dei file
+# dell'utente, prima di dire quanti altri ce ne sono (R150).
+NOMI_IN_BREVE = 8
+
+
+def _in_breve(relativi):
+    """I file dell'utente detti in breve: i nomi di primo livello, al massimo
+    NOMI_IN_BREVE, e quanti altri. Prima la riga li nominava uno per uno, e
+    con 290 file erano 5840 caratteri per la voce e la barra (R150)."""
+    primi = sorted({relativo.split(os.sep)[0] for relativo in relativi}, key=str.lower)
+    if len(primi) > NOMI_IN_BREVE:
+        return _("{nomi} e altri {n}").format(nomi=", ".join(primi[:NOMI_IN_BREVE]), n=len(primi) - NOMI_IN_BREVE)
+    return ", ".join(primi)
+
+
+def _eseguibile_configurato(cartella):
+    """Il percorso, relativo a cartella, dell'eseguibile del motore che la
+    configurazione indica, se sta dentro cartella; altrimenti None (R150)."""
+    impostazioni = storage.LoadDB().get("engine_config", {})
+    percorso = impostazioni.get("engine_path")
+    if not percorso:
+        return None
+    assoluto = os.path.abspath(config.percorso_salvataggio(percorso) if impostazioni.get("engine_is_relative") else percorso)
+    try:
+        relativo = os.path.relpath(assoluto, os.path.abspath(cartella))
+    # Su un altro disco.
+    except ValueError:
+        return None
+    return None if relativo.startswith(os.pardir) else relativo
+
+
+def _rimetti_la_cartella_rimasta(vecchio, destinazione):
+    """La cartella di prima rimasta da un aggiornamento che non aveva potuto
+    riportare tutto, con dentro file dell'utente: prima si cancellava senza
+    riportarli (R150). Con l'elenco del suo programma, i file dell'utente
+    tornano nella cartella del motore; senza, o se qualcosa non si sposta,
+    la cartella si mette da parte col nome e l'ora, e lo si dice."""
+    elenco = leggi_l_elenco(vecchio)
+    if elenco is not None:
+        _riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, lambda relativo: relativo == ELENCO or relativo in elenco)
+        if not rimasti:
+            shutil.rmtree(vecchio, ignore_errors=True)
+            return
+    da_parte = "{cartella}-{ora}".format(cartella=vecchio, ora=time.strftime("%Y%m%d-%H%M%S"))
+    with contextlib.suppress(OSError):
+        os.replace(vecchio, da_parte)
+        print(_("La cartella di un aggiornamento passato resta in {cartella}, con i file che conteneva.").format(cartella=da_parte))
 
 
 def scrivi_l_elenco(cartella):

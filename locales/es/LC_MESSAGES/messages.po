@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:34+0100\n"
+"POT-Creation-Date: 2026-11-29 20:36+0100\n"
 "PO-Revision-Date: 2025-06-28 14:26+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -10197,13 +10197,13 @@ msgid "Sul sito di pgn-extract non trovo la versione."
 msgstr "No encuentro la versión en el sitio de pgn-extract."
 
 #: orologic_modules/pgn_extract.py:1366
-#: orologic_modules/stockfish_installer.py:105
+#: orologic_modules/stockfish_installer.py:107
 #, python-brace-format
 msgid "Scaricamento interrotto: {motivo}"
 msgstr "Descarga interrumpida: {motivo}"
 
 #: orologic_modules/pgn_extract.py:1416
-#: orologic_modules/stockfish_installer.py:126
+#: orologic_modules/stockfish_installer.py:128
 #, python-brace-format
 msgid "Impossibile preparare la cartella di lavoro: {motivo}"
 msgstr "No se puede preparar la carpeta de trabajo: {motivo}"
@@ -10218,7 +10218,7 @@ msgid "Il pgn-extract scaricato non risponde: resta quello di prima."
 msgstr "El pgn-extract descargado no responde: se queda el anterior."
 
 #: orologic_modules/pgn_extract.py:1445
-#: orologic_modules/stockfish_installer.py:184
+#: orologic_modules/stockfish_installer.py:189
 #, python-brace-format
 msgid "Sostituzione non riuscita: {motivo}"
 msgstr "Reemplazo fallido: {motivo}"
@@ -10926,118 +10926,136 @@ msgstr "La jugada dejaría al rey en jaque."
 msgid "{pezzo} non puo' andare in {casa}."
 msgstr "{pezzo} no puede ir a {casa}."
 
-#: orologic_modules/stockfish_installer.py:45
+#: orologic_modules/stockfish_installer.py:47
 msgid "Controllo ultima versione su GitHub..."
 msgstr "Comprobando la última versión en GitHub..."
 
-#: orologic_modules/stockfish_installer.py:49
+#: orologic_modules/stockfish_installer.py:51
 #, python-brace-format
 msgid "Controllo della versione non riuscito. {motivo}"
 msgstr "Error en la comprobación de la versión. {motivo}"
 
-#: orologic_modules/stockfish_installer.py:52
+#: orologic_modules/stockfish_installer.py:54
 #, python-brace-format
 msgid "Ultima versione trovata: {v}"
 msgstr "Última versión encontrada: {v}"
 
-#: orologic_modules/stockfish_installer.py:55
+#: orologic_modules/stockfish_installer.py:57
 msgid "Nessun pacchetto compatibile nell'ultima release."
 msgstr "No hay paquetes compatibles en la última versión."
 
-#: orologic_modules/stockfish_installer.py:57
+#: orologic_modules/stockfish_installer.py:59
 #, python-brace-format
 msgid "Trovato pacchetto: {n}"
 msgstr "Paquete encontrado: {n}"
 
-#: orologic_modules/stockfish_installer.py:72
+#: orologic_modules/stockfish_installer.py:74
 #, python-brace-format
 msgid "L'archivio contiene un percorso non valido: {p}"
 msgstr "El archivo contiene una ruta no válida: {p}"
 
-#: orologic_modules/stockfish_installer.py:101
+#: orologic_modules/stockfish_installer.py:103
 #, python-brace-format
 msgid "Scaricato il {p}%."
 msgstr "Descargado el {p}%."
 
-#: orologic_modules/stockfish_installer.py:130
+#: orologic_modules/stockfish_installer.py:132
 msgid "Scaricamento di Stockfish in corso, attendere."
 msgstr "Stockfish se está descargando, espera."
 
-#: orologic_modules/stockfish_installer.py:133
+#: orologic_modules/stockfish_installer.py:135
 #, python-brace-format
 msgid "Motore non aggiornato. {motivo}"
 msgstr "Motor no actualizado. {motivo}"
 
-#: orologic_modules/stockfish_installer.py:134
-#: orologic_modules/stockfish_installer.py:144
-#: orologic_modules/stockfish_installer.py:171
+#: orologic_modules/stockfish_installer.py:136
+#: orologic_modules/stockfish_installer.py:146
+#: orologic_modules/stockfish_installer.py:173
 msgid "Il motore gia' installato resta invariato."
 msgstr "El motor ya instalado permanece sin cambios."
 
-#: orologic_modules/stockfish_installer.py:138
+#: orologic_modules/stockfish_installer.py:140
 msgid "Scaricamento completato, estrazione in corso."
 msgstr "Descarga completa, extracción en curso."
 
-#: orologic_modules/stockfish_installer.py:143
+#: orologic_modules/stockfish_installer.py:145
 #, python-brace-format
 msgid "Archivio non utilizzabile: {motivo}"
 msgstr "Archivo inutilizable: {motivo}"
 
-#: orologic_modules/stockfish_installer.py:170
+#: orologic_modules/stockfish_installer.py:172
 msgid "Nell'archivio non c'e' l'eseguibile di Stockfish."
 msgstr "No hay ningún ejecutable de Stockfish en el archivo."
 
-#: orologic_modules/stockfish_installer.py:187
+#: orologic_modules/stockfish_installer.py:192
 msgid "Ripristinato il motore precedente."
 msgstr "Restaurado el motor anterior."
 
-#: orologic_modules/stockfish_installer.py:199
-#, python-brace-format
-msgid "Nella cartella del motore restano anche: {nomi}."
-msgstr "En la carpeta del motor también se quedan: {nomi}."
-
-#: orologic_modules/stockfish_installer.py:201
+#: orologic_modules/stockfish_installer.py:214
 #, python-brace-format
 msgid ""
-"Non sono riuscita a riportare {nomi}: la cartella di prima resta in "
-"{cartella}."
+"Nella cartella del motore restano anche {n} file che non sono di Stockfish: "
+"{nomi}."
 msgstr ""
-"No he podido traer de vuelta {nomi}: la carpeta anterior se queda en "
+"En la carpeta del motor quedan también {n} archivos que no son de Stockfish:"
+" {nomi}."
+
+#: orologic_modules/stockfish_installer.py:216
+#, python-brace-format
+msgid ""
+"Non sono riuscita a riportare {n} file: {nomi}. La cartella di prima resta "
+"in {cartella}."
+msgstr ""
+"No he podido devolver {n} archivos: {nomi}. La carpeta anterior queda en "
 "{cartella}."
 
-#: orologic_modules/stockfish_installer.py:205
+#: orologic_modules/stockfish_installer.py:220
 msgid "Installazione di Stockfish completata."
 msgstr "Instalación de stockfish completa."
 
-#: orologic_modules/stockfish_installer.py:262
+#: orologic_modules/stockfish_installer.py:238
+#, python-brace-format
+msgid "{nomi} e altri {n}"
+msgstr "{nomi} y {n} más"
+
+#: orologic_modules/stockfish_installer.py:273
+#, python-brace-format
+msgid ""
+"La cartella di un aggiornamento passato resta in {cartella}, con i file che "
+"conteneva."
+msgstr ""
+"La carpeta de una actualización anterior queda en {cartella}, con los "
+"archivos que contenía."
+
+#: orologic_modules/stockfish_installer.py:324
 #, python-brace-format
 msgid "Aggiornamenti del motore non verificati. {motivo}"
 msgstr "Actualizaciones de motor no verificadas. {motivo}"
 
-#: orologic_modules/stockfish_installer.py:278
+#: orologic_modules/stockfish_installer.py:340
 #, python-brace-format
 msgid "E' uscito {nuova}, ma non riconosco il suo pacchetto per Windows."
 msgstr "Ha salido {nuova}, pero no reconozco su paquete para Windows."
 
-#: orologic_modules/stockfish_installer.py:284
+#: orologic_modules/stockfish_installer.py:346
 msgid "Aggiornamento del motore disponibile."
 msgstr "Actualización de motor disponible."
 
-#: orologic_modules/stockfish_installer.py:286
+#: orologic_modules/stockfish_installer.py:348
 #, python-brace-format
 msgid "Versione nuova: {new}. Installata: {curr}."
 msgstr "Versión nueva: {new}. Instalada: {curr}."
 
-#: orologic_modules/stockfish_installer.py:291
+#: orologic_modules/stockfish_installer.py:353
 msgid "Desideri aggiornare il motore ora? (INVIO per si', ESC per ignorare): "
 msgstr ""
 "¿Quieres actualizar tu motor ahora? (ENTER para sí, ESC para ignorar): "
 
-#: orologic_modules/stockfish_installer.py:298
+#: orologic_modules/stockfish_installer.py:360
 msgid "Aggiornamento non riuscito, riavvio il motore precedente."
 msgstr "La actualización falló, reinicio el motor anterior."
 
-#: orologic_modules/stockfish_installer.py:316
+#: orologic_modules/stockfish_installer.py:378
 msgid "Aggiornamento completato."
 msgstr "Actualización completada."
 
@@ -16651,3 +16669,13 @@ msgstr "Ninguno."
 
 #~ msgid "Opzione non valida. Usa: .cso on | .cso off"
 #~ msgstr "Opción no válida. Usa: .cso on | .cso off"
+
+#~ msgid "Nella cartella del motore restano anche: {nomi}."
+#~ msgstr "En la carpeta del motor también se quedan: {nomi}."
+
+#~ msgid ""
+#~ "Non sono riuscita a riportare {nomi}: la cartella di prima resta in "
+#~ "{cartella}."
+#~ msgstr ""
+#~ "No he podido traer de vuelta {nomi}: la carpeta anterior se queda en "
+#~ "{cartella}."
