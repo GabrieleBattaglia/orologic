@@ -354,3 +354,29 @@ def test_il_pgn_negli_appunti_si_dice_solo_se_c_e(monkeypatch, capsys, appunti_l
     uscita = capsys.readouterr().out
     assert ("resta negli appunti" in uscita) is appunti_liberi
     assert copiati == (["1. e4 *"] if appunti_liberi else [])
+
+
+def test_il_bip_della_patta_richiedibile_dopo_ogni_mossa(monkeypatch, capsys):
+    """R9, scelta di Gabriele del 29 novembre 2026: finche' la patta resta
+    richiedibile, dopo ogni mossa un bip brevissimo, un si sette triangolare
+    di 40 millesimi, a dire che la possibilita' c'e' ancora; l'annuncio a
+    parole resta uno solo per ogni tratto."""
+    import types
+
+    import chess
+    import chess.pgn
+
+    suoni = []
+    monkeypatch.setattr(game_flow, "Acusticator", lambda partitura, **opzioni: suoni.append((partitura, opzioni)))
+    stato = types.SimpleNamespace(board=chess.Board(), game_over=False, pgn_game=chess.pgn.Game())
+    bip = []
+    for mossa in ("Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "e5"):
+        stato.board.push_san(mossa)
+        suoni.clear()
+        assert not game_flow.verifica_fine_partita(stato)
+        bip.append([partitura for partitura, opzioni in suoni if partitura[:2] == ["b7", 0.04] and opzioni.get("kind") == 3])
+    # La triplice arriva con l'ottava semimossa e c'e' ancora con la nona;
+    # la decima la rompe.
+    assert [len(volta) for volta in bip] == [0, 0, 0, 0, 0, 0, 0, 1, 1, 0]
+    assert capsys.readouterr().out.count("Patta richiedibile per triplice ripetizione") == 1
+    assert not stato.game_over

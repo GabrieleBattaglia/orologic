@@ -52,7 +52,7 @@ margin: 1em 0;
 </style>
 </head>
 <body>
-<h1>Guida Utente di Orologic (Versione 9.5.135 - giovedì 26 novembre 2026)</h1>
+<h1>Guida Utente di Orologic (Versione 9.5.136 - domenica 29 novembre 2026)</h1>
 
 <div class="note">
     <p><strong>Nota sulla lingua:</strong> Benché il codice del programma sia localizzabile, questa guida verrà rilasciata soltanto in italiano. Incoraggio gli utenti ad utilizzare i numerosi strumenti online gratuiti, per tradurla automaticamente nella propria lingua madre.</p>
@@ -890,7 +890,7 @@ margin: 1em 0;
 <p>Le inchiodature si sentono in tutti questi comandi. Quando descrivi una casa con <code>-e4</code> e il pezzo che la occupa è inchiodato, Orologic dice da chi e contro che cosa, per esempio «Inchiodato da: Alfiere nero in Bologna 4, contro: Re bianco in Empoli 1». Riconosce l'inchiodatura al re, quella per cui il pezzo non può lasciare la linea, e quella a una donna o a una torre che vale più del pezzo inchiodato e di chi lo inchioda: lì il pezzo può muovere, ma scoprirebbe un pezzo più prezioso. Fra i difensori e gli attaccanti della casa, accanto a un pezzo compare <code>(inchiodato)</code> quando l'inchiodatura gli impedisce di arrivare proprio lì; lungo la linea dell'inchiodatura, compresa la cattura di chi inchioda, può ancora muovere, e allora non viene segnalato. Negli elenchi di <code>-</code>, <code>+</code> e della virgola basta la parola fra parentesi, per esempio <code>Cavallo: Como 3 (inchiodato)</code>: i dettagli li dà la descrizione della casa.</p>
 
 <h4 id="cap-2-1-5">2.1.5. Fine Partita</h4>
-<p>La partita termina automaticamente per scacco matto, stallo o altre condizioni di patta. Alla fine, Orologic:</p>
+<p>La partita termina da sola per scacco matto, stallo, materiale insufficiente, regola delle 75 mosse e quintupla ripetizione. La triplice ripetizione e la regola delle 50 mosse invece non la chiudono: sono patte da richiedere, e le assegna l'arbitro con <code>.1/2</code>, come vogliono gli articoli 9.2 e 9.3 del regolamento FIDE. Orologic dice una volta che la patta si può richiedere, e finché lo resta, dopo ogni mossa suona un bip brevissimo. Alla fine, Orologic:</p>
 <ol>
     <li>Annuncia il risultato.</li>
     <li>Salva la partita come file <code>.pgn</code> e un riepilogo come file <code>.txt</code>.</li>
@@ -1071,7 +1071,7 @@ margin: 1em 0;
     <li>Secondi totali espressi come intero (es. <code>75</code> che equivale a 1 minuto e 15 secondi).</li>
 </ul>
 <p>Inoltre, l'incremento di tempo può essere specificato direttamente assieme al tempo principale separandolo con il segno <code>+</code> (es. <code>01:15:00+10</code>, <code>20:00+15</code>, o <code>400+5</code>), eliminando così la necessità di una richiesta separata per l'incremento.</p>
-<p>Durante la partita valgono tutti i controlli, matto, stallo e ripetizioni, i comandi di ispezione della sezione 2.1.4, <code>.l</code> per la lista delle mosse e <code>.u</code>, che ritira l'ultima mossa tua e quella del motore.</p>
+<p>Durante la partita valgono tutti i controlli: matto, stallo, materiale insufficiente, 75 mosse e quintupla ripetizione, e qui, dove non c'è un arbitro a cui chiederla, anche la triplice ripetizione e la regola delle 50 mosse chiudono la partita appena avvengono. Valgono i comandi di ispezione della sezione 2.1.4, <code>.l</code> per la lista delle mosse e <code>.u</code>, che ritira l'ultima mossa tua e quella del motore.</p>
 <p>Valgono anche tutti i comandi degli orologi, da <code>.1</code> a <code>.6</code>, descritti nella sezione 2.1.3. Non valgono invece le correzioni manuali del tempo, <code>.b+</code> e le sue compagne: qui non c'è un arbitro, e i due orologi devono scorrere per conto loro.</p>
 <h5 id="sez-scegliere-la-forza-del-motore">Scegliere la forza del motore</h5>
 <p>Hai quattro comandi per decidere quanto forte gioca il motore. Si danno a partita in corso, anche prima della prima mossa, e la forza scelta resta per le partite seguenti, anche dopo aver chiuso Orologic: prima della 8.38.1 il motore ripartiva ogni volta al massimo. All'inizio di ogni partita Orologic ti dice con che forza gioca. I quattro comandi valgono nella partita libera; in carriera la forza la decide il modello del motore, e in partita resta ferma.</p>

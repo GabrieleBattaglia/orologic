@@ -542,6 +542,9 @@ def verifica_fine_partita(game_state):
     che la patta si puo' richiedere, una volta, e la partita continua finche'
     l'arbitro non la assegna con .1/2. Prima la partita si chiudeva d'ufficio,
     anche quando la ripetizione sarebbe arrivata solo con la mossa dopo.
+    Finche' la patta resta richiedibile, dopo ogni mossa suona un bip
+    brevissimo; alle 75 mosse e alla quintupla la partita si chiude da sola,
+    col suo annuncio (scelta di Gabriele del 29 novembre 2026).
     """
     fine = board_utils.fine_della_partita(game_state.board, arbitrata=True)
     detta = getattr(game_state, "patta_richiedibile", None)
@@ -551,6 +554,9 @@ def verifica_fine_partita(game_state):
     if not fine.chiude:
         if fine.motivo != detta:
             print(fine.frase())
+        # Il segnale che la patta si puo' ancora richiedere: un si sette
+        # triangolare di 40 millesimi, dopo ogni mossa.
+        Acusticator(["b7", 0.04, 0, config.VOLUME], kind=3)
         return False
     game_state.game_over = True
     game_state.pgn_game.headers["Result"] = fine.risultato
