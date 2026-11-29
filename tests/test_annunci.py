@@ -190,7 +190,9 @@ def _solo_braille(finestra, monkeypatch, minimo=0.05):
 def test_la_coda_della_barra_ha_un_tetto(finestra, monkeypatch):
     """R127: la coda del braille non aveva tetto, e dopo un'uscita di trenta
     righe la barra riceveva un messaggio ogni due secondi per un minuto. Ora
-    passano le prime righe, e una riga dice quante ne restano nell'area."""
+    la coda tiene poche righe, e una riga dice quante ne restano nell'area.
+    R156: oltre il tetto se ne vanno le righe piu' vecchie in fila, non le
+    piu' nuove; la prima e' gia' sulla barra."""
     from orologic_modules import finestra as modulo_finestra
 
     alla_barra = _solo_braille(finestra, monkeypatch)
@@ -198,7 +200,60 @@ def test_la_coda_della_barra_ha_un_tetto(finestra, monkeypatch):
     finestra.faccia.scrivi("".join(f"Riga {numero}.\n" for numero in range(1, 31)), None)
     assert pompa(lambda: len(alla_barra()) >= massimo + 1, 5)
     pompa(lambda: False, 0.3)
-    assert alla_barra() == [f"Riga {numero}." for numero in range(1, massimo + 1)] + [f"Altre {30 - massimo} righe nell'area."]
+    tenute = [f"Riga {numero}." for numero in range(30 - massimo + 2, 31)]
+    assert alla_barra() == ["Riga 1.", *tenute, f"Altre {30 - massimo} righe nell'area."]
+
+
+def test_la_riga_delle_altre_aspetta_il_suo_turno(finestra, monkeypatch):
+    """R156: la riga Altre n righe nell'area. usciva appena mostrata
+    l'ultima, e la copriva: l'ultima restava zero secondi invece del suo
+    tempo. Con una riga sola diceva Altre 1 righe."""
+    import itertools
+    import time
+
+    from orologic_modules import finestra as modulo_finestra
+
+    minimo = 0.25
+    monkeypatch.setattr(modulo_finestra, "MINIMO_DEL_BRAILLE", minimo)
+    finestra.annunci = annunci.normalizza({"uscita": "nvda", "destinazione": "braille", "testo_interrompe": False})
+    tempi = []
+    vera = finestra.sintesi.dici
+
+    def dici(testo, chiave=None, dove="entrambi", interrompi=False):
+        if dove == "braille":
+            tempi.append((testo, time.monotonic()))
+        return vera(testo, chiave, dove, interrompi)
+
+    monkeypatch.setattr(finestra.sintesi, "dici", dici)
+    righe = modulo_finestra.MASSIMO_DEL_BRAILLE + 1
+    finestra.faccia.scrivi("".join(f"Riga {numero}.\n" for numero in range(1, righe + 1)), None)
+    assert pompa(lambda: len(tempi) >= righe, 10)
+    pompa(lambda: False, minimo * 2)
+    attesi = ["Riga 1.", *[f"Riga {numero}." for numero in range(3, righe + 1)], "Un'altra riga nell'area."]
+    assert [testo for testo, _ora in tempi] == attesi
+    for (_prima, ora), (_dopo, poi) in itertools.pairwise(tempi):
+        assert poi - ora >= minimo - 0.05
+
+
+def test_dopo_un_tasto_la_riga_del_cursore_torna_subito_alla_barra(finestra, monkeypatch):
+    """R156: dopo un tasto la coda si svuotava, ma la riga del cursore
+    aspettava ancora il tempo dell'ultimo blocco mostrato, due secondi,
+    prima di tornare alla barra."""
+    import wx
+
+    alla_barra = _solo_braille(finestra, monkeypatch, minimo=2.0)
+    finestra.faccia.scrivi("Prima.\nSeconda.\n", None)
+    assert pompa(lambda: alla_barra() == ["Prima."], 3)
+    finestra.area.SetFocus()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.area, 2)
+    evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    evento.SetKeyCode(wx.WXK_DOWN)
+    finestra._tasto_della_finestra(evento)
+    finestra.area.SetInsertionPoint(0)
+    finestra.braille_indietro = True
+    mandati = len(finestra.al_braille_mandati)
+    finestra._ripassa_il_braille()
+    assert len(finestra.al_braille_mandati) == mandati + 1
 
 
 def test_un_tasto_svuota_la_coda_della_barra(finestra, monkeypatch):
@@ -218,17 +273,31 @@ def test_un_tasto_svuota_la_coda_della_barra(finestra, monkeypatch):
     assert alla_barra() == ["Prima."]
 
 
-def test_con_un_dialogo_aperto_la_coda_della_barra_si_svuota(finestra, monkeypatch):
+def test_all_apertura_di_un_dialogo_la_coda_si_svuota_e_i_suoi_annunci_passano(finestra, monkeypatch):
     """R127: con la scacchiera o un dialogo aperto i messaggi vecchi della
-    coda coprivano quello che si leggeva."""
-    from orologic_modules import finestra as modulo_finestra
+    coda coprivano quello che si leggeva. R144: la coda si svuotava a ogni
+    riga finche' il dialogo restava aperto, e gli annunci chiesti dal
+    dialogo stesso con annuncia, come Partita salvata nell'archivio., non
+    arrivavano piu' alla barra. Ora la coda si svuota una volta,
+    all'apertura, e gli annunci di dopo passano. Il dialogo e' vero, sul
+    desktop nascosto: la prova di prima fingeva di riconoscerlo."""
+    import wx
 
-    alla_barra = _solo_braille(finestra, monkeypatch, minimo=0.2)
+    alla_barra = _solo_braille(finestra, monkeypatch, minimo=0.5)
     finestra.faccia.scrivi("Prima.\nSeconda.\nTerza.\n", None)
     assert pompa(lambda: alla_barra() == ["Prima."], 3)
-    monkeypatch.setattr(modulo_finestra, "_un_dialogo_aperto", lambda: True)
-    pompa(lambda: False, 0.8)
-    assert alla_barra() == ["Prima."] and finestra.coda_del_braille.in_fila == 0
+    dialogo = wx.Dialog(finestra, title="Prova")
+
+    def dentro():
+        finestra.annuncia(["Partita salvata nell'archivio."])
+        wx.CallLater(1500, dialogo.EndModal, wx.ID_OK)
+
+    wx.CallLater(50, dentro)
+    try:
+        dialogo.ShowModal()
+    finally:
+        dialogo.Destroy()
+    assert alla_barra() == ["Prima.", "Partita salvata nell'archivio."]
 
 
 def test_l_ultima_riga_della_coda_ha_il_suo_tempo(finestra, monkeypatch):
