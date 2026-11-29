@@ -449,17 +449,34 @@ def annulla_ultima_mossa(game_state):
         # Senza questo, il riepilogo testuale di fine partita
         # conteneva la mossa annullata e sfalsava la numerazione.
         game_state.descriptive_move_history.pop()
+    # La patta richiedibile si annuncia di nuovo, se la mossa rigiocata la
+    # riporta: prima il ricordo restava, e l'annuncio non tornava (R159).
+    game_state.patta_richiedibile = None
     print(_("Ultima mossa annullata: {mossa}").format(mossa=undone_move_san))
     return True
 
 
 def _mosse_annullate_nel_commento(commento):
     """Le mosse del commento Mosse annullate, che va in fondo al commento
-    della mossa giocata dopo un annullamento, o un elenco vuoto."""
+    della mossa giocata dopo un annullamento, o un elenco vuoto. Solo fino
+    alla fine della sua riga, e solo le parole con la forma di una mossa: il
+    commento dell'arbitro arriva dopo, su una riga nuova, e prima le sue
+    parole finivano fra le mosse (R159)."""
     prefisso = _("Mosse annullate: {mosse}").split("{mosse}")[0]
     if not commento or prefisso not in commento:
         return []
-    return commento.rsplit(prefisso, 1)[1].split()
+    riga = commento.rsplit(prefisso, 1)[1].split("\n", 1)[0]
+    return [parola for parola in riga.split() if board_utils.ha_la_forma_di_una_mossa(parola)]
+
+
+def _tempi_del_pgn(game_state):
+    """(orologi, tempi) delle mosse che stanno nel PGN. Quando la ripresa
+    rifa' la partita dal FEN, le mosse di prima restano solo nella
+    cronologia, coi loro tempi, e quelli andavano alle prime mosse del PGN
+    (R159)."""
+    nel_pgn = sum(1 for _mossa in game_state.pgn_game.mainline_moves())
+    fuori = max(0, len(game_state.move_history) - nel_pgn)
+    return game_state.clocks_history[fuori:], game_state.move_times[fuori:]
 
 
 def assegna_risultato(cmd, game_state):
@@ -890,11 +907,7 @@ def _finalizza_partita(game_state, last_valid_eco_entry, autosave_is_on):
                     "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
                 )
             ):
-                board_utils.AggiungiTempiPgn(
-                    game_state.pgn_game,
-                    game_state.clocks_history,
-                    game_state.move_times,
-                )
+                board_utils.AggiungiTempiPgn(game_state.pgn_game, *_tempi_del_pgn(game_state))
     if last_valid_eco_entry:
         game_state.pgn_game.headers["ECO"] = last_valid_eco_entry["eco"]
         game_state.pgn_game.headers["Opening"] = last_valid_eco_entry["opening"]

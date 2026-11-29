@@ -380,3 +380,78 @@ def test_il_bip_della_patta_richiedibile_dopo_ogni_mossa(monkeypatch, capsys):
     assert [len(volta) for volta in bip] == [0, 0, 0, 0, 0, 0, 0, 1, 1, 0]
     assert capsys.readouterr().out.count("Patta richiedibile per triplice ripetizione") == 1
     assert not stato.game_over
+
+
+def test_il_commento_dell_arbitro_non_entra_fra_le_mosse_annullate(finestra, monkeypatch):
+    """R159: le mosse annullate si rileggevano da tutto il testo del
+    commento, e le parole di un commento dell'arbitro finivano fra le mosse:
+    "Mosse annullate: e5 Rossi propone patta d5"."""
+    salvati = []
+    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, nome: salvati.append(testo))
+    _arbitraggio_avviato(finestra, monkeypatch)
+    for passo in ("e4", "e5", ".p", ".q", ".p", "d5", ".c Rossi propone patta", ".p", ".q", ".p", "c5", ".1/2"):
+        _scrivi(finestra, passo)
+    assert pompa(lambda: salvati, 10)
+    assert "Mosse annullate: e5 d5" in salvati[0] and "Rossi" not in salvati[0]
+
+
+def test_dopo_un_annullamento_la_patta_richiedibile_si_annuncia_di_nuovo(finestra, monkeypatch):
+    """R159: .q non azzerava il ricordo della patta richiedibile, e
+    rigiocando la stessa mossa l'annuncio non tornava. Si contano gli
+    annunci detti: il cruscotto riscrive l'area, e i messaggi vecchi ne
+    escono."""
+    _arbitraggio_avviato(finestra, monkeypatch)
+
+    def annunci():
+        return sum("Patta richiedibile per triplice ripetizione" in testo for testo in finestra.sintesi.testi())
+
+    for passo in ("Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "Nf6", "Ng1", "Ng8"):
+        _scrivi(finestra, passo)
+    assert annunci() == 1
+    for passo in (".p", ".q", ".p", "Ng8"):
+        _scrivi(finestra, passo)
+    assert annunci() == 2
+    _scrivi(finestra, ".1/2")
+
+
+def test_dopo_la_ripresa_dal_fen_i_tempi_vanno_alle_mosse_del_pgn(monkeypatch):
+    """R159: quando la ripresa rifa' la partita dal FEN, le mosse di prima
+    restano solo nella cronologia, coi loro tempi, e salvando i tempi nel
+    PGN la prima mossa del PGN prendeva quelli della prima mossa della
+    partita. Qui otto mosse prima della ripresa, e due dopo."""
+    import chess
+    import GBUtils
+
+    mosse = ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6"]
+    board = chess.Board()
+    for mossa in mosse:
+        board.push_san(mossa)
+    orologio_di_prova = {"name": "Prova", "same_time": True, "phases": [{"white_time": 300, "black_time": 300, "white_inc": 0, "black_inc": 0, "moves": 0}], "alarms": []}
+    dati = {
+        "clock_config": orologio_di_prova, "board_fen": board.fen(), "white_remaining": 250, "black_remaining": 250,
+        "white_phase": 0, "black_phase": 0, "white_moves": 4, "black_moves": 4, "active_color": "white", "move_history": list(mosse),
+        "move_times": [float(numero) for numero in range(1, 9)], "clocks_history": [float(300 - numero) for numero in range(1, 9)],
+        "white_player": "A", "black_player": "B", "pgn_string": '[White "A"]\n[Black "B"]\n\n1. d4 *\n',
+    }
+    monkeypatch.setattr(game_flow.board_utils, "LoadEcoDatabaseWithFEN", lambda _nome: {})
+    stato, _eco, _salva = game_flow.prepara_la_ripresa(dati)
+    assert not list(stato.pgn_game.mainline_moves())
+    for mossa, speso, residuo in (("O-O", 11.0, 240.0), ("Be7", 12.0, 241.0)):
+        giocata = stato.board.parse_san(mossa)
+        stato.pgn_node = stato.pgn_node.add_main_variation(giocata)
+        stato.board.push(giocata)
+        stato.move_history.append(mossa)
+        stato.move_times.append(speso)
+        stato.clocks_history.append(residuo)
+    salvati = []
+    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, _nome: salvati.append(testo))
+    monkeypatch.setattr(game_flow, "Acusticator", lambda *_argomenti, **_opzioni: None)
+    monkeypatch.setattr(GBUtils, "enter_escape", lambda _domanda: True)
+    monkeypatch.setattr(game_flow.ui, "enter_escape", lambda _domanda: False)
+    monkeypatch.setattr(game_flow.ui, "save_text_summary", lambda *_argomenti: None)
+    monkeypatch.setattr(game_flow.pyperclip, "copy", lambda _testo: None)
+    monkeypatch.setattr(game_flow.clock, "registra_corsa", lambda _stato: None)
+    game_flow._finalizza_partita(stato, None, False)
+    tempo = game_flow.board_utils.format_pgn_clk
+    assert f"[%clk {tempo(240.0)}] [%emt {tempo(11.0)}]" in salvati[0]
+    assert f"[%clk {tempo(241.0)}] [%emt {tempo(12.0)}]" in salvati[0]
