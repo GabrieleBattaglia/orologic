@@ -367,3 +367,141 @@ def test_il_numero_dei_comandi_di_easyfish():
     numero = easyfish_app.numero_del_comando
     assert numero(".a 2.5") == 2.5 and numero(".a 2,5") == 2.5
     assert numero(".al3") == 3 and numero(".a") == 0 and numero(".k 12") == 12
+
+
+def _letta(testo):
+    import io
+
+    import chess.pgn
+
+    return chess.pgn.read_game(io.StringIO(testo))
+
+
+RIPETIZIONE = "1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8"
+MATTO = "1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#"
+
+
+def test_la_ripetizione_non_cambia_un_risultato_deciso(monkeypatch):
+    """R145, scelta di Gabriele del 27 novembre 2026: un PGN 1-0 la cui
+    ultima posizione e' una terza ripetizione veniva riscritto 1/2-1/2 appena
+    aperto. La patta per triplice o per le 50 mosse si scrive solo sopra
+    l'asterisco."""
+    from orologic_modules import board_utils
+
+    monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
+    deciso = _letta(f'[Result "1-0"]\n\n{RIPETIZIONE} 1-0')
+    easyfish_app.CheckGameOver(deciso.end().board(), deciso.end())
+    assert deciso.headers["Result"] == "1-0"
+    aperto = _letta(f'[Result "*"]\n\n{RIPETIZIONE} *')
+    easyfish_app.CheckGameOver(aperto.end().board(), aperto.end())
+    assert aperto.headers["Result"] == "1/2-1/2"
+
+
+def test_la_patta_caricata_resta_dopo_una_mossa_nuova(monkeypatch):
+    """R145: una partita caricata come patta, aggiunta una mossa, prendeva
+    l'asterisco: Orologic segnava come suo anche un risultato che c'era
+    gia'. Si segna solo quando l'intestazione cambia davvero."""
+    import chess
+
+    from orologic_modules import board_utils
+
+    monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
+    game = _letta(f'[Result "1/2-1/2"]\n\n{RIPETIZIONE} 1/2-1/2')
+    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    nuova = game.end().add_main_variation(chess.Move.from_uci("e2e4"))
+    easyfish_app.CheckGameOver(nuova.board(), nuova)
+    assert game.headers["Result"] == "1/2-1/2"
+
+
+def test_tolto_il_matto_torna_il_risultato_di_prima(monkeypatch):
+    """R146: tolto il matto che Orologic aveva segnato, tornava l'asterisco
+    e non il risultato d'origine del PGN."""
+    from orologic_modules import board_utils
+
+    monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
+    game = _letta(f'[Result "0-1"]\n\n{MATTO} 0-1')
+    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    assert game.headers["Result"] == "1-0"
+    fine = game.end()
+    fine.parent.variations.remove(fine)
+    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    assert game.headers["Result"] == "0-1"
+
+
+def test_il_risultato_corretto_all_apertura_non_fa_salvare_una_copia(finestra, monkeypatch):
+    """R145: alla partita mai toccata, a cui Orologic aveva corretto Result
+    aprendola, la chiusura con Alt+F4 salvava una copia nuova come
+    modificata: il PGN di confronto si prendeva prima del controllo."""
+    game = _letta(f'[Result "*"]\n\n{MATTO} *')
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    salvate = []
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g) or True)
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    assert game.headers["Result"] == "1-0"
+    easyfish_app._salva_la_partita_aperta()
+    assert salvate == []
+    _premi(finestra, ".\r")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+    assert salvate == []
+
+
+def _con_la_variante_del_matto():
+    return _letta("1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Nc3 (4. Qxf7#) *")
+
+
+def _esci_da_easyfish(finestra):
+    """Il punto risale da una variante, e dalla linea principale esce."""
+    for _volta in range(4):
+        if not pompa(lambda: not finestra.nucleo.is_alive() or (finestra.attesa.tipo == "area" and finestra.attesa.gioco), 5):
+            break
+        if not finestra.nucleo.is_alive():
+            return
+        _premi(finestra, ".\r")
+        pompa(lambda: not finestra.nucleo.is_alive(), 1)
+    assert not finestra.nucleo.is_alive(), (finestra.attesa.tipo, finestra.area.GetValue()[-300:])
+
+
+def test_promuovi_nel_navigatore_aggiorna_il_risultato(finestra, monkeypatch):
+    """R146: Result si ricalcolava solo quando cambiava la posizione: Promuovi
+    e Taglia del navigatore cambiano la linea principale senza cambiarla, e
+    il PGN e il nome del file tenevano l'esito di prima."""
+    game = _con_la_variante_del_matto()
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: True)
+
+    def naviga(_genitore, _partita, nodo, *_altro):
+        nodo.parent.promote_to_main(nodo.parent.variations[1])
+        return nodo, True
+
+    monkeypatch.setattr(finestra_navigatore, "naviga", naviga)
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    assert game.headers["Result"] == "*"
+    _premi(finestra, ".na\r")
+    assert pompa(lambda: game.headers["Result"] == "1-0", 5)
+    _esci_da_easyfish(finestra)
+
+
+def test_dopo_vm_la_fine_partita_non_si_ripete(finestra, monkeypatch):
+    """R146: dopo .vm la frase di fine partita e il suo suono si ripetevano,
+    perche' il controllo ripartiva da capo per ricalcolare Result."""
+    from orologic_modules import board_utils
+
+    game = _con_la_variante_del_matto()
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: True)
+    suonate = []
+    monkeypatch.setattr(board_utils, "suona_la_fine", lambda: suonate.append(True))
+    matto = game.end().parent.variations[1]
+    monkeypatch.setattr(finestra_navigatore, "naviga", lambda _genitore, _partita, _nodo, *_altro: (matto, False))
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, ".na\r")
+    assert pompa(lambda: len(suonate) == 1, 5)
+    _premi(finestra, ".vm\r")
+    assert pompa(lambda: "Variante promossa a linea principale!" in finestra.area.GetValue(), 5)
+    assert pompa(lambda: game.headers["Result"] == "1-0", 5)
+    pompa(lambda: False, 0.5)
+    assert suonate == [True]
+    _esci_da_easyfish(finestra)

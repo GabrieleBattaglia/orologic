@@ -83,24 +83,39 @@ def GetDynamicPrompt(board, node):
         return f"{prefix}{n}. {last_san}: "
 
 
-# Le partite di cui Result l'ha scritto Orologic, dalla fine della linea
-# principale, col risultato: se quella fine non e' piu' conclusa, per
-# esempio dopo .u dal matto, l'asterisco torna (R112).
+# Le partite di cui Result l'ha scritto Orologic, in questa sessione, dalla
+# fine della linea principale: il risultato scritto e quello che c'era
+# prima, da rimettere se quella fine non e' piu' conclusa, per esempio dopo
+# .u dal matto (R112, R146).
 _RISULTATI_SCRITTI = weakref.WeakKeyDictionary()
+# Le patte che si scrivono in Result solo sopra l'asterisco, o sopra un
+# risultato scritto da Orologic: chi apre un PGN 1-0 finito su una
+# ripetizione tiene il suo 1-0. Matto, stallo e le altre fini che chiudono
+# da sole correggono sempre (scelta di Gabriele del 27 novembre 2026, R145).
+PATTE_CHE_NON_CORREGGONO = ("triplice", "50")
 
 
 def _segna_il_risultato(game):
     """Result della partita dalla fine della linea principale: l'esito, se
-    e' una posizione conclusa; l'asterisco, se non lo e' piu' e l'esito
+    e' una posizione conclusa; quello di prima, se non lo e' piu' e l'esito
     l'aveva scritto Orologic. Dentro una variante il PGN salvato e il nome
     del file prendevano un risultato che la partita non ha (R14); dopo .vm o
-    .u restava quello di prima (R112)."""
+    .u restava quello di prima (R112). La triplice e le 50 mosse non
+    toccano un risultato deciso; un risultato che c'era gia' non si segna
+    come scritto da Orologic, e tolta la fine torna quello d'origine, non
+    l'asterisco (R145, R146)."""
     fine = board_utils.fine_della_partita(game.end().board())
+    attuale = game.headers.get("Result", "*")
+    scritto = _RISULTATI_SCRITTI.get(game)
+    nostro = scritto is not None and scritto[0] == attuale
     if fine is not None:
-        game.headers["Result"] = fine.risultato
-        _RISULTATI_SCRITTI[game] = fine.risultato
-    elif _RISULTATI_SCRITTI.get(game) == game.headers.get("Result"):
-        game.headers["Result"] = "*"
+        if fine.motivo in PATTE_CHE_NON_CORREGGONO and attuale != "*" and not nostro:
+            return
+        if attuale != fine.risultato:
+            game.headers["Result"] = fine.risultato
+            _RISULTATI_SCRITTI[game] = (fine.risultato, scritto[1] if nostro else attuale)
+    elif nostro:
+        game.headers["Result"] = scritto[1]
         _RISULTATI_SCRITTI.pop(game, None)
 
 
@@ -493,6 +508,13 @@ def _esegui(partita=None):
     stato = posizione.Stato("easyfish")
 
     while True:
+        # Result segue la fine della linea principale a ogni giro: Promuovi
+        # e Taglia del navigatore, e il taglio nell'esploratore, la cambiano
+        # senza cambiare la posizione (R146).
+        _segna_il_risultato(game)
+        # Il PGN di confronto del salvataggio d'emergenza dopo il controllo:
+        # prima un Result corretto all'apertura faceva salvare una copia di
+        # una partita mai toccata (R145).
         _ricorda_la_partita_aperta(game, is_modified)
         if sharing_window and not sharing_window.is_active():
             Acusticator(
@@ -521,7 +543,7 @@ def _esegui(partita=None):
 
         current_state = (board.fen(), len(board.move_stack))
         if current_state != last_checked_state:
-            CheckGameOver(board, node)
+            CheckGameOver(board)
             drawings_text = verbalize_drawings(node)
             if drawings_text:
                 print(drawings_text)
@@ -603,10 +625,9 @@ def _esegui(partita=None):
                                 vars_list[0],
                             )
                             is_modified = True
-                            # La posizione non cambia, ma la fine della
-                            # linea principale si': il controllo rigira
-                            # (R112).
-                            last_checked_state = None
+                            # La posizione non cambia: Result lo ricalcola
+                            # il giro dopo, e la frase di fine partita non
+                            # si ripete (R112, R146).
                             print(_("Variante promossa a linea principale!"))
                         else:
                             print(_("Questa linea è già la principale."))
