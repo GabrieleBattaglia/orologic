@@ -6,6 +6,7 @@ import copy
 import datetime
 import json
 import os
+import shutil
 import tempfile
 import threading
 import time
@@ -243,6 +244,19 @@ def riporta_i_file_dell_utente(vecchia, nuova, del_programma=None):
     return riportati, rimasti
 
 
+def copia_accanto(percorso, motivo):
+    """Una copia del file accanto a lui, col motivo e la data nel nome,
+    prima di una riscrittura che toglie qualcosa (R149). Il percorso della
+    copia, o None se non si e' potuta fare."""
+    marca = time.strftime("%Y%m%d-%H%M%S", time.localtime())
+    destinazione = f"{percorso}.{motivo}-{marca}"
+    try:
+        shutil.copy2(percorso, destinazione)
+        return destinazione
+    except OSError:
+        return None
+
+
 def _salva_copia_danneggiata():
     """Mette da parte un database illeggibile invece di sovrascriverlo."""
     return metti_da_parte(config.DB_FILE)
@@ -269,6 +283,17 @@ def _di(testo):
         _AVVISI_IN_SOSPESO.append(testo)
     else:
         print(testo)
+
+
+def avvisa(testo, silenziosa=False):
+    """Un avviso di chi legge il database all'avvio, come quelli della
+    lettura: subito, o dopo il benvenuto se la lettura e' silenziosa
+    (R149)."""
+    with _LUCCHETTO:
+        if silenziosa or _SILENZIOSA["attiva"]:
+            _AVVISI_IN_SOSPESO.append(testo)
+            return
+    print(testo)
 
 
 def avvisi_in_sospeso():

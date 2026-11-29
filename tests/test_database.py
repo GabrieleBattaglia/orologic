@@ -404,3 +404,79 @@ def test_il_database_letto_mentre_la_localizzazione_nasce(database, monkeypatch)
     _scrivi(database, {"volume": 0.5, "localization": {}})
     storage.LoadDB()
     assert config.VOLUME == 0.5 and config.VOLUME_LETTO
+
+
+def _nomi_inglesi():
+    import gettext
+
+    from orologic_modules import localizzazione
+
+    return localizzazione.predefinito(gettext.translation("messages", localedir=config.CARTELLA_LOCALES, languages=["en"]).gettext)
+
+
+def _copie_dello_sfoltimento(database):
+    return [file for file in database.parent.iterdir() if "sfoltimento" in file.name]
+
+
+def test_lo_sfoltimento_tiene_le_scelte_uguali_a_un_altra_lingua(database):
+    """R149: lo sfoltimento toglieva ogni voce uguale ai nomi di partenza di
+    una lingua qualunque, e chi aveva scelto apposta, in un dizionario
+    italiano, due colonne e lo scacco dell'inglese li perdeva al primo
+    avvio, senza avviso e senza copia. Ora la lingua del dizionario e'
+    quella con piu' voci uguali, e se ne vanno solo le sue; il database di
+    prima resta in una copia, e un avviso dice quante voci sono uscite."""
+    from orologic_modules import localizzazione
+
+    inglese = _nomi_inglesi()
+    intero = localizzazione.predefinito()
+    scelte = {"columns": {"b": inglese["columns"]["b"], "c": inglese["columns"]["c"]}, "moves": {"check": inglese["moves"]["check"]}}
+    localizzazione.unisci(intero, scelte)
+    assert localizzazione.differenze(intero) == scelte
+    _scrivi(database, {"localization": intero})
+    storage.avvisi_in_sospeso()
+    dizionario = localizzazione.carica(silenziosa=True)
+    assert storage.LoadDB()["localization"] == scelte
+    assert dizionario["columns"]["b"] == inglese["columns"]["b"] and dizionario["moves"]["check"] == inglese["moves"]["check"]
+    copie = _copie_dello_sfoltimento(database)
+    assert len(copie) == 1
+    assert json.loads(copie[0].read_text(encoding="utf-8"))["localization"] == intero
+    tolte = len(localizzazione._foglie(intero)) - 3
+    avvisi = storage.avvisi_in_sospeso()
+    assert len(avvisi) == 1 and str(tolte) in avvisi[0] and str(copie[0]) in avvisi[0]
+
+
+def test_un_dizionario_intero_a_cui_manca_qualche_voce_si_sfoltisce(database):
+    """R149: un dizionario intero a cui mancava anche una sola voce, come
+    quelli delle versioni che non l'avevano ancora, non si sfoltiva
+    affatto."""
+    from orologic_modules import localizzazione
+
+    intero = localizzazione.predefinito()
+    del intero["annotations"]["?!"]
+    del intero["moves"]["mate"]
+    intero["columns"]["a"] = "Arezzo"
+    _scrivi(database, {"localization": intero})
+    localizzazione.carica()
+    assert storage.LoadDB()["localization"] == {"columns": {"a": "Arezzo"}}
+    storage.avvisi_in_sospeso()
+
+
+def test_senza_la_copia_il_database_non_si_sfoltisce(database, monkeypatch):
+    """R149: il database si riscrive solo dopo averne fatto la copia; se la
+    copia non riesce resta com'e', e lo sfoltito vale per questa volta."""
+    import shutil
+
+    from orologic_modules import localizzazione
+
+    def rifiuta(*_argomenti, **_opzioni):
+        raise PermissionError("disco in sola lettura")
+
+    monkeypatch.setattr(shutil, "copy2", rifiuta)
+    intero = localizzazione.predefinito()
+    intero["columns"]["a"] = "Arezzo"
+    _scrivi(database, {"localization": intero})
+    dizionario = localizzazione.carica()
+    assert dizionario["columns"]["a"] == "Arezzo"
+    assert storage.LoadDB()["localization"] == intero
+    assert _copie_dello_sfoltimento(database) == []
+    storage.avvisi_in_sospeso()

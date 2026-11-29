@@ -156,42 +156,80 @@ def _predefiniti_di_ogni_lingua():
     return basi
 
 
-def _sfoltite(scelte, basi):
-    """Le scelte senza le voci uguali ai nomi di partenza di una delle basi."""
+# Un dizionario salvato e' intero, come quelli di prima della 9.5.26, se ha
+# almeno due terzi delle voci di oggi: le sole differenze, salvate dopo, ne
+# hanno poche, e il dizionario di una versione vecchia non ha le voci nate
+# dopo. Prima doveva averle tutte, e a uno a cui ne mancava una sola non si
+# toglieva niente (R149).
+QUOTA_DEL_DIZIONARIO_INTERO = 2 / 3
+
+
+def _uguali(scelte, base):
+    """Quante voci delle scelte sono uguali a quelle della base."""
+    conto = 0
+    for chiave, valore in scelte.items():
+        sotto = base.get(chiave)
+        if isinstance(valore, dict):
+            if isinstance(sotto, dict):
+                conto += _uguali(valore, sotto)
+        elif valore == sotto:
+            conto += 1
+    return conto
+
+
+def _sfoltite(scelte, base):
+    """Le scelte senza le voci uguali a quelle della base."""
     restano = {}
     for chiave, valore in scelte.items():
-        sotto = [base.get(chiave) for base in basi]
+        sotto = base.get(chiave)
         if isinstance(valore, dict):
-            diverse = _sfoltite(valore, [base for base in sotto if isinstance(base, dict)])
+            diverse = _sfoltite(valore, sotto if isinstance(sotto, dict) else {})
             if diverse:
                 restano[chiave] = diverse
-        elif valore not in sotto:
+        elif valore != sotto:
             restano[chiave] = valore
     return restano
 
 
 def sfoltisci(scelte):
-    """Le scelte salvate, sfoltite se sono il dizionario intero di prima
-    della 9.5.26: le voci uguali ai nomi di partenza di una lingua qualunque
-    se ne vanno, e restano le scelte vere. Prima nessuno sfoltiva quei
-    database, e cambiando lingua pezzi, colonne e giudizi restavano nella
-    vecchia (R110). Le sole differenze, salvate dopo, restano come sono."""
-    if not scelte or not _foglie(predefinito()) <= _foglie(scelte):
+    """Le scelte salvate, sfoltite se sono un dizionario intero, come quelli
+    di prima della 9.5.26. La lingua in cui fu salvato e' quella dei
+    cataloghi con piu' voci uguali ai suoi nomi di partenza, e se ne vanno
+    solo quelle: restano le scelte vere, anche quando somigliano ai nomi di
+    un'altra lingua. Prima se ne andava ogni voce uguale ai nomi di una
+    lingua qualunque, e chi aveva scelto apposta le colonne dell'inglese per
+    un dizionario italiano le perdeva (R110, R149). Le sole differenze,
+    salvate dopo, restano come sono."""
+    oggi = _foglie(predefinito())
+    if not scelte or len(_foglie(scelte) & oggi) < QUOTA_DEL_DIZIONARIO_INTERO * len(oggi):
         return scelte
-    return _sfoltite(scelte, _predefiniti_di_ogni_lingua())
+    lingua = max(_predefiniti_di_ogni_lingua(), key=lambda base: _uguali(scelte, base))
+    return _sfoltite(scelte, lingua)
 
 
 def carica(silenziosa=False):
     """Dizionario completo: termini di partenza piu' personalizzazioni salvate.
     silenziosa all'importazione: gli avvisi della lettura del database li
     dice Main dopo il benvenuto, perche' nella finestra andrebbero nel
-    vuoto (R31). Il dizionario intero di prima della 9.5.26 si sfoltisce, e
-    lo sfoltito si salva, una volta (R110)."""
+    vuoto (R31). Il dizionario intero di prima della 9.5.26 si sfoltisce,
+    una volta (R110): prima il database va in una copia accanto a lui, poi
+    si riscrive, e un avviso dice quante voci sono uscite e dov'e' la
+    copia; se la copia non riesce il database resta com'e', e lo sfoltito
+    vale solo per questa volta (R149)."""
+    from . import config
+
     dizionario = predefinito()
     scelte_utente = storage.LoadDB(silenziosa=silenziosa).get("localization", {})
     sfoltite = sfoltisci(scelte_utente)
     if sfoltite != scelte_utente:
-        storage.SetValue("localization", sfoltite)
+        copia = storage.copia_accanto(config.DB_FILE, "prima-dello-sfoltimento")
+        if copia:
+            storage.SetValue("localization", sfoltite)
+            tolte = len(_foglie(scelte_utente)) - len(_foglie(sfoltite))
+            storage.avvisa(
+                _("Nomi personalizzati: ho tolto {n} voci uguali ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(n=tolte, copia=copia),
+                silenziosa,
+            )
         scelte_utente = sfoltite
     if scelte_utente:
         unisci(dizionario, scelte_utente)
