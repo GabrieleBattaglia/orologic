@@ -9,7 +9,9 @@ import re
 import statistics
 import subprocess
 import sys
+import threading
 import time
+from collections.abc import Mapping
 
 import chess
 import chess.engine
@@ -265,6 +267,18 @@ oaa_analysis_cache = {}
 # riporta al livello della configurazione. tipo vale "livello" per .s,
 # "elo" per .e e "lichess" per .f; profondita' e' il limite di .p.
 forza = {"tipo": "livello", "valore": 20, "profondita": None}
+# Acceso quando Orologic esce: da li' il motore non si riavvia piu'. Prima
+# _riavviato non lo sapeva, e un'analisi interrotta dall'uscita poteva far
+# nascere un motore nuovo dopo CloseEngine (R158).
+_IN_USCITA = threading.Event()
+# Il riavvio e la chiusura per l'uscita non si sovrappongono: un riavvio
+# cominciato finisce, e il motore che fa nascere si chiude con l'uscita.
+_LUCCHETTO_DEL_RIAVVIO = threading.RLock()
+# All'uscita, i secondi che il motore ha per chiudersi da se' dopo quit, e
+# poi per finire davvero dopo close, prima che lo si termini (R158).
+ATTESA_DEL_MOTORE = 2.0
+# I secondi che l'uscita aspetta un riavvio gia' cominciato.
+ATTESA_DEL_RIAVVIO = 5.0
 
 
 # I percorsi passano tutti da config: una sola definizione per l'intero
@@ -468,6 +482,43 @@ def CloseEngine():
                 motore.close()
 
 
+def _aspetta_il_processo(motore, attesa):
+    """Aspetta che il processo del motore chiuso finisca, per attesa
+    secondi, e se resta lo termina. close di SimpleEngine lo chiude piu'
+    tardi, in un altro filo, e os._exit, che all'uscita arriva subito dopo,
+    lasciava acceso un motore che ignora quit (R158). Il processo si
+    termina dal suo trasporto, che ne tiene l'handle, e non dal pid, che
+    Windows puo' aver gia' dato a un altro processo."""
+    try:
+        motore.returncode.result(attesa)
+    # Non e' finito, o non si sa: lo si termina, se c'e' ancora.
+    except Exception:  # noqa: BLE001
+        with contextlib.suppress(Exception):
+            motore.transport.kill()
+
+
+def chiudi_per_uscire(attesa=ATTESA_DEL_MOTORE):
+    """Il motore si chiude per l'uscita di Orologic: da qui non si riavvia
+    piu'; quit aspetta al piu' attesa secondi invece dei dieci di
+    SimpleEngine, e dopo close il processo si aspetta, e se resta si
+    termina (R158)."""
+    _IN_USCITA.set()
+    # Un riavvio gia' cominciato finisce prima, e il motore che ha fatto
+    # nascere si chiude qui.
+    preso = _LUCCHETTO_DEL_RIAVVIO.acquire(timeout=ATTESA_DEL_RIAVVIO)
+    try:
+        motore = ENGINE
+        if motore is not None:
+            with contextlib.suppress(Exception):
+                motore.timeout = attesa
+        CloseEngine()
+        if motore is not None:
+            _aspetta_il_processo(motore, attesa)
+    finally:
+        if preso:
+            _LUCCHETTO_DEL_RIAVVIO.release()
+
+
 def interroga(board, limit, **opzioni):
     """ENGINE.analyse, con una ripresa: se il motore e' morto lo si riavvia
     una volta, e lo si dice. Prima nessun punto distingueva il motore morto
@@ -494,22 +545,29 @@ def _riavviato():
     restano quelli scelti: InitEngine li rimetteva ai predefiniti (R131). E
     la forza, quella della partita: InitEngine la riporta al livello della
     configurazione, e chi la rimetteva dopo la leggeva gia' azzerata, cosi'
-    in carriera il motore rinato giocava a piena forza senza dirlo (R148)."""
+    in carriera il motore rinato giocava a piena forza senza dirlo (R148).
+    Mentre Orologic esce non si riavvia: prima poteva far nascere un motore
+    nuovo dopo CloseEngine (R158)."""
     global ENGINE, analysis_time, multipv
-    tempo, linee, di_prima = analysis_time, multipv, dict(forza)
-    print(_("Il motore si e' fermato: lo riavvio."))
-    CloseEngine()
-    ENGINE = None
-    if not InitEngine() or ENGINE is None:
-        ENGINE = None
+    if _IN_USCITA.is_set():
         return False
-    analysis_time, multipv = tempo, linee
-    if di_prima != forza:
-        from .easyfish import game_mode
+    with _LUCCHETTO_DEL_RIAVVIO:
+        if _IN_USCITA.is_set():
+            return False
+        tempo, linee, di_prima = analysis_time, multipv, dict(forza)
+        print(_("Il motore si e' fermato: lo riavvio."))
+        CloseEngine()
+        ENGINE = None
+        if not InitEngine() or ENGINE is None:
+            ENGINE = None
+            return False
+        analysis_time, multipv = tempo, linee
+        if di_prima != forza:
+            from .easyfish import game_mode
 
-        if not game_mode.applica_forza(ENGINE, di_prima):
-            print(_("Il motore e' ripartito, ma senza la forza di prima: ora ha quella della configurazione."))
-    return True
+            if not game_mode.applica_forza(ENGINE, di_prima):
+                print(_("Il motore e' ripartito, ma senza la forza di prima: ora ha quella della configurazione."))
+        return True
 
 
 def motore_vivo():
@@ -522,6 +580,30 @@ def motore_vivo():
     except (chess.engine.EngineError, TimeoutError, OSError):
         return False
     return True
+
+
+def _letto_dal_motore(motore, nome):
+    try:
+        valore = getattr(motore, nome)
+    # Il motore e' un processo separato: morto, la proprieta' di
+    # SimpleEngine solleva EngineTerminatedError, e getattr col valore di
+    # riserva non la ferma.
+    except (AttributeError, RuntimeError, OSError, TimeoutError):
+        return {}
+    return valore if isinstance(valore, Mapping) else {}
+
+
+def opzioni_del_motore(motore):
+    """Le opzioni UCI del motore, o {} se non c'e' o non risponde. Prima
+    gioca, engine e game_mode le leggevano senza protezione, e un motore
+    morto faceva cadere la partita (R158)."""
+    return _letto_dal_motore(motore, "options")
+
+
+def identita_del_motore(motore):
+    """L'id del motore, col nome e l'autore, o {} se non c'e' o non
+    risponde (R158)."""
+    return _letto_dal_motore(motore, "id")
 
 
 def gioca_la_mossa(board, limit, **opzioni):
@@ -688,6 +770,14 @@ def CalculateWDL(board):
     return None
 
 
+def _valutazione_della_linea(score):
+    """La valutazione nell'ispezione delle linee, dal lato del Bianco come
+    nel resto di Orologic: M3 e' il matto del Bianco, -M3 quello del Nero, e
+    i centesimi col segno. Prima il matto aveva il segno dal lato di chi
+    muove e i centesimi dal lato del Bianco, -M3 accanto a 3.00 (R158)."""
+    return "0.00" if score is None else board_utils.testo_valutazione(score)
+
+
 def SmartInspection(analysis_lines, board):
     print(_("Linee disponibili:"))
     for i, info in enumerate(analysis_lines, start=1):
@@ -736,16 +826,7 @@ def SmartInspection(analysis_lines, board):
     if not pv_moves:
         print(_("Linea vuota, termine ispezione."))
         return
-    score = chosen_info.get("score")
-    # Il matto subito col segno, -M3, come nel resto di Orologic: prima
-    # usciva come quello dato (R55, R133).
-    if score is not None and score.relative.is_mate():
-        eval_str = board_utils.testo_del_matto(score.relative.mate())
-    elif score is not None:
-        cp = score.white().score()
-        eval_str = f"{cp / 100:.2f}"
-    else:
-        eval_str = "0.00"
+    eval_str = _valutazione_della_linea(chosen_info.get("score"))
     total_moves = len(pv_moves)
     current_index = 1
     if not strato.con_la_plancia():
@@ -807,17 +888,7 @@ def SmartInspection(analysis_lines, board):
             score_object_si = CalculateEvaluation(temp_board)
             Acusticator(["e5", 0.008, -1, config.VOLUME])
             if score_object_si is not None:
-                new_eval_str = "N/A"
-                pov_score_si = score_object_si.pov(temp_board.turn)
-                if pov_score_si.is_mate():
-                    new_eval_str = board_utils.testo_del_matto(pov_score_si.mate())
-                else:
-                    cp_si = score_object_si.white().score(mate_score=30000)
-                    if cp_si is not None:
-                        new_eval_str = f"{cp_si / 100:+.2f}"
-                    else:
-                        new_eval_str = "ERR"
-                eval_str = new_eval_str
+                eval_str = _valutazione_della_linea(score_object_si)
                 Acusticator(["g5", 0.1, 0.3, config.VOLUME], kind=1, adsr=[5, 5, 90, 5])
                 print(_("\nValutazione aggiornata."))
             else:
@@ -1959,8 +2030,10 @@ def _dati_motore(db):
     """Nome, autore e opzioni del motore, per il rapporto finale."""
     engine_metadata = {}
     if ENGINE:
-        engine_metadata["name"] = ENGINE.id.get("name", _("Sconosciuto"))
-        engine_metadata["author"] = ENGINE.id.get("author", _("Sconosciuto"))
+        # Un motore morto faceva cadere il rapporto (R158).
+        identita = identita_del_motore(ENGINE)
+        engine_metadata["name"] = identita.get("name", _("Sconosciuto"))
+        engine_metadata["author"] = identita.get("author", _("Sconosciuto"))
 
         cfg = db.get("engine_config", {})
         engine_metadata["options"] = {

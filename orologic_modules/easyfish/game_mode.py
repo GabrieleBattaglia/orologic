@@ -251,7 +251,8 @@ def applica_forza(engine_instance, forza):
 def _chiedi_elo_del_motore(engine_instance, proposto):
     """L'Elo del motore per la prima partita di carriera, entro i limiti che il
     motore dichiara: INVIO tiene quello dell'ultima volta."""
-    opzione = engine_instance.options["UCI_Elo"]
+    # Le opzioni protette: un motore morto faceva cadere la partita (R158).
+    opzione = orologic_engine.opzioni_del_motore(engine_instance).get("UCI_Elo")
     minimo = getattr(opzione, "min", None) or 1320
     massimo = getattr(opzione, "max", None) or 3190
     proposto = max(minimo, min(massimo, proposto))
@@ -274,7 +275,8 @@ def _prepara_la_forza(engine_instance, game_state):
     dopo un'inizializzazione, si chiedono il tuo Elo di partenza e quello del
     motore. In libero torna la forza dell'ultima partita libera.
     """
-    if game_state.a_punteggio and "UCI_Elo" not in engine_instance.options:
+    opzioni = orologic_engine.opzioni_del_motore(engine_instance)
+    if game_state.a_punteggio and "UCI_Elo" not in opzioni:
         print(
             _(
                 "Il motore non accetta un Elo: la carriera non e' possibile, e "
@@ -288,7 +290,7 @@ def _prepara_la_forza(engine_instance, game_state):
             applica_forza(engine_instance, ricordata)
         print(descrivi_forza())
         return
-    opzione = engine_instance.options["UCI_Elo"]
+    opzione = opzioni["UCI_Elo"]
     game_state.elo_minimo = getattr(opzione, "min", None) or 1320
     game_state.elo_massimo = getattr(opzione, "max", None) or 3190
     ea = punteggio_motore.stato_ea()
@@ -560,10 +562,8 @@ def _nomi_dei_contendenti(game_state, game_node, engine_instance):
     quello del PGN. Senza questi due nomi il comando punto cinque non
     saprebbe di chi annunciare il tratto.
     """
-    nome_motore = _("il motore")
-    identita = getattr(engine_instance, "id", None)
-    if isinstance(identita, dict):
-        nome_motore = identita.get("name") or nome_motore
+    # Protetto: con un motore morto, id solleva, e getattr non la ferma (R158).
+    nome_motore = orologic_engine.identita_del_motore(engine_instance).get("name") or _("il motore")
     umano_e_bianco = game_state.human_color == chess.WHITE
     intestazioni = game_node.root().headers
     nome_umano = intestazioni.get("White" if umano_e_bianco else "Black", "")

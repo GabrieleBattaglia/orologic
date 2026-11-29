@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.5</h3>
+<h4>9.5.154 (29 novembre 2026)</h4>
+<ul>
+  <li>* [Motore] L'analisi del navigatore della partita riavvia il motore che si ferma a metà, come le altre analisi: prima restava appesa su Analisi in corso. All'uscita il motore non si riavvia più, e il suo processo si aspetta e, se non si chiude da sé, si termina: un motore che ignorava il comando di chiusura poteva restare acceso. Un motore fermo non fa più cadere la partita o il rapporto che ne leggono il nome o le opzioni. Nell'ispezione delle linee il matto ha il segno dal lato del Bianco, come i centesimi: M3 è il matto del Bianco, -M3 quello del Nero.</li>
+</ul>
 <h4>9.5.153 (29 novembre 2026)</h4>
 <ul>
   <li>* [Finestra] Nella console arrivano solo i tasti permessi: Alt+X, che trasformava in carattere il codice prima del cursore, e Ctrl+Spazio, che metteva uno spazio, non cambiano più il testo; con Ctrl valgono solo i tasti che muovono, selezionano e copiano.</li>

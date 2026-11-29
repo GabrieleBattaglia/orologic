@@ -259,6 +259,18 @@ def _suoni_muti(monkeypatch):
     monkeypatch.setattr(config, "VOLUME", 0.0)
 
 
+@pytest.fixture(autouse=True)
+def _motore_non_in_uscita():
+    """chiudi_per_uscire accende l'uscita per sempre, e da li' il motore non
+    si riavvia piu' (R158): ogni prova parte con l'uscita spenta, anche
+    dopo il filo di una prova di prima."""
+    from orologic_modules import engine
+
+    engine._IN_USCITA.clear()
+    yield
+    engine._IN_USCITA.clear()
+
+
 def righe_dell_area(vera):
     return vera.area.GetValue().split("\n")
 

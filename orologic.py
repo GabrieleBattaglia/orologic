@@ -331,8 +331,9 @@ FRASI_AGGIORNAMENTO_GBUTILS = (
 def Main():
     # Il motore va chiuso comunque vada: uscita dal menu, eccezione o
     # interruzione da tastiera. Senza questo, Stockfish resterebbe in
-    # esecuzione come processo orfano. CloseEngine e' ripetibile senza danni.
-    atexit.register(engine.CloseEngine)
+    # esecuzione come processo orfano. La chiusura e' ripetibile senza
+    # danni, e da qui il motore non si riavvia piu' (R158).
+    atexit.register(engine.chiudi_per_uscire)
 
     # Incremento contatore lanci
     db = storage.UpdateDB(_incrementa_lanci)
@@ -401,7 +402,7 @@ def Main():
 
         if scelta == ".":
             _suona(".")
-            engine.CloseEngine()
+            engine.chiudi_per_uscire()
             break
 
         elif scelta == "analizza":
@@ -529,7 +530,8 @@ def esegui(con_la_finestra=False):
         # Il motore si chiude qui, comunque si esca. atexit non bastava:
         # l'interprete aspetta il filo di SimpleEngine, che non e' daemon,
         # prima di eseguirlo, e il processo restava vivo con Stockfish (R8).
-        engine.CloseEngine()
+        # Senza riavvii, e aspettando il processo del motore (R158).
+        engine.chiudi_per_uscire()
     saluta(t_start)
     if not con_la_finestra:
         Donazione(lang=lingua_rilevata)

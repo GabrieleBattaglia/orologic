@@ -44,15 +44,34 @@ class analisi_fermabile:
         return getattr(orologic_engine.MOTORE, nome)
 
     def analyse(self, board, limit, multipv=1):
-        motore = orologic_engine.ENGINE
-        if motore is None:
+        """L'analisi, con la ripresa di interroga: se il motore muore a
+        meta' lo si riavvia una volta e si riprova, se il navigatore e'
+        ancora aperto. Prima il navigatore saltava interroga, e col motore
+        morto Analisi in corso restava appesa (R158)."""
+        if orologic_engine.ENGINE is None:
             raise chess.engine.EngineTerminatedError(_("Il motore non c'e'."))
+        try:
+            return self._analizza(orologic_engine.ENGINE, board, limit, multipv)
+        except (chess.engine.EngineTerminatedError, TimeoutError):
+            if self.ferma.is_set() or not orologic_engine._riavviato():
+                raise
+            return self._analizza(orologic_engine.ENGINE, board, limit, multipv)
+
+    def _analizza(self, motore, board, limit, multipv):
         with motore.analysis(board, limit, multipv=multipv) as corsa:
             finita = threading.Event()
+            errori = []
 
             def aspetta():
-                corsa.wait()
-                finita.set()
+                # L'errore del motore torna a chi analizza, e finita si
+                # accende comunque: prima il filo cadeva in silenzio, e
+                # l'attesa non finiva piu' (R158).
+                try:
+                    corsa.wait()
+                except Exception as errore:  # noqa: BLE001
+                    errori.append(errore)
+                finally:
+                    finita.set()
 
             threading.Thread(target=aspetta, name="analisi del navigatore", daemon=True).start()
             while not finita.wait(0.1):
@@ -60,6 +79,8 @@ class analisi_fermabile:
                     corsa.stop()
                     break
             finita.wait(5)
+            if errori:
+                raise errori[0]
             return list(corsa.multipv)
 
 

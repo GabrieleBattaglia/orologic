@@ -340,3 +340,144 @@ def test_il_motore_riavviato_tiene_la_forza_della_partita(impostazioni_rimesse, 
         assert engine.forza == partita
     finally:
         engine.CloseEngine()
+
+
+# R158: il motore, dalla seconda verifica.
+
+
+class _CorsaCheMuore:
+    """L'analisi di un motore che muore a meta': wait solleva."""
+
+    multipv = ()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_errore):
+        return False
+
+    def wait(self):
+        raise chess.engine.EngineTerminatedError("engine process died unexpectedly")
+
+    def stop(self):
+        pass
+
+
+class _CorsaBuona(_CorsaCheMuore):
+    def __init__(self):
+        self.multipv = [{"score": chess.engine.PovScore(chess.engine.Cp(20), chess.WHITE), "pv": [chess.Move.from_uci("e2e4")]}]
+
+    def wait(self):
+        pass
+
+
+def test_l_analisi_del_navigatore_riavvia_il_motore_morto(monkeypatch):
+    """R158: l'analisi del navigatore saltava interroga: col motore morto a
+    meta' il filo d'appoggio cadeva in silenzio, e Analisi in corso restava
+    appesa. Ora il motore si riavvia una volta, come in interroga."""
+    import threading
+
+    from orologic_modules import finestra_navigatore
+
+    class Motore:
+        def __init__(self, corsa):
+            self.corsa = corsa
+            self.id = {"name": "Finto"}
+            self.options = {}
+
+        def analysis(self, _board, _limit, multipv=1):
+            return self.corsa
+
+    monkeypatch.setattr(engine, "ENGINE", Motore(_CorsaCheMuore()))
+
+    def riavvia():
+        engine.ENGINE = Motore(_CorsaBuona())
+        return True
+
+    monkeypatch.setattr(engine, "_riavviato", riavvia)
+    ferma = threading.Event()
+    esiti = []
+    filo = threading.Thread(target=lambda: esiti.append(finestra_navigatore.analisi_fermabile(ferma).analyse(chess.Board(), chess.engine.Limit(time=0.1))), daemon=True)
+    filo.start()
+    filo.join(5)
+    ferma.set()
+    assert esiti and esiti[0][0]["pv"] == [chess.Move.from_uci("e2e4")]
+
+
+def test_uscendo_il_motore_non_si_riavvia_e_se_resta_si_termina(monkeypatch, tmp_path):
+    """R158: _riavviato non sapeva che Orologic stava chiudendo, e poteva
+    far nascere un motore nuovo dopo CloseEngine; e os._exit arrivava subito
+    dopo una close che SimpleEngine fa piu' tardi, in un altro filo, cosi' un
+    motore che ignora quit restava acceso. Qui il motore e' un processo
+    vero, che risponde a uci e isready e ignora quit e la fine dell'ingresso;
+    con l'attesa di SimpleEngine, quit lo aspetterebbe dieci secondi."""
+    import contextlib
+    import sys
+    import time
+
+    script = tmp_path / "motore_sordo.py"
+    script.write_text(
+        "import sys\nimport time\n"
+        "for riga in sys.stdin:\n"
+        "    comando = riga.strip()\n"
+        "    if comando == 'uci':\n"
+        "        print('id name Sordo', flush=True)\n"
+        "        print('uciok', flush=True)\n"
+        "    elif comando == 'isready':\n"
+        "        print('readyok', flush=True)\n"
+        "time.sleep(30)\n",
+        encoding="utf-8",
+    )
+    motore = chess.engine.SimpleEngine.popen_uci([sys.executable, "-B", str(script)], timeout=20)
+    try:
+        monkeypatch.setattr(engine, "ENGINE", motore)
+        monkeypatch.setattr(engine, "_IN_USCITA", type(engine._IN_USCITA)())
+        inizio = time.monotonic()
+        engine.chiudi_per_uscire(attesa=0.5)
+        assert motore.returncode.done() and time.monotonic() - inizio < 4
+        riavvii = []
+        monkeypatch.setattr(engine, "InitEngine", lambda: riavvii.append(True) or True)
+        assert engine._riavviato() is False and riavvii == []
+    finally:
+        motore.close()
+        with contextlib.suppress(Exception):
+            motore.transport.kill()
+
+
+def test_id_e_opzioni_di_un_motore_morto_non_fanno_cadere(monkeypatch):
+    """R158: punti di gioca, engine e game_mode leggevano ancora id e
+    opzioni del motore senza protezione, e un motore morto, o assente,
+    faceva cadere la partita."""
+    from orologic_modules import gioca
+    from orologic_modules.easyfish import game_mode
+
+    class Morto:
+        @property
+        def options(self):
+            raise chess.engine.EngineTerminatedError("engine process died unexpectedly")
+
+        @property
+        def id(self):
+            raise chess.engine.EngineTerminatedError("engine process died unexpectedly")
+
+    morto = Morto()
+    assert engine.opzioni_del_motore(morto) == {} and engine.identita_del_motore(morto) == {}
+    monkeypatch.setattr(engine, "ENGINE", morto)
+    assert gioca._limiti_del_motore() == (1320, 3190)
+    assert engine._dati_motore({})["name"]
+    stato = game_mode.EasyfishGameState()
+    stato.human_color = chess.WHITE
+    game_mode._nomi_dei_contendenti(stato, chess.pgn.Game(), morto)
+    assert stato.black_player
+
+
+def test_nelle_linee_il_matto_e_i_centesimi_hanno_lo_stesso_segno():
+    """R158, con la scelta di Gabriele del 27 novembre 2026: nell'ispezione
+    delle linee il matto aveva il segno dal lato di chi muove e i centesimi
+    dal lato del Bianco, -M3 accanto a 3.00. Ora tutti e due dal lato del
+    Bianco: M3 e' il matto del Bianco, -M3 quello del Nero."""
+    nero_da_matto = chess.engine.PovScore(chess.engine.Mate(3), chess.BLACK)
+    assert engine._valutazione_della_linea(nero_da_matto) == "-M3"
+    assert engine._valutazione_della_linea(chess.engine.PovScore(chess.engine.Cp(300), chess.BLACK)) == "-3.00"
+    assert engine._valutazione_della_linea(chess.engine.PovScore(chess.engine.Mate(2), chess.WHITE)) == "M2"
+    assert engine._valutazione_della_linea(None) == "0.00"

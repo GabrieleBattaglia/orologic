@@ -310,7 +310,8 @@ def _gioca_in_carriera():
 
 
 def _limiti_del_motore():
-    opzione = (getattr(engine.ENGINE, "options", None) or {}).get("UCI_Elo")
+    # Con un motore morto, options solleva, e getattr non la ferma (R158).
+    opzione = engine.opzioni_del_motore(engine.ENGINE).get("UCI_Elo")
     return (getattr(opzione, "min", None) or 1320, getattr(opzione, "max", None) or 3190)
 
 

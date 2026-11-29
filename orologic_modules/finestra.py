@@ -2266,7 +2266,9 @@ class Finestra(wx.Frame):
 
         def salva():
             strato.salva_le_partite_aperte()
-            engine.CloseEngine()
+            # Senza riavvii, e aspettando il processo del motore: os._exit
+            # arriva subito dopo (R158).
+            engine.chiudi_per_uscire()
 
         filo = threading.Thread(target=salva, name="salvataggi dell'uscita", daemon=True)
         filo.start()
@@ -2282,7 +2284,7 @@ def _fine_della_sessione(evento):
     from . import engine
 
     strato.salva_le_partite_aperte()
-    engine.CloseEngine()
+    engine.chiudi_per_uscire()
     evento.Skip()
 
 
@@ -2361,5 +2363,5 @@ def avvia(corpo):
     # terrebbe vivo il processo senza finestra (R8).
     from . import engine
 
-    engine.CloseEngine()
+    engine.chiudi_per_uscire()
     ripristina()

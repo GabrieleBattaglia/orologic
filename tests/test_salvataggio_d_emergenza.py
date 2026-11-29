@@ -224,6 +224,11 @@ def test_l_uscita_col_nucleo_fermo_non_aspetta_per_sempre(monkeypatch):
         finestra.Finestra._esci_col_nucleo_fermo()
         durata = time.monotonic() - inizio
     libero.set()
+    # Il filo dei salvataggi finisce qui, e non nella prova dopo: chiude il
+    # motore per l'uscita, e da li' il motore non si riavvia piu' (R158).
+    for filo in threading.enumerate():
+        if filo.name == "salvataggi dell'uscita":
+            filo.join(5)
     assert uscite == [0] and durata < 1.5, durata
 
 
