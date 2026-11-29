@@ -202,3 +202,23 @@ def test_i_doppioni_con_la_copia_lunga_dopo_si_cercano_in_una_passata():
     attesi[2 * coppie] = coppie
     assert doppioni == attesi
     assert durata < 3, durata
+
+
+def test_il_segno_del_risultato_non_taglia_il_commento_che_lo_segue():
+    """R161: mettendo il segno del risultato, Ripara tagliava il commento
+    scritto dopo il segno di prima: col commento coperto da spazi il segno
+    arrivava fino in fondo, e la sostituzione toglieva tutto."""
+    testo = '[Result "*"]\n\n1. e4 e5 * {la fine vera}\n'
+    assert archivio_pgn.metti_il_segno(testo, "1-0") == '[Result "*"]\n\n1. e4 e5 1-0 {la fine vera}\n'
+
+
+def test_due_copie_identiche_con_una_mossa_illeggibile_sono_doppie(tmp_path):
+    """R161: dopo R138 una partita con una mossa illeggibile non si
+    confrontava piu', e due sue copie identiche non erano doppie. Ora si
+    confrontano testo per testo; due partite diverse dopo la mossa
+    illeggibile restano due."""
+    partita = '[Event "E"]\n[Site "?"]\n[Date "2024.01.01"]\n[Round "1"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 e5 2. Ke3 Nc6 {seguito} *\n\n'
+    diversa = partita.replace("{seguito}", "{un altro seguito}")
+    archivio = _archivio(tmp_path, partita + partita + diversa)
+    assert all("mosse" in (scheda.problemi or {}) for scheda in archivio.schede)
+    assert archivio_pgn.cerca_i_doppioni(archivio) == {1: 0}

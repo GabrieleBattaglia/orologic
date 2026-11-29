@@ -721,3 +721,66 @@ def test_la_copia_di_sicurezza_dei_file_dei_parametri_resta_nell_uscita(aperta, 
                 os.remove(riga.removeprefix(prefisso).removesuffix("."))
     os.remove(copia)
     os.remove(dialogo.resoconto)
+
+
+def test_fermando_il_lavoro_i_file_dei_parametri_tornano_come_erano(tmp_path):
+    """R161: fermando un lavoro i file di -d e di -n restavano troncati,
+    con la copia di sicurezza fatta, mentre la riga diceva solo che la
+    destinazione non era cambiata. Ora tornano com'erano: dalla copia, vuoti
+    se lo erano, e via se non c'erano; quelli col provvisorio pgn-extract
+    non li ha toccati."""
+    import types
+
+    pieno = tmp_path / "doppi.pgn"
+    pieno.write_text("a meta'", encoding="utf-8")
+    copia = tmp_path / "doppi copia.pgn"
+    copia.write_text("le partite di prima", encoding="utf-8")
+    vuoto = tmp_path / "vuoto.pgn"
+    vuoto.write_text("a meta'", encoding="utf-8")
+    nuovo = tmp_path / "nuovo.pgn"
+    nuovo.write_text("a meta'", encoding="utf-8")
+    col_provvisorio = tmp_path / "Łódź.pgn"
+    col_provvisorio.write_text("mai toccato", encoding="utf-8")
+    prima = {str(pieno): (True, str(copia)), str(vuoto): (True, None), str(nuovo): (False, None), str(col_provvisorio): (True, None)}
+    provvisori = [types.SimpleNamespace(vero=str(col_provvisorio), provvisorio=str(tmp_path / "p.pgn"))]
+    righe = finestra_archivi.FinestraArchivi._rimetti_i_file_dei_parametri(prima, provvisori)
+    assert pieno.read_text(encoding="utf-8") == "le partite di prima"
+    assert vuoto.read_text(encoding="utf-8") == ""
+    assert not nuovo.exists()
+    assert col_provvisorio.read_text(encoding="utf-8") == "mai toccato"
+    assert len(righe) == 3
+
+
+def test_gli_appunti_fuori_dalla_codepage_non_fanno_cadere_applica(aperta, monkeypatch, tmp_path):
+    """R161: sulla strada degli appunti il nome del file provvisorio fuori
+    dalla codepage di Windows sollevava fuori dal try, e applica cadeva."""
+    prova = aperta(appunti=ARCHIVIO)
+    dialogo = prova.dialogo
+    provvisorio = tmp_path / "Каспаров.pgn"
+
+    def appunti(testo):
+        provvisorio.write_text(testo, encoding="utf-8")
+        return str(provvisorio)
+
+    monkeypatch.setattr(pgn_extract, "file_degli_appunti", appunti)
+    # Il disco senza nomi corti 8.3, come il disco E: del progetto.
+    monkeypatch.setattr(pgn_extract, "_nome_corto", lambda percorso: percorso)
+    dialogo.applica()
+    assert prova.suoni[-1] == "no"
+    assert any("pgn-extract non sa aprire" in avviso for avviso in prova.avvisi)
+    assert not provvisorio.exists()
+
+
+def test_l_eco_di_meno_e_senza_valore_non_si_azzera(aperta, archivio):
+    """R161: -e senza valore fa leggere a pgn-extract l'eco.pgn di Orologic,
+    ma il confronto non lo vedeva, e un -d sopra di lui lo avrebbe
+    azzerato."""
+    righe_in_piu = "-e[ECO_file] -- add ECO codes.\n-dfile -- write duplicate games to file.\n"
+    prova = aperta(appunti=archivio, aiuto=AIUTO + righe_in_piu)
+    dialogo = prova.dialogo
+    prova.aggiungi("-e")
+    prova.aggiungi("-d")
+    prova.file_del_valore = pgn_extract.percorso_eco()
+    prova.nella_catena(len(dialogo.scelti) - 1)
+    dialogo.imposta_il_valore()
+    assert "Il file di -d e' anche quello di -e, che pgn-extract legge: lo azzererebbe." in dialogo.problemi()

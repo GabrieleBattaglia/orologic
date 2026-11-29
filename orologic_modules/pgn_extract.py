@@ -699,8 +699,78 @@ def scrive_la_destinazione(scelti):
 # I nomi dei file che -# ed -E scrivono da se' nella cartella: 1.pgn, 2.pgn
 # e seguenti; A.pgn, B00.pgn e simili, coi codici ECO (R60), e noeco.pgn,
 # per le partite senza codice: un sorgente con quel nome nella cartella si
-# leggeva e si accodava su se stesso, senza fine (R115).
-NOMI_IN_PIU_FILE = {"-#": re.compile(r"^\d+\.pgn$", re.IGNORECASE), "-E": re.compile(r"^(?:[A-E](\d{1,2})?|noeco)\.pgn$", re.IGNORECASE)}
+# leggeva e si accodava su se stesso, senza fine (R115). Ogni lettera, non
+# solo da A a E: pgn-extract scrive anche un F12.pgn (R161).
+NOMI_IN_PIU_FILE = {"-#": re.compile(r"^\d+\.pgn$", re.IGNORECASE), "-E": re.compile(r"^(?:[a-z](\d{1,2})?|noeco)\.pgn$", re.IGNORECASE)}
+
+
+def _stessa_cartella(prima, seconda):
+    return os.path.normcase(os.path.abspath(prima)) == os.path.normcase(os.path.abspath(seconda))
+
+
+def _elencati(percorso, cartella=None):
+    """I file di un elenco di -f o di -c, uno per riga, coi percorsi
+    relativi presi dalla cartella dove pgn-extract lavora, o da quella
+    dell'elenco; un elenco che non si legge non ne da' (R161)."""
+    try:
+        with open(percorso, encoding="utf-8", errors="replace") as file:
+            righe = [riga.strip() for riga in file]
+    except OSError:
+        return []
+    base = cartella or os.path.dirname(os.path.abspath(percorso))
+    return [os.path.normpath(os.path.join(base, riga)) for riga in righe if riga]
+
+
+def sorgenti_di_pe(scelti, sorgente, cartella=None):
+    """I file che pgn-extract legge come sorgenti: il sorgente, gli altri
+    sorgenti e quelli degli elenchi di -f, che prima restavano fuori dal
+    confronto coi file che pgn-extract scrive (R161)."""
+    sorgenti = [sorgente] if sorgente else []
+    for scelto in scelti:
+        if not scelto.valore:
+            continue
+        if scelto.parametro.opzione == ALTRO_SORGENTE:
+            sorgenti.append(scelto.valore)
+        elif scelto.parametro.opzione == "-f":
+            sorgenti += _elencati(scelto.valore, cartella)
+    return sorgenti
+
+
+def letti_dai_parametri(scelti, cartella=None):
+    """(voce, file) dei file che pgn-extract legge per i parametri: i loro
+    valori, l'eco.pgn di Orologic per -e senza valore, e i file degli
+    elenchi di -c, quando il valore non e' un PGN. Prima gli ultimi due
+    restavano fuori dal confronto coi file che pgn-extract scrive (R161)."""
+    letti = []
+    for scelto in scelti:
+        parametro = scelto.parametro
+        if parametro.opzione == ALTRO_SORGENTE:
+            continue
+        if parametro.opzione == "-e" and not scelto.valore:
+            letti.append((parametro.voce, percorso_eco()))
+        elif parametro.valore == "file" and scelto.valore:
+            letti.append((parametro.voce, scelto.valore))
+            if parametro.opzione == "-c" and not scelto.valore.lower().endswith(".pgn"):
+                letti += [(parametro.voce, elencato) for elencato in _elencati(scelto.valore, cartella)]
+    return letti
+
+
+def scritto_da_piu_file(scelti, percorso, cartella):
+    """Vero se percorso sta nella cartella dove -# o -E scrivono i loro
+    file, e ha il nome di uno di loro (R161)."""
+    schemi = [NOMI_IN_PIU_FILE[opzione] for opzione in _opzioni(scelti) if opzione in NOMI_IN_PIU_FILE]
+    if not schemi or not cartella or not _stessa_cartella(os.path.dirname(os.path.abspath(percorso)), cartella):
+        return False
+    return any(schema.match(os.path.basename(percorso)) for schema in schemi)
+
+
+def sorgente_nella_cartella(scelti, sorgenti, cartella):
+    """Il primo sorgente che sta nella cartella dove -# o -E scrivono, o
+    None: pgn-extract potrebbe leggere un file che sta scrivendo, come il
+    noeco.pgn di R115 o un F12.pgn, che crescevano senza fine (R161)."""
+    if not (_opzioni(scelti) & set(IN_PIU_FILE)) or not cartella:
+        return None
+    return next((percorso for percorso in sorgenti if percorso and _stessa_cartella(os.path.dirname(os.path.abspath(percorso)), cartella)), None)
 
 
 def file_che_sovrascriverebbe(scelti, cartella):

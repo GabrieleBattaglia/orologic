@@ -676,3 +676,45 @@ def test_annulla_durante_il_catalogo_ferma_l_installazione(monkeypatch, tmp_path
     assert versione is None and errore == "Scaricamento fermato."
     assert (tmp_path / "pgn-extract" / "pgn-extract.exe").read_text(encoding="utf-8") == "di prima"
     assert not (tmp_path / "pgn-extract.nuovo").exists()
+
+
+def _scelto(opzione, valore=None, tipo="file"):
+    """Un parametro scelto, quanto basta ai controlli dei file."""
+    import types
+
+    return types.SimpleNamespace(parametro=types.SimpleNamespace(opzione=opzione, voce=opzione, valore=tipo), valore=valore)
+
+
+def test_gli_elenchi_e_l_eco_entrano_nel_confronto_dei_file(tmp_path):
+    """R161: -e senza valore fa leggere a pgn-extract l'eco.pgn di Orologic,
+    e gli elenchi di -f e di -c fanno leggere i file che elencano, ma il
+    confronto coi file che pgn-extract scrive non li vedeva: un -d sopra
+    uno di loro lo avrebbe azzerato."""
+    (tmp_path / "sorgenti.txt").write_text("primo.pgn\n\nsecondo.pgn\n", encoding="utf-8")
+    (tmp_path / "controlli.txt").write_text("controllo.pgn\n", encoding="utf-8")
+    sorgenti = pgn_extract.sorgenti_di_pe([_scelto("-f", str(tmp_path / "sorgenti.txt"))], "principale.pgn", str(tmp_path))
+    assert sorgenti == ["principale.pgn", str(tmp_path / "primo.pgn"), str(tmp_path / "secondo.pgn")]
+    letti = pgn_extract.letti_dai_parametri([_scelto("-e"), _scelto("-c", str(tmp_path / "controlli.txt")), _scelto("-c", str(tmp_path / "controllo.pgn"))], str(tmp_path))
+    assert ("-e", pgn_extract.percorso_eco()) in letti
+    assert ("-c", str(tmp_path / "controllo.pgn")) in letti and ("-c", str(tmp_path / "controlli.txt")) in letti
+    # Un -c che e' un PGN e' un file di controllo, non un elenco.
+    assert len([voce for voce, _percorso in letti if voce == "-c"]) == 3
+
+
+def test_con_piu_file_ne_i_nomi_ne_i_sorgenti_nella_cartella(tmp_path):
+    """R161: il file di -d o di -n poteva avere il nome di un file che -# o
+    -E scriveranno; lo schema di -E conosceva solo le lettere da A a E,
+    mentre pgn-extract le accetta tutte, e un sorgente F12.pgn nella
+    cartella cresceva come il noeco.pgn di R115. Ora ogni sorgente nella
+    cartella dove pgn-extract scrive si rifiuta."""
+    numerati = [_scelto("-#", "10", "testo")]
+    assert pgn_extract.scritto_da_piu_file(numerati, str(tmp_path / "3.pgn"), str(tmp_path))
+    assert not pgn_extract.scritto_da_piu_file(numerati, str(tmp_path / "doppi.pgn"), str(tmp_path))
+    assert not pgn_extract.scritto_da_piu_file(numerati, str(tmp_path / "altra" / "3.pgn"), str(tmp_path))
+    per_eco = [_scelto("-E", "2", "scelta")]
+    assert pgn_extract.scritto_da_piu_file(per_eco, str(tmp_path / "F12.pgn"), str(tmp_path))
+    (tmp_path / "F12.pgn").write_text("x", encoding="utf-8")
+    assert pgn_extract.file_che_sovrascriverebbe(per_eco, str(tmp_path)) == ["F12.pgn"]
+    dentro = str(tmp_path / "archivio.pgn")
+    assert pgn_extract.sorgente_nella_cartella(per_eco, ["C:/altrove/a.pgn", dentro], str(tmp_path)) == dentro
+    assert pgn_extract.sorgente_nella_cartella([_scelto("-C", None, None)], [dentro], str(tmp_path)) is None

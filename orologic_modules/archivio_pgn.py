@@ -553,19 +553,22 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
             if avanzamento is not None and adesso - ultima >= pgn_search.OGNI_QUANTO:
                 avanzamento(indice * 100 // totale)
                 ultima = adesso
-        # Una partita con una mossa illeggibile non si confronta: le sue
-        # mosse si fermano li', e due partite diverse da quel punto in poi
-        # erano date per doppie (R138).
+        # Una partita con una mossa illeggibile si confronta testo per testo:
+        # le sue mosse si fermano li', e due partite diverse da quel punto in
+        # poi erano date per doppie (R138); ma senza confronto due sue copie
+        # identiche non lo erano piu' (R161).
         if "mosse" in (scheda.problemi or {}):
-            continue
-        info = archivio.info[indice]
-        # La posizione di partenza e il turno nella chiave: due studi diversi
-        # con le stesse coordinate di mossa e intestazioni generiche erano
-        # dati per doppi, e Ripara gli errori li toglieva (R24).
-        chiave = (
-            scheda.mosse.tobytes(), scheda.fuori, info["White"], info["Black"], info["Event"], info["Date"], info["Result"],
-            info.get("Round", "?"), info.get("FEN", ""),
-        )
+            chiave = ("testo", " ".join(archivio.testo_della_partita(indice).split()))
+        else:
+            info = archivio.info[indice]
+            # La posizione di partenza e il turno nella chiave: due studi
+            # diversi con le stesse coordinate di mossa e intestazioni
+            # generiche erano dati per doppi, e Ripara gli errori li toglieva
+            # (R24).
+            chiave = (
+                scheda.mosse.tobytes(), scheda.fuori, info["White"], info["Black"], info["Event"], info["Date"], info["Result"],
+                info.get("Round", "?"), info.get("FEN", ""),
+            )
         primo = viste.setdefault(chiave, indice)
         if primo != indice:
             copie.setdefault(chiave, [primo]).append(indice)
@@ -650,7 +653,9 @@ def metti_il_segno(testo, risultato):
         return corpo + "\n\n" + risultato + coda
     trovato = SEGNO.search(_mascherato(corpo))
     if trovato is not None and trovato.start() >= sum(len(riga) + 1 for riga in righe[:dopo]):
-        return corpo[: trovato.start()] + risultato + coda
+        # Solo il segno: col commento che lo segue coperto da spazi, il segno
+        # arrivava fino in fondo, e il commento se ne andava (R161).
+        return corpo[: trovato.start(1)] + risultato + corpo[trovato.end(1) :] + coda
     return corpo + " " + risultato + coda
 
 

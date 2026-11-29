@@ -42,6 +42,7 @@ novembre 2026): -S davanti e i file sorgente in fondo.
 
 import contextlib
 import os
+import shutil
 import threading
 import time
 
@@ -797,31 +798,42 @@ class FinestraArchivi(wx.Dialog):
         # (rilievo R6 della revisione 2), ne' un file che un altro parametro
         # legge, come quello di -c, ne' il file di un altro parametro che
         # scrive (R117).
-        sorgenti = [sorgente] + [scelto.valore for scelto in self.scelti if scelto.parametro.opzione == pgn_extract.ALTRO_SORGENTE]
-        letti = [scelto for scelto in self.scelti if scelto.parametro.valore == "file" and scelto.valore]
+        # Con gli elenchi di -f e di -c e con l'eco.pgn di -e senza valore,
+        # che prima restavano fuori dal confronto (R161).
+        cartella = self.cartella_di_lavoro()
+        sorgenti = pgn_extract.sorgenti_di_pe(self.scelti, sorgente, cartella)
+        letti = pgn_extract.letti_dai_parametri(self.scelti, cartella)
         scritti = self.file_da_scrivere()
         for indice, scelto in enumerate(scritti):
-            letto = next((altro for altro in letti if pgn_extract.stesso_file(scelto.valore, altro.valore)), None)
+            letto = next((voce for voce, percorso in letti if pgn_extract.stesso_file(scelto.valore, percorso)), None)
             doppio = next((altro for altro in scritti[:indice] if pgn_extract.stesso_file(scelto.valore, altro.valore)), None)
             if any(pgn_extract.stesso_file(scelto.valore, altro) for altro in sorgenti if altro):
                 righe.append(_("Il file di {voce} non puo' essere un file sorgente: pgn-extract lo azzererebbe.").format(voce=scelto.parametro.voce))
             elif destinazione and pgn_extract.stesso_file(scelto.valore, destinazione):
                 righe.append(_("Il file di {voce} non puo' essere la destinazione.").format(voce=scelto.parametro.voce))
             elif letto is not None:
-                righe.append(_("Il file di {voce} e' anche quello di {altra}, che pgn-extract legge: lo azzererebbe.").format(voce=scelto.parametro.voce, altra=letto.parametro.voce))
+                righe.append(_("Il file di {voce} e' anche quello di {altra}, che pgn-extract legge: lo azzererebbe.").format(voce=scelto.parametro.voce, altra=letto))
             elif doppio is not None:
                 righe.append(_("Il file di {voce} e' anche quello di {altra}: pgn-extract ne terrebbe una sola uscita.").format(voce=scelto.parametro.voce, altra=doppio.parametro.voce))
+            elif pgn_extract.scritto_da_piu_file(self.scelti, scelto.valore, cartella):
+                righe.append(_("Il file di {voce} ha il nome di uno dei file che pgn-extract scrive da se' nella cartella: scegline un altro.").format(voce=scelto.parametro.voce))
         if pgn_extract.serve_la_destinazione(self.scelti):
             if not destinazione:
                 righe.append(_("Manca la destinazione."))
             elif not os.path.isdir(os.path.dirname(destinazione)):
                 righe.append(_("La cartella {cartella} non c'e'.").format(cartella=os.path.dirname(destinazione)))
             else:
-                sorgenti = [sorgente] + [scelto.valore for scelto in self.scelti if scelto.parametro.opzione == pgn_extract.ALTRO_SORGENTE]
                 if any(pgn_extract.stesso_file(destinazione, altro) for altro in sorgenti if altro):
                     righe.append(_("La destinazione non puo' essere un file sorgente: pgn-extract lo leggerebbe e lo scriverebbe insieme, rovinandolo."))
-                # Con -# ed -E, i file che ci sono gia' coi loro nomi (R60).
-                cartella = destinazione if os.path.isdir(destinazione) else os.path.dirname(destinazione)
+                letta = next((voce for voce, percorso in letti if pgn_extract.stesso_file(destinazione, percorso)), None)
+                if letta is not None:
+                    righe.append(_("La destinazione non puo' essere il file di {voce}, che pgn-extract legge.").format(voce=letta))
+                # Con -# ed -E nessun sorgente nella cartella dove scrivono: lo
+                # leggerebbero mentre lo scrivono, come il noeco.pgn di R115
+                # (R161). E i file che ci sono gia' coi loro nomi (R60).
+                dentro = pgn_extract.sorgente_nella_cartella(self.scelti, sorgenti, cartella)
+                if dentro:
+                    righe.append(_("pgn-extract scrive i suoi file nella cartella {cartella}, dove c'e' il sorgente {file}: potrebbe leggerlo mentre scrive. Scegli un'altra cartella.").format(cartella=cartella, file=dentro))
                 esistenti = [] if pgn_extract.scrive_la_destinazione(self.scelti) else pgn_extract.file_che_sovrascriverebbe(self.scelti, cartella)
                 if esistenti:
                     nomi = ", ".join(esistenti[:5]) + (_(" e altri {n}").format(n=len(esistenti) - 5) if len(esistenti) > 5 else "")
@@ -841,6 +853,20 @@ class FinestraArchivi(wx.Dialog):
     def file_da_scrivere(self):
         """Gli scelti il cui valore e' un file che pgn-extract scrive."""
         return [scelto for scelto in self.scelti if scelto.parametro.valore == "file_nuovo" and scelto.valore]
+
+    def cartella_di_lavoro(self, sorgente=None):
+        """La cartella in cui pgn-extract lavora: quella della destinazione;
+        con -# ed -E la destinazione stessa, se e' una cartella; con -r, che
+        non scrive, quella del sorgente. None se non si sa ancora."""
+        destinazione = self.percorso_della_destinazione()
+        if pgn_extract.scrive_la_destinazione(self.scelti):
+            return os.path.dirname(destinazione) if destinazione else None
+        if pgn_extract.serve_la_destinazione(self.scelti):
+            if not destinazione:
+                return None
+            return destinazione if os.path.isdir(destinazione) else os.path.dirname(destinazione)
+        sorgente = sorgente or self.percorso_del_sorgente()
+        return os.path.dirname(os.path.abspath(sorgente)) if sorgente else None
 
     def comando_composto(self, sorgente=None, uscita=None):
         return pgn_extract.argomenti(self.pe, self.scelti, sorgente or self.percorso_del_sorgente() or _("appunti.pgn"), uscita or self.percorso_della_destinazione())
@@ -875,23 +901,27 @@ class FinestraArchivi(wx.Dialog):
             # dal nome semplice: qui basta un nome che pe sappia aprire.
             pgn_extract.argomenti(self.pe, self.scelti, sorgente or "appunti.pgn", uscita, per_pgn_extract=True)
         except pgn_extract.NomeFuoriCodepage as errore:
-            suona("no")
-            with self._dialogo():
-                self._avvisa(self, _("pgn-extract non sa aprire {percorso}: il nome ha caratteri fuori dalla codepage di Windows. Rinomina il file, o la cartella, con lettere semplici.").format(percorso=errore.percorso))
+            self._non_sa_aprire(errore.percorso)
             return
         # I file dei parametri che ci sono gia' hanno la copia di sicurezza
         # prima del lavoro, nel filo del lavoro: pgn-extract li azzera appena
-        # parte (R6, R117).
+        # parte (R6, R117). Com'erano, per rimetterli cosi' se il lavoro si
+        # ferma (R161).
         da_copiare = [scelto.valore for scelto in self.file_da_scrivere() if os.path.isfile(scelto.valore) and os.path.getsize(scelto.valore)]
+        esistevano = {scelto.valore: os.path.isfile(scelto.valore) for scelto in self.file_da_scrivere()}
         provvisorio = pgn_extract.file_degli_appunti(self.appunti) if self.appunti is not None else None
         sorgente = provvisorio or self.percorso_del_sorgente()
-        if uscita:
-            cartella = os.path.dirname(destinazione)
-        elif pgn_extract.serve_la_destinazione(self.scelti):
-            cartella = destinazione if os.path.isdir(destinazione) else os.path.dirname(destinazione)
-        else:
-            cartella = os.path.dirname(os.path.abspath(sorgente))
-        comando = pgn_extract.argomenti(self.pe, self.scelti, sorgente, uscita, per_pgn_extract=True)
+        cartella = self.cartella_di_lavoro(sorgente)
+        try:
+            comando = pgn_extract.argomenti(self.pe, self.scelti, sorgente, uscita, per_pgn_extract=True)
+        # Il file provvisorio degli appunti puo' avere un nome che pe non sa
+        # aprire: prima l'errore cadeva fuori dal try (R161).
+        except pgn_extract.NomeFuoriCodepage as errore:
+            if provvisorio:
+                with contextlib.suppress(OSError):
+                    os.remove(provvisorio)
+            self._non_sa_aprire(errore.percorso)
+            return
         provvisori = pgn_extract.file_provvisori(self.scelti)
         # Gli archivi veri da copiare a lavoro riuscito: non il file
         # provvisorio degli appunti.
@@ -909,7 +939,8 @@ class FinestraArchivi(wx.Dialog):
         def nel_filo():
             # Le righe delle copie restano in testa all'uscita e al
             # resoconto: prima le copriva l'avanzamento (R117).
-            copie, mancata = self._copie_di_sicurezza(da_copiare)
+            copie, mancata, fatte = self._copie_di_sicurezza(da_copiare)
+            da_rimettere = {percorso: (esisteva, fatte.get(percorso)) for percorso, esisteva in esistevano.items()}
             if mancata:
                 if provvisorio:
                     with contextlib.suppress(OSError):
@@ -928,7 +959,7 @@ class FinestraArchivi(wx.Dialog):
             # archivi grandi, la finestra restava ferma proprio a lavoro
             # finito (R65).
             try:
-                righe, riuscito = self._dopo_il_lavoro(esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori)
+                righe, riuscito = self._dopo_il_lavoro(esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori, da_rimettere)
             # Anche qui il disco e i file dell'utente possono fallire in
             # modi imprevisti: il motivo va nell'uscita, e la finestra non
             # resta in attesa (R138).
@@ -948,7 +979,7 @@ class FinestraArchivi(wx.Dialog):
         if self._al_braille is not None and self.FindFocus() is self.uscita:
             self._al_braille(riga)
 
-    def _dopo_il_lavoro(self, esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori=()):
+    def _dopo_il_lavoro(self, esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori=(), da_rimettere=None):
         """Nel filo del lavoro, senza toccare la finestra: la destinazione
         al suo posto, e i file dei parametri dai loro provvisori (R105), le
         copie dei sorgenti, i file provvisori via, e le righe del
@@ -964,6 +995,7 @@ class FinestraArchivi(wx.Dialog):
             righe.append(_("pgn-extract non e' partito: {motivo}").format(motivo=esito.errore))
         elif esito.fermato:
             righe.append(_("Fermato: la destinazione non e' cambiata."))
+            righe.extend(self._rimetti_i_file_dei_parametri(da_rimettere or {}, provvisori))
         else:
             if esito.codice:
                 righe.append(_("pgn-extract ha finito col codice {codice}.").format(codice=esito.codice))
@@ -989,16 +1021,53 @@ class FinestraArchivi(wx.Dialog):
 
     @staticmethod
     def _copie_di_sicurezza(percorsi):
-        """(righe, mancata): le copie di sicurezza dei file, e la riga di
-        quella che non si e' potuta fare, che ferma il lavoro, o None."""
+        """(righe, mancata, fatte): le copie di sicurezza dei file, la riga
+        di quella che non si e' potuta fare, che ferma il lavoro, o None, e
+        {file: copia}."""
         righe = []
+        fatte = {}
         for percorso in percorsi:
             try:
                 copia = archivio_pgn.copia_di_sicurezza(percorso)
             except OSError as errore:
-                return righe, _("La copia di sicurezza di {file} non si fa: {motivo}").format(file=percorso, motivo=errore)
+                return righe, _("La copia di sicurezza di {file} non si fa: {motivo}").format(file=percorso, motivo=errore), fatte
+            fatte[percorso] = copia
             righe.append(_("La copia di sicurezza di {file} e' {copia}.").format(file=percorso, copia=copia))
-        return righe, None
+        return righe, None, fatte
+
+    @staticmethod
+    def _rimetti_i_file_dei_parametri(prima, provvisori=()):
+        """Dopo Esc, i file di -d, di -n e degli altri parametri che scrivono
+        tornano com'erano: dalla copia di sicurezza, vuoti se lo erano, e
+        via se non c'erano. pgn-extract li azzera aprendoli, e prima
+        restavano a meta', con la copia fatta, mentre la riga diceva solo che
+        la destinazione non era cambiata (R161). Quelli col provvisorio, che
+        pgn-extract non ha toccato, restano."""
+        coi_provvisori = {os.path.normcase(os.path.abspath(provvisorio.vero)) for provvisorio in provvisori}
+        righe = []
+        for percorso, (esisteva, copia) in prima.items():
+            if os.path.normcase(os.path.abspath(percorso)) in coi_provvisori:
+                continue
+            try:
+                if copia:
+                    shutil.copyfile(copia, percorso)
+                elif esisteva:
+                    with open(percorso, "wb"):
+                        pass
+                elif os.path.exists(percorso):
+                    os.remove(percorso)
+                else:
+                    continue
+            except OSError as errore:
+                righe.append(_("Il file {file} non torna com'era: {motivo}").format(file=percorso, motivo=errore))
+                continue
+            righe.append(_("Il file {file} torna com'era prima del lavoro.").format(file=percorso))
+        return righe
+
+    def _non_sa_aprire(self, percorso):
+        suona("no")
+        with self._dialogo():
+            self._avvisa(self, _("pgn-extract non sa aprire {percorso}: il nome ha caratteri fuori dalla codepage di Windows. Rinomina il file, o la cartella, con lettere semplici.").format(percorso=percorso))
 
     def _finito(self, esito, righe, da_riproporre=False):
         if not self:
