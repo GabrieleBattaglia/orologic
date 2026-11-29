@@ -1284,3 +1284,101 @@ def test_il_nome_col_carattere_vietato_non_fa_cadere_il_salvataggio(monkeypatch,
     pgn_search._salva_pgn_filtrato([object()], [0], {})
     assert len(salvati) == 1 and os.path.dirname(salvati[0]).endswith("pgn")
     assert ":" not in os.path.basename(salvati[0])
+
+
+def _da_classificare(quante):
+    """Partite senza ECO, tutte riconoscibili da eco.pgn."""
+    return "".join(
+        f'[Event "N"]\n[Site "?"]\n[Date "2024.01.01"]\n[Round "{numero}"]\n[White "Senza{numero}"]\n[Black "Eco"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0\n\n'
+        for numero in range(1, quante + 1)
+    )
+
+
+def test_esc_durante_classifica_dice_quante_partite_non_ha_guardato(prova, tmp_path, monkeypatch):
+    """R153, scelta di Gabriele del 27 novembre 2026: dopo Esc durante
+    Classifica usciva la riga delle partite che non si trovano in eco.pgn,
+    falsa: le altre non erano state guardate."""
+    from orologic_modules import board_utils
+
+    monkeypatch.setattr(archivio_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    file = tmp_path / "tre.pgn"
+    file.write_bytes(_da_classificare(3).encode("utf-8"))
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    vera = board_utils.rileva_apertura
+
+    def con_esc(*argomenti, **opzioni):
+        # Esc arriva mentre si guarda la prima partita.
+        d._fermato.set()
+        return vera(*argomenti, **opzioni)
+
+    monkeypatch.setattr(board_utils, "rileva_apertura", con_esc)
+    d.albero.SelectItem(p.voce("Non classificate"))
+    d.classifica()
+    assert pompa(lambda: not d.in_corso() and p.avvisi)
+    assert p.avvisi[-1].split("\n")[:2] == ["Classificate 1 partite su 3.", "Classificazione fermata: 2 partite non sono state guardate."]
+
+
+def test_esc_durante_ripara_applica_tutte_le_riparazioni(prova, tmp_path, monkeypatch):
+    """R153, scelta di Gabriele del 27 novembre 2026: Ripara passava il
+    segnale di fermata alla rilettura finale, e Esc annullava tutto. Ora si
+    applica tutta, come Classifica."""
+    monkeypatch.setattr(archivio_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    file = tmp_path / "problemi.pgn"
+    file.write_bytes(PROBLEMI.encode("utf-8"))
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    assert p.finiti_i_doppioni()
+    vera = archivio_pgn.ripara
+
+    def con_esc(*argomenti, **opzioni):
+        riparata = vera(*argomenti, **opzioni)
+        # Esc arriva mentre le riparazioni finiscono.
+        d._fermato.set()
+        return riparata
+
+    monkeypatch.setattr(archivio_pgn, "ripara", con_esc)
+    d.albero.SelectItem(p.voce("Con errori", "Date malformate", "Primo"))
+    d.ripara()
+    assert pompa(lambda: not d.in_corso() and p.avvisi)
+    assert p.avvisi[-1].split("\n")[0] == "Date riscritte: 1."
+    assert d.ricerca.archivio.modificato
+
+
+def test_chiudere_durante_classifica_ferma_la_rilettura(prova, tmp_path, monkeypatch):
+    """R153: chiudendo la finestra durante Classifica la rilettura non si
+    fermava piu', dieci secondi su 40000 partite per un risultato da
+    buttare. La ferma un segnale a parte, che accende solo la chiusura."""
+    import threading
+
+    monkeypatch.setattr(archivio_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    file = tmp_path / "aperture.pgn"
+    file.write_bytes(NON_CLASSIFICATE.encode("utf-8"))
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    chiusa = threading.Event()
+    vera_finisci = finestra_ricerca.finisci
+
+    def finisci(dialogo, codice):
+        vera_finisci(dialogo, codice)
+        chiusa.set()
+
+    monkeypatch.setattr(finestra_ricerca, "finisci", finisci)
+    vera = archivio_pgn.applica_le_modifiche
+    riletture = []
+
+    def chiusa_durante(*argomenti, **opzioni):
+        # La finestra si chiude mentre la rilettura comincia.
+        wx.CallAfter(d._chiudi)
+        assert chiusa.wait(5)
+        riletture.append(vera(*argomenti, **opzioni))
+        return riletture[-1]
+
+    monkeypatch.setattr(archivio_pgn, "applica_le_modifiche", chiusa_durante)
+    d.albero.SelectItem(p.voce("Non classificate"))
+    d.classifica()
+    assert pompa(lambda: riletture, 10)
+    assert riletture[0][0] is None

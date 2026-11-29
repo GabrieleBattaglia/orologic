@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:29+0100\n"
+"POT-Creation-Date: 2026-11-29 20:32+0100\n"
 "PO-Revision-Date: 2025-07-08 09:44+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -483,7 +483,7 @@ msgid "Errore nel download: {e}"
 msgstr "Download error: {e}"
 
 #: orologic_modules/archivio_pgn.py:213
-#: orologic_modules/finestra_ricerca.py:495 orologic_modules/pgn_search.py:108
+#: orologic_modules/finestra_ricerca.py:499 orologic_modules/pgn_search.py:108
 msgid "Gli appunti sono vuoti."
 msgstr "The clipboard is empty."
 
@@ -657,44 +657,44 @@ msgstr "Dates to rewrite by hand: {n}."
 msgid "Elo non numerici, da sistemare a mano: {n} partite."
 msgstr "Non-numeric Elo, to fix by hand: {n} games."
 
-#: orologic_modules/archivio_pgn.py:772 orologic_modules/pgn_extract.py:1249
+#: orologic_modules/archivio_pgn.py:781 orologic_modules/pgn_extract.py:1249
 msgid "copia"
 msgstr "backup"
 
-#: orologic_modules/archivio_pgn.py:868
+#: orologic_modules/archivio_pgn.py:877
 msgid "Modifiche annullate: l'archivio resta com'era."
 msgstr "Changes cancelled: the archive stays as it was."
 
-#: orologic_modules/archivio_pgn.py:870
+#: orologic_modules/archivio_pgn.py:879
 msgid "Le modifiche restano nell'archivio aperto: per tenerle, Salva il PGN."
 msgstr "The changes stay in the open archive: to keep them, Save PGN."
 
-#: orologic_modules/archivio_pgn.py:873
+#: orologic_modules/archivio_pgn.py:882
 msgid ""
 "Le modifiche vanno nel file quando esci dalla ricerca: te lo chiedo allora."
 msgstr ""
 "The changes go into the file when you leave the search: I will ask you then."
 
-#: orologic_modules/archivio_pgn.py:883
+#: orologic_modules/archivio_pgn.py:892
 #, python-brace-format
 msgid "Copia di sicurezza: {percorso}"
 msgstr "Backup copy: {percorso}"
 
-#: orologic_modules/archivio_pgn.py:886
+#: orologic_modules/archivio_pgn.py:895
 #, python-brace-format
 msgid "File riscritto: {percorso}"
 msgstr "File rewritten: {percorso}"
 
-#: orologic_modules/archivio_pgn.py:895
+#: orologic_modules/archivio_pgn.py:904
 msgid "non contiene una partita."
 msgstr "it does not contain a game."
 
-#: orologic_modules/archivio_pgn.py:897
+#: orologic_modules/archivio_pgn.py:906
 #, python-brace-format
 msgid "contiene {n} partite, invece di una."
 msgstr "it contains {n} games, instead of one."
 
-#: orologic_modules/archivio_pgn.py:900
+#: orologic_modules/archivio_pgn.py:909
 #, python-brace-format
 msgid "la mossa {mossa} non e' legale o non si legge."
 msgstr "the move {mossa} is illegal or unreadable."
@@ -2024,7 +2024,7 @@ msgstr ""
 #: orologic_modules/finestra_orologi.py:198
 #: orologic_modules/finestra_pulizia.py:114
 #: orologic_modules/finestra_ricerca.py:250
-#: orologic_modules/finestra_ricerca.py:348
+#: orologic_modules/finestra_ricerca.py:352
 #: orologic_modules/finestra_scacchiera.py:290
 #: orologic_modules/finestra_scacchiera.py:317
 msgid "Chiudi"
@@ -3439,7 +3439,7 @@ msgid "Se&leziona il file"
 msgstr "Se&lect the file"
 
 #: orologic_modules/finestra_archivi.py:297
-#: orologic_modules/finestra_ricerca.py:388
+#: orologic_modules/finestra_ricerca.py:392
 msgid "Dagli &appunti"
 msgstr "From &clipboard"
 
@@ -4427,7 +4427,7 @@ msgid "Non specificato (*)"
 msgstr "Unspecified (*)"
 
 #: orologic_modules/finestra_ricerca.py:157
-#: orologic_modules/finestra_ricerca.py:404
+#: orologic_modules/finestra_ricerca.py:408
 msgid "&Salva il PGN"
 msgstr "&Save PGN"
 
@@ -4449,7 +4449,7 @@ msgstr ""
 "Orologic?"
 
 #: orologic_modules/finestra_ricerca.py:198
-#: orologic_modules/finestra_ricerca.py:997
+#: orologic_modules/finestra_ricerca.py:1001
 #: orologic_modules/pgn_search.py:1375 orologic_modules/pgn_search.py:1389
 #, python-brace-format
 msgid "Errore nel salvataggio: {e}"
@@ -4487,108 +4487,108 @@ msgstr ""
 msgid "La partita e' cambiata. La salvo nell'archivio?"
 msgstr "The game has changed. Shall I save it in the archive?"
 
-#: orologic_modules/finestra_ricerca.py:343
+#: orologic_modules/finestra_ricerca.py:347
 msgid "Partite"
 msgstr "Games"
 
-#: orologic_modules/finestra_ricerca.py:344 orologic_modules/pgn_search.py:610
+#: orologic_modules/finestra_ricerca.py:348 orologic_modules/pgn_search.py:610
 msgid "Filtri"
 msgstr "Filters"
 
-#: orologic_modules/finestra_ricerca.py:387
+#: orologic_modules/finestra_ricerca.py:391
 msgid "Apri &file"
 msgstr "Open &file"
 
-#: orologic_modules/finestra_ricerca.py:392
-#: orologic_modules/finestra_ricerca.py:394
+#: orologic_modules/finestra_ricerca.py:396
+#: orologic_modules/finestra_ricerca.py:398
 msgid "Archivio"
 msgstr "Archive"
 
-#: orologic_modules/finestra_ricerca.py:396
-#: orologic_modules/finestra_ricerca.py:399
-#: orologic_modules/finestra_ricerca.py:639
-#: orologic_modules/finestra_ricerca.py:753
+#: orologic_modules/finestra_ricerca.py:400
+#: orologic_modules/finestra_ricerca.py:403
+#: orologic_modules/finestra_ricerca.py:643
+#: orologic_modules/finestra_ricerca.py:757
 msgid "Nessun archivio caricato."
 msgstr "No archive loaded."
 
-#: orologic_modules/finestra_ricerca.py:402
+#: orologic_modules/finestra_ricerca.py:406
 msgid "&Inizio"
 msgstr "S&tart"
 
-#: orologic_modules/finestra_ricerca.py:403
-#: orologic_modules/finestra_ricerca.py:961
+#: orologic_modules/finestra_ricerca.py:407
+#: orologic_modules/finestra_ricerca.py:965
 msgid "Partite del &ramo"
 msgstr "Branch &games"
 
-#: orologic_modules/finestra_ricerca.py:405
+#: orologic_modules/finestra_ricerca.py:409
 msgid "&Percorso"
 msgstr "&Path"
 
-#: orologic_modules/finestra_ricerca.py:406
+#: orologic_modules/finestra_ricerca.py:410
 msgid "C&lassifica"
 msgstr "C&lassify"
 
-#: orologic_modules/finestra_ricerca.py:407
+#: orologic_modules/finestra_ricerca.py:411
 msgid "Ripara gli &errori"
 msgstr "Repair &errors"
 
-#: orologic_modules/finestra_ricerca.py:445
+#: orologic_modules/finestra_ricerca.py:449
 msgid "Appli&ca i filtri"
 msgstr "&Apply filters"
 
-#: orologic_modules/finestra_ricerca.py:446
+#: orologic_modules/finestra_ricerca.py:450
 msgid "A&zzera i filtri"
 msgstr "&Reset filters"
 
-#: orologic_modules/finestra_ricerca.py:491 orologic_modules/pgn_search.py:104
+#: orologic_modules/finestra_ricerca.py:495 orologic_modules/pgn_search.py:104
 msgid "Impossibile accedere agli appunti."
 msgstr "Unable to access clipboard."
 
-#: orologic_modules/finestra_ricerca.py:534 orologic_modules/pgn_search.py:215
+#: orologic_modules/finestra_ricerca.py:538 orologic_modules/pgn_search.py:215
 msgid "Analisi del PGN in corso..."
 msgstr "PGN analysis in progress..."
 
-#: orologic_modules/finestra_ricerca.py:744 orologic_modules/pgn_search.py:662
+#: orologic_modules/finestra_ricerca.py:748 orologic_modules/pgn_search.py:662
 msgid "Tutti i filtri sono stati rimossi (azzerati)."
 msgstr "All filters have been removed (reset)."
 
 #: orologic_modules/easyfish/pgn_handler.py:182
-#: orologic_modules/finestra_ricerca.py:760 orologic_modules/pgn_search.py:612
+#: orologic_modules/finestra_ricerca.py:764 orologic_modules/pgn_search.py:612
 #, python-brace-format
 msgid "Partite corrispondenti: {n} di {tot} ({pct:.2f}%)"
 msgstr "Matching games: {n} of {tot} ({pct:.2f}%)"
 
-#: orologic_modules/finestra_ricerca.py:795
+#: orologic_modules/finestra_ricerca.py:799
 msgid "Senza mosse"
 msgstr "Without moves"
 
-#: orologic_modules/finestra_ricerca.py:795
+#: orologic_modules/finestra_ricerca.py:799
 msgid "Da una posizione di studio"
 msgstr "From a study position"
 
-#: orologic_modules/finestra_ricerca.py:800
+#: orologic_modules/finestra_ricerca.py:804
 msgid "Senza codice ECO"
 msgstr "Without ECO code"
 
-#: orologic_modules/finestra_ricerca.py:826
+#: orologic_modules/finestra_ricerca.py:830
 #, python-brace-format
 msgid "Partite da {primo} a {ultimo}"
 msgstr "Games {primo} to {ultimo}"
 
-#: orologic_modules/finestra_ricerca.py:856
+#: orologic_modules/finestra_ricerca.py:860
 msgid "Non classificate"
 msgstr "Unclassified"
 
-#: orologic_modules/finestra_ricerca.py:929
+#: orologic_modules/finestra_ricerca.py:933
 msgid "Partita salvata nell'archivio."
 msgstr "Game saved in the archive."
 
-#: orologic_modules/finestra_ricerca.py:964
+#: orologic_modules/finestra_ricerca.py:968
 #, python-brace-format
 msgid "{titolo}, le prime {n} di {totale}"
 msgstr "{titolo}, the first {n} of {totale}"
 
-#: orologic_modules/finestra_ricerca.py:983
+#: orologic_modules/finestra_ricerca.py:987
 #: orologic_modules/pgn_search.py:1338
 msgid ""
 "\n"
@@ -4597,64 +4597,69 @@ msgstr ""
 "\n"
 "Warning: there are no active filters. The saved file would be a copy of the original archive."
 
-#: orologic_modules/finestra_ricerca.py:985
+#: orologic_modules/finestra_ricerca.py:989
 msgid "Salvo lo stesso?"
 msgstr "Save anyway?"
 
-#: orologic_modules/finestra_ricerca.py:999
+#: orologic_modules/finestra_ricerca.py:1003
 #: orologic_modules/pgn_search.py:1385
 #, python-brace-format
 msgid "Salvate {n} partite in: {path}"
 msgstr "Saved {n} games in: {path}"
 
-#: orologic_modules/finestra_ricerca.py:1020
+#: orologic_modules/finestra_ricerca.py:1024
 msgid "Nessuna partita da classificare."
 msgstr "No games to classify."
 
-#: orologic_modules/finestra_ricerca.py:1026
+#: orologic_modules/finestra_ricerca.py:1030
 #, python-brace-format
 msgid "Classificazione: {pct}%"
 msgstr "Classification: {pct}%"
 
-#: orologic_modules/finestra_ricerca.py:1027
+#: orologic_modules/finestra_ricerca.py:1031
 #, python-brace-format
 msgid "Classificate {n} partite su {m}."
 msgstr "Classified {n} games out of {m}."
 
-#: orologic_modules/finestra_ricerca.py:1029
+#: orologic_modules/finestra_ricerca.py:1037
+#, python-brace-format
+msgid "Classificazione fermata: {n} partite non sono state guardate."
+msgstr "Classification stopped: {n} games were not examined."
+
+#: orologic_modules/finestra_ricerca.py:1039
 msgid ""
 "Le altre restano senza codice ECO: le loro mosse non si trovano in eco.pgn."
 msgstr "The others stay without an ECO code: their moves are not in eco.pgn."
 
-#: orologic_modules/finestra_ricerca.py:1031
+#: orologic_modules/finestra_ricerca.py:1041
 msgid ""
 "Le partite senza mosse o da una posizione di studio non si classificano."
 msgstr "Games without moves or from a study position cannot be classified."
 
-#: orologic_modules/finestra_ricerca.py:1037
-#: orologic_modules/finestra_ricerca.py:1076
+#: orologic_modules/finestra_ricerca.py:1048
+#: orologic_modules/finestra_ricerca.py:1090
 #, python-brace-format
 msgid "Rilettura delle partite cambiate: {pct}%"
 msgstr "Rereading the changed games: {pct}%"
 
-#: orologic_modules/finestra_ricerca.py:1041
+#: orologic_modules/finestra_ricerca.py:1052
 msgid "Classificazione delle aperture in corso..."
 msgstr "Classifying the openings..."
 
-#: orologic_modules/finestra_ricerca.py:1058
+#: orologic_modules/finestra_ricerca.py:1069
 msgid "La ricerca dei doppioni non e' finita: riprova fra poco."
 msgstr "The duplicate search is not finished: try again shortly."
 
-#: orologic_modules/finestra_ricerca.py:1065
+#: orologic_modules/finestra_ricerca.py:1076
 #, python-brace-format
 msgid "Tolgo dall'archivio {n} partite doppie?"
 msgstr "Shall I remove {n} duplicate games from the archive?"
 
-#: orologic_modules/finestra_ricerca.py:1080
+#: orologic_modules/finestra_ricerca.py:1094
 msgid "Niente da riparare."
 msgstr "Nothing to repair."
 
-#: orologic_modules/finestra_ricerca.py:1082
+#: orologic_modules/finestra_ricerca.py:1096
 msgid "Riparazione in corso..."
 msgstr "Repairing..."
 

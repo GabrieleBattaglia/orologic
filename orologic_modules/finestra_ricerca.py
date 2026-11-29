@@ -331,6 +331,10 @@ class FinestraRicerca(wx.Dialog):
         # e il filo.
         self._fermato = None
         self.filo = None
+        # Acceso solo dalla chiusura della finestra: ferma anche la rilettura
+        # finale di Classifica e di Ripara, che Esc lascia finire (R153).
+        self.chiusura = threading.Event()
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._distrutta)
         # La ricerca dei doppioni, mentre si naviga.
         self._fermati_i_doppioni = None
         self.filo_doppioni = None
@@ -1025,16 +1029,23 @@ class FinestraRicerca(wx.Dialog):
             aperture = archivio_pgn.carica_le_aperture()
             cambi = archivio_pgn.classifica(archivio, senza_eco, aperture, lambda pct: avanzamento(_("Classificazione: {pct}%").format(pct=pct)), fermato)
             righe = [_("Classificate {n} partite su {m}.").format(n=len(cambi), m=len(senza_eco))]
-            if len(cambi) < len(senza_eco):
+            non_guardate = len(senza_eco) - cambi.guardate
+            if non_guardate:
+                # Dopo Esc la riga di eco.pgn diceva il falso: le altre non
+                # erano state guardate (scelta di Gabriele del 27 novembre
+                # 2026, R153).
+                righe.append(_("Classificazione fermata: {n} partite non sono state guardate.").format(n=non_guardate))
+            elif len(cambi) < len(senza_eco):
                 righe.append(_("Le altre restano senza codice ECO: le loro mosse non si trovano in eco.pgn."))
             if senza_mosse or studio:
                 righe.append(_("Le partite senza mosse o da una posizione di studio non si classificano."))
-            # La rilettura non si ferma: applica quello che la
+            # La rilettura non si ferma con Esc: applica quello che la
             # classificazione ha fatto, come dice il manuale. Prima riceveva
             # lo stesso segnale, e Esc durante la classificazione annullava
-            # tutto (R116, scelta di Gabriele del 26 novembre 2026).
+            # tutto (R116, scelta di Gabriele del 26 novembre 2026). La
+            # ferma solo la chiusura della finestra (R153).
             nuovo, altre = archivio_pgn.applica_le_modifiche(
-                archivio, cambi, avanzamento=lambda pct: avanzamento(_("Rilettura delle partite cambiate: {pct}%").format(pct=pct))
+                archivio, cambi, avanzamento=lambda pct: avanzamento(_("Rilettura delle partite cambiate: {pct}%").format(pct=pct)), fermato=self.chiusura.is_set,
             )
             return nuovo, (righe if nuovo is not None else []) + altre
 
@@ -1071,9 +1082,12 @@ class FinestraRicerca(wx.Dialog):
         def lavoro(avanzamento, fermato):
             cambi, tolte, conti = archivio_pgn.ripara(archivio, indici, tipi)
             righe = archivio_pgn.righe_della_riparazione(conti)
+            # Come Classifica: Esc lascia finire la rilettura, e le
+            # riparazioni calcolate entrano tutte; la ferma solo la chiusura
+            # della finestra (scelta di Gabriele del 27 novembre 2026, R153).
             nuovo, altre = archivio_pgn.applica_le_modifiche(
                 archivio, cambi, tolte, riscrivi_comunque=bool(conti["codifica"]),
-                avanzamento=lambda pct: avanzamento(_("Rilettura delle partite cambiate: {pct}%").format(pct=pct)), fermato=fermato,
+                avanzamento=lambda pct: avanzamento(_("Rilettura delle partite cambiate: {pct}%").format(pct=pct)), fermato=self.chiusura.is_set,
             )
             if nuovo is None:
                 return nuovo, altre
@@ -1108,11 +1122,21 @@ class FinestraRicerca(wx.Dialog):
         """Chiudi, Esc fuori da un lavoro, o la X: un lavoro in corso si
         ferma, la ricerca dei doppioni anche, e la finestra si chiude senza
         uscita."""
+        self.chiusura.set()
         self.ferma()
         self._ferma_i_doppioni()
         if not salva_all_uscita(self, self.ricerca, self._chiedi_conferma, self._avvisa):
+            # La finestra resta aperta: i lavori dopo si rileggono interi.
+            self.chiusura.clear()
             return
         finisci(self, wx.ID_CANCEL)
+
+    def _distrutta(self, evento):
+        """Anche la finestra distrutta senza passare da Chiudi, come quando
+        Orologic chiude i dialoghi aperti, ferma la rilettura (R153)."""
+        if evento.GetEventObject() is self:
+            self.chiusura.set()
+        evento.Skip()
 
     def _tasto(self, evento):
         codice = evento.GetKeyCode()

@@ -734,16 +734,25 @@ def carica_le_aperture():
         return board_utils.LoadEcoDatabaseWithFEN("eco.pgn")
 
 
+class Classificate(dict):
+    """Le partite classificate, {partita: testo nuovo}, e in guardate quante
+    partite la classificazione ha guardato prima di finire o di fermarsi:
+    dopo Esc le altre non sono senza apertura, solo non guardate (R153)."""
+
+    guardate = 0
+
+
 def classifica(archivio, indici, aperture, avanzamento=None, fermato=None):
     """Le intestazioni ECO, Opening e Variation da eco.pgn per le partite di
-    indici che le mosse fanno riconoscere: {partita: testo nuovo}.
-    avanzamento(percentuale) ogni tre secondi; fermato() ferma il lavoro e
-    tiene quello che e' fatto."""
-    cambi = {}
+    indici che le mosse fanno riconoscere: Classificate, {partita: testo
+    nuovo}. avanzamento(percentuale) ogni tre secondi; fermato() ferma il
+    lavoro e tiene quello che e' fatto."""
+    cambi = Classificate()
     ultima = time.time()
     for numero, indice in enumerate(indici):
         if fermato is not None and fermato():
             break
+        cambi.guardate = numero + 1
         adesso = time.time()
         if avanzamento is not None and adesso - ultima >= pgn_search.OGNI_QUANTO:
             avanzamento(numero * 100 // len(indici))
