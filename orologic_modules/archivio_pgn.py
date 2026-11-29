@@ -95,6 +95,22 @@ def tipi_dei_problemi():
 BLOCCO_DELLA_DECODIFICA = 1024 * 1024
 
 
+def _tutto_utf8(dati):
+    """Vero se i byte sono tutti UTF-8. Si provano a blocchi, senza tenere
+    il testo, col decodificatore che regge i caratteri spezzati fra due
+    blocchi: il tentativo sul file intero preparava il testo di tutto il
+    file prima di fallire (R118, R151)."""
+    decodificatore = codecs.getincrementaldecoder("utf-8")()
+    vista = memoryview(dati)
+    try:
+        for inizio in range(0, len(dati), BLOCCO_DELLA_DECODIFICA):
+            decodificatore.decode(vista[inizio : inizio + BLOCCO_DELLA_DECODIFICA])
+        decodificatore.decode(b"", final=True)
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def decodifica(dati):
     """I byte del file come testo: (testo, cattive, a_capo, bom). cattive
     sono i principi delle righe che non erano UTF-8, lette in cp1252; il
@@ -102,15 +118,19 @@ def decodifica(dati):
     file non e' tutto UTF-8 si decodifica a blocchi, e riga per riga solo
     dentro i blocchi che non lo sono: prima bastava una riga per decodificare
     tutto il file riga per riga, con cinque volte la sua dimensione in
-    memoria, e un archivio Latin-1 da un giga chiedeva sei giga (R118)."""
+    memoria, e un archivio Latin-1 da un giga chiedeva sei giga (R118).
+    Quando e' tutto UTF-8, e lo si vede da una prova a blocchi che non tiene
+    il testo, si decodifica intero: a blocchi uniti costava due volte il
+    file invece di una, proprio nel formato di Lichess (R151)."""
     bom = dati.startswith(codecs.BOM_UTF8)
     if bom:
         dati = dati[len(codecs.BOM_UTF8):]
     a_capo = "\r\n" if b"\r\n" in dati[:65536] else "\n"
-    # Sempre a blocchi: anche il primo tentativo sul file intero preparava
-    # il testo di tutto il file prima di fallire. Le posizioni in un array di
-    # interi: una lista ne teneva un oggetto per riga cattiva, e in un
-    # archivio tutto Latin-1 sono milioni.
+    if _tutto_utf8(dati):
+        # replace senza a capo da cambiare non fa una copia.
+        return dati.decode("utf-8").replace("\r\n", "\n"), array.array("q"), a_capo, bom
+    # Le posizioni in un array di interi: una lista ne teneva un oggetto per
+    # riga cattiva, e in un archivio tutto Latin-1 sono milioni.
     parti, cattive, posizione, inizio = [], array.array("q"), 0, 0
     while inizio < len(dati):
         fine = dati.find(b"\n", min(inizio + BLOCCO_DELLA_DECODIFICA, len(dati)) - 1)

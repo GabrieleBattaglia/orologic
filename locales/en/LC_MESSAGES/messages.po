@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:36+0100\n"
+"POT-Creation-Date: 2026-11-29 20:38+0100\n"
 "PO-Revision-Date: 2025-07-08 09:44+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: en <LL@li.org>\n"
@@ -425,13 +425,13 @@ msgstr "Unreadable characters"
 msgid "Partite doppie"
 msgstr "Duplicate games"
 
-#: orologic_modules/archivio_pgn.py:151 orologic_modules/pgn_search.py:152
+#: orologic_modules/archivio_pgn.py:171 orologic_modules/pgn_search.py:152
 msgid ""
 "Scaricamento interrotto dall'utente. Elaborazione delle partite caricate "
 "finora..."
 msgstr "Download interrupted by user. Processing the games loaded so far..."
 
-#: orologic_modules/archivio_pgn.py:161
+#: orologic_modules/archivio_pgn.py:181
 #, python-brace-format
 msgid ""
 "Scaricamento interrotto dalla rete: {motivo}. Elaborazione delle partite "
@@ -440,7 +440,7 @@ msgstr ""
 "Download interrupted by the network: {motivo}. Processing the games loaded "
 "so far..."
 
-#: orologic_modules/archivio_pgn.py:170 orologic_modules/pgn_search.py:169
+#: orologic_modules/archivio_pgn.py:190 orologic_modules/pgn_search.py:169
 msgid ""
 "Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle "
 "partite caricate finora..."
@@ -448,7 +448,7 @@ msgstr ""
 "Maximum download time (60 minutes) reached. Processing the games loaded so "
 "far..."
 
-#: orologic_modules/archivio_pgn.py:174 orologic_modules/pgn_search.py:178
+#: orologic_modules/archivio_pgn.py:194 orologic_modules/pgn_search.py:178
 #, python-brace-format
 msgid ""
 "\r"
@@ -457,45 +457,45 @@ msgstr ""
 "\r"
 "Downloading: {mb:.2f} MB ({elapsed:.0f}s)...\r"
 
-#: orologic_modules/archivio_pgn.py:190 orologic_modules/pgn_search.py:117
+#: orologic_modules/archivio_pgn.py:210 orologic_modules/pgn_search.py:117
 #, python-brace-format
 msgid "Rilevato percorso file: {path}"
 msgstr "File path detected: {path}"
 
-#: orologic_modules/archivio_pgn.py:195 orologic_modules/pgn_search.py:129
+#: orologic_modules/archivio_pgn.py:215 orologic_modules/pgn_search.py:129
 #, python-brace-format
 msgid "Errore nella lettura del file: {e}"
 msgstr "Error reading file: {e}"
 
-#: orologic_modules/archivio_pgn.py:199 orologic_modules/pgn_search.py:134
+#: orologic_modules/archivio_pgn.py:219 orologic_modules/pgn_search.py:134
 #, python-brace-format
 msgid "Rilevato URL: {url}"
 msgstr "URL detected: {url}"
 
-#: orologic_modules/archivio_pgn.py:206 orologic_modules/pgn_search.py:192
+#: orologic_modules/archivio_pgn.py:226 orologic_modules/pgn_search.py:192
 #, python-brace-format
 msgid "Errore HTTP durante il download: {code} {reason}"
 msgstr "HTTP error downloading: {code} {reason}"
 
-#: orologic_modules/archivio_pgn.py:208 orologic_modules/pgn_search.py:197
+#: orologic_modules/archivio_pgn.py:228 orologic_modules/pgn_search.py:197
 #, python-brace-format
 msgid "Errore nel download: {e}"
 msgstr "Download error: {e}"
 
-#: orologic_modules/archivio_pgn.py:213
+#: orologic_modules/archivio_pgn.py:233
 #: orologic_modules/finestra_ricerca.py:499 orologic_modules/pgn_search.py:108
 msgid "Gli appunti sono vuoti."
 msgstr "The clipboard is empty."
 
-#: orologic_modules/archivio_pgn.py:216 orologic_modules/pgn_search.py:211
+#: orologic_modules/archivio_pgn.py:236 orologic_modules/pgn_search.py:211
 msgid "Il testo negli appunti non sembra contenere dati PGN validi."
 msgstr "The text in the clipboard does not appear to contain valid PGN data."
 
-#: orologic_modules/archivio_pgn.py:226 orologic_modules/pgn_search.py:205
+#: orologic_modules/archivio_pgn.py:246 orologic_modules/pgn_search.py:205
 msgid "Nessun contenuto PGN trovato."
 msgstr "No PGN content found."
 
-#: orologic_modules/archivio_pgn.py:231 orologic_modules/pgn_search.py:219
+#: orologic_modules/archivio_pgn.py:251 orologic_modules/pgn_search.py:219
 #, python-brace-format
 msgid ""
 "\r"
@@ -504,53 +504,53 @@ msgstr ""
 "\r"
 "Loaded games: {n}..."
 
-#: orologic_modules/archivio_pgn.py:234 orologic_modules/pgn_search.py:226
+#: orologic_modules/archivio_pgn.py:254 orologic_modules/pgn_search.py:226
 #, python-brace-format
 msgid ""
 "Lettura interrotta: il PGN non e' leggibile da questo punto in poi. {errore}"
 msgstr ""
 "Reading interrupted: the PGN is not readable from this point on. {errore}"
 
-#: orologic_modules/archivio_pgn.py:238
+#: orologic_modules/archivio_pgn.py:258
 msgid "Lettura fermata: tengo le partite lette finora."
 msgstr "Reading stopped: keeping the games read so far."
 
-#: orologic_modules/archivio_pgn.py:359
+#: orologic_modules/archivio_pgn.py:379
 #: orologic_modules/easyfish/posizione.py:269
 #, python-brace-format
 msgid "{bianco} vs {nero}, {risultato}"
 msgstr "{bianco} vs {nero}, {risultato}"
 
-#: orologic_modules/archivio_pgn.py:388
+#: orologic_modules/archivio_pgn.py:408
 msgid "variante"
 msgstr "variation"
 
-#: orologic_modules/archivio_pgn.py:405
+#: orologic_modules/archivio_pgn.py:425
 #, python-brace-format
 msgid "{ramo} ({n} partite), {statistiche}"
 msgstr "{ramo} ({n} games), {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:405 orologic_modules/pgn_search.py:886
+#: orologic_modules/archivio_pgn.py:425 orologic_modules/pgn_search.py:886
 #: orologic_modules/pgn_search.py:1176
 msgid "(radice)"
 msgstr "(root)"
 
-#: orologic_modules/archivio_pgn.py:421
+#: orologic_modules/archivio_pgn.py:441
 #, python-brace-format
 msgid "{descrizione} ({mossa}): {partita}"
 msgstr "{descrizione} ({mossa}): {partita}"
 
-#: orologic_modules/archivio_pgn.py:423
+#: orologic_modules/archivio_pgn.py:443
 #, python-brace-format
 msgid "{descrizione} ({mossa}): {partita}, in una variante"
 msgstr "{descrizione} ({mossa}): {partita}, in a variation"
 
-#: orologic_modules/archivio_pgn.py:425
+#: orologic_modules/archivio_pgn.py:445
 #, python-brace-format
 msgid "{descrizione} ({mossa}) ({v} partite dalle varianti)"
 msgstr "{descrizione} ({mossa}) ({v} games from variations)"
 
-#: orologic_modules/archivio_pgn.py:429
+#: orologic_modules/archivio_pgn.py:449
 #, python-brace-format
 msgid ""
 "{descrizione} ({mossa}) ({n} partite, piu' {v} dalle varianti) = {pct:.1f}%,"
@@ -559,51 +559,51 @@ msgstr ""
 "{descrizione} ({mossa}) ({n} games, plus {v} from variations) = {pct:.1f}%, "
 "{statistiche}"
 
-#: orologic_modules/archivio_pgn.py:431
+#: orologic_modules/archivio_pgn.py:451
 #, python-brace-format
 msgid "{descrizione} ({mossa}) ({n} partite) = {pct:.1f}%, {statistiche}"
 msgstr "{descrizione} ({mossa}) ({n} games) = {pct:.1f}%, {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:436
+#: orologic_modules/archivio_pgn.py:456
 #, python-brace-format
 msgid "{partita}, in una variante"
 msgstr "{partita}, in a variation"
 
-#: orologic_modules/archivio_pgn.py:441
+#: orologic_modules/archivio_pgn.py:461
 #, python-brace-format
 msgid "{ramo} ({n} partite)"
 msgstr "{ramo} ({n} games)"
 
-#: orologic_modules/archivio_pgn.py:448 orologic_modules/archivio_pgn.py:449
+#: orologic_modules/archivio_pgn.py:468 orologic_modules/archivio_pgn.py:469
 msgid "Con errori"
 msgstr "With errors"
 
-#: orologic_modules/archivio_pgn.py:449
+#: orologic_modules/archivio_pgn.py:469
 #, python-brace-format
 msgid "{ramo} ({n} partite), ricerca dei doppioni al {pct}%"
 msgstr "{ramo} ({n} games), duplicate search at {pct}%"
 
-#: orologic_modules/archivio_pgn.py:461
+#: orologic_modules/archivio_pgn.py:481
 #, python-brace-format
 msgid "la posizione dice {risultato}"
 msgstr "the position says {risultato}"
 
-#: orologic_modules/archivio_pgn.py:462
+#: orologic_modules/archivio_pgn.py:482
 #, python-brace-format
 msgid "in fondo alle mosse {segno}"
 msgstr "at the end of the moves {segno}"
 
-#: orologic_modules/archivio_pgn.py:464
+#: orologic_modules/archivio_pgn.py:484
 #, python-brace-format
 msgid "uguale alla partita {n}"
 msgstr "same as game {n}"
 
-#: orologic_modules/archivio_pgn.py:472
+#: orologic_modules/archivio_pgn.py:492
 #, python-brace-format
 msgid "{partita}: {dettaglio}"
 msgstr "{partita}: {dettaglio}"
 
-#: orologic_modules/archivio_pgn.py:493 orologic_modules/pgn_search.py:61
+#: orologic_modules/archivio_pgn.py:513 orologic_modules/pgn_search.py:61
 #, python-brace-format
 msgid ""
 "\n"
@@ -612,89 +612,89 @@ msgstr ""
 "\n"
 "Attention: the archive contains only {n} games (recommended minimum: 20)."
 
-#: orologic_modules/archivio_pgn.py:714
+#: orologic_modules/archivio_pgn.py:734
 #, python-brace-format
 msgid "Intestazioni aggiunte: {n} partite."
 msgstr "Headers added: {n} games."
 
-#: orologic_modules/archivio_pgn.py:715
+#: orologic_modules/archivio_pgn.py:735
 #, python-brace-format
 msgid "Risultati corretti: {n}."
 msgstr "Results corrected: {n}."
 
-#: orologic_modules/archivio_pgn.py:716
+#: orologic_modules/archivio_pgn.py:736
 #, python-brace-format
 msgid "Date riscritte: {n}."
 msgstr "Dates rewritten: {n}."
 
-#: orologic_modules/archivio_pgn.py:717
+#: orologic_modules/archivio_pgn.py:737
 #, python-brace-format
 msgid "Doppioni tolti: {n}."
 msgstr "Duplicates removed: {n}."
 
-#: orologic_modules/archivio_pgn.py:718
+#: orologic_modules/archivio_pgn.py:738
 #, python-brace-format
 msgid "Partite coi caratteri riletti: {n}."
 msgstr "Games with their characters reread: {n}."
 
-#: orologic_modules/archivio_pgn.py:719
+#: orologic_modules/archivio_pgn.py:739
 #, python-brace-format
 msgid "Mosse illegali, da sistemare a mano: {n} partite."
 msgstr "Illegal moves, to fix by hand: {n} games."
 
-#: orologic_modules/archivio_pgn.py:720
+#: orologic_modules/archivio_pgn.py:740
 #, python-brace-format
 msgid "Risultati da verificare a mano: {n}."
 msgstr "Results to check by hand: {n}."
 
-#: orologic_modules/archivio_pgn.py:721
+#: orologic_modules/archivio_pgn.py:741
 #, python-brace-format
 msgid "Date da riscrivere a mano: {n}."
 msgstr "Dates to rewrite by hand: {n}."
 
-#: orologic_modules/archivio_pgn.py:722
+#: orologic_modules/archivio_pgn.py:742
 #, python-brace-format
 msgid "Elo non numerici, da sistemare a mano: {n} partite."
 msgstr "Non-numeric Elo, to fix by hand: {n} games."
 
-#: orologic_modules/archivio_pgn.py:781 orologic_modules/pgn_extract.py:1249
+#: orologic_modules/archivio_pgn.py:801 orologic_modules/pgn_extract.py:1249
 msgid "copia"
 msgstr "backup"
 
-#: orologic_modules/archivio_pgn.py:877
+#: orologic_modules/archivio_pgn.py:897
 msgid "Modifiche annullate: l'archivio resta com'era."
 msgstr "Changes cancelled: the archive stays as it was."
 
-#: orologic_modules/archivio_pgn.py:879
+#: orologic_modules/archivio_pgn.py:899
 msgid "Le modifiche restano nell'archivio aperto: per tenerle, Salva il PGN."
 msgstr "The changes stay in the open archive: to keep them, Save PGN."
 
-#: orologic_modules/archivio_pgn.py:882
+#: orologic_modules/archivio_pgn.py:902
 msgid ""
 "Le modifiche vanno nel file quando esci dalla ricerca: te lo chiedo allora."
 msgstr ""
 "The changes go into the file when you leave the search: I will ask you then."
 
-#: orologic_modules/archivio_pgn.py:892
+#: orologic_modules/archivio_pgn.py:912
 #, python-brace-format
 msgid "Copia di sicurezza: {percorso}"
 msgstr "Backup copy: {percorso}"
 
-#: orologic_modules/archivio_pgn.py:895
+#: orologic_modules/archivio_pgn.py:915
 #, python-brace-format
 msgid "File riscritto: {percorso}"
 msgstr "File rewritten: {percorso}"
 
-#: orologic_modules/archivio_pgn.py:904
+#: orologic_modules/archivio_pgn.py:924
 msgid "non contiene una partita."
 msgstr "it does not contain a game."
 
-#: orologic_modules/archivio_pgn.py:906
+#: orologic_modules/archivio_pgn.py:926
 #, python-brace-format
 msgid "contiene {n} partite, invece di una."
 msgstr "it contains {n} games, instead of one."
 
-#: orologic_modules/archivio_pgn.py:909
+#: orologic_modules/archivio_pgn.py:929
 #, python-brace-format
 msgid "la mossa {mossa} non e' legale o non si legge."
 msgstr "the move {mossa} is illegal or unreadable."

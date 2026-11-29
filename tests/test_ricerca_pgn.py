@@ -1382,3 +1382,25 @@ def test_chiudere_durante_classifica_ferma_la_rilettura(prova, tmp_path, monkeyp
     d.classifica()
     assert pompa(lambda: riletture, 10)
     assert riletture[0][0] is None
+
+
+def test_la_decodifica_di_un_archivio_utf8_non_raddoppia_la_memoria():
+    """R151: dopo R118 la decodifica andava sempre a blocchi e poi li univa,
+    e un archivio tutto UTF-8 con a capo semplice, il formato di Lichess,
+    costava due volte il file invece di una. Ora i blocchi si provano prima
+    senza tenerli, e se sono tutti UTF-8 il file si decodifica intero, come
+    prima. Il testo e' lo stesso, anche con gli a capo di Windows."""
+    import tracemalloc
+
+    partita = '[Event "Rated Blitz game"]\n[White "Müller"]\n[Black "Groß"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n\n'
+    dati = (partita * 30000).encode("utf-8")
+    tracemalloc.start()
+    try:
+        testo, cattive, a_capo, _bom = archivio_pgn.decodifica(dati)
+        _attuale, picco = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert len(cattive) == 0 and a_capo == "\n" and testo == partita * 30000
+    assert picco < 1.5 * len(dati), picco / len(dati)
+    con_windows, cattive, a_capo, _bom = archivio_pgn.decodifica(dati.replace(b"\n", b"\r\n"))
+    assert con_windows == testo and a_capo == "\r\n" and len(cattive) == 0

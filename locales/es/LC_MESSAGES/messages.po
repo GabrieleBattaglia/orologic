@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:36+0100\n"
+"POT-Creation-Date: 2026-11-29 20:38+0100\n"
 "PO-Revision-Date: 2025-06-28 14:26+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -426,7 +426,7 @@ msgstr "Caracteres ilegibles"
 msgid "Partite doppie"
 msgstr "Partidas duplicadas"
 
-#: orologic_modules/archivio_pgn.py:151 orologic_modules/pgn_search.py:152
+#: orologic_modules/archivio_pgn.py:171 orologic_modules/pgn_search.py:152
 msgid ""
 "Scaricamento interrotto dall'utente. Elaborazione delle partite caricate "
 "finora..."
@@ -434,7 +434,7 @@ msgstr ""
 "Descarga interrumpida por el usuario. Procesando las partidas cargadas hasta"
 " ahora..."
 
-#: orologic_modules/archivio_pgn.py:161
+#: orologic_modules/archivio_pgn.py:181
 #, python-brace-format
 msgid ""
 "Scaricamento interrotto dalla rete: {motivo}. Elaborazione delle partite "
@@ -443,7 +443,7 @@ msgstr ""
 "Descarga interrumpida por la red: {motivo}. Procesando las partidas cargadas"
 " hasta ahora..."
 
-#: orologic_modules/archivio_pgn.py:170 orologic_modules/pgn_search.py:169
+#: orologic_modules/archivio_pgn.py:190 orologic_modules/pgn_search.py:169
 msgid ""
 "Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle "
 "partite caricate finora..."
@@ -451,7 +451,7 @@ msgstr ""
 "Se alcanzó el tiempo máximo de descarga (60 minutos). Procesando las "
 "partidas cargadas hasta ahora..."
 
-#: orologic_modules/archivio_pgn.py:174 orologic_modules/pgn_search.py:178
+#: orologic_modules/archivio_pgn.py:194 orologic_modules/pgn_search.py:178
 #, python-brace-format
 msgid ""
 "\r"
@@ -460,45 +460,45 @@ msgstr ""
 "\r"
 "Descargando: {mb:.2f} MB ({elapsed:.0f}s)...\r"
 
-#: orologic_modules/archivio_pgn.py:190 orologic_modules/pgn_search.py:117
+#: orologic_modules/archivio_pgn.py:210 orologic_modules/pgn_search.py:117
 #, python-brace-format
 msgid "Rilevato percorso file: {path}"
 msgstr "Ruta de archivo detectada: {path}"
 
-#: orologic_modules/archivio_pgn.py:195 orologic_modules/pgn_search.py:129
+#: orologic_modules/archivio_pgn.py:215 orologic_modules/pgn_search.py:129
 #, python-brace-format
 msgid "Errore nella lettura del file: {e}"
 msgstr "Error al leer el archivo: {e}"
 
-#: orologic_modules/archivio_pgn.py:199 orologic_modules/pgn_search.py:134
+#: orologic_modules/archivio_pgn.py:219 orologic_modules/pgn_search.py:134
 #, python-brace-format
 msgid "Rilevato URL: {url}"
 msgstr "URL detectada: {url}"
 
-#: orologic_modules/archivio_pgn.py:206 orologic_modules/pgn_search.py:192
+#: orologic_modules/archivio_pgn.py:226 orologic_modules/pgn_search.py:192
 #, python-brace-format
 msgid "Errore HTTP durante il download: {code} {reason}"
 msgstr "Error HTTP durante la descarga: {code} {reason}"
 
-#: orologic_modules/archivio_pgn.py:208 orologic_modules/pgn_search.py:197
+#: orologic_modules/archivio_pgn.py:228 orologic_modules/pgn_search.py:197
 #, python-brace-format
 msgid "Errore nel download: {e}"
 msgstr "Error de descarga: {e}"
 
-#: orologic_modules/archivio_pgn.py:213
+#: orologic_modules/archivio_pgn.py:233
 #: orologic_modules/finestra_ricerca.py:499 orologic_modules/pgn_search.py:108
 msgid "Gli appunti sono vuoti."
 msgstr "El portapapeles está vacío."
 
-#: orologic_modules/archivio_pgn.py:216 orologic_modules/pgn_search.py:211
+#: orologic_modules/archivio_pgn.py:236 orologic_modules/pgn_search.py:211
 msgid "Il testo negli appunti non sembra contenere dati PGN validi."
 msgstr "El texto en el portapapeles no parece contener datos PGN válidos."
 
-#: orologic_modules/archivio_pgn.py:226 orologic_modules/pgn_search.py:205
+#: orologic_modules/archivio_pgn.py:246 orologic_modules/pgn_search.py:205
 msgid "Nessun contenuto PGN trovato."
 msgstr "No se encontró contenido PGN."
 
-#: orologic_modules/archivio_pgn.py:231 orologic_modules/pgn_search.py:219
+#: orologic_modules/archivio_pgn.py:251 orologic_modules/pgn_search.py:219
 #, python-brace-format
 msgid ""
 "\r"
@@ -507,7 +507,7 @@ msgstr ""
 "\r"
 "Partidas cargadas: {n}..."
 
-#: orologic_modules/archivio_pgn.py:234 orologic_modules/pgn_search.py:226
+#: orologic_modules/archivio_pgn.py:254 orologic_modules/pgn_search.py:226
 #, python-brace-format
 msgid ""
 "Lettura interrotta: il PGN non e' leggibile da questo punto in poi. {errore}"
@@ -515,46 +515,46 @@ msgstr ""
 "Lectura interrumpida: el PGN no es legible a partir de este momento. "
 "{errore}"
 
-#: orologic_modules/archivio_pgn.py:238
+#: orologic_modules/archivio_pgn.py:258
 msgid "Lettura fermata: tengo le partite lette finora."
 msgstr "Lectura detenida: conservo las partidas leídas hasta ahora."
 
-#: orologic_modules/archivio_pgn.py:359
+#: orologic_modules/archivio_pgn.py:379
 #: orologic_modules/easyfish/posizione.py:269
 #, python-brace-format
 msgid "{bianco} vs {nero}, {risultato}"
 msgstr "{bianco} vs {nero}, {risultato}"
 
-#: orologic_modules/archivio_pgn.py:388
+#: orologic_modules/archivio_pgn.py:408
 msgid "variante"
 msgstr "variante"
 
-#: orologic_modules/archivio_pgn.py:405
+#: orologic_modules/archivio_pgn.py:425
 #, python-brace-format
 msgid "{ramo} ({n} partite), {statistiche}"
 msgstr "{ramo} ({n} partidas), {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:405 orologic_modules/pgn_search.py:886
+#: orologic_modules/archivio_pgn.py:425 orologic_modules/pgn_search.py:886
 #: orologic_modules/pgn_search.py:1176
 msgid "(radice)"
 msgstr "(raíz)"
 
-#: orologic_modules/archivio_pgn.py:421
+#: orologic_modules/archivio_pgn.py:441
 #, python-brace-format
 msgid "{descrizione} ({mossa}): {partita}"
 msgstr "{descrizione} ({mossa}): {partita}"
 
-#: orologic_modules/archivio_pgn.py:423
+#: orologic_modules/archivio_pgn.py:443
 #, python-brace-format
 msgid "{descrizione} ({mossa}): {partita}, in una variante"
 msgstr "{descrizione} ({mossa}): {partita}, en una variante"
 
-#: orologic_modules/archivio_pgn.py:425
+#: orologic_modules/archivio_pgn.py:445
 #, python-brace-format
 msgid "{descrizione} ({mossa}) ({v} partite dalle varianti)"
 msgstr "{descrizione} ({mossa}) ({v} partidas de las variantes)"
 
-#: orologic_modules/archivio_pgn.py:429
+#: orologic_modules/archivio_pgn.py:449
 #, python-brace-format
 msgid ""
 "{descrizione} ({mossa}) ({n} partite, piu' {v} dalle varianti) = {pct:.1f}%,"
@@ -563,51 +563,51 @@ msgstr ""
 "{descrizione} ({mossa}) ({n} partidas, más {v} de las variantes) = "
 "{pct:.1f}%, {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:431
+#: orologic_modules/archivio_pgn.py:451
 #, python-brace-format
 msgid "{descrizione} ({mossa}) ({n} partite) = {pct:.1f}%, {statistiche}"
 msgstr "{descrizione} ({mossa}) ({n} partidas) = {pct:.1f}%, {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:436
+#: orologic_modules/archivio_pgn.py:456
 #, python-brace-format
 msgid "{partita}, in una variante"
 msgstr "{partita}, en una variante"
 
-#: orologic_modules/archivio_pgn.py:441
+#: orologic_modules/archivio_pgn.py:461
 #, python-brace-format
 msgid "{ramo} ({n} partite)"
 msgstr "{ramo} ({n} partidas)"
 
-#: orologic_modules/archivio_pgn.py:448 orologic_modules/archivio_pgn.py:449
+#: orologic_modules/archivio_pgn.py:468 orologic_modules/archivio_pgn.py:469
 msgid "Con errori"
 msgstr "Con errores"
 
-#: orologic_modules/archivio_pgn.py:449
+#: orologic_modules/archivio_pgn.py:469
 #, python-brace-format
 msgid "{ramo} ({n} partite), ricerca dei doppioni al {pct}%"
 msgstr "{ramo} ({n} partidas), búsqueda de duplicados al {pct}%"
 
-#: orologic_modules/archivio_pgn.py:461
+#: orologic_modules/archivio_pgn.py:481
 #, python-brace-format
 msgid "la posizione dice {risultato}"
 msgstr "la posición dice {risultato}"
 
-#: orologic_modules/archivio_pgn.py:462
+#: orologic_modules/archivio_pgn.py:482
 #, python-brace-format
 msgid "in fondo alle mosse {segno}"
 msgstr "al final de las jugadas {segno}"
 
-#: orologic_modules/archivio_pgn.py:464
+#: orologic_modules/archivio_pgn.py:484
 #, python-brace-format
 msgid "uguale alla partita {n}"
 msgstr "igual a la partida {n}"
 
-#: orologic_modules/archivio_pgn.py:472
+#: orologic_modules/archivio_pgn.py:492
 #, python-brace-format
 msgid "{partita}: {dettaglio}"
 msgstr "{partita}: {dettaglio}"
 
-#: orologic_modules/archivio_pgn.py:493 orologic_modules/pgn_search.py:61
+#: orologic_modules/archivio_pgn.py:513 orologic_modules/pgn_search.py:61
 #, python-brace-format
 msgid ""
 "\n"
@@ -616,91 +616,91 @@ msgstr ""
 "\n"
 "Atención: el archivo contiene solo {n} partidas (mínimo recomendado: 20)."
 
-#: orologic_modules/archivio_pgn.py:714
+#: orologic_modules/archivio_pgn.py:734
 #, python-brace-format
 msgid "Intestazioni aggiunte: {n} partite."
 msgstr "Encabezados añadidos: {n} partidas."
 
-#: orologic_modules/archivio_pgn.py:715
+#: orologic_modules/archivio_pgn.py:735
 #, python-brace-format
 msgid "Risultati corretti: {n}."
 msgstr "Resultados corregidos: {n}."
 
-#: orologic_modules/archivio_pgn.py:716
+#: orologic_modules/archivio_pgn.py:736
 #, python-brace-format
 msgid "Date riscritte: {n}."
 msgstr "Fechas reescritas: {n}."
 
-#: orologic_modules/archivio_pgn.py:717
+#: orologic_modules/archivio_pgn.py:737
 #, python-brace-format
 msgid "Doppioni tolti: {n}."
 msgstr "Duplicados eliminados: {n}."
 
-#: orologic_modules/archivio_pgn.py:718
+#: orologic_modules/archivio_pgn.py:738
 #, python-brace-format
 msgid "Partite coi caratteri riletti: {n}."
 msgstr "Partidas con los caracteres releídos: {n}."
 
-#: orologic_modules/archivio_pgn.py:719
+#: orologic_modules/archivio_pgn.py:739
 #, python-brace-format
 msgid "Mosse illegali, da sistemare a mano: {n} partite."
 msgstr "Jugadas ilegales, para corregir a mano: {n} partidas."
 
-#: orologic_modules/archivio_pgn.py:720
+#: orologic_modules/archivio_pgn.py:740
 #, python-brace-format
 msgid "Risultati da verificare a mano: {n}."
 msgstr "Resultados para verificar a mano: {n}."
 
-#: orologic_modules/archivio_pgn.py:721
+#: orologic_modules/archivio_pgn.py:741
 #, python-brace-format
 msgid "Date da riscrivere a mano: {n}."
 msgstr "Fechas para reescribir a mano: {n}."
 
-#: orologic_modules/archivio_pgn.py:722
+#: orologic_modules/archivio_pgn.py:742
 #, python-brace-format
 msgid "Elo non numerici, da sistemare a mano: {n} partite."
 msgstr "Elo no numéricos, para corregir a mano: {n} partidas."
 
-#: orologic_modules/archivio_pgn.py:781 orologic_modules/pgn_extract.py:1249
+#: orologic_modules/archivio_pgn.py:801 orologic_modules/pgn_extract.py:1249
 msgid "copia"
 msgstr "copia"
 
-#: orologic_modules/archivio_pgn.py:877
+#: orologic_modules/archivio_pgn.py:897
 msgid "Modifiche annullate: l'archivio resta com'era."
 msgstr "Cambios anulados: el archivo queda como estaba."
 
-#: orologic_modules/archivio_pgn.py:879
+#: orologic_modules/archivio_pgn.py:899
 msgid "Le modifiche restano nell'archivio aperto: per tenerle, Salva il PGN."
 msgstr ""
 "Los cambios quedan en el archivo abierto: para conservarlos, Guardar el PGN."
 
-#: orologic_modules/archivio_pgn.py:882
+#: orologic_modules/archivio_pgn.py:902
 msgid ""
 "Le modifiche vanno nel file quando esci dalla ricerca: te lo chiedo allora."
 msgstr ""
 "Los cambios van al archivo cuando sales de la búsqueda: te lo preguntaré "
 "entonces."
 
-#: orologic_modules/archivio_pgn.py:892
+#: orologic_modules/archivio_pgn.py:912
 #, python-brace-format
 msgid "Copia di sicurezza: {percorso}"
 msgstr "Copia de seguridad: {percorso}"
 
-#: orologic_modules/archivio_pgn.py:895
+#: orologic_modules/archivio_pgn.py:915
 #, python-brace-format
 msgid "File riscritto: {percorso}"
 msgstr "Archivo reescrito: {percorso}"
 
-#: orologic_modules/archivio_pgn.py:904
+#: orologic_modules/archivio_pgn.py:924
 msgid "non contiene una partita."
 msgstr "no contiene una partida."
 
-#: orologic_modules/archivio_pgn.py:906
+#: orologic_modules/archivio_pgn.py:926
 #, python-brace-format
 msgid "contiene {n} partite, invece di una."
 msgstr "contiene {n} partidas, en lugar de una."
 
-#: orologic_modules/archivio_pgn.py:909
+#: orologic_modules/archivio_pgn.py:929
 #, python-brace-format
 msgid "la mossa {mossa} non e' legale o non si legge."
 msgstr "la jugada {mossa} no es legal o no se puede leer."
