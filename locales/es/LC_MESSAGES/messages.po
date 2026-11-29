@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-11-29 20:32+0100\n"
+"POT-Creation-Date: 2026-11-29 20:34+0100\n"
 "PO-Revision-Date: 2025-06-28 14:26+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -8634,11 +8634,28 @@ msgstr "Estás inscrito, en el puesto {r}."
 msgid "Podio: {nomi}."
 msgstr "Podio: {nomi}."
 
-#: orologic_modules/lichess_tornei.py:212 orologic_modules/rete.py:163
+#: orologic_modules/lichess_tornei.py:218
+msgid ""
+"Su Orologic si giocano solo i tornei rapid e classici: Lichess vieta il "
+"bullet e il blitz ai programmi come questo."
+msgstr ""
+"En Orologic solo se juegan los torneos rápidos y clásicos: Lichess prohíbe "
+"el bullet y el blitz a programas como este."
+
+#: orologic_modules/lichess_tornei.py:223
+#, python-brace-format
+msgid ""
+"Su Orologic si giocano solo i tornei di scacchi standard e Chess960: questo "
+"e' in {variante}, e si gioca sul sito."
+msgstr ""
+"En Orologic solo se juegan los torneos de ajedrez estándar y Chess960: este "
+"es de {variante}, y se juega en el sitio."
+
+#: orologic_modules/lichess_tornei.py:230 orologic_modules/rete.py:163
 msgid "Il tuo token non ha i permessi necessari per questa operazione."
 msgstr "Tu token no tiene los permisos necesarios para esta operación."
 
-#: orologic_modules/lichess_tornei.py:214
+#: orologic_modules/lichess_tornei.py:232
 msgid ""
 "Il tuo token non ha il permesso di iscriverti ai tornei. Creane uno nuovo su"
 " lichess.org/account/oauth/token, spuntando anche Create, update, and join "
@@ -8650,25 +8667,25 @@ msgstr ""
 "tournaments (tournament:write), y vuelve a iniciar sesión en Orolichess con "
 "el token nuevo."
 
-#: orologic_modules/lichess_tornei.py:229
+#: orologic_modules/lichess_tornei.py:247
 msgid "Il torneo e' privato: scrivi la password, INVIO per rinunciare: "
 msgstr "El torneo es privado: escribe la contraseña, ENTER para cancelar: "
 
-#: orologic_modules/lichess_tornei.py:243
+#: orologic_modules/lichess_tornei.py:261
 msgid "Torneo a squadre: scegli la tua squadra (ESC per rinunciare): "
 msgstr "Torneo por equipos: elige tu equipo (ESC para cancelar): "
 
-#: orologic_modules/lichess_tornei.py:253
+#: orologic_modules/lichess_tornei.py:271
 #, python-brace-format
 msgid "Iscrizione non riuscita. {motivo}"
 msgstr "No se pudo completar la inscripción. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:263
+#: orologic_modules/lichess_tornei.py:281
 #, python-brace-format
 msgid "Ritiro non riuscito. {motivo}"
 msgstr "No se pudo completar la retirada. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:269
+#: orologic_modules/lichess_tornei.py:287
 msgid ""
 "Sei in pausa nel torneo: punti e serie restano. Per rientrare, scegli "
 "Rientra nell'attesa nella scheda del torneo."
@@ -8676,85 +8693,85 @@ msgstr ""
 "Estás en pausa en el torneo: los puntos y la racha se mantienen. Para "
 "volver, elige Volver a la sala de espera en la ficha del torneo."
 
-#: orologic_modules/lichess_tornei.py:274
+#: orologic_modules/lichess_tornei.py:292
 msgid "Non sei piu' iscritto al torneo."
 msgstr "Ya no estás inscrito en el torneo."
 
-#: orologic_modules/lichess_tornei.py:287
+#: orologic_modules/lichess_tornei.py:305
 msgid "Torneo finito."
 msgstr "Torneo terminado."
 
-#: orologic_modules/lichess_tornei.py:289
+#: orologic_modules/lichess_tornei.py:307
 #, python-brace-format
 msgid "Inizia fra {t}"
 msgstr "Empieza dentro de {t}"
 
-#: orologic_modules/lichess_tornei.py:294
+#: orologic_modules/lichess_tornei.py:312
 #, python-brace-format
 msgid "Posto {r}, fine fra {t}"
 msgstr "Puesto {r}, termina dentro de {t}"
 
-#: orologic_modules/lichess_tornei.py:295
+#: orologic_modules/lichess_tornei.py:313
 #, python-brace-format
 msgid "In attesa, fine fra {t}"
 msgstr "En espera, termina dentro de {t}"
 
-#: orologic_modules/lichess_tornei.py:313
+#: orologic_modules/lichess_tornei.py:331
 msgid ""
 "Attesa del torneo. Lichess ti abbina da solo, e la partita si apre qui."
 msgstr ""
 "Sala de espera del torneo. Lichess te empareja automáticamente, y la partida"
 " se abre aquí."
 
-#: orologic_modules/lichess_tornei.py:314
+#: orologic_modules/lichess_tornei.py:332
 msgid "c: classifica dei primi cinquanta"
 msgstr "c: clasificación de los primeros cincuenta"
 
-#: orologic_modules/lichess_tornei.py:315
+#: orologic_modules/lichess_tornei.py:333
 msgid "s: scheda del torneo"
 msgstr "s: ficha del torneo"
 
-#: orologic_modules/lichess_tornei.py:316
+#: orologic_modules/lichess_tornei.py:334
 msgid "g: riprendi la tua partita in corso nel torneo"
 msgstr "g: reanuda tu partida en curso en el torneo"
 
-#: orologic_modules/lichess_tornei.py:317
+#: orologic_modules/lichess_tornei.py:335
 msgid "?: questo aiuto"
 msgstr "?: esta ayuda"
 
-#: orologic_modules/lichess_tornei.py:318
+#: orologic_modules/lichess_tornei.py:336
 msgid "ESC: esci dall'attesa; a torneo iniziato ti mette in pausa"
 msgstr ""
 "ESC: sal de la sala de espera; con el torneo empezado te pone en pausa"
 
-#: orologic_modules/lichess_tornei.py:418
+#: orologic_modules/lichess_tornei.py:436
 #, python-brace-format
 msgid "Abbinamento: giochi contro {u}."
 msgstr "Emparejamiento: juegas contra {u}."
 
-#: orologic_modules/lichess_tornei.py:420
+#: orologic_modules/lichess_tornei.py:438
 msgid "Hai una partita in corso nel torneo: la riapro."
 msgstr "Tienes una partida en curso en el torneo: la vuelvo a abrir."
 
-#: orologic_modules/lichess_tornei.py:423
+#: orologic_modules/lichess_tornei.py:441
 msgid "Sei di nuovo nell'attesa del torneo."
 msgstr "Vuelves a estar en la sala de espera del torneo."
 
-#: orologic_modules/lichess_tornei.py:454
+#: orologic_modules/lichess_tornei.py:472
 #, python-brace-format
 msgid "Il torneo e' finito: sei arrivato al posto {r}."
 msgstr "El torneo ha terminado: has quedado en el puesto {r}."
 
-#: orologic_modules/lichess_tornei.py:456
+#: orologic_modules/lichess_tornei.py:474
 msgid "Il torneo e' finito."
 msgstr "El torneo ha terminado."
 
-#: orologic_modules/lichess_tornei.py:469
+#: orologic_modules/lichess_tornei.py:487
 #, python-brace-format
 msgid "Lichess non ha accettato la richiesta di abbinamento. {motivo}"
 msgstr "Lichess no ha aceptado la solicitud de emparejamiento. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:503
+#: orologic_modules/lichess_tornei.py:521
 msgid ""
 "Resti iscritto. Quando il torneo comincia, torna nell'attesa: Lichess abbina"
 " solo chi e' presente."
@@ -8762,83 +8779,75 @@ msgstr ""
 "Sigues inscrito. Cuando empiece el torneo, vuelve a la sala de espera: "
 "Lichess solo empareja a quien está presente."
 
-#: orologic_modules/lichess_tornei.py:518
+#: orologic_modules/lichess_tornei.py:536
 msgid "Non hai partite in corso nel torneo."
 msgstr "No tienes partidas en curso en el torneo."
 
-#: orologic_modules/lichess_tornei.py:522
+#: orologic_modules/lichess_tornei.py:540
 msgid "Tasto non previsto: ? per l'aiuto."
 msgstr "Tecla no prevista: ? para la ayuda."
 
-#: orologic_modules/lichess_tornei.py:533
+#: orologic_modules/lichess_tornei.py:551
 msgid "1 punto"
 msgstr "1 punto"
 
-#: orologic_modules/lichess_tornei.py:533
+#: orologic_modules/lichess_tornei.py:551
 #, python-brace-format
 msgid "{n} punti"
 msgstr "{n} puntos"
 
-#: orologic_modules/lichess_tornei.py:534
+#: orologic_modules/lichess_tornei.py:552
 #, python-brace-format
 msgid "{nome}, {punti}, Elo {elo}"
 msgstr "{nome}, {punti}, Elo {elo}"
 
-#: orologic_modules/lichess_tornei.py:544
+#: orologic_modules/lichess_tornei.py:562
 #, python-brace-format
 msgid "Classifica non scaricata. {motivo}"
 msgstr "Clasificación no descargada. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:547
+#: orologic_modules/lichess_tornei.py:565
 msgid "La classifica e' ancora vuota."
 msgstr "La clasificación todavía está vacía."
 
-#: orologic_modules/lichess_tornei.py:563
+#: orologic_modules/lichess_tornei.py:581
 msgid "Iscriviti ed entra nell'attesa"
 msgstr "Inscribirse y entrar en la sala de espera"
 
-#: orologic_modules/lichess_tornei.py:565
+#: orologic_modules/lichess_tornei.py:583
 msgid "Rientra nell'attesa del torneo"
 msgstr "Volver a la sala de espera del torneo"
 
-#: orologic_modules/lichess_tornei.py:567
+#: orologic_modules/lichess_tornei.py:585
 msgid "Entra nell'attesa del torneo"
 msgstr "Entrar en la sala de espera del torneo"
 
-#: orologic_modules/lichess_tornei.py:569
+#: orologic_modules/lichess_tornei.py:587
 msgid "Mettiti in pausa nel torneo"
 msgstr "Ponerse en pausa en el torneo"
 
-#: orologic_modules/lichess_tornei.py:571
+#: orologic_modules/lichess_tornei.py:589
 msgid "Ritira l'iscrizione"
 msgstr "Retirar la inscripción"
 
-#: orologic_modules/lichess_tornei.py:573
+#: orologic_modules/lichess_tornei.py:591
 msgid "Classifica"
 msgstr "Clasificación"
 
-#: orologic_modules/lichess_tornei.py:574
+#: orologic_modules/lichess_tornei.py:592
 msgid "Copia il link del torneo negli appunti"
 msgstr "Copiar el enlace del torneo al portapapeles"
 
-#: orologic_modules/lichess_tornei.py:575
+#: orologic_modules/lichess_tornei.py:593
 msgid "Torna all'elenco"
 msgstr "Volver a la lista"
 
-#: orologic_modules/lichess_tornei.py:588
+#: orologic_modules/lichess_tornei.py:606
 #, python-brace-format
 msgid "Torneo non scaricato. {motivo}"
 msgstr "Torneo no descargado. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:596
-msgid ""
-"Su Orologic si giocano solo i tornei rapid e classici: Lichess vieta il "
-"bullet e il blitz ai programmi come questo."
-msgstr ""
-"En Orologic solo se juegan los torneos rápidos y clásicos: Lichess prohíbe "
-"el bullet y el blitz a programas como este."
-
-#: orologic_modules/lichess_tornei.py:605
+#: orologic_modules/lichess_tornei.py:619
 msgid ""
 "\n"
 "Scegli: "
@@ -8846,33 +8855,33 @@ msgstr ""
 "\n"
 "Elige: "
 
-#: orologic_modules/lichess_tornei.py:615
+#: orologic_modules/lichess_tornei.py:629
 msgid "Link del torneo copiato negli appunti."
 msgstr "Enlace del torneo copiado al portapapeles."
 
-#: orologic_modules/lichess_tornei.py:620
+#: orologic_modules/lichess_tornei.py:634
 msgid "Sei iscritto al torneo."
 msgstr "Estás inscrito en el torneo."
 
-#: orologic_modules/lichess_tornei.py:632
+#: orologic_modules/lichess_tornei.py:646
 #, python-brace-format
 msgid "Rientro non riuscito. {motivo}"
 msgstr "No se pudo volver al torneo. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:644
+#: orologic_modules/lichess_tornei.py:658
 #, python-brace-format
 msgid "Elenco dei tornei non scaricato. {motivo}"
 msgstr "Lista de torneos no descargada. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:647
+#: orologic_modules/lichess_tornei.py:661
 msgid "Tutte le cadenze"
 msgstr "Todos los ritmos"
 
-#: orologic_modules/lichess_tornei.py:648
+#: orologic_modules/lichess_tornei.py:662
 msgid "Torna al menu di Orolichess"
 msgstr "Volver al menú de Orolichess"
 
-#: orologic_modules/lichess_tornei.py:654
+#: orologic_modules/lichess_tornei.py:668
 msgid ""
 "\n"
 "Tornei arena, scegli la cadenza: "
@@ -8880,20 +8889,20 @@ msgstr ""
 "\n"
 "Torneos arena, elige el ritmo: "
 
-#: orologic_modules/lichess_tornei.py:661
+#: orologic_modules/lichess_tornei.py:675
 msgid "Nessun torneo di questa cadenza in corso o in arrivo."
 msgstr "No hay torneos de este ritmo en curso o próximos."
 
-#: orologic_modules/lichess_tornei.py:664
+#: orologic_modules/lichess_tornei.py:678
 #, python-brace-format
 msgid "{n} tornei, prima quelli in corso."
 msgstr "{n} torneos, primero los que están en curso."
 
-#: orologic_modules/lichess_tornei.py:666
+#: orologic_modules/lichess_tornei.py:680
 msgid "1 torneo."
 msgstr "1 torneo."
 
-#: orologic_modules/lichess_tornei.py:683
+#: orologic_modules/lichess_tornei.py:697
 msgid "Scegli un torneo (ESC per tornare alle cadenze): "
 msgstr "Elige un torneo (ESC para volver a los ritmos): "
 

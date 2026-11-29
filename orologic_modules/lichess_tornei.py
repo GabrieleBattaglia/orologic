@@ -202,8 +202,26 @@ def righe_scheda(torneo, dall_elenco=None, connesso=False):
 
 
 def giocabile(torneo):
-    """Vero se il torneo ha una cadenza che Orologic puo' giocare."""
-    return cadenza(torneo) in CADENZE_GIOCABILI
+    """Vero se il torneo ha una cadenza e una variante che Orologic puo'
+    giocare. Prima contava solo la cadenza, e un'arena rapid in una variante
+    offriva l'iscrizione, con partite perse a tempo (R154)."""
+    return perche_non_si_gioca(torneo) is None
+
+
+def perche_non_si_gioca(torneo):
+    """La frase della scheda che dice perche' il torneo non si gioca su
+    Orologic, o None se si gioca."""
+    from . import lichess_board
+
+    if cadenza(torneo) not in CADENZE_GIOCABILI:
+        return _(
+            "Su Orologic si giocano solo i tornei rapid e classici: Lichess "
+            "vieta il bullet e il blitz ai programmi come questo."
+        )
+    chiave, nome = _variante(torneo)
+    if not lichess_board.variante_giocabile(chiave):
+        return _("Su Orologic si giocano solo i tornei di scacchi standard e Chess960: questo e' in {variante}, e si gioca sul sito.").format(variante=nome)
+    return None
 
 
 def spiega_errore(errore):
@@ -590,13 +608,9 @@ def _scheda(dall_elenco, token, db, username=None):
             torneo.setdefault("id", id_torneo)
             for riga in righe_scheda(torneo, dall_elenco, connesso=bool(token)):
                 print(riga)
-            if token and not torneo.get("isFinished") and not giocabile(dall_elenco):
-                print(
-                    _(
-                        "Su Orologic si giocano solo i tornei rapid e classici: Lichess "
-                        "vieta il bullet e il blitz ai programmi come questo."
-                    )
-                )
+            motivo = perche_non_si_gioca(dall_elenco)
+            if token and not torneo.get("isFinished") and motivo:
+                print(motivo)
             da_leggere = False
         scelta = menu(
             voci_scheda(torneo, dall_elenco, connesso=bool(token)),
