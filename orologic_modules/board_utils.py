@@ -149,17 +149,24 @@ def NormalizeMove(m):
     return m
 
 
-# La forma di una mossa, in SAN o in UCI, dopo NormalizeMove (R121).
-_FORMA_SAN = re.compile(r"^(?:[NBRQK][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=?[NBRQ])?|O-O(?:-O)?)[+#]?[!?]{0,2}$")
-_FORMA_UCI = re.compile(r"^[a-h][1-8][a-h][1-8][nbrq]?$")
+# La forma di una mossa dopo NormalizeMove: la SAN di python-chess, larga
+# quanto quello che il proprio turno accetta, l'arrocco e le coordinate
+# (R121, R162).
+_FORMA_ARROCCO = re.compile(r"^O-O(?:-O)?[+#]?$")
+_FORMA_UCI = re.compile(r"^[a-h][1-8][a-h][1-8][nbrqNBRQ]?$")
+_SEGNI = re.compile(r"[!?]{1,2}$")
 
 
 def ha_la_forma_di_una_mossa(testo):
     """Vero se il testo, gia' passato da NormalizeMove, ha la forma di una
-    mossa in SAN o in UCI. Serve alle premosse, che non si possono
-    controllare sulla posizione di adesso: prima a tratto altrui qualunque
-    testo diventava premossa, anche un comando sbagliato (R121)."""
-    return bool(_FORMA_SAN.match(testo) or _FORMA_UCI.match(testo))
+    mossa in SAN o in UCI, coi segni ! e ? in fondo. Serve alle premosse,
+    che non si possono controllare sulla posizione di adesso: prima a
+    tratto altrui qualunque testo diventava premossa, anche un comando
+    sbagliato (R121); poi la forma era piu' stretta di quello che il proprio
+    turno accetta, e e8q, ed5, e7e8Q e b2-b4 ricevevano Mossa non valida
+    (R162)."""
+    mossa = _SEGNI.sub("", testo)
+    return bool(chess.SAN_REGEX.match(mossa) or _FORMA_ARROCCO.match(mossa) or _FORMA_UCI.match(mossa))
 
 
 def _disambiguazione(board, move, tipo_pezzo):

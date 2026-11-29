@@ -1416,6 +1416,10 @@ def get_active_games(token, silenzioso=True, usa_cache=True):
 # ricerca di un avversario prendeva una partita vecchia per quella nuova
 # (R123).
 PARTITE_IN_CORSO = 50
+# Quante volte, un secondo l'una dall'altra, si cerca la partita abbinata
+# dopo che il flusso della richiesta si e' chiuso, prima di ripubblicarla
+# (R162).
+SONDAGGI_DOPO_LA_CHIUSURA = 5
 
 
 def leggi_le_partite_attive(token):
@@ -1993,13 +1997,17 @@ def seek_game(token, params_dict):
             if not stop_seek.is_set():
                 # Il flusso si chiude quando Lichess abbina la partita: la si
                 # cerca subito, prima di ripubblicare la richiesta, che
-                # altrimenti poteva aprirne un'altra (R123).
-                nuova = partita_nuova()
-                if nuova:
-                    trovate.append(nuova)
-                    stop_seek.set()
-                    return
-                time.sleep(1)
+                # altrimenti poteva aprirne un'altra (R123); e per qualche
+                # secondo, perche' la partita puo' comparire fra quelle in
+                # corso con un po' di ritardo (R162).
+                for _volta in range(SONDAGGI_DOPO_LA_CHIUSURA):
+                    nuova = partita_nuova()
+                    if nuova:
+                        trovate.append(nuova)
+                        stop_seek.set()
+                        return
+                    if stop_seek.wait(1):
+                        return
 
     # Le partite gia' attive si leggono prima che la richiesta parta: dopo,
     # un abbinamento immediato finiva fra quelle di prima, e non si

@@ -37,3 +37,97 @@ def test_un_torneo_in_una_variante_non_offre_l_iscrizione():
     assert lichess_tornei.giocabile(_arena("chess960", "Chess960"))
     # La cadenza vale come prima.
     assert "blitz" in lichess_tornei.perche_non_si_gioca(_arena(limite=180))
+
+
+def _in_corso(posto, giocatori, pagina=1, in_pausa=False):
+    return {
+        "id": "t1",
+        "isStarted": True,
+        "secondsToFinish": 600,
+        "me": {"rank": posto, "withdraw": in_pausa},
+        "standing": {"page": pagina, "players": giocatori},
+    }
+
+
+def test_l_attesa_dice_posto_punti_e_pausa_anche_fuori_dalla_prima_pagina(monkeypatch):
+    """R162: nell'attesa del torneo i punti si vedevano solo se l'utente
+    stava nella pagina di classifica che Lichess manda, la prima; e la riga
+    annunciata non diceva ne' i punti ne' la pausa. Ora la rilettura chiede
+    la pagina dell'utente, e la riga dice tutto."""
+    from orologic_modules import rete
+
+    prima_pagina = [{"name": f"Altro{numero}", "rank": numero, "score": 30 - numero} for numero in range(1, 11)]
+    terza_pagina = [{"name": "Prova", "rank": 25, "score": 7}]
+    chieste = []
+
+    def leggi_json(indirizzo, token=None):
+        chieste.append(indirizzo)
+        if indirizzo.endswith("?page=3"):
+            return _in_corso(25, terza_pagina, pagina=3), None
+        return _in_corso(25, prima_pagina), None
+
+    monkeypatch.setattr(rete, "leggi_json", leggi_json)
+    torneo = lichess_tornei._aggiorna("t1", "token", "prova")
+    assert chieste == ["https://lichess.org/api/tournament/t1", "https://lichess.org/api/tournament/t1?page=3"]
+    assert lichess_tornei.stato_dell_attesa(torneo, "prova")[3] == 7
+    riga = lichess_tornei.riga_attesa(torneo, "prova")
+    assert "25" in riga and "7 punti" in riga
+    assert lichess_tornei.riga_attesa(_in_corso(25, terza_pagina, in_pausa=True), "prova").startswith("In pausa")
+
+
+def test_l_attesa_si_riscrive_senza_annunciarsi_quando_cambiano_solo_i_secondi(monkeypatch):
+    """R77, con R139: l'attesa del torneo riscrive la sua riga ogni secondo;
+    quando cambiano solo i secondi la riscrive nel rinfresco, che nella
+    finestra non si annuncia, e la dice quando cambiano posto, punti o
+    stato. La prova di R139 guardava solo la funzione del confronto."""
+    import contextlib
+
+    from orologic_modules import lichess_eventi, strato
+
+    viste = [_in_corso(12, []), _in_corso(12, []), _in_corso(11, []), _in_corso(11, [])]
+    for numero, vista in enumerate(viste):
+        vista["secondsToFinish"] -= numero
+    scritte = []
+    nel_rinfresco = []
+
+    @contextlib.contextmanager
+    def rinfresco():
+        nel_rinfresco.append(True)
+        try:
+            yield
+        finally:
+            nel_rinfresco.pop()
+
+    tasti = ["?", "?", "?", "\x1b"]
+    monkeypatch.setattr(lichess_tornei, "_in_vista", lambda _torneo, _partenza: viste.pop(0) if len(viste) > 1 else viste[0])
+    monkeypatch.setattr(lichess_tornei, "_scrivi_riga", lambda riga: scritte.append((riga, bool(nel_rinfresco))))
+    monkeypatch.setattr(lichess_tornei.strato, "rinfresco", rinfresco)
+    monkeypatch.setattr(lichess_tornei.strato, "kbhit", lambda: True)
+    monkeypatch.setattr(lichess_tornei.strato, "getwch", lambda: tasti.pop(0))
+    monkeypatch.setattr(lichess_tornei, "_aiuto_attesa", lambda: None)
+    monkeypatch.setattr(lichess_tornei, "_aggiorna", lambda *_argomenti: None)
+    monkeypatch.setattr(lichess_tornei, "_rinnova", lambda *_argomenti: (True, None))
+    for nome in ("avvia", "entra_in_attesa", "esci_dall_attesa"):
+        monkeypatch.setattr(lichess_eventi, nome, lambda *_argomenti: None)
+    monkeypatch.setattr(lichess_eventi, "partita_di_torneo", lambda: None)
+    assert strato is lichess_tornei.strato
+    lichess_tornei.attesa({"id": "t1", "isStarted": False}, "token", "prova", {})
+    assert [silenziosa for _riga, silenziosa in scritte] == [False, True, False, True]
+
+
+def test_un_401_degli_eventi_durante_la_partita_si_dice_alla_fine(monkeypatch):
+    """R162: un 401 o un 403 del flusso degli eventi durante una partita
+    non si diceva mai: l'ascolto si fermava in silenzio, e le sfide e gli
+    abbinamenti non arrivavano piu'. Ora si dice a fine partita."""
+    import threading
+
+    from orologic_modules import lichess_eventi, rete
+
+    scritti = []
+    monkeypatch.setattr(lichess_eventi, "_scrivi", scritti.append)
+    monkeypatch.setattr(rete, "apri", lambda *_argomenti, **_opzioni: (None, rete.ErroreDiRete("Il token non vale piu'.", 401)))
+    monkeypatch.setitem(lichess_eventi._stato, "respinto", None)
+    with lichess_eventi.solo_suono():
+        lichess_eventi._ascolta("token", "prova", threading.Event())
+        assert scritti == []
+    assert len(scritti) == 1 and "non arrivano piu'" in scritti[0]

@@ -126,8 +126,21 @@ def save_lichess_game(game_state, result_str="*"):
     if getattr(game_state, "saved", False):
         return
     game_state.saved = True
-    percorso = salva_la_ricostruzione(game_state, result_str)
+    # Le righe della ricostruzione si dicono solo se il PGN ufficiale non
+    # arriva: prima a ogni fine partita uscivano sei righe, con due PGN
+    # copiato e due PGN salvato (R162).
+    della_ricostruzione = io.StringIO()
+    with strato.raccogli(della_ricostruzione):
+        percorso = salva_la_ricostruzione(game_state, result_str)
+
+    def di_la_ricostruzione():
+        testo = della_ricostruzione.getvalue()
+        if testo:
+            sys.stdout.write(testo)
+            sys.stdout.flush()
+
     if not getattr(game_state, "game_id", None):
+        di_la_ricostruzione()
         return
     # Lichess, se non gli si dice altro, scrive nei commenti tempi e
     # valutazioni. Si chiede il PGN pulito, con tag, mosse e risultato, e i
@@ -141,6 +154,7 @@ def save_lichess_game(game_state, result_str="*"):
     if errore:
         # Resta la ricostruzione locale, ma l'utente sa perche'.
         print(_("PGN ufficiale non scaricato. {motivo}").format(motivo=errore))
+        di_la_ricostruzione()
         return
     try:
         game = chess.pgn.read_game(io.StringIO(pgn_text or ""))
@@ -152,20 +166,21 @@ def save_lichess_game(game_state, result_str="*"):
     # d'errore la cambiava in una partita vuota (R157).
     if game is None or game.errors or game.next() is None:
         print(_("Il PGN ufficiale non e' una partita: resta la ricostruzione locale."))
+        di_la_ricostruzione()
         return
     # In un file col nome del PGN ufficiale, col suo risultato: la
     # ricostruzione aveva il nome col risultato di prima, e il trattino basso
     # dell'asterisco restava anche dopo (R157).
     ufficiale = pgn_handler.salva_la_partita(game)
-    if ufficiale:
-        if percorso and os.path.normcase(os.path.abspath(percorso)) != os.path.normcase(os.path.abspath(ufficiale)):
-            with contextlib.suppress(OSError):
-                os.remove(percorso)
-        print(
-            _(
-                "La partita e' stata scaricata da Lichess, salvata nella cartella PGN e copiata negli appunti."
-            )
-        )
+    if not ufficiale:
+        di_la_ricostruzione()
+        return
+    if percorso and os.path.normcase(os.path.abspath(percorso)) != os.path.normcase(os.path.abspath(ufficiale)):
+        with contextlib.suppress(OSError):
+            os.remove(percorso)
+    # Gli appunti li dice salva_la_partita, e solo se la copia riesce: prima
+    # questa riga li diceva comunque (R162).
+    print(_("La partita e' stata scaricata da Lichess e salvata nella cartella PGN."))
 
 
 def salva_la_ricostruzione(game_state, result_str="*"):
@@ -277,6 +292,41 @@ def _salvataggio_d_emergenza(game_state):
     piu' di dieci semimosse, come quella di fine partita (R107)."""
     if game_state is not None and len(game_state.move_history) > 10:
         salva_la_ricostruzione(game_state, getattr(game_state, "winner", "*"))
+
+
+def _stato_a_parole(stato):
+    """Lo stato di fine partita di Lichess, in parole."""
+    return {
+        "mate": _("Scacco matto"),
+        "resign": _("Abbandono"),
+        "stalemate": _("Stallo"),
+        "timeout": _("Tempo scaduto"),
+        "draw": _("Patta"),
+        "outoftime": _("Tempo scaduto"),
+        "cheat": _("Vittoria a tavolino (Cheat)"),
+        "noStart": _("Partita non iniziata"),
+        "unknownFinish": _("Fine sconosciuta"),
+        "variantEnd": _("Fine variante"),
+        "aborted": _("Partita annullata"),
+    }.get(stato, stato)
+
+
+def _annuncia_la_fine(game_state, msg):
+    """La fine della partita che Lichess manda in gameState, o gia' nella
+    prima gameFull: lo stato, il vincitore e il suono di fine partita; il
+    vincitore resta in game_state.winner, anche per la patta (R157, R162)."""
+    stato = msg.get("status")
+    vincitore = msg.get("winner")
+    if vincitore == "white":
+        chi = _("Il Bianco vince")
+    elif vincitore == "black":
+        chi = _("Il Nero vince")
+    else:
+        chi = _("Nessun vincitore")
+    ui.pulisci_riga()
+    sys.stdout.write(_("\nPartita terminata: {s}. {w}.\n").format(s=_stato_a_parole(stato), w=chi))
+    board_utils.suona_la_fine()
+    game_state.winner = esito_della_fine(stato, vincitore)
 
 
 def handle_exploration_command(user_input, game_state):
@@ -969,6 +1019,7 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
             durato = False
             if not errore:
                 inizio = time.monotonic()
+                righe = 0
                 try:
                     with risposta as resp:
                         for line in resp:
@@ -976,12 +1027,22 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
                                 break
                             if line.strip():
                                 msg = json.loads(line.decode("utf-8"))
+                                righe += 1
                                 finita = finita or _partita_finita(msg)
                                 q.put(msg)
                     errore = ""
-                except (OSError, ValueError, http.client.HTTPException) as e:
-                    errore = str(e)
-                durato = time.monotonic() - inizio >= COLLEGAMENTO_DURATO
+                # Il motivo in parole: prima arrivava all'utente il testo
+                # grezzo dell'eccezione, in inglese (R162).
+                except ValueError:
+                    errore = _("Lichess ha mandato una riga che non si legge.")
+                except (OSError, http.client.HTTPException):
+                    errore = _("Il collegamento con Lichess si e' interrotto.")
+                # Un collegamento vivo azzera il conto: durato, o con piu'
+                # righe, cioe' la partita che si muove. Prima solo dopo
+                # trenta secondi, e un collegamento vero caduto prima contava
+                # come una rete morta; un flusso con una riga sola e poi
+                # chiuso conta ancora come caduto (R120, R162).
+                durato = righe >= 2 or time.monotonic() - inizio >= COLLEGAMENTO_DURATO
             # A partita finita il flusso si chiude, e non si riprende.
             if stop_event.is_set() or finita:
                 break
@@ -1064,7 +1125,12 @@ def invia_e_riferisci(q, game_id, token, azione, uci=None, testo=None, riuscita=
             if riuscita:
                 q.put({"type": "esito_invio", "testo": riuscita, "riuscito": True})
             return
-        q.put({"type": "esito_invio", "testo": " ".join([fallita, *[m for m in motivo if m]]).strip(), "riuscito": False})
+        # Arrivata e rifiutata, con la risposta di Lichess: si dice solo
+        # il suo motivo. Prima la frase del non arrivato veniva prima, e le
+        # due si contraddicevano (R162).
+        rifiutata = any(getattr(parte, "codice", None) for parte in motivo)
+        parti = [parte for parte in motivo if parte] if rifiutata else [fallita, *[parte for parte in motivo if parte]]
+        q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False})
 
     threading.Thread(target=filo, daemon=True, name="invio a Lichess").start()
 
@@ -1235,6 +1301,16 @@ def async_play_loop(q, game_state):
                 avviso = avviso_della_prima_mossa(game_state, state)
                 if avviso:
                     sys.stdout.write(avviso + "\n")
+                # Lo stato della prima gameFull vale come quello di
+                # gameState: le offerte fatte prima di entrare, e una partita
+                # gia' finita. Prima non si guardavano (R162).
+                for riga in offerte_dell_avversario(game_state, state):
+                    ui.pulisci_riga()
+                    sys.stdout.write(riga + "\n")
+                    suono_dell_offerta()
+                if state.get("status", "started") not in ("created", "started"):
+                    _annuncia_la_fine(game_state, state)
+                    return None
                 refresh_line()
 
             elif msg.get("type") == "gameState":
@@ -1250,10 +1326,15 @@ def async_play_loop(q, game_state):
                 if not prolunga(game_state, new_moves):
                     ritirate = len(new_moves) < len(game_state.move_history)
                     ricostruisci_le_mosse(game_state, new_moves)
+                    ui.pulisci_riga()
                     if ritirate:
-                        ui.pulisci_riga()
                         sys.stdout.write(_("Mosse ritirate: la scacchiera torna alla posizione di Lichess.") + "\n")
-                        refresh_line()
+                    else:
+                        # Un elenco diverso ma non piu' corto: prima si
+                        # ricostruiva in silenzio, e le mosse nuove non si
+                        # annunciavano (R162).
+                        sys.stdout.write(_("Le mosse di Lichess sono diverse da quelle che avevo: la scacchiera torna alla posizione di Lichess.") + "\n")
+                    refresh_line()
                 current_ply = len(game_state.move_history)
 
                 if len(new_moves) > current_ply:
@@ -1388,58 +1469,8 @@ def async_play_loop(q, game_state):
                     refresh_line()
 
                 status = msg.get("status", "started")
-                if status != "started":
-                    status_tr = {
-                        "mate": _("Scacco matto"),
-                        "resign": _("Abbandono"),
-                        "stalemate": _("Stallo"),
-                        "timeout": _("Tempo scaduto"),
-                        "draw": _("Patta"),
-                        "outoftime": _("Tempo scaduto"),
-                        "cheat": _("Vittoria a tavolino (Cheat)"),
-                        "noStart": _("Partita non iniziata"),
-                        "unknownFinish": _("Fine sconosciuta"),
-                        "variantEnd": _("Fine variante"),
-                        "aborted": _("Partita annullata"),
-                    }.get(status, status)
-
-                    winner = msg.get("winner")
-                    if winner == "white":
-                        winner_str = _("Il Bianco vince")
-                    elif winner == "black":
-                        winner_str = _("Il Nero vince")
-                    else:
-                        winner_str = _("Nessun vincitore")
-
-                    ui.pulisci_riga()
-                    sys.stdout.write(
-                        _("\nPartita terminata: {s}. {w}.\n").format(
-                            s=status_tr, w=winner_str
-                        )
-                    )
-                    Acusticator(
-                        [
-                            "c5",
-                            0.1,
-                            -0.5,
-                            config.VOLUME,
-                            "e5",
-                            0.1,
-                            0,
-                            config.VOLUME,
-                            "g5",
-                            0.1,
-                            0.5,
-                            config.VOLUME,
-                            "c6",
-                            0.2,
-                            0,
-                            config.VOLUME,
-                        ],
-                        kind=1,
-                        adsr=[2, 8, 90, 0],
-                    )
-                    game_state.winner = esito_della_fine(status, winner)
+                if status not in ("created", "started"):
+                    _annuncia_la_fine(game_state, msg)
                     return None
 
                 # Evaluate premove

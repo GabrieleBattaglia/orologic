@@ -298,8 +298,23 @@ def in_pausa(torneo):
     return bool((torneo.get("me") or {}).get("withdraw"))
 
 
-def riga_attesa(torneo):
-    """La riga che si riscrive nell'attesa: stato, posto e tempo."""
+def _punti(punti):
+    return _("1 punto") if punti == 1 else _("{n} punti").format(n=punti)
+
+
+def punti_dell_utente(torneo, username=None):
+    """I punti dell'utente, dalla classifica che Lichess manda col torneo, o
+    None se non c'e'."""
+    for giocatore in (torneo.get("standing") or {}).get("players") or ():
+        if username and str(giocatore.get("name", "")).lower() == username.lower():
+            return giocatore.get("score")
+    return None
+
+
+def riga_attesa(torneo, username=None):
+    """La riga che si riscrive nell'attesa: stato, posto, punti, pausa e
+    tempo. Prima i punti e la pausa non c'erano, e la voce diceva la riga
+    quando cambiavano, senza dirli (R162)."""
     io = torneo.get("me") or {}
     if torneo.get("isFinished"):
         return _("Torneo finito.")
@@ -308,9 +323,16 @@ def riga_attesa(torneo):
             t=tempo.compatto(max(0, torneo.get("secondsToStart", 0)))
         )
     fine = tempo.compatto(max(0, torneo.get("secondsToFinish", 0)))
-    if io.get("rank"):
-        return _("Posto {r}, fine fra {t}").format(r=io["rank"], t=fine)
-    return _("In attesa, fine fra {t}").format(t=fine)
+    punti = punti_dell_utente(torneo, username)
+    if io.get("rank") and punti is not None:
+        riga = _("Posto {r}, {punti}, fine fra {t}").format(r=io["rank"], punti=_punti(punti), t=fine)
+    elif io.get("rank"):
+        riga = _("Posto {r}, fine fra {t}").format(r=io["rank"], t=fine)
+    else:
+        riga = _("In attesa, fine fra {t}").format(t=fine)
+    if io.get("withdraw"):
+        riga = _("In pausa. {riga}").format(riga=riga)
+    return riga
 
 
 def stato_dell_attesa(torneo, username=None):
@@ -320,11 +342,7 @@ def stato_dell_attesa(torneo, username=None):
     2026: prima il confronto toglieva tutte le cifre, e la voce taceva anche
     sul posto (R77, R139)."""
     io = torneo.get("me") or {}
-    punti = None
-    for giocatore in (torneo.get("standing") or {}).get("players") or ():
-        if username and str(giocatore.get("name", "")).lower() == username.lower():
-            punti = giocatore.get("score")
-    return (bool(torneo.get("isFinished")), bool(torneo.get("isStarted")), io.get("rank"), punti, bool(io.get("withdraw")))
+    return (bool(torneo.get("isFinished")), bool(torneo.get("isStarted")), io.get("rank"), punti_dell_utente(torneo, username), bool(io.get("withdraw")))
 
 
 def _aiuto_attesa():
@@ -362,13 +380,26 @@ def _scrivi_riga(testo):
     sys.stdout.flush()
 
 
-def _aggiorna(id_torneo, token):
+# I giocatori di una pagina della classifica del torneo, per Lichess.
+GIOCATORI_PER_PAGINA = 10
+
+
+def _aggiorna(id_torneo, token, username=None):
     """Rilegge il torneo: i dati nuovi, o None se la lettura non riesce, e
-    allora il chiamante tiene quelli che ha, con il loro orologio."""
+    allora il chiamante tiene quelli che ha, con il loro orologio. Se
+    l'utente non sta nella pagina di classifica che Lichess manda, la prima,
+    si chiede la sua: prima i suoi punti si vedevano solo li' (R162)."""
     nuovo, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo), token=token)
     if errore or not isinstance(nuovo, dict):
         return None
     nuovo.setdefault("id", id_torneo)
+    posto = (nuovo.get("me") or {}).get("rank")
+    if username and posto and punti_dell_utente(nuovo, username) is None:
+        pagina = (int(posto) - 1) // GIOCATORI_PER_PAGINA + 1
+        if pagina > 1:
+            sua, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo) + f"?page={pagina}", token=token)
+            if not errore and isinstance(sua, dict) and sua.get("standing"):
+                nuovo["standing"] = sua["standing"]
     return nuovo
 
 
@@ -442,7 +473,7 @@ def attesa(torneo, token, username, db):
                 _rinnova(id_torneo, token)
                 rinnovato = time.time()
                 letto = time.time()
-                nuovo = _aggiorna(id_torneo, token)
+                nuovo = _aggiorna(id_torneo, token, username)
                 if nuovo:
                     torneo, partenza = nuovo, time.monotonic()
             adesso = time.time()
@@ -455,7 +486,7 @@ def attesa(torneo, token, username, db):
             intervallo = RILETTURA_ALL_INIZIO if sta_per_iniziare else AGGIORNA_TORNEO
             if adesso - letto >= intervallo:
                 letto = adesso
-                nuovo = _aggiorna(id_torneo, token)
+                nuovo = _aggiorna(id_torneo, token, username)
                 if nuovo:
                     torneo, partenza = nuovo, time.monotonic()
                     vista = _in_vista(torneo, partenza)
@@ -491,7 +522,7 @@ def attesa(torneo, token, username, db):
             # La riga si riscrive ogni secondo: nella finestra va alla barra
             # braille ma non si annuncia, come il prompt della partita, se
             # non quando cambiano stato, posto o punti (R77, R139).
-            riga = riga_attesa(vista)
+            riga = riga_attesa(vista, username)
             forma = stato_dell_attesa(vista, username)
             if forma == ultima_forma:
                 with strato.rinfresco():

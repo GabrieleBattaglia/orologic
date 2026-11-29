@@ -505,3 +505,119 @@ def test_il_pgn_ufficiale_va_nel_file_col_suo_risultato(monkeypatch):
     finally:
         for percorso in _pgn_nuovi(prima):
             os.remove(percorso)
+
+
+# R162: Orolichess, i difetti trovati dalla seconda verifica.
+
+
+def test_la_premossa_ha_la_forma_del_proprio_turno():
+    """R162: la forma della premossa era piu' stretta di quello che il
+    proprio turno accetta, e e8q, ed5, e7e8Q e b2-b4 ricevevano Mossa non
+    valida. Ora e' quella di python-chess, con l'arrocco e le coordinate."""
+    from orologic_modules import board_utils
+
+    forma = board_utils.ha_la_forma_di_una_mossa
+    for mossa in ("e8q", "ed5", "e7e8Q", "b2-b4", "Nf3!?", "O-O+", "exd5"):
+        assert forma(board_utils.NormalizeMove(mossa)), mossa
+    for testo in ("drwa", "takebak", "abort", "e9", "Nz3", "ciao", "", "e4 e5"):
+        assert not forma(board_utils.NormalizeMove(testo)), testo
+
+
+def test_la_prima_gamefull_dice_le_offerte_e_la_fine(monkeypatch):
+    """R162: la prima gameFull non guardava ne' lo stato ne' le offerte: una
+    partita gia' finita si apriva come in corso, e una patta offerta prima
+    di entrare non si diceva."""
+    stato, uscita, risposta = _gioca_i_messaggi(monkeypatch, [_partita_intera(MOSSE, bdraw=True)])
+    assert "L'avversario offre patta" in uscita
+    stato, uscita, risposta = _gioca_i_messaggi(monkeypatch, [_partita_intera(MOSSE, status="resign", winner="black")])
+    assert risposta is None and stato.winner == "black" and "Partita terminata" in uscita
+
+
+def test_un_elenco_diverso_della_stessa_lunghezza_si_dice(monkeypatch):
+    """R162: un elenco di mosse diverso da quello locale ma non piu' corto
+    ricostruiva la scacchiera in silenzio, e le mosse nuove non si
+    annunciavano."""
+    diverse = {"type": "gameState", "moves": "d2d4 d7d5 c2c4 e7e6", "wtime": 600000, "btime": 600000, "status": "started"}
+    stato, uscita, _risposta = _gioca_i_messaggi(monkeypatch, [_partita_intera(MOSSE), diverse])
+    assert stato.move_history == ["d4", "d5", "c4", "e6"]
+    assert "la scacchiera torna alla posizione di Lichess" in uscita
+
+
+def test_un_collegamento_vivo_azzera_il_conto_anche_se_breve(monkeypatch):
+    """R162: il conto e la pausa della riconnessione si azzeravano solo dopo
+    trenta secondi di flusso: un collegamento vero, con piu' righe, caduto
+    prima, contava come una rete morta. Un flusso con una riga sola e
+    chiuso, come in R120, conta ancora come caduto."""
+    vivo = ['{"type": "gameState", "moves": "e2e4", "status": "started"}\n', '{"type": "gameState", "moves": "e2e4 e7e5", "status": "started"}\n']
+    finita = '{"type": "gameState", "moves": "e2e4 e7e5", "status": "resign"}\n'
+    messaggi = _messaggi_del_filo(monkeypatch, [(_Flusso(vivo), None)] * 4 + [(_Flusso([finita]), None)], tentativi=3)
+    tipi = [messaggio["type"] for messaggio in messaggi]
+    assert "error" not in tipi and tipi[-1] == "eof"
+    assert {messaggio["tentativo"] for messaggio in messaggi if messaggio["type"] == "riconnessione"} == {1}
+
+
+def test_il_motivo_della_riconnessione_non_e_l_eccezione_in_inglese(monkeypatch):
+    """R162: il testo grezzo dell'eccezione, in inglese, arrivava
+    all'utente nella riga della riconnessione."""
+    in_corso = '{"type": "gameState", "moves": "e2e4", "status": "started"}\n'
+    finita = '{"type": "gameState", "moves": "e2e4 e7e5", "status": "resign"}\n'
+    tagliato = _FlussoTagliato([in_corso], ConnectionResetError("[WinError 10054] An existing connection was forcibly closed by the remote host"))
+    messaggi = _messaggi_del_filo(monkeypatch, [(tagliato, None), (_Flusso([finita]), None)], tentativi=3)
+    motivi = [messaggio["motivo"] for messaggio in messaggi if messaggio["type"] == "riconnessione"]
+    assert motivi and all("WinError" not in motivo and "connection" not in motivo for motivo in motivi)
+
+
+def test_a_fine_partita_tre_righe_e_solo_il_vero_sugli_appunti(monkeypatch, capsys):
+    """R162: a ogni fine partita uscivano sei righe invece di tre, con due
+    PGN copiato e due PGN salvato, e copiata negli appunti anche quando la
+    copia era fallita. Le righe della ricostruzione si dicono solo se il PGN
+    ufficiale non arriva."""
+    import os
+
+    from orologic_modules import rete
+    from orologic_modules.easyfish import pgn_handler
+
+    def appunti_occupati(_testo):
+        raise pgn_handler.pyperclip.PyperclipException("appunti occupati")
+
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", appunti_occupati)
+    ufficiale = '[Event "Rated rapid game"]\n[White "Bianco"]\n[Black "Nero"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n'
+    monkeypatch.setattr(rete, "leggi", lambda _indirizzo, token=None: (ufficiale, None))
+    prima = _pgn_di_adesso()
+    try:
+        capsys.readouterr()
+        lichess_board.save_lichess_game(_partita_di_dodici_semimosse(), "white")
+        uscita = capsys.readouterr().out
+        assert uscita.count("PGN salvato come") == 1
+        assert "appunti" not in uscita
+        assert len([riga for riga in uscita.splitlines() if riga.strip()]) <= 3
+    finally:
+        for percorso in _pgn_nuovi(prima):
+            os.remove(percorso)
+
+
+def test_un_rifiuto_di_lichess_non_dice_che_non_e_arrivato(monkeypatch):
+    """R162: l'annullamento rifiutato diceva che non era arrivato a Lichess,
+    e subito dopo che Lichess l'aveva rifiutato."""
+    import queue
+
+    from orologic_modules import rete
+
+    def rifiutata(*_argomenti, motivo=None, **_opzioni):
+        motivo.append(rete.ErroreDiRete("Lichess ha rifiutato la richiesta: This game can no longer be aborted.", 400))
+        return False
+
+    monkeypatch.setattr(lichess_board, "send_action", rifiutata)
+    coda = queue.Queue()
+    lichess_board.invia_e_riferisci(coda, "abcd1234", "token", "abort", fallita="L'annullamento non e' arrivato a Lichess.")
+    esito = coda.get(timeout=5)
+    assert not esito["riuscito"] and "non e' arrivato" not in esito["testo"] and "rifiutato" in esito["testo"]
+    # Senza risposta di Lichess, invece, non e' arrivato davvero.
+
+    def senza_rete(*_argomenti, motivo=None, **_opzioni):
+        motivo.append(rete.ErroreDiRete("Senza rete."))
+        return False
+
+    monkeypatch.setattr(lichess_board, "send_action", senza_rete)
+    lichess_board.invia_e_riferisci(coda, "abcd1234", "token", "abort", fallita="L'annullamento non e' arrivato a Lichess.")
+    assert coda.get(timeout=5)["testo"].startswith("L'annullamento non e' arrivato a Lichess.")

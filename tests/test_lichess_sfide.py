@@ -148,3 +148,14 @@ def test_la_partita_abbinata_si_vede_appena_il_flusso_si_chiude(monkeypatch):
     assert lichess_app.seek_game("token", PARAMETRI_DELLA_RICERCA) == "nuova"
     assert len(richieste) == 1
     assert all("nb=50" in indirizzo for indirizzo in lette)
+
+
+def test_dopo_l_abbinamento_la_partita_si_aspetta_prima_di_ripubblicare(monkeypatch):
+    """R162: chiuso il flusso della richiesta, se la partita non era ancora
+    fra quelle in corso la richiesta si ripubblicava dopo un secondo, e
+    poteva aprirne un'altra. Ora la partita si cerca per qualche secondo."""
+    vecchie = {"nowPlaying": [{"gameId": "vecchia"}]}
+    con_la_nuova = {"nowPlaying": [{"gameId": "vecchia"}, {"gameId": "nuova"}]}
+    richieste, _lette = _ricerca_finta(monkeypatch, [(vecchie, None), (vecchie, None), (con_la_nuova, None)])
+    assert lichess_app.seek_game("token", PARAMETRI_DELLA_RICERCA) == "nuova"
+    assert len(richieste) == 1

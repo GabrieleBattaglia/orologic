@@ -42,7 +42,9 @@ FLUSSO_DURATO = 30
 
 # respinto: il token che Lichess ha rifiutato, che non si riprova finche'
 # non cambia (R122).
-_stato = {"thread": None, "ferma": None, "risposta": None, "token": None, "respinto": None}
+# da_dire: l'avviso arrivato durante una partita, che si dice alla fine
+# (R162).
+_stato = {"thread": None, "ferma": None, "risposta": None, "token": None, "respinto": None, "da_dire": None}
 _solo_suono = threading.Event()
 _annunciate = {}
 _lucchetto = threading.Lock()
@@ -160,8 +162,13 @@ def _ascolta(token, mio_nome, ferma):
             # dirlo (R80, R122).
             if getattr(errore, "codice", None) in (401, 403):
                 _stato["respinto"] = token
-                if not _solo_suono.is_set():
-                    _scrivi(_("Le sfide e gli abbinamenti di Lichess non arrivano piu': {motivo}").format(motivo=errore))
+                avviso = _("Le sfide e gli abbinamenti di Lichess non arrivano piu': {motivo}").format(motivo=errore)
+                # Durante una partita si dice alla fine: prima non si diceva
+                # mai (R162).
+                if _solo_suono.is_set():
+                    _stato["da_dire"] = avviso
+                else:
+                    _scrivi(avviso)
                 return
             ferma.wait(ATTESA_DOPO_ERRORE)
             continue
@@ -240,9 +247,13 @@ def dimentica(id_sfida):
 
 @contextlib.contextmanager
 def solo_suono():
-    """Durante una partita propria le sfide si annunciano solo col suono."""
+    """Durante una partita propria le sfide si annunciano solo col suono, e
+    l'avviso dell'ascolto fermato si dice alla fine (R162)."""
     _solo_suono.set()
     try:
         yield
     finally:
         _solo_suono.clear()
+        avviso, _stato["da_dire"] = _stato.get("da_dire"), None
+        if avviso:
+            _scrivi(avviso)
