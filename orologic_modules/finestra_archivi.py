@@ -48,7 +48,7 @@ import time
 
 import wx
 from GBUtils import Acusticator
-from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
+from GBwx import STILE_ADATTABILE, GuardiaInvio, adatta_finestra, pannello_scorrevole
 
 from . import archivio_pgn, aspetto, config, dialoghi, finestra_ricerca, pgn_extract
 from .config import _
@@ -283,7 +283,6 @@ class FinestraArchivi(wx.Dialog):
         self.filo = None
         self.esito = None
         self.resoconto = None
-        self.ultimo_invio = time.monotonic()
         self._carica_pe()
         pannello = pannello_scorrevole(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -356,6 +355,9 @@ class FinestraArchivi(wx.Dialog):
         self._riempi(0, 0)
         self._riempi_le_catene(0)
         self.aggiorna()
+        # In fondo al costruttore, perche' la grazia dell'Invio conta dalla
+        # nascita della guardia, e viene da Windows (R88).
+        self.guardia = GuardiaInvio()
         self.sorgente.SetFocus()
         wx.CallAfter(self._all_ingresso)
 
@@ -1194,10 +1196,8 @@ class FinestraArchivi(wx.Dialog):
             self.salva_la_catena()
             return
         if oggetto in (self.disponibili, self.catena, self.catene_salvate) and dialoghi.premuto_invio(evento):
-            adesso = time.monotonic()
-            precedente, self.ultimo_invio = self.ultimo_invio, adesso
             # Un Invio tenuto giu', o rimandato da NVDA, non conta due volte.
-            if evento.IsAutoRepeat() or adesso - precedente < dialoghi.GRAZIA_INVIO:
+            if not self.guardia.vale(evento):
                 return
             if oggetto is self.disponibili:
                 self.aggiungi()

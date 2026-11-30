@@ -46,7 +46,7 @@ class Prova:
         return self.risposta
 
     def tasto(self, controllo, codice):
-        self.dialogo.ultimo_invio = 0
+        self.dialogo.guardia.ultimo = 0
         evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
         evento.SetKeyCode(codice)
         evento.SetEventObject(controllo)

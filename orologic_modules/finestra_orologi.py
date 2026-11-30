@@ -28,11 +28,10 @@ allarme tolti, i campi chiusi senza salvare.
 """
 
 import copy
-import time
 
 import wx
 from GBUtils import Acusticator
-from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
+from GBwx import STILE_ADATTABILE, GuardiaInvio, adatta_finestra, pannello_scorrevole
 
 from . import aspetto, clock, config, controlli, dialoghi, storage, temi, tempo
 from .config import _
@@ -206,7 +205,7 @@ class FinestraOrologi(wx.Dialog):
         self.elenco.Bind(wx.EVT_LISTBOX, lambda _evento: self._mostra_la_scheda())
         self.pulsante_modifica.Bind(wx.EVT_BUTTON, lambda _evento: self.modifica())
         self._riempi_l_elenco(0)
-        self.ultimo_invio = time.monotonic()
+        self.guardia = GuardiaInvio()
         self.elenco.SetFocus()
 
     # I campi dell'orologio.
@@ -680,9 +679,7 @@ class FinestraOrologi(wx.Dialog):
                 azioni[oggetto]()
                 return
         if dialoghi.premuto_invio(evento):
-            adesso = time.monotonic()
-            precedente, self.ultimo_invio = self.ultimo_invio, adesso
-            if evento.IsAutoRepeat() or adesso - precedente < dialoghi.GRAZIA_INVIO:
+            if not self.guardia.vale(evento):
                 return
             if oggetto is self.elenco:
                 if self.scelto() is None:

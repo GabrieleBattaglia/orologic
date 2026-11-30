@@ -6,7 +6,6 @@ impostazioni lette e salvate, i colori personali, la finestra principale e
 ogni finestra di dialogo con la plancia per elenchi e alberi e l'area per il
 resto, e la finestra dei colori guidata con Invio, come la usa Gabriele."""
 
-import time
 
 import pytest
 import wx
@@ -141,7 +140,7 @@ def test_con_le_impostazioni_di_windows_niente_cambia(db_pulito, app):
 def _invio(dialogo, controllo):
     """Invio sul controllo, fuori dalla grazia; restituisce se l'evento e'
     passato oltre, al pulsante predefinito."""
-    dialogo.ultimo_invio = 0
+    dialogo.guardia.ultimo = 0
     evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
     evento.SetKeyCode(wx.WXK_RETURN)
     evento.SetEventObject(controllo)
@@ -220,7 +219,7 @@ def test_colori_e_dimensioni_con_invio(db_pulito, finestra, monkeypatch):
         assert dialogo.anteprima.GetFont().GetPointSize() == 24
         # Un Invio dentro la grazia non fa niente; su un cursore va a OK.
         dialogo.applica_dimensione.SetSelection(0)
-        dialogo.ultimo_invio = time.monotonic()
+        dialogo.guardia.riparti()
         evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
         evento.SetKeyCode(wx.WXK_RETURN)
         evento.SetEventObject(dialogo.applica_dimensione)

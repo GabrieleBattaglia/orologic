@@ -5,7 +5,6 @@
 modello come fila di elementi, avanti e indietro, e la finestra guidata coi
 tasti, Invio, Spazio, Canc e Ctrl con le frecce, come la usa lui."""
 
-import time
 
 import pytest
 import wx
@@ -60,7 +59,7 @@ class Prova:
         self.dialogo = dialoghi.FinestraPrompt(None, modello, self._chiedi, self.annunci.append, lambda: self.errori.append("errore"))
         self.dialogo.Show()
         pompa(lambda: wx.Window.FindFocus() is self.dialogo.disponibili)
-        self.dialogo.ultimo_invio = 0
+        self.dialogo.guardia.ultimo = 0
 
     def _chiedi(self, _genitore, valore):
         self.testi.append(valore)
@@ -69,7 +68,7 @@ class Prova:
     def tasto(self, controllo, codice, ctrl=False):
         """Un tasto sul controllo, fuori dalla grazia dell'Invio; restituisce
         se e' passato oltre."""
-        self.dialogo.ultimo_invio = 0
+        self.dialogo.guardia.ultimo = 0
         evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
         evento.SetKeyCode(codice)
         evento.SetControlDown(ctrl)
@@ -97,6 +96,25 @@ def prova(app):
     for aperta in aperte:
         aperta.dialogo.Destroy()
     pompa(lambda: False, 0.1)
+
+
+def test_la_grazia_dell_invio_e_quella_di_windows(prova, monkeypatch):
+    """R88, issue 80: la grazia dell'Invio era una costante, 0,65 secondi,
+    copiata in cinque dialoghi; ora e' GuardiaInvio di GBwx, che la prende
+    dalle impostazioni di Windows: chi ha allungato l'attesa della
+    ripetizione dei tasti ha una grazia piu' lunga."""
+    import pathlib
+
+    import GBwx
+
+    monkeypatch.setattr(GBwx, "_grazia_invio", lambda: 1.5)
+    d = prova("%m").dialogo
+    assert isinstance(d.guardia, GBwx.GuardiaInvio)
+    assert d.guardia.grazia == 1.5
+    cartella = pathlib.Path(dialoghi.__file__).parent
+    testi = [(cartella / nome).read_text(encoding="utf-8") for nome in ("dialoghi.py", "finestra_archivi.py", "finestra_orologi.py")]
+    assert not any("GRAZIA_INVIO" in testo or "ultimo_invio" in testo for testo in testi)
+    assert sum(testo.count("GuardiaInvio()") for testo in testi) == 5
 
 
 def test_disponibili_e_prompt_all_apertura(prova):
@@ -173,7 +191,7 @@ def test_invio_spazio_e_testo_libero(prova):
     assert p.voci(d.disponibili)[-1] == "Testo libero"
     assert d.modello == "%m %bp %iv /"
     # Un Invio dentro la grazia non fa niente.
-    d.ultimo_invio = time.monotonic()
+    d.guardia.riparti()
     evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
     evento.SetKeyCode(wx.WXK_RETURN)
     evento.SetEventObject(d.disponibili)

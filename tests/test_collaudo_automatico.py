@@ -60,7 +60,7 @@ def test_l_invio_rimandato_non_chiude_il_caffe(app, monkeypatch):
     try:
         caffe._tasto(_tasto(wx.WXK_RETURN, caffe.testo))
         assert chiuso == []
-        caffe.ultimo_invio = time.monotonic() - dialoghi.GRAZIA_INVIO - 0.1
+        caffe.guardia.ultimo = time.monotonic() - caffe.guardia.grazia - 0.1
         caffe._tasto(_tasto(wx.WXK_RETURN, caffe.testo))
         assert chiuso == [wx.ID_OK]
     finally:

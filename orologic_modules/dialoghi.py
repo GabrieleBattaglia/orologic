@@ -27,12 +27,11 @@ Ogni lista ha il suo nome, che NVDA legge, e le istruzioni nella riga sopra.
 import contextlib
 import copy
 import sys
-import time
 import unicodedata
 import webbrowser
 
 import wx
-from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
+from GBwx import STILE_ADATTABILE, GuardiaInvio, adatta_finestra, pannello_scorrevole
 
 from . import aspetto, modello_prompt
 from .config import _
@@ -82,9 +81,10 @@ def chiudi_i_modali_sopra(finestra, gia_chiusi, poi):
     return True
 
 INDIRIZZO_PAYPAL = "https://paypal.me/GabrieleBattaglia780"
-# Un Invio entro tanti secondi dall'apertura, o dall'Invio di prima, e' un
-# tasto tenuto giu', o rimandato da NVDA: non chiude. La misura di Ciechino.
-GRAZIA_INVIO = 0.65
+# Un Invio entro la grazia dall'apertura, o dall'Invio di prima, e' un tasto
+# tenuto giu', o rimandato da NVDA: non vale. Lo dice GuardiaInvio di GBwx,
+# con la grazia presa dalle impostazioni di Windows; prima era una costante,
+# 0,65 secondi, copiata in cinque dialoghi (R88, issue 80).
 
 
 def premuto_invio(evento):
@@ -509,7 +509,7 @@ class FinestraPrompt(wx.Dialog):
         self.aggiorna()
         # L'apertura conta come un Invio: quello della voce che l'ha aperta
         # non mette un simbolo nel prompt.
-        self.ultimo_invio = time.monotonic()
+        self.guardia = GuardiaInvio()
         self.disponibili.SetFocus()
 
     # Le voci.
@@ -677,9 +677,7 @@ class FinestraPrompt(wx.Dialog):
             self.rimuovi()
             return
         if oggetto in (self.disponibili, self.prompt) and premuto_invio(evento):
-            adesso = time.monotonic()
-            precedente, self.ultimo_invio = self.ultimo_invio, adesso
-            if evento.IsAutoRepeat() or adesso - precedente < GRAZIA_INVIO:
+            if not self.guardia.vale(evento):
                 return
             if oggetto is self.disponibili:
                 self.aggiungi()
@@ -819,15 +817,13 @@ class Caffe(wx.Dialog):
         self.Bind(wx.EVT_CHAR_HOOK, self._tasto)
         # L'apertura conta come un Invio: quello della voce che l'ha aperta
         # non la chiude appena aperta.
-        self.ultimo_invio = time.monotonic()
+        self.guardia = GuardiaInvio()
         self.testo.SetInsertionPoint(0)
         self.testo.SetFocus()
 
     def _tasto(self, evento):
         if evento.GetEventObject() is self.testo and evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            adesso = time.monotonic()
-            precedente, self.ultimo_invio = self.ultimo_invio, adesso
-            if not evento.IsAutoRepeat() and adesso - precedente >= GRAZIA_INVIO:
+            if self.guardia.vale(evento):
                 self.EndModal(wx.ID_OK)
             return
         evento.Skip()
@@ -964,7 +960,7 @@ class FinestraColori(wx.Dialog):
         self.schede.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._scheda_cambiata)
         # L'apertura conta come un Invio: quello della voce che l'ha aperta
         # non la chiude appena aperta.
-        self.ultimo_invio = time.monotonic()
+        self.guardia = GuardiaInvio()
         self.cursori[0].SetFocus()
 
     def _voci_dei_colori(self):
@@ -1004,9 +1000,7 @@ class FinestraColori(wx.Dialog):
         if isinstance(oggetto, wx.Choice) and _tendina_aperta(oggetto):
             evento.Skip()
             return
-        adesso = time.monotonic()
-        precedente, self.ultimo_invio = self.ultimo_invio, adesso
-        if evento.IsAutoRepeat() or adesso - precedente < GRAZIA_INVIO:
+        if not self.guardia.vale(evento):
             return
         if oggetto is self.applica_colori:
             self.applica_il_colore()
