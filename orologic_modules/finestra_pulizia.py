@@ -14,8 +14,9 @@ di due mesi da due mesi a tre anni, che resta scelto anche alle prossime
 aperture, Ripristina date ai file vecchi, che li riporta a oggi come
 l'avviso ignorato del terminale, e Chiudi, che non cancella niente.
 
-Tutto va nel cestino di Windows, con nel_cestino di GBUtils (V306): dove il
-cestino non c'e' il file resta dov'e'. Le due cancellazioni di molti file
+Tutto va nel cestino di Windows, con nel_cestino di GBUtils (V306, e dalla
+V320 con l'elenco dei file in una chiamata sola): dove il cestino non c'e'
+il file resta dov'e'. Le due cancellazioni di molti file
 chiedono conferma; Canc su un file no, perche' dal cestino si torna indietro.
 """
 
@@ -164,7 +165,10 @@ class FinestraPulizia(wx.Dialog):
         finestra, e con centinaia di file la finestra restava ferma e NVDA
         muto; dove il cestino non c'e' si provava file per file, e l'avviso
         li elencava tutti (R37). Il cestino si controlla una volta sola: i
-        file di Orologic stanno tutti nella sua cartella."""
+        file di Orologic stanno tutti nella sua cartella. Dalla 9.7.5 anche
+        la chiamata alla Shell e' una sola per tutti i file, con l'elenco
+        che nel_cestino prende dalla V320 di GBUtils: risponde coi percorsi
+        rimasti fuori dal cestino."""
         if self.in_lavoro():
             suona("no")
             return
@@ -175,7 +179,8 @@ class FinestraPulizia(wx.Dialog):
         maniglia = self.GetHandle()
 
         def filo():
-            rimasti = [file for file in files if not nel_cestino(file["percorso"], maniglia)]
+            fuori = set(nel_cestino([file["percorso"] for file in files], maniglia))
+            rimasti = [file for file in files if file["percorso"] in fuori]
             wx.CallAfter(self._dopo, files, rimasti, indice)
 
         self.lavoro = threading.Thread(target=filo, name="pulizia", daemon=True)

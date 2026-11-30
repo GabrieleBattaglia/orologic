@@ -81,6 +81,9 @@ class Prova:
         self.domande = []
         self.avvisi = []
         self.nel_cestino = []
+        self.chiamate_al_cestino = 0
+        # I nomi dei file che il cestino finto non prende.
+        self.restano = set()
         self.risposta = True
         self.cestino_rotto = False
         monkeypatch.setattr(finestra_pulizia, "suona", self.suoni.append)
@@ -100,12 +103,20 @@ class Prova:
         self.dialogo.Show()
         pompa(lambda: wx.Window.FindFocus() is self.dialogo.riepilogo)
 
-    def _cestino(self, percorso, _finestra=None):
-        if self.cestino_rotto:
-            return False
-        os.remove(percorso)
-        self.nel_cestino.append(os.path.basename(percorso))
-        return True
+    def _cestino(self, percorsi, _finestra=None):
+        """Come nel_cestino di GBUtils dalla V320 con un elenco: una
+        chiamata per tutti i file, e in risposta i percorsi rimasti fuori
+        dal cestino."""
+        assert not isinstance(percorsi, (str, bytes)), "la pulizia passa l'elenco, non un file per volta"
+        self.chiamate_al_cestino += 1
+        fuori = []
+        for percorso in percorsi:
+            if self.cestino_rotto or os.path.basename(percorso) in self.restano:
+                fuori.append(percorso)
+                continue
+            os.remove(percorso)
+            self.nel_cestino.append(os.path.basename(percorso))
+        return fuori
 
     def lavora(self, azione):
         """L'azione, e l'attesa che il filo del cestino finisca."""
@@ -201,6 +212,29 @@ def test_l_avviso_dei_file_rimasti_e_limitato(prova, cartelle):
     p.lavora(p.dialogo.elimina_tutto)
     assert p.avvisi[-1].endswith(" e altri 3.")
     assert p.avvisi[-1].count(",") == 9
+
+
+def test_il_cestino_in_una_chiamata_sola(prova, cartelle):
+    """R37, con nel_cestino di GBUtils V320 (issue 67 di GBUtils): tutti i
+    file in una chiamata sola alla Shell, e l'avviso nomina soltanto quelli
+    rimasti fuori dal cestino."""
+    for numero in range(5):
+        cartelle("txt", f"f{numero}.txt", 5)
+    p = prova()
+    p.restano = {"f3.txt"}
+    p.lavora(p.dialogo.elimina_tutto)
+    assert p.chiamate_al_cestino == 1
+    assert sorted(p.nel_cestino) == ["f0.txt", "f1.txt", "f2.txt", "f4.txt"]
+    assert p.avvisi == ["Non sono andati nel cestino: f3.txt."]
+    assert p.suoni == ["eliminati", "no"]
+    voci = p.voci(p.dialogo.elenco)
+    assert len(voci) == 1 and voci[0].startswith("f3.txt, txt")
+    # Canc su un file: la stessa strada, con un elenco di un file.
+    p.restano = set()
+    p.dialogo.elenco.SetSelection(0)
+    p.lavora(p.dialogo.elimina_il_file)
+    assert p.chiamate_al_cestino == 2
+    assert p.voci(p.dialogo.elenco) == ["Nessun file."]
 
 
 def test_ripristina_date(prova, cartelle):
