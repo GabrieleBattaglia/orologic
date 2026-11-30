@@ -74,6 +74,7 @@ def test_la_mossa_che_non_arriva_si_dice(monkeypatch):
         "type": "esito_invio",
         "testo": "La mossa e4 non e' arrivata a Lichess. Lichess ha risposto con l'errore 400.",
         "riuscito": False,
+        "azione": "move",
     }
 
 
@@ -88,6 +89,108 @@ def test_la_mossa_riuscita_non_dice_niente(monkeypatch):
     coda = _esito(monkeypatch, True, fallita="no")
     time.sleep(0.2)
     assert coda.empty()
+
+
+# Issue 76: la chat dice Tu dici, e ogni conferma a Lichess ha il suo suono.
+
+
+class _Registro:
+    """Acusticator finto: si segnano i preset suonati per nome, e score per
+    le chiamate con le note scritte nel codice."""
+
+    def __init__(self):
+        self.suoni = []
+
+    def __call__(self, *_argomenti, **_opzioni):
+        self.suoni.append("score")
+
+    def play(self, nome, **_opzioni):
+        self.suoni.append(nome)
+
+    def prendi(self):
+        suoni, self.suoni = self.suoni, []
+        return suoni
+
+
+def test_il_messaggio_inviato_si_ripete_con_tu_dici(monkeypatch):
+    """Issue 76: a messaggio arrivato, la riga dice Tu dici e il messaggio,
+    come quelli in arrivo dicono chi parla; prima diceva solo Messaggio
+    inviato. Il fallimento resta quello di prima."""
+    import queue
+
+    monkeypatch.setattr(lichess_board.rete, "invia", lambda *a, **k: (True, None))
+    coda = queue.Queue()
+    lichess_board.manda_il_messaggio(coda, "abcd1234", "token", "Ciao, buona partita")
+    assert coda.get(timeout=5) == {"type": "esito_invio", "testo": "Tu dici: Ciao, buona partita", "riuscito": True, "azione": "chat"}
+    monkeypatch.setattr(lichess_board.rete, "invia", lambda *a, **k: (False, None))
+    lichess_board.manda_il_messaggio(coda, "abcd1234", "token", "Ciao")
+    esito = coda.get(timeout=5)
+    assert not esito["riuscito"] and esito["azione"] == "chat"
+    assert esito["testo"].startswith("Il messaggio non e' arrivato a Lichess.")
+
+
+def test_ogni_conferma_a_lichess_ha_il_suo_suono(monkeypatch):
+    """Issue 76: la chat suona meteora_dove_sono, quello di Dove sono in
+    MeTeOra, scelto da Gabriele; l'offerta di patta, la richiesta di
+    ritiro, l'annullamento e i due reclami un preset nuovo ciascuno. Il
+    fallimento ha sempre il suo tritono, scritto nel codice."""
+    registro = _Registro()
+    monkeypatch.setattr(lichess_board, "Acusticator", registro)
+    attesi = {
+        "chat": "meteora_dove_sono",
+        "draw/yes": "orologic_patta_offerta",
+        "takeback/yes": "orologic_ritiro_chiesto",
+        "abort": "orologic_annullamento_chiesto",
+        "claim-draw": "orologic_patta_reclamata",
+        "claim-victory": "orologic_vittoria_reclamata",
+    }
+    assert attesi == lichess_board.SUONI_DELLE_CONFERME
+    for azione, preset in attesi.items():
+        lichess_board.suona_l_esito({"type": "esito_invio", "testo": "fatto", "riuscito": True, "azione": azione})
+        assert registro.prendi() == [preset], azione
+        lichess_board.suona_l_esito({"type": "esito_invio", "testo": "no", "riuscito": False, "azione": azione})
+        assert registro.prendi() == ["score"], azione
+    # I rifiuti delle offerte dell'avversario non hanno ancora un suono loro.
+    lichess_board.suona_l_esito({"type": "esito_invio", "testo": "Patta rifiutata.", "riuscito": True, "azione": "draw/no"})
+    assert registro.prendi() == []
+
+
+def test_i_suoni_delle_conferme_sono_diversi_e_firmati_da_orologic():
+    """Issue 76: un preset per conferma, nessuno uguale nelle note a un
+    altro di quelli che Orologic usa, e ognuno firmato da Orologic nella
+    collezione di GBUtils."""
+    from GBUtils import Acusticator
+
+    nomi = list(lichess_board.SUONI_DELLE_CONFERME.values())
+    assert len(set(nomi)) == len(nomi)
+    impronte = {repr(Acusticator.preset(nome)) for nome in nomi}
+    assert len(impronte) == len(nomi)
+    altri = {repr(Acusticator.preset(nome)) for nome in Acusticator.usati_da("orologic") if nome not in nomi}
+    assert not impronte & altri
+    for nome in nomi:
+        assert Acusticator.preset(nome)[0] is not None, nome
+        assert "orologic" in Acusticator.usato_da(nome), nome
+
+
+def test_nel_ciclo_la_conferma_si_scrive_e_suona(monkeypatch):
+    """Issue 76: il ciclo della partita scrive Tu dici sopra il prompt e
+    suona il preset della chat; il messaggio dell'avversario dice chi parla,
+    col suono di sempre."""
+    registro = _Registro()
+    _stato_finale, uscita, _risposta = _gioca_i_messaggi(
+        monkeypatch,
+        [
+            _partita_intera(MOSSE),
+            {"type": "esito_invio", "testo": "Tu dici: Ciao", "riuscito": True, "azione": "chat"},
+            {"type": "chatLine", "room": "player", "username": "Rossi", "text": "Buona partita"},
+        ],
+        registro=registro,
+    )
+    assert "Tu dici: Ciao\n" in uscita
+    assert "Rossi dice: Buona partita\n" in uscita
+    suoni = registro.prendi()
+    assert "meteora_dove_sono" in suoni
+    assert suoni[suoni.index("meteora_dove_sono") + 1:].count("score") >= 1
 
 
 # R19: la riconnessione finche' la partita e' in corso.
@@ -306,16 +409,16 @@ def test_solo_cio_che_ha_la_forma_di_una_mossa_diventa_premossa():
     assert forma(board_utils.NormalizeMove("oo")) and forma(board_utils.NormalizeMove("nf3"))
 
 
-def _gioca_i_messaggi(monkeypatch, messaggi):
+def _gioca_i_messaggi(monkeypatch, messaggi, registro=None):
     """Il ciclo vero della partita sui messaggi dati, senza tastiera ne'
-    suoni: (stato, uscita, risposta)."""
+    suoni, segnati nel registro se c'e': (stato, uscita, risposta)."""
     import io
     import queue
     import sys
 
     from orologic_modules import strato
 
-    monkeypatch.setattr(lichess_board, "Acusticator", lambda *_a, **_k: None)
+    monkeypatch.setattr(lichess_board, "Acusticator", registro if registro is not None else _Registro())
     monkeypatch.setattr(lichess_board, "suono_dell_offerta", lambda: None)
     monkeypatch.setattr(strato, "kbhit", lambda: False)
     uscita = io.StringIO()

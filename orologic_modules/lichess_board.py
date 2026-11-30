@@ -1,5 +1,5 @@
 # Orologic, Orolichess: partite giocate e osservate.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
 
 import contextlib
 import http.client
@@ -1111,6 +1111,43 @@ def suono_dell_invio_fallito():
     Acusticator(["b4", 0.07, 0, config.VOLUME, "f4", 0.07, 0, config.VOLUME, "b3", 0.25, 0, config.VOLUME], kind=2, adsr=[2, 10, 70, 20])
 
 
+# Il suono di ogni conferma di Lichess, uno per azione e mai lo stesso per
+# due, dalla collezione di GBUtils, dove Orologic li firma: prima suonava solo
+# il fallimento, e la conferma era una riga muta (issue 76, Gabriele, 30
+# novembre 2026). La chat ha meteora_dove_sono, il suono di Dove sono in
+# MeTeOra, scelto da lui. I rifiuti delle offerte dell'avversario, nodraw e
+# notakeback, non ne hanno.
+SUONI_DELLE_CONFERME = {
+    "chat": "meteora_dove_sono",
+    "draw/yes": "orologic_patta_offerta",
+    "takeback/yes": "orologic_ritiro_chiesto",
+    "abort": "orologic_annullamento_chiesto",
+    "claim-draw": "orologic_patta_reclamata",
+    "claim-victory": "orologic_vittoria_reclamata",
+}
+
+
+def suona_l_esito(msg):
+    """Il suono dell'esito di un invio a Lichess: il fallimento ha il suo
+    tritono, la conferma il preset della sua azione, se ne ha uno."""
+    if not msg.get("riuscito"):
+        suono_dell_invio_fallito()
+        return
+    preset = SUONI_DELLE_CONFERME.get(msg.get("azione"))
+    if preset:
+        Acusticator.play(preset, volume=config.VOLUME)
+
+
+def manda_il_messaggio(q, game_id, token, testo):
+    """Il messaggio in chat: a invio fatto la riga lo ripete, Tu dici e il
+    messaggio, come quelli in arrivo dicono chi parla. Prima diceva solo
+    Messaggio inviato (issue 76)."""
+    invia_e_riferisci(
+        q, game_id, token, "chat", testo=testo,
+        riuscita=_("Tu dici: {testo}").format(testo=testo), fallita=_("Il messaggio non e' arrivato a Lichess."),
+    )
+
+
 def _e_un_rifiuto(codice):
     """Vero per un codice HTTP con cui Lichess rifiuta una richiesta
     arrivata (R177)."""
@@ -1122,13 +1159,14 @@ def invia_e_riferisci(q, game_id, token, azione, uci=None, testo=None, riuscita=
     dei messaggi della partita: la conferma, riuscita, solo a invio fatto,
     e il fallimento, con il motivo di Lichess, sempre. Prima l'esito si
     ignorava, e le conferme arrivavano prima dell'invio: chi credeva di
-    aver mosso aspettava, col suo orologio che correva (R18)."""
+    aver mosso aspettava, col suo orologio che correva (R18). Col messaggio
+    va l'azione, che sceglie il suono della conferma (issue 76)."""
 
     def filo():
         motivo = []
         if send_action(game_id, token, azione, uci, testo, motivo=motivo):
             if riuscita:
-                q.put({"type": "esito_invio", "testo": riuscita, "riuscito": True})
+                q.put({"type": "esito_invio", "testo": riuscita, "riuscito": True, "azione": azione})
             return
         # Arrivata e rifiutata, con la risposta di Lichess: si dice solo
         # il suo motivo. Prima la frase del non arrivato veniva prima, e le
@@ -1138,7 +1176,7 @@ def invia_e_riferisci(q, game_id, token, azione, uci=None, testo=None, riuscita=
         # la frase lo dice: prima ogni codice valeva un rifiuto (R177).
         rifiutata = any(_e_un_rifiuto(getattr(parte, "codice", None)) for parte in motivo)
         parti = [parte for parte in motivo if parte] if rifiutata else [fallita, *[parte for parte in motivo if parte]]
-        q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False})
+        q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False, "azione": azione})
 
     threading.Thread(target=filo, daemon=True, name="invio a Lichess").start()
 
@@ -1206,8 +1244,7 @@ def async_play_loop(q, game_state):
             elif msg.get("type") == "esito_invio":
                 ui.pulisci_riga()
                 sys.stdout.write(msg["testo"] + "\n")
-                if not msg["riuscito"]:
-                    suono_dell_invio_fallito()
+                suona_l_esito(msg)
                 refresh_line()
             elif msg.get("type") == "riconnessione":
                 motivo = msg.get("motivo") or _("connessione interrotta")
@@ -1807,10 +1844,7 @@ def _gioca_partita(game_id, token, username, aperta=None):
         if user_input.startswith("_"):
             chat_text = user_input[1:].strip()
             if chat_text:
-                invia_e_riferisci(
-                    q, game_id, token, "chat", testo=chat_text,
-                    riuscita=_("Messaggio inviato."), fallita=_("Il messaggio non e' arrivato a Lichess."),
-                )
+                manda_il_messaggio(q, game_id, token, chat_text)
             continue
 
         cmd = user_input.lower()

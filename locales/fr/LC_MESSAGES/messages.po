@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 09:23+0100\n"
+"POT-Creation-Date: 2026-11-30 10:27+0100\n"
 "PO-Revision-Date: 2026-04-12 16:04+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -922,7 +922,7 @@ msgstr "Erreur inattendue lors de l'analyse du PGN : {error}"
 #: orologic_modules/game_flow.py:1039 orologic_modules/lichess_app.py:1655
 #: orologic_modules/lichess_app.py:2218 orologic_modules/lichess_app.py:2353
 #: orologic_modules/lichess_board.py:23 orologic_modules/lichess_board.py:783
-#: orologic_modules/lichess_board.py:1305
+#: orologic_modules/lichess_board.py:1342
 #: orologic_modules/memoboard_app.py:999
 #: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
 #: orologic_modules/tempo_app.py:44 orologic_modules/ui.py:1220
@@ -942,7 +942,7 @@ msgstr "Blancs"
 #: orologic_modules/game_flow.py:1040 orologic_modules/lichess_app.py:1655
 #: orologic_modules/lichess_app.py:2218 orologic_modules/lichess_app.py:2353
 #: orologic_modules/lichess_board.py:24 orologic_modules/lichess_board.py:784
-#: orologic_modules/lichess_board.py:1305
+#: orologic_modules/lichess_board.py:1342
 #: orologic_modules/memoboard_app.py:999
 #: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
 #: orologic_modules/tempo_app.py:45 orologic_modules/ui.py:1221
@@ -5216,7 +5216,7 @@ msgid "Partita terminata."
 msgstr "Partie terminée."
 
 #: orologic_modules/game_flow.py:908 orologic_modules/gioca.py:193
-#: orologic_modules/lichess_board.py:1767
+#: orologic_modules/lichess_board.py:1804
 msgid ""
 "Vuoi vedere come hai usato il tempo a tua disposizione? (INVIO per si', ESC "
 "per no): "
@@ -5225,7 +5225,7 @@ msgstr ""
 "(ENTRÉE pour oui, ESC pour non) : "
 
 #: orologic_modules/game_flow.py:914 orologic_modules/gioca.py:200
-#: orologic_modules/lichess_board.py:1775
+#: orologic_modules/lichess_board.py:1812
 msgid "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
 msgstr ""
 "Voulez-vous enregistrer les temps des coups dans le PGN ? (ENTRÉE pour oui, "
@@ -5998,7 +5998,7 @@ msgstr ""
 
 #: orologic_modules/lichess_app.py:347 orologic_modules/lichess_app.py:460
 #: orologic_modules/lichess_app.py:523 orologic_modules/lichess_app.py:1283
-#: orologic_modules/lichess_app.py:2396 orologic_modules/lichess_board.py:1708
+#: orologic_modules/lichess_app.py:2396 orologic_modules/lichess_board.py:1745
 #: orologic_modules/lichess_stats.py:187 orologic_modules/lichess_stats.py:197
 #: orologic_modules/lichess_stats.py:207 orologic_modules/lichess_stats.py:222
 #: orologic_modules/lichess_stats.py:444
@@ -6764,9 +6764,9 @@ msgstr "Chaînes TV non récupérées. {motivo}"
 
 #: orologic_modules/lichess_app.py:1337 orologic_modules/lichess_app.py:1523
 #: orologic_modules/lichess_app.py:2217 orologic_modules/lichess_app.py:2352
-#: orologic_modules/lichess_board.py:1244
-#: orologic_modules/lichess_board.py:1249
-#: orologic_modules/lichess_board.py:1615
+#: orologic_modules/lichess_board.py:1281
+#: orologic_modules/lichess_board.py:1286
+#: orologic_modules/lichess_board.py:1652
 #: orologic_modules/lichess_eventi.py:75
 #: orologic_modules/lichess_eventi.py:125
 #: orologic_modules/lichess_profiler.py:566
@@ -7628,13 +7628,13 @@ msgstr ""
 "Coup {uci} non reconnu : l'échiquier revient à la position de Lichess."
 
 #: orologic_modules/lichess_board.py:594
-#: orologic_modules/lichess_board.py:1404
+#: orologic_modules/lichess_board.py:1441
 #, python-brace-format
 msgid "{turn} gioca: {desc}\n"
 msgstr "{turn} joue : {desc}\n"
 
 #: orologic_modules/lichess_board.py:642
-#: orologic_modules/lichess_board.py:1300
+#: orologic_modules/lichess_board.py:1337
 #, python-brace-format
 msgid "Partita: {wp} vs {bp}\n"
 msgstr "Partie : {wp} contre {bp}\n"
@@ -7729,49 +7729,58 @@ msgstr ""
 "L'adversaire demande de reprendre le coup : takeback accepte, notakeback "
 "refuse."
 
-#: orologic_modules/lichess_board.py:1158
+#: orologic_modules/lichess_board.py:1147
+#, python-brace-format
+msgid "Tu dici: {testo}"
+msgstr "Vous dites : {testo}"
+
+#: orologic_modules/lichess_board.py:1147
+msgid "Il messaggio non e' arrivato a Lichess."
+msgstr "Le message n'est pas arrivé à Lichess."
+
+#: orologic_modules/lichess_board.py:1196
 #, python-brace-format
 msgid " [RECLAMA TRA {rem}s] "
 msgstr " [RÉCLAMER DANS {rem}s] "
 
-#: orologic_modules/lichess_board.py:1160
+#: orologic_modules/lichess_board.py:1198
 msgid " [RECLAMA] "
 msgstr " [RÉCLAMER] "
 
-#: orologic_modules/lichess_board.py:1204
+#: orologic_modules/lichess_board.py:1242
 msgid "Connessione al server chiusa."
 msgstr "Connexion au serveur fermée."
 
-#: orologic_modules/lichess_board.py:1213
+#: orologic_modules/lichess_board.py:1250
 msgid "connessione interrotta"
 msgstr "connexion interrompue"
 
-#: orologic_modules/lichess_board.py:1217
+#: orologic_modules/lichess_board.py:1254
 #, python-brace-format
 msgid "Riprovo a collegarmi alla partita, tentativo {n}. {motivo}"
 msgstr "Je réessaie de me connecter à la partie, tentative {n}. {motivo}"
 
-#: orologic_modules/lichess_board.py:1226
+#: orologic_modules/lichess_board.py:1263
 #, python-brace-format
 msgid "Collegamento alla partita perduto. {motivo}"
 msgstr "Connexion à la partie perdue. {motivo}"
 
-#: orologic_modules/lichess_board.py:1246
-#: orologic_modules/lichess_board.py:1251
+#: orologic_modules/lichess_board.py:1283
+#: orologic_modules/lichess_board.py:1288
 #, python-brace-format
 msgid "Stockfish livello {level}"
 msgstr "Stockfish niveau {level}"
 
-#: orologic_modules/lichess_board.py:1307
+#: orologic_modules/lichess_board.py:1344
 #, python-brace-format
 msgid "Tu sei il {c}!\n"
 msgstr "Vous avez les {c} !\n"
 
-#: orologic_modules/lichess_board.py:1339
+#: orologic_modules/lichess_board.py:1376
 msgid "Mosse ritirate: la scacchiera torna alla posizione di Lichess."
 msgstr "Coups repris : l'échiquier revient à la position de Lichess."
 
-#: orologic_modules/lichess_board.py:1344
+#: orologic_modules/lichess_board.py:1381
 msgid ""
 "Le mosse di Lichess sono diverse da quelle che avevo: la scacchiera torna "
 "alla posizione di Lichess."
@@ -7779,36 +7788,36 @@ msgstr ""
 "Les coups de Lichess sont différents de ceux que j'avais : l'échiquier "
 "revient à la position de Lichess."
 
-#: orologic_modules/lichess_board.py:1474
+#: orologic_modules/lichess_board.py:1511
 msgid "L'avversario e' andato in berserk: il suo tempo e' dimezzato."
 msgstr "L'adversaire est passé en berserk : son temps est divisé par deux."
 
-#: orologic_modules/lichess_board.py:1496
+#: orologic_modules/lichess_board.py:1533
 #, python-brace-format
 msgid "Eseguo premove: {m}...\n"
 msgstr "J'exécute le premove : {m}...\n"
 
-#: orologic_modules/lichess_board.py:1500
-#: orologic_modules/lichess_board.py:1924
+#: orologic_modules/lichess_board.py:1537
+#: orologic_modules/lichess_board.py:1958
 #, python-brace-format
 msgid "La mossa {m} non e' arrivata a Lichess."
 msgstr "Le coup {m} n'est pas arrivé à Lichess."
 
-#: orologic_modules/lichess_board.py:1507
+#: orologic_modules/lichess_board.py:1544
 #, python-brace-format
 msgid "La premove ({m}) non e' piu' valida.\n"
 msgstr "Le premove ({m}) n'est plus valide.\n"
 
-#: orologic_modules/lichess_board.py:1515
+#: orologic_modules/lichess_board.py:1552
 msgid "Sistema"
 msgstr "Système"
 
-#: orologic_modules/lichess_board.py:1519
+#: orologic_modules/lichess_board.py:1556
 #, python-brace-format
 msgid "{u} dice: {t}\n"
 msgstr "{u} dit : {t}\n"
 
-#: orologic_modules/lichess_board.py:1535
+#: orologic_modules/lichess_board.py:1572
 msgid ""
 "L'avversario ha lasciato la partita. Puoi reclamare la vittoria (comando: "
 "claim).\n"
@@ -7816,20 +7825,20 @@ msgstr ""
 "L'adversaire a quitté la partie. Vous pouvez revendiquer la victoire "
 "(commande : claim).\n"
 
-#: orologic_modules/lichess_board.py:1548
+#: orologic_modules/lichess_board.py:1585
 msgid "L'avversario e' tornato in partita.\n"
 msgstr "L'adversaire est de retour dans la partie.\n"
 
-#: orologic_modules/lichess_board.py:1599
+#: orologic_modules/lichess_board.py:1636
 msgid "Recupero Report Partita da Lichess (Attendi...)"
 msgstr "Récupération du rapport de partie de Lichess (Attendez...)"
 
-#: orologic_modules/lichess_board.py:1605
+#: orologic_modules/lichess_board.py:1642
 #, python-brace-format
 msgid "Report della partita non recuperato. {motivo}"
 msgstr "Rapport de la partie non récupéré. {motivo}"
 
-#: orologic_modules/lichess_board.py:1610
+#: orologic_modules/lichess_board.py:1647
 msgid ""
 "\n"
 "[Risultato Elo]"
@@ -7837,17 +7846,17 @@ msgstr ""
 "\n"
 "[Résultat Elo]"
 
-#: orologic_modules/lichess_board.py:1621
+#: orologic_modules/lichess_board.py:1658
 #, python-brace-format
 msgid "Bianco ({b})"
 msgstr "Blancs ({b})"
 
-#: orologic_modules/lichess_board.py:1622
+#: orologic_modules/lichess_board.py:1659
 #, python-brace-format
 msgid "Nero ({n})"
 msgstr "Noir ({n})"
 
-#: orologic_modules/lichess_board.py:1670
+#: orologic_modules/lichess_board.py:1707
 #, python-brace-format
 msgid ""
 "\n"
@@ -7856,7 +7865,7 @@ msgstr ""
 "\n"
 "L'Elo {nelo} n'a jamais été enregistré sur cette liste auparavant."
 
-#: orologic_modules/lichess_board.py:1676
+#: orologic_modules/lichess_board.py:1713
 #, python-brace-format
 msgid ""
 "\n"
@@ -7865,7 +7874,7 @@ msgstr ""
 "\n"
 "L'Elo saisi, {nelo}, apparaît {celo} autres fois dans cette liste."
 
-#: orologic_modules/lichess_board.py:1686
+#: orologic_modules/lichess_board.py:1723
 #, python-brace-format
 msgid ""
 "Minimo / Valore inserito (posizionamento) / Massimo:\n"
@@ -7874,11 +7883,11 @@ msgstr ""
 "Minimum / Valeur saisie (positionnement) / Maximum :\n"
 "\t{min_elo} / {nelo}=({pct:.3f}%) / {max_elo}."
 
-#: orologic_modules/lichess_board.py:1696
+#: orologic_modules/lichess_board.py:1733
 msgid "Nuovo ELO aggiunto."
 msgstr "Nouvel ELO ajouté."
 
-#: orologic_modules/lichess_board.py:1700
+#: orologic_modules/lichess_board.py:1737
 #, python-brace-format
 msgid ""
 "Variazione della media, prima / dopo / differenza:\n"
@@ -7887,11 +7896,11 @@ msgstr ""
 "Evolution de la moyenne, avant/après/différence :\n"
 "\t{omed:.3f} / {nmed:.3f} / {diff:.3f}"
 
-#: orologic_modules/lichess_board.py:1704
+#: orologic_modules/lichess_board.py:1741
 msgid "Partita amichevole (nessuna variazione Elo)."
 msgstr "Partie amicale (pas de changement Elo)."
 
-#: orologic_modules/lichess_board.py:1738
+#: orologic_modules/lichess_board.py:1775
 msgid ""
 "\n"
 "Connessione al tavolo in corso... (Premi ESC o digita . per abbandonare la visuale)"
@@ -7899,7 +7908,7 @@ msgstr ""
 "\n"
 "Connexion à la table... (Appuyez sur ESC ou tapez . pour quitter la vue)"
 
-#: orologic_modules/lichess_board.py:1785
+#: orologic_modules/lichess_board.py:1822
 msgid ""
 "\n"
 "Partita terminata con 5 o meno mosse. Salto l'analisi e il salvataggio."
@@ -7907,11 +7916,11 @@ msgstr ""
 "\n"
 "La partie s'est terminée en 5 coups ou moins. Je saute l'analyse et la sauvegarde."
 
-#: orologic_modules/lichess_board.py:1794
+#: orologic_modules/lichess_board.py:1831
 msgid "Premove annullata."
 msgstr "Premove annulé."
 
-#: orologic_modules/lichess_board.py:1800
+#: orologic_modules/lichess_board.py:1837
 msgid ""
 "Vuoi davvero disconnetterti da questa partita? Non la abbandonerai su "
 "Lichess (Invio = Si', Esc = No): "
@@ -7919,81 +7928,73 @@ msgstr ""
 "Voulez-vous vraiment vous déconnecter de cette partie ? Vous ne "
 "l'abandonnerez pas sur Lichess (Entrée = Oui, Esc = Non) : "
 
-#: orologic_modules/lichess_board.py:1812
-msgid "Messaggio inviato."
-msgstr "Message envoyé."
-
-#: orologic_modules/lichess_board.py:1812
-msgid "Il messaggio non e' arrivato a Lichess."
-msgstr "Le message n'est pas arrivé à Lichess."
-
-#: orologic_modules/lichess_board.py:1819
+#: orologic_modules/lichess_board.py:1853
 msgid "Sei sicuro di voler abbandonare (resign)? (Invio = Si', Esc = No): "
 msgstr ""
 "Êtes-vous sûr de vouloir abandonner (resign) ? (Entrée = Oui, Esc = Non) : "
 
-#: orologic_modules/lichess_board.py:1821
+#: orologic_modules/lichess_board.py:1855
 msgid "L'abbandono non e' arrivato a Lichess."
 msgstr "L'abandon n'est pas arrivé à Lichess."
 
-#: orologic_modules/lichess_board.py:1826
+#: orologic_modules/lichess_board.py:1860
 msgid "Offerta di patta inviata."
 msgstr "Offre de nulle envoyée."
 
-#: orologic_modules/lichess_board.py:1826
+#: orologic_modules/lichess_board.py:1860
 msgid "L'offerta di patta non e' arrivata a Lichess."
 msgstr "La proposition de nulle n'est pas arrivée à Lichess."
 
-#: orologic_modules/lichess_board.py:1835
+#: orologic_modules/lichess_board.py:1869
 msgid "Richiesta di annullamento mossa inviata."
 msgstr "Demande d'annulation du coup envoyée."
 
-#: orologic_modules/lichess_board.py:1836
+#: orologic_modules/lichess_board.py:1870
 msgid "La richiesta di annullamento non e' arrivata a Lichess."
 msgstr "La demande d'annulation n'est pas arrivée à Lichess."
 
-#: orologic_modules/lichess_board.py:1842
+#: orologic_modules/lichess_board.py:1876
 msgid "Patta rifiutata."
 msgstr "Nulle refusée."
 
-#: orologic_modules/lichess_board.py:1842
+#: orologic_modules/lichess_board.py:1876
 msgid "Il rifiuto della patta non e' arrivato a Lichess."
 msgstr "Le refus de la nulle n'est pas arrivé à Lichess."
 
-#: orologic_modules/lichess_board.py:1845
+#: orologic_modules/lichess_board.py:1879
 msgid "Ritiro della mossa rifiutato."
 msgstr "Reprise du coup refusée."
 
-#: orologic_modules/lichess_board.py:1845
+#: orologic_modules/lichess_board.py:1879
 msgid "Il rifiuto del ritiro non e' arrivato a Lichess."
 msgstr "Le refus de la reprise n'est pas arrivé à Lichess."
 
-#: orologic_modules/lichess_board.py:1848
+#: orologic_modules/lichess_board.py:1882
 msgid "Patta reclamata."
 msgstr "Nulle réclamée."
 
-#: orologic_modules/lichess_board.py:1848
+#: orologic_modules/lichess_board.py:1882
 msgid "Il reclamo della patta non e' arrivato a Lichess."
 msgstr "La réclamation de nulle n'est pas arrivée à Lichess."
 
-#: orologic_modules/lichess_board.py:1857
+#: orologic_modules/lichess_board.py:1891
 #, python-brace-format
 msgid "Troppo presto. Potrai reclamare la vittoria tra {s} secondi."
 msgstr "Trop tôt. Vous pourrez revendiquer la victoire dans {s} secondes."
 
-#: orologic_modules/lichess_board.py:1861
+#: orologic_modules/lichess_board.py:1895
 msgid "Tentativo di reclamare la vittoria (claim victory)..."
 msgstr "Tentative de revendiquer la victoire..."
 
-#: orologic_modules/lichess_board.py:1865
+#: orologic_modules/lichess_board.py:1899
 msgid "Vittoria reclamata con successo!"
 msgstr "Victoire revendiquée avec succès !"
 
-#: orologic_modules/lichess_board.py:1865
+#: orologic_modules/lichess_board.py:1899
 msgid "Impossibile reclamare la vittoria in questo momento."
 msgstr "Impossible de revendiquer la victoire pour le moment."
 
-#: orologic_modules/lichess_board.py:1871
+#: orologic_modules/lichess_board.py:1905
 msgid ""
 "Vuoi annullare la partita? Lichess lo permette solo nelle prime mosse (Invio"
 " = Si', Esc = No): "
@@ -8001,15 +8002,15 @@ msgstr ""
 "Veux-tu annuler la partie ? Lichess ne le permet que dans les premiers coups"
 " (Entrée = Oui, Échap = Non) : "
 
-#: orologic_modules/lichess_board.py:1872
+#: orologic_modules/lichess_board.py:1906
 msgid "Richiesta di annullamento inviata."
 msgstr "Demande d'annulation envoyée."
 
-#: orologic_modules/lichess_board.py:1872
+#: orologic_modules/lichess_board.py:1906
 msgid "L'annullamento non e' arrivato a Lichess."
 msgstr "L'annulation n'est pas arrivée à Lichess."
 
-#: orologic_modules/lichess_board.py:1884
+#: orologic_modules/lichess_board.py:1918
 msgid ""
 "\n"
 "Comandi disponibili per giocare:"
@@ -8017,16 +8018,16 @@ msgstr ""
 "\n"
 "Commandes disponibles pour jouer :"
 
-#: orologic_modules/lichess_board.py:1889
+#: orologic_modules/lichess_board.py:1923
 msgid "La partita non e' ancora iniziata!"
 msgstr "La partie n'a pas encore commencé !"
 
-#: orologic_modules/lichess_board.py:1902
-#: orologic_modules/lichess_board.py:1928
+#: orologic_modules/lichess_board.py:1936
+#: orologic_modules/lichess_board.py:1962
 msgid "Mossa non valida. Digita .? per l'aiuto."
 msgstr "Coup invalide. Tapez .? pour l'aide."
 
-#: orologic_modules/lichess_board.py:1907
+#: orologic_modules/lichess_board.py:1941
 #, python-brace-format
 msgid "Premove impostata: {m}. Verra' giocata al tuo turno."
 msgstr "Premove défini : {m}. Il sera joué à votre tour."
@@ -15872,3 +15873,6 @@ msgstr "Aucune."
 
 #~ msgid "{elenco} e altri {n}"
 #~ msgstr "{elenco} et {n} autres"
+
+#~ msgid "Messaggio inviato."
+#~ msgstr "Message envoyé."
