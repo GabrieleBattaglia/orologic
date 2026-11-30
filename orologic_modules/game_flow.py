@@ -174,6 +174,7 @@ def prepara_la_ripresa(dati_partita):
         else game_state.black_player
     )
     print(_("Tocca a: {player}").format(player=tocca_a_player))
+    annuncia_la_patta_alla_ripresa(game_state)
     return game_state, eco_database, autosave_is_on
 
 
@@ -449,9 +450,12 @@ def annulla_ultima_mossa(game_state):
         # Senza questo, il riepilogo testuale di fine partita
         # conteneva la mossa annullata e sfalsava la numerazione.
         game_state.descriptive_move_history.pop()
-    # La patta richiedibile si annuncia di nuovo, se la mossa rigiocata la
-    # riporta: prima il ricordo restava, e l'annuncio non tornava (R159).
-    game_state.patta_richiedibile = None
+    # Il ricordo della patta richiedibile si rifa' dalla posizione a cui si
+    # torna: la patta si annuncia di nuovo se la mossa rigiocata la riporta,
+    # e prima il ricordo restava (R159); ma non nello stesso tratto, se la
+    # posizione lo e' ancora, e prima si azzerava sempre (R175).
+    fine = board_utils.fine_della_partita(game_state.board, arbitrata=True)
+    game_state.patta_richiedibile = fine.motivo if fine is not None and not fine.chiude else None
     print(_("Ultima mossa annullata: {mossa}").format(mossa=undone_move_san))
     return True
 
@@ -546,17 +550,10 @@ def verifica_fine_partita(game_state):
     col suo annuncio (scelta di Gabriele del 29 novembre 2026).
     """
     fine = board_utils.fine_della_partita(game_state.board, arbitrata=True)
-    detta = getattr(game_state, "patta_richiedibile", None)
-    game_state.patta_richiedibile = fine.motivo if fine is not None and not fine.chiude else None
-    if fine is None:
+    if fine is None or not fine.chiude:
+        _segnala_la_patta(game_state, fine)
         return False
-    if not fine.chiude:
-        if fine.motivo != detta:
-            print(fine.frase())
-        # Il segnale che la patta si puo' ancora richiedere: un si sette
-        # triangolare di 40 millesimi, dopo ogni mossa.
-        Acusticator(["b7", 0.04, 0, config.VOLUME], kind=3)
-        return False
+    game_state.patta_richiedibile = None
     game_state.game_over = True
     game_state.pgn_game.headers["Result"] = fine.risultato
     vincitore = None
@@ -565,6 +562,29 @@ def verifica_fine_partita(game_state):
     print(fine.frase(vincitore))
     board_utils.suona_la_fine()
     return True
+
+
+def _segnala_la_patta(game_state, fine):
+    """La patta richiedibile della posizione, fine, o None se non c'e': la
+    frase una volta per ogni tratto in cui lo resta, e il bip ogni volta, un
+    si sette triangolare di 40 millesimi (R9)."""
+    detta = getattr(game_state, "patta_richiedibile", None)
+    game_state.patta_richiedibile = fine.motivo if fine is not None else None
+    if fine is None:
+        return
+    if fine.motivo != detta:
+        print(fine.frase())
+    Acusticator(["b7", 0.04, 0, config.VOLUME], kind=3)
+
+
+def annuncia_la_patta_alla_ripresa(game_state):
+    """Alla ripresa di una partita ferma dove la patta e' richiedibile, la
+    frase e il bip subito, come dopo una mossa: prima tacevano fino alla
+    prima mossa (R175, scelta di Gabriele del 30 novembre 2026)."""
+    game_state.patta_richiedibile = None
+    fine = board_utils.fine_della_partita(game_state.board, arbitrata=True)
+    if fine is not None and not fine.chiude:
+        _segnala_la_patta(game_state, fine)
 
 
 def salva_pgn_partita(pgn_str, nome_file):

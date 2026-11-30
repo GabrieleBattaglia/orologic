@@ -455,3 +455,49 @@ def test_dopo_la_ripresa_dal_fen_i_tempi_vanno_alle_mosse_del_pgn(monkeypatch):
     tempo = game_flow.board_utils.format_pgn_clk
     assert f"[%clk {tempo(240.0)}] [%emt {tempo(11.0)}]" in salvati[0]
     assert f"[%clk {tempo(241.0)}] [%emt {tempo(12.0)}]" in salvati[0]
+
+
+def test_annullando_verso_una_patta_ancora_richiedibile_l_annuncio_non_si_ripete(finestra, monkeypatch):
+    """R175: .q azzerava sempre il ricordo della patta richiedibile, anche
+    quando la posizione a cui si torna lo era ancora: un annuncio in piu'
+    nello stesso tratto. Ora il ricordo si rifa' dalla scacchiera. Dopo
+    l'ottava semimossa la triplice c'e', e con la nona c'e' ancora."""
+    _arbitraggio_avviato(finestra, monkeypatch)
+
+    def annunci():
+        return sum("Patta richiedibile per triplice ripetizione" in testo for testo in finestra.sintesi.testi())
+
+    for passo in ("Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "Nf6", "Ng1", "Ng8", "Nf3"):
+        _scrivi(finestra, passo)
+    assert annunci() == 1
+    for passo in (".p", ".q", ".p", "Nf3"):
+        _scrivi(finestra, passo)
+    assert annunci() == 1
+    _scrivi(finestra, ".1/2")
+
+
+def test_la_ripresa_su_una_patta_richiedibile_la_annuncia_col_bip(monkeypatch, capsys):
+    """R175, con la scelta di Gabriele del 30 novembre 2026: riprendendo
+    una partita salvata dove la patta e' richiedibile, Orologic lo dice
+    subito, col suo bip, come dopo una mossa. Prima taceva fino alla prima
+    mossa."""
+    import chess
+
+    mosse = ["Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "Nf6", "Ng1", "Ng8"]
+    board = chess.Board()
+    for mossa in mosse:
+        board.push_san(mossa)
+    orologio_di_prova = {"name": "Prova", "same_time": True, "phases": [{"white_time": 300, "black_time": 300, "white_inc": 0, "black_inc": 0, "moves": 0}], "alarms": []}
+    dati = {
+        "clock_config": orologio_di_prova, "board_fen": board.fen(), "white_remaining": 280, "black_remaining": 280,
+        "white_phase": 0, "black_phase": 0, "white_moves": 4, "black_moves": 4, "active_color": "white", "move_history": list(mosse),
+        "white_player": "A", "black_player": "B", "pgn_string": '[White "A"]\n[Black "B"]\n\n1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 *\n',
+    }
+    suoni = []
+    monkeypatch.setattr(game_flow, "Acusticator", lambda partitura, **opzioni: suoni.append((partitura[:2], opzioni.get("kind"))))
+    monkeypatch.setattr(game_flow.board_utils, "LoadEcoDatabaseWithFEN", lambda _nome: {})
+    stato, _eco, _salva = game_flow.prepara_la_ripresa(dati)
+    uscita = capsys.readouterr().out
+    assert uscita.count("Patta richiedibile per triplice ripetizione") == 1
+    assert (["b7", 0.04], 3) in suoni
+    assert stato.patta_richiedibile
