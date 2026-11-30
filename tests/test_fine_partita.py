@@ -34,6 +34,16 @@ def _senza_suoni(monkeypatch):
     monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
 
 
+def _come_il_ciclo(nodo):
+    """Come il ciclo di Easyfish dopo una mossa: Result dalla fine della
+    linea principale, poi la fine della partita. Prima CheckGameOver aveva
+    il parametro node, che usavano solo le prove (R179)."""
+    from orologic_modules.easyfish import posizione
+
+    posizione.segna_il_risultato(nodo.root())
+    easyfish_app.CheckGameOver(nodo.board())
+
+
 def test_la_ripetizione_che_arriverebbe_non_chiude():
     board = _dopo(GIRO + GIRO[:3])
     assert board.can_claim_threefold_repetition()
@@ -94,11 +104,11 @@ def test_contro_il_motore_la_patta_solo_a_fatto_avvenuto():
 def test_in_easyfish_la_patta_solo_a_fatto_avvenuto(capsys):
     partita = chess.pgn.Game()
     nodo = partita.add_line([chess.Move.from_uci(mossa) for mossa in GIRO + GIRO[:3]])
-    easyfish_app.CheckGameOver(nodo.board(), nodo)
+    _come_il_ciclo(nodo)
     assert partita.headers["Result"] == "*"
     assert "Patta" not in capsys.readouterr().out
     nodo = nodo.add_main_variation(chess.Move.from_uci(GIRO[3]))
-    easyfish_app.CheckGameOver(nodo.board(), nodo)
+    _come_il_ciclo(nodo)
     assert partita.headers["Result"] == "1/2-1/2"
     assert "Patta per triplice ripetizione della posizione!" in capsys.readouterr().out
 

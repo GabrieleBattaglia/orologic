@@ -300,6 +300,11 @@ def _motori_che_muoiono(monkeypatch):
             self._vivo()
             return [{"score": chess.engine.PovScore(chess.engine.Cp(0), chess.WHITE), "pv": [chess.Move.from_uci("e2e4")]}]
 
+        def analysis(self, _board, _limit, multipv=1):
+            # Quella del navigatore: il motore morto la rifiuta subito.
+            self._vivo()
+            return _CorsaBuona()
+
         def quit(self):
             pass
 
@@ -373,6 +378,26 @@ class _CorsaBuona(_CorsaCheMuore):
 
     def wait(self):
         pass
+
+
+def test_l_analisi_vera_del_navigatore_riavvia_il_motore_morto(impostazioni_rimesse, monkeypatch):
+    """R158, con R179: la prova qui sotto sostituiva il riavvio del motore
+    e chiamava il motore del navigatore da sola. Qui l'analisi del
+    navigatore, quella che il dialogo lancia, col riavvio vero e InitEngine
+    vera: il primo motore e' morto, il secondo risponde."""
+    import threading
+
+    from orologic_modules import finestra_navigatore
+
+    nati = _motori_che_muoiono(monkeypatch)
+    try:
+        assert engine.InitEngine()
+        righe, _verbosa, _inizio = finestra_navigatore.analizza(chess.Board(), ferma=threading.Event())
+        assert len(nati) == 2
+        assert any("1. e4" in riga or "e4" in riga for riga in righe), righe
+        assert not any(riga.startswith("Analisi fallita") for riga in righe)
+    finally:
+        engine.CloseEngine()
 
 
 def test_l_analisi_del_navigatore_riavvia_il_motore_morto(monkeypatch):

@@ -84,7 +84,7 @@ def _fine_partita(monkeypatch, risposte):
     from orologic_modules import game_flow
     from orologic_modules.easyfish import easyfish_app
 
-    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda *_a: None)
+    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda *_a, **_k: None)
     monkeypatch.setattr(easyfish_app, "run", lambda _partita: fatti.append("easyfish"))
     partita = chess.pgn.Game()
     nodo = partita

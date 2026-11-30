@@ -174,9 +174,18 @@ def test_la_partita_vera_con_la_premossa_e_l_annullamento(lichess_finto, monkeyp
     monkeypatch.setattr(strato, "getwch", lambda: tasti.pop(0))
     filo = threading.Thread(target=lichess_board._gioca_partita, args=("abcd1234", "token", "prova", aperta), daemon=True)
     filo.start()
-    filo.join(20)
-    testo = uscita.getvalue()
-    assert not filo.is_alive(), testo[-1500:]
+    try:
+        filo.join(20)
+        testo = uscita.getvalue()
+        assert not filo.is_alive(), testo[-1500:]
+    finally:
+        # Se la prova cade a meta' il filo della partita esce col punto,
+        # prima che la fixture rimetta gli indirizzi veri: restava vivo, e
+        # le sue richieste partivano per lichess.org (R179).
+        if filo.is_alive():
+            passi.clear()
+            tasti[:] = list(".\r")
+            filo.join(5)
     # La premossa senza i segni: Nf3! si dichiarava poi non piu' valida (R177).
     assert "Mossa non valida" in testo and "Premove impostata: Nf3. " in testo
     assert "Lichess ha rifiutato la richiesta: This game cannot be aborted" in testo

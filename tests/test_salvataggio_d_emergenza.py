@@ -272,3 +272,20 @@ def test_un_salvataggio_fermo_all_uscita_non_ferma_gli_altri_ne_il_motore(monkey
         if filo.name == "salvataggi dell'uscita":
             filo.join(5)
     assert uscite == [(0, ["seconda"], [True])]
+
+
+def test_la_fine_della_sessione_e_legata_all_applicazione(finestra):
+    """R157, con R179: la prova di prima chiamava a mano la funzione della
+    fine della sessione, e non provava il legame. Qui il legame che prepara
+    mette sull'applicazione: Unbind dice se c'era, e lo si rimette. L'evento
+    vero non si manda: dopo il gestore wx chiuderebbe le finestre della
+    prova, e Orologic uscirebbe portandosi via le prove."""
+    import wx
+
+    from orologic_modules import finestra as modulo_finestra
+
+    applicazione = wx.GetApp()
+    try:
+        assert applicazione.Unbind(wx.EVT_END_SESSION, handler=modulo_finestra._fine_della_sessione)
+    finally:
+        applicazione.Bind(wx.EVT_END_SESSION, modulo_finestra._fine_della_sessione)

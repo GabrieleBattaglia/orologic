@@ -13,6 +13,16 @@ from orologic_modules import finestra_navigatore
 from orologic_modules.easyfish import easyfish_app
 
 
+def _come_il_ciclo(nodo):
+    """Come il ciclo di Easyfish dopo una mossa: Result dalla fine della
+    linea principale, poi la fine della partita. Prima CheckGameOver aveva
+    il parametro node, che usavano solo le prove (R179)."""
+    from orologic_modules.easyfish import posizione
+
+    posizione.segna_il_risultato(nodo.root())
+    easyfish_app.CheckGameOver(nodo.board())
+
+
 def test_chi_torna_all_inizio_e_esce_salva_la_partita(finestra, monkeypatch):
     game = partita()
     monkeypatch.setattr(orologic_engine, "ENGINE", object())
@@ -44,7 +54,7 @@ def test_il_matto_in_una_variante_non_cambia_il_risultato(monkeypatch):
     nf6 = game.variations[0].variations[0].variations[0].variations[0].variations[0].variations[0]
     matto = nf6.add_variation(chess.Move.from_uci("h5f7"))
     assert matto.board().is_checkmate() and not matto.is_mainline()
-    easyfish_app.CheckGameOver(matto.board(), matto)
+    _come_il_ciclo(matto)
     assert game.headers["Result"] == "0-1"
 
 
@@ -55,7 +65,7 @@ def test_il_matto_alla_fine_della_linea_principale_si_segna(monkeypatch):
 
     monkeypatch.setattr(easyfish_app, "Acusticator", lambda *a, **k: None)
     game = chess.pgn.read_game(io.StringIO("1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# *"))
-    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    _come_il_ciclo(game.end())
     assert game.headers["Result"] == "1-0"
 
 
@@ -72,7 +82,7 @@ def test_la_tripla_ripetizione_che_arriverebbe_non_scrive_il_risultato(monkeypat
     monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
     game = chess.pgn.read_game(io.StringIO("1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 *"))
     assert game.end().board().can_claim_threefold_repetition()
-    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    _come_il_ciclo(game.end())
     assert game.headers["Result"] == "*"
 
 
@@ -105,9 +115,9 @@ def test_save_game_to_file_dice_se_e_riuscita(monkeypatch):
     from orologic_modules.easyfish import pgn_handler
 
     monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda testo: None)
-    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, nome: None)
+    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, nome, **_opzioni: None)
     assert pgn_handler.SaveGameToFile(chess.pgn.Game()) is False
-    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, nome: "C:/x.pgn")
+    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, nome, **_opzioni: "C:/x.pgn")
     assert pgn_handler.SaveGameToFile(chess.pgn.Game()) is True
 
 
@@ -373,7 +383,9 @@ def test_mezzo_secondo_senza_lo_zero_davanti():
     """R166: ".a .5" leggeva 5 secondi: il numero senza lo zero davanti
     perdeva il suo punto."""
     numero = easyfish_app.numero_del_comando
-    assert numero(".a .5") == 0.5 and numero(".a ,5") == 0.5 and numero(".a.5") == 0.5
+    # Non ".a.5", che nel programma non arriva: senza lo spazio il comando
+    # e' ".a.", e non e' .a (R179).
+    assert numero(".a .5") == 0.5 and numero(".a ,5") == 0.5
     assert numero(".a5") == 5 and numero(".a 2.5") == 2.5
 
 
@@ -398,10 +410,10 @@ def test_la_ripetizione_non_cambia_un_risultato_deciso(monkeypatch):
 
     monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
     deciso = _letta(f'[Result "1-0"]\n\n{RIPETIZIONE} 1-0')
-    easyfish_app.CheckGameOver(deciso.end().board(), deciso.end())
+    _come_il_ciclo(deciso.end())
     assert deciso.headers["Result"] == "1-0"
     aperto = _letta(f'[Result "*"]\n\n{RIPETIZIONE} *')
-    easyfish_app.CheckGameOver(aperto.end().board(), aperto.end())
+    _come_il_ciclo(aperto.end())
     assert aperto.headers["Result"] == "1/2-1/2"
 
 
@@ -415,9 +427,9 @@ def test_la_patta_caricata_resta_dopo_una_mossa_nuova(monkeypatch):
 
     monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
     game = _letta(f'[Result "1/2-1/2"]\n\n{RIPETIZIONE} 1/2-1/2')
-    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    _come_il_ciclo(game.end())
     nuova = game.end().add_main_variation(chess.Move.from_uci("e2e4"))
-    easyfish_app.CheckGameOver(nuova.board(), nuova)
+    _come_il_ciclo(nuova)
     assert game.headers["Result"] == "1/2-1/2"
 
 
@@ -428,11 +440,11 @@ def test_tolto_il_matto_torna_il_risultato_di_prima(monkeypatch):
 
     monkeypatch.setattr(board_utils, "suona_la_fine", lambda: None)
     game = _letta(f'[Result "0-1"]\n\n{MATTO} 0-1')
-    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    _come_il_ciclo(game.end())
     assert game.headers["Result"] == "1-0"
     fine = game.end()
     fine.parent.variations.remove(fine)
-    easyfish_app.CheckGameOver(game.end().board(), game.end())
+    _come_il_ciclo(game.end())
     assert game.headers["Result"] == "0-1"
 
 

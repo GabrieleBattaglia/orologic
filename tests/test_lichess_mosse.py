@@ -519,6 +519,9 @@ def test_la_premossa_ha_la_forma_del_proprio_turno():
     forma = board_utils.ha_la_forma_di_una_mossa
     for mossa in ("e8q", "ed5", "e7e8Q", "b2-b4", "Nf3!?", "O-O+", "exd5"):
         assert forma(board_utils.NormalizeMove(mossa)), mossa
+    # I segni passano la forma, e la premossa si tiene senza: prima Nf3!?
+    # al proprio turno si dichiarava non piu' valida (R177, R179).
+    assert board_utils.senza_i_segni(board_utils.NormalizeMove("Nf3!?")) == "Nf3"
     for testo in ("drwa", "takebak", "abort", "e9", "Nz3", "ciao", "", "e4 e5"):
         assert not forma(board_utils.NormalizeMove(testo)), testo
 

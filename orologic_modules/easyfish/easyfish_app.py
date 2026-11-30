@@ -86,13 +86,12 @@ def GetDynamicPrompt(board, node):
 # lo usano anche l'esploratore e il salvataggio d'emergenza (R173).
 
 
-def CheckGameOver(board, node=None):
+def CheckGameOver(board):
     """Controlla se la posizione chiude la partita e dice l'esito, con la
     regola di board_utils.fine_della_partita: la triplice ripetizione e le
-    cinquanta mosse solo a fatto avvenuto (R9, R94). Con node, Result della
-    partita segue la fine della sua linea principale (R14, R112)."""
-    if node is not None:
-        posizione.segna_il_risultato(node.root())
+    cinquanta mosse solo a fatto avvenuto (R9, R94). Result lo segna
+    posizione.segna_il_risultato, in testa al ciclo: il parametro node, che
+    lo segnava qui, lo usavano solo le prove (R179)."""
     fine = board_utils.fine_della_partita(board)
     if fine is None:
         return

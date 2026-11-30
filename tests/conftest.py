@@ -259,6 +259,34 @@ def _suoni_muti(monkeypatch):
     monkeypatch.setattr(config, "VOLUME", 0.0)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _niente_rete_fuori():
+    """Le prove non escono dalla macchina: per tutta la sessione
+    rete.apri_richiesta, l'unico punto da cui Orologic apre un indirizzo,
+    rifiuta ogni indirizzo che non e' locale. Anche un filo rimasto vivo da
+    una prova caduta a meta' non arriva a lichess.org (R179). Le prove che
+    sostituiscono apri_richiesta la sostituiscono sopra questa."""
+    import urllib.error
+    import urllib.parse
+
+    from orologic_modules import rete
+
+    vera = rete.apri_richiesta
+
+    def solo_locale(richiesta, *argomenti, **opzioni):
+        indirizzo = getattr(richiesta, "full_url", richiesta)
+        host = (urllib.parse.urlsplit(str(indirizzo)).hostname or "").lower()
+        if host not in ("127.0.0.1", "localhost", "::1"):
+            raise urllib.error.URLError(f"prova: la rete fuori dalla macchina non si tocca, {host}")
+        return vera(richiesta, *argomenti, **opzioni)
+
+    rete.apri_richiesta = solo_locale
+    try:
+        yield
+    finally:
+        rete.apri_richiesta = vera
+
+
 @pytest.fixture(autouse=True)
 def _motore_non_in_uscita():
     """chiudi_per_uscire accende l'uscita per sempre, e da li' il motore non
