@@ -41,15 +41,36 @@ def _da_scacchi_960(fen, prova):
     diritti d'arrocco rimasti dopo una mossa del Re, come il gambetto di Re
     dopo Kf1: i diritti scritti con le lettere delle colonne, come HAha, o
     una partenza degli scacchi 960 diversa da quella normale, che una
-    partita normale non puo' avere. prova e' la scacchiera letta come 960
-    (R147)."""
+    partita normale non puo' avere (R147); o i due schieramenti speculari,
+    come nel 960 dopo le prime mosse scritto coi diritti KQkq, la forma di
+    python-chess e di .gf, che prima perdeva gli arrocchi (R169). prova e'
+    la scacchiera letta come 960."""
     campi = fen.split()
     diritti = campi[2] if len(campi) > 2 else "-"
     if any(lettera in "abcdefghABCDEFGH" for lettera in diritti):
         return True
     numero = prova.chess960_pos()
     # 518 e' la partenza normale.
-    return numero is not None and numero != 518
+    if numero is not None and numero != 518:
+        return True
+    return _schieramenti_speculari(prova)
+
+
+def _schieramenti_speculari(prova):
+    """Vero se tutti e due i colori hanno diritti d'arrocco, i due Re stanno
+    sulla stessa colonna e le torri coi diritti sulle stesse colonne: nel
+    960 i due schieramenti partono speculari. Il gambetto di Re dopo Kf1 non
+    lo e'; con un colore solo coi diritti resta la pulizia (R169)."""
+    bianchi = prova.castling_rights & chess.BB_RANK_1
+    neri = prova.castling_rights & chess.BB_RANK_8
+    re_bianco, re_nero = prova.king(chess.WHITE), prova.king(chess.BLACK)
+    if not bianchi or not neri or re_bianco is None or re_nero is None:
+        return False
+
+    def colonne(diritti):
+        return {chess.square_file(casa) for casa in chess.scan_forward(diritti)}
+
+    return chess.square_file(re_bianco) == chess.square_file(re_nero) and colonne(bianchi) == colonne(neri)
 
 
 def posizione_dal_fen(fen):

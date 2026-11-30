@@ -531,3 +531,29 @@ def test_il_fen_normale_col_re_spostato_non_diventa_960():
     assert board.castling_rights == chess.BB_A8 | chess.BB_H8
     board, _correzioni, errori = interaction.posizione_dal_fen("bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN w KQkq - 0 1")
     assert errori == [] and board.chess960 and board.castling_rights
+
+
+def test_una_partita_960_dopo_le_prime_mosse_resta_960():
+    """R169, regressione di R147: una posizione degli scacchi 960 coi
+    diritti scritti KQkq si riconosceva solo alla partenza esatta. Dopo la
+    prima mossa .fg la prendeva per una partita normale e toglieva gli
+    arrocchi, ed e' la forma che scrive python-chess, e Orologic stesso con
+    .gf. Ora conta anche la specularita': i due Re sulla stessa colonna, e
+    le torri coi diritti sulle stesse colonne."""
+    import chess
+
+    from orologic_modules.easyfish import interaction
+
+    for numero, mosse in ((314, ["e2e4"]), (314, ["e2e4", "e7e5", "h1g3"]), (0, ["d2d4"])):
+        partita = chess.Board.from_chess960_pos(numero)
+        for mossa in mosse:
+            partita.push_uci(mossa)
+        fen = partita.fen()
+        assert " KQkq " in fen, fen
+        board, _correzioni, errori = interaction.posizione_dal_fen(fen)
+        assert errori == [] and board.chess960, fen
+        assert board.castling_rights == partita.castling_rights, fen
+    # Il gambetto di Re dopo Kf1 non e' speculare, e resta una partita
+    # normale coi diritti puliti (R147).
+    board, _correzioni, _errori = interaction.posizione_dal_fen("rnb1kbnr/pppp1ppp/8/8/2B1Pp1q/8/PPPP2PP/RNBQ1KNR b KQkq - 3 4")
+    assert not board.chess960 and board.castling_rights == chess.BB_A8 | chess.BB_H8
