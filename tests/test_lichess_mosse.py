@@ -132,8 +132,9 @@ def test_il_messaggio_inviato_si_ripete_con_tu_dici(monkeypatch):
 def test_ogni_conferma_a_lichess_ha_il_suo_suono(monkeypatch):
     """Issue 76: la chat suona meteora_dove_sono, quello di Dove sono in
     MeTeOra, scelto da Gabriele; l'offerta di patta, la richiesta di
-    ritiro, l'annullamento e i due reclami un preset nuovo ciascuno. Il
-    fallimento ha sempre il suo tritono, scritto nel codice."""
+    ritiro, l'annullamento, i due reclami e, dalla 9.7.1, i due rifiuti
+    delle offerte dell'avversario un preset nuovo ciascuno. Il fallimento ha
+    sempre il suo tritono, scritto nel codice."""
     registro = _Registro()
     monkeypatch.setattr(lichess_board, "Acusticator", registro)
     attesi = {
@@ -143,6 +144,8 @@ def test_ogni_conferma_a_lichess_ha_il_suo_suono(monkeypatch):
         "abort": "orologic_annullamento_chiesto",
         "claim-draw": "orologic_patta_reclamata",
         "claim-victory": "orologic_vittoria_reclamata",
+        "draw/no": "orologic_patta_rifiutata",
+        "takeback/no": "orologic_ritiro_rifiutato",
     }
     assert attesi == lichess_board.SUONI_DELLE_CONFERME
     for azione, preset in attesi.items():
@@ -150,8 +153,8 @@ def test_ogni_conferma_a_lichess_ha_il_suo_suono(monkeypatch):
         assert registro.prendi() == [preset], azione
         lichess_board.suona_l_esito({"type": "esito_invio", "testo": "no", "riuscito": False, "azione": azione})
         assert registro.prendi() == ["score"], azione
-    # I rifiuti delle offerte dell'avversario non hanno ancora un suono loro.
-    lichess_board.suona_l_esito({"type": "esito_invio", "testo": "Patta rifiutata.", "riuscito": True, "azione": "draw/no"})
+    # Una mossa arrivata non ha conferma, e non suona.
+    lichess_board.suona_l_esito({"type": "esito_invio", "testo": "fatto", "riuscito": True, "azione": "move"})
     assert registro.prendi() == []
 
 

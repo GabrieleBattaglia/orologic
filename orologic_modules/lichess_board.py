@@ -1116,7 +1116,7 @@ def suono_dell_invio_fallito():
 # il fallimento, e la conferma era una riga muta (issue 76, Gabriele, 30
 # novembre 2026). La chat ha meteora_dove_sono, il suono di Dove sono in
 # MeTeOra, scelto da lui. I rifiuti delle offerte dell'avversario, nodraw e
-# notakeback, non ne hanno.
+# notakeback, hanno il loro dalla 9.7.1.
 SUONI_DELLE_CONFERME = {
     "chat": "meteora_dove_sono",
     "draw/yes": "orologic_patta_offerta",
@@ -1124,6 +1124,8 @@ SUONI_DELLE_CONFERME = {
     "abort": "orologic_annullamento_chiesto",
     "claim-draw": "orologic_patta_reclamata",
     "claim-victory": "orologic_vittoria_reclamata",
+    "draw/no": "orologic_patta_rifiutata",
+    "takeback/no": "orologic_ritiro_rifiutato",
 }
 
 
