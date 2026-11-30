@@ -559,7 +559,8 @@ class Impostazioni:
         for parte in chiave[:-1]:
             sopra = sopra.setdefault(parte, {})
         sopra[chiave[-1]] = nuovo
-        storage.SetValue("localization", localizzazione.differenze(nomi))
+        # Col segno delle sole differenze (R170).
+        localizzazione.salva_le_scelte(nomi)
         localizzazione.ricarica()
 
     # Il motore.

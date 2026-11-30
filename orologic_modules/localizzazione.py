@@ -8,6 +8,10 @@
 # programma stesse parlando. Un terzo elenco, in alfabeto NATO, viveva dentro
 # Easyfish.
 
+import contextlib
+import os
+import stat
+
 from . import storage
 from .config import _
 
@@ -162,6 +166,10 @@ def _predefiniti_di_ogni_lingua():
 # dopo. Prima doveva averle tutte, e a uno a cui ne mancava una sola non si
 # toglieva niente (R149).
 QUOTA_DEL_DIZIONARIO_INTERO = 2 / 3
+# Il segno, nel database, che le scelte salvate sono le sole differenze, come
+# le salva Orologic: da li' non si sfoltiscono piu'. Prima un insieme di tante
+# differenze sembrava un dizionario intero, e si sfoltiva a ogni avvio (R170).
+CHIAVE_DELLE_SOLE_DIFFERENZE = "localization_differenze"
 
 
 def _uguali(scelte, base):
@@ -191,7 +199,7 @@ def _sfoltite(scelte, base):
     return restano
 
 
-def sfoltisci(scelte):
+def sfoltisci(scelte, sole_differenze=False):
     """Le scelte salvate, sfoltite se sono un dizionario intero, come quelli
     di prima della 9.5.26. La lingua in cui fu salvato e' quella dei
     cataloghi con piu' voci uguali ai suoi nomi di partenza, e se ne vanno
@@ -199,12 +207,34 @@ def sfoltisci(scelte):
     un'altra lingua. Prima se ne andava ogni voce uguale ai nomi di una
     lingua qualunque, e chi aveva scelto apposta le colonne dell'inglese per
     un dizionario italiano le perdeva (R110, R149). Le sole differenze,
-    salvate dopo, restano come sono."""
+    salvate dopo, restano come sono: quelle segnate, sole_differenze, e un
+    dizionario che non ha due terzi delle voci di oggi uguali ai nomi della
+    sua lingua; prima bastava che le voci ci fossero, e chi aveva
+    personalizzato molto perdeva le scelte uguali a un'altra lingua (R170)."""
     oggi = _foglie(predefinito())
-    if not scelte or len(_foglie(scelte) & oggi) < QUOTA_DEL_DIZIONARIO_INTERO * len(oggi):
+    soglia = QUOTA_DEL_DIZIONARIO_INTERO * len(oggi)
+    if sole_differenze or not scelte or len(_foglie(scelte) & oggi) < soglia:
         return scelte
     lingua = max(_predefiniti_di_ogni_lingua(), key=lambda base: _uguali(scelte, base))
+    if _uguali(scelte, lingua) < soglia:
+        return scelte
     return _sfoltite(scelte, lingua)
+
+
+def salva_le_scelte(dizionario):
+    """Le scelte dei nomi nel database, come sole differenze dai nomi di
+    partenza, col segno che lo sono (R170). Vero se il salvataggio e'
+    riuscito."""
+    return _salva_le_differenze(differenze(dizionario))
+
+
+def _salva_le_differenze(scelte):
+    def modifica(db):
+        db["localization"] = scelte
+        db[CHIAVE_DELLE_SOLE_DIFFERENZE] = True
+
+    storage.UpdateDB(modifica)
+    return storage.salvataggio_riuscito()
 
 
 def carica(silenziosa=False):
@@ -219,19 +249,27 @@ def carica(silenziosa=False):
     from . import config
 
     dizionario = predefinito()
-    scelte_utente = storage.LoadDB(silenziosa=silenziosa).get("localization", {})
-    sfoltite = sfoltisci(scelte_utente)
+    db = storage.LoadDB(silenziosa=silenziosa)
+    scelte_utente = db.get("localization", {})
+    sfoltite = sfoltisci(scelte_utente, bool(db.get(CHIAVE_DELLE_SOLE_DIFFERENZE)))
     if sfoltite != scelte_utente:
         copia = storage.copia_accanto(config.DB_FILE, "prima-dello-sfoltimento")
         if copia:
-            storage.SetValue("localization", sfoltite)
+            salvate = _salva_le_differenze(sfoltite)
             tolte = len(_foglie(scelte_utente)) - len(_foglie(sfoltite))
-            # Con la forma per uno (R178).
-            if tolte == 1:
-                avviso = _("Nomi personalizzati: ho tolto una voce uguale ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(copia=copia)
+            # L'avviso solo a scrittura riuscita, e senza scrittura la copia
+            # se ne va: prima l'avviso diceva di aver tolto le voci, e a ogni
+            # avvio nasceva una copia nuova (R170). Con la forma per uno
+            # (R178).
+            if not salvate:
+                # La copia prende la sola lettura del database.
+                with contextlib.suppress(OSError):
+                    os.chmod(copia, stat.S_IREAD | stat.S_IWRITE)
+                    os.remove(copia)
+            elif tolte == 1:
+                storage.avvisa(_("Nomi personalizzati: ho tolto una voce uguale ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(copia=copia), silenziosa)
             else:
-                avviso = _("Nomi personalizzati: ho tolto {n} voci uguali ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(n=tolte, copia=copia)
-            storage.avvisa(avviso, silenziosa)
+                storage.avvisa(_("Nomi personalizzati: ho tolto {n} voci uguali ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(n=tolte, copia=copia), silenziosa)
         scelte_utente = sfoltite
     if scelte_utente:
         unisci(dizionario, scelte_utente)

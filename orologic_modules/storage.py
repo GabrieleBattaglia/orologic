@@ -483,7 +483,7 @@ def _quando_torna_leggibile(db):
     # viene da li', e toccarla faceva cadere Orologic al primo avvio.
     nomi = getattr(localizzazione, "L10N", None)
     if nomi is not None and isinstance(db.get("localization"), dict):
-        nuovo = localizzazione.unisci(localizzazione.predefinito(), localizzazione.sfoltisci(db["localization"]))
+        nuovo = localizzazione.unisci(localizzazione.predefinito(), localizzazione.sfoltisci(db["localization"], bool(db.get(localizzazione.CHIAVE_DELLE_SOLE_DIFFERENZE))))
         nomi.clear()
         nomi.update(nuovo)
 

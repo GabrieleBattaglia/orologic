@@ -545,3 +545,70 @@ def test_lo_sfoltimento_di_una_voce_dice_il_singolare(database, monkeypatch):
     assert len(avvisi) == 1 and avvisi[0].startswith("Nomi personalizzati: ho tolto una voce uguale ai nomi di partenza")
     for copia in _copie_dello_sfoltimento(database):
         copia.unlink()
+
+
+def _tutte_diverse(dizionario, prefisso="Mio"):
+    """Il dizionario coi valori tutti nuovi: le sole differenze di chi ha
+    personalizzato ogni nome."""
+    return {chiave: _tutte_diverse(valore, f"{prefisso}{chiave}") if isinstance(valore, dict) else f"{prefisso}{chiave}" for chiave, valore in dizionario.items()}
+
+
+def test_tante_differenze_non_sono_un_dizionario_intero(database):
+    """R170, residuo di R149: il dizionario intero si riconosceva da due
+    terzi delle voci presenti, e anche le sole differenze di chi ha
+    personalizzato molto si sfoltivano, a ogni avvio: chi aveva scelto
+    qualche nome dell'inglese lo perdeva. Ora conta quante voci sono uguali
+    alla lingua trovata."""
+    from orologic_modules import localizzazione
+
+    inglese = _nomi_inglesi()
+    scelte = _tutte_diverse(localizzazione.predefinito())
+    scelte["columns"]["b"] = inglese["columns"]["b"]
+    scelte["moves"]["check"] = inglese["moves"]["check"]
+    _scrivi(database, {"localization": scelte})
+    storage.avvisi_in_sospeso()
+    localizzazione.carica(silenziosa=True)
+    assert storage.LoadDB()["localization"] == scelte
+    assert storage.avvisi_in_sospeso() == [] and _copie_dello_sfoltimento(database) == []
+
+
+def test_le_scelte_salvate_dalla_finestra_dei_nomi_non_si_sfoltiscono(database):
+    """R170: le scelte salvate da Orologic sono gia' le sole differenze, e
+    il database lo segna: anche tutte uguali ai nomi dell'inglese restano,
+    invece di sfoltirsi a ogni avvio."""
+    from orologic_modules import localizzazione
+
+    inglese = _nomi_inglesi()
+    _scrivi(database, {})
+    assert localizzazione.salva_le_scelte(inglese)
+    salvate = storage.LoadDB()["localization"]
+    assert salvate == localizzazione.differenze(inglese) and salvate
+    storage.avvisi_in_sospeso()
+    localizzazione.carica(silenziosa=True)
+    assert storage.LoadDB()["localization"] == salvate
+    assert storage.avvisi_in_sospeso() == [] and _copie_dello_sfoltimento(database) == []
+
+
+def test_lo_sfoltimento_che_non_si_scrive_non_avvisa_e_non_lascia_copie(database, monkeypatch):
+    """R170: dopo la copia l'esito della scrittura non si guardava: col
+    database che non si scrive l'avviso diceva di aver tolto le voci, e a
+    ogni avvio nasceva una copia nuova. Qui il database e' in sola
+    lettura: lo sfoltito vale per questa volta, senza avviso e senza
+    copia."""
+    import stat
+
+    from orologic_modules import localizzazione
+
+    monkeypatch.setattr(storage, "PAUSA_FRA_I_TENTATIVI", 0)
+    intero = localizzazione.predefinito()
+    intero["columns"]["a"] = "Arezzo"
+    _scrivi(database, {"localization": intero})
+    storage.avvisi_in_sospeso()
+    os.chmod(database, stat.S_IREAD)
+    try:
+        dizionario = localizzazione.carica(silenziosa=True)
+    finally:
+        os.chmod(database, stat.S_IREAD | stat.S_IWRITE)
+    assert dizionario["columns"]["a"] == "Arezzo"
+    assert not any("Nomi personalizzati" in avviso for avviso in storage.avvisi_in_sospeso())
+    assert _copie_dello_sfoltimento(database) == []

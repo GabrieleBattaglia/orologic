@@ -227,9 +227,9 @@ def EditLocalization():
             # Suono di conferma standard
             nota_del_nome(i, num_items)
     arpeggio_dei_nomi()
-    # Solo le differenze dalla lingua del momento (R33).
-    storage.SetValue("localization", localizzazione.differenze(l10n_config))
-    salvate = storage.salvataggio_riuscito()
+    # Solo le differenze dalla lingua del momento (R33), col segno che lo
+    # sono (R170).
+    salvate = localizzazione.salva_le_scelte(l10n_config)
     localizzazione.ricarica()
     # Salvate solo se lo sono (R136).
     if salvate:
