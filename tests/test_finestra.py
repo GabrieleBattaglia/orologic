@@ -405,3 +405,28 @@ def test_alt_x_e_ctrl_spazio_non_cambiano_l_area(finestra):
     assert finestra.area.GetValue() == "La mossa e4"
     _messaggio_vero(finestra.area, 0x0100, 0x20, "ctrl")
     assert finestra.area.GetValue() == "La mossa e4"
+
+
+def test_ctrl_tab_e_maiusc_ins_del_tastierino_non_cambiano_l_area(finestra, monkeypatch):
+    """R171, residuo di R155: l'elenco dei tasti permessi lasciava passare
+    Ctrl+Tab, che scrive una tabulazione nell'area, e Maiusc+Ins del
+    tastierino col blocco numerico spento, che incolla dagli appunti nel
+    controllo senza passare dal nucleo. Ctrl+Tab col messaggio vero di
+    Windows; Maiusc+Ins con l'evento di wx, perche' col messaggio vero il
+    controllo leggerebbe gli appunti veri: qui l'incolla di Orologic e'
+    sostituito, e si guarda che sia lui a ricevere il tasto."""
+    import wx
+
+    finestra.area.SetValue("La mossa e4")
+    finestra.area.SetFocus()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.area, 2)
+    finestra.area.SetInsertionPointEnd()
+    _messaggio_vero(finestra.area, 0x0100, 0x09, "ctrl")
+    assert finestra.area.GetValue() == "La mossa e4"
+    incollati = []
+    monkeypatch.setattr(finestra, "_incolla", lambda: incollati.append(True))
+    evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+    evento.SetKeyCode(wx.WXK_NUMPAD_INSERT)
+    evento.SetShiftDown(True)
+    finestra._tasto_giu(evento)
+    assert incollati == [True] and not evento.GetSkipped()

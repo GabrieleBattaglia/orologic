@@ -121,13 +121,14 @@ def _dialoghi_aperti():
 RIGHE_PREDEFINITE = 200
 RIGHE_MINIME = 20
 RIGHE_MASSIME = 10000
-# I tasti che con Ctrl arrivano all'area: muovono, selezionano e copiano.
+# I tasti che con Ctrl arrivano all'area: muovono, selezionano e copiano;
+# non Ctrl+Tab, che vi scrive una tabulazione (R171).
 # Con Alt la chiusura, il menu della finestra, il tasto stesso e i codici
 # del tastierino. Tutti gli altri si fermano (R155).
 TASTI_CON_CTRL = frozenset((
     wx.WXK_LEFT, wx.WXK_RIGHT, wx.WXK_UP, wx.WXK_DOWN, wx.WXK_HOME, wx.WXK_END, wx.WXK_PAGEUP, wx.WXK_PAGEDOWN,
     wx.WXK_NUMPAD_LEFT, wx.WXK_NUMPAD_RIGHT, wx.WXK_NUMPAD_UP, wx.WXK_NUMPAD_DOWN, wx.WXK_NUMPAD_HOME, wx.WXK_NUMPAD_END,
-    wx.WXK_NUMPAD_PAGEUP, wx.WXK_NUMPAD_PAGEDOWN, wx.WXK_INSERT, wx.WXK_NUMPAD_INSERT, wx.WXK_TAB, wx.WXK_CONTROL, wx.WXK_SHIFT,
+    wx.WXK_NUMPAD_PAGEUP, wx.WXK_NUMPAD_PAGEDOWN, wx.WXK_INSERT, wx.WXK_NUMPAD_INSERT, wx.WXK_CONTROL, wx.WXK_SHIFT,
     ord("A"), ord("C"),
 ))
 TASTI_CON_ALT = frozenset((
@@ -1021,7 +1022,9 @@ class Finestra(wx.Frame):
             self._manda("\x1b")
             return
         ctrl, shift = evento.ControlDown(), evento.ShiftDown()
-        if (ctrl and codice == ord("V")) or (shift and codice == wx.WXK_INSERT):
+        # Anche Maiusc+Ins del tastierino, col blocco numerico spento: prima
+        # incollava nel controllo senza passare dal nucleo (R171).
+        if (ctrl and codice == ord("V")) or (shift and codice in (wx.WXK_INSERT, wx.WXK_NUMPAD_INSERT)):
             self._incolla()
             return
         # Ctrl e Backspace: la parola se ne va dallo schermo e dalla riga del
