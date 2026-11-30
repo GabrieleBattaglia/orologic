@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.5</h3>
+<h4>9.5.166 (30 novembre 2026)</h4>
+<ul>
+  <li>* [Archivi, Ricerca PGN] Un PGN grande scelto per sbaglio come elenco di -f o di -c non ferma più la finestra a ogni tasto, e gli elenchi si leggono nella codepage di Windows, come li legge pgn-extract. Se il lavoro fallisce, i file di -d e di -n tornano com'erano, come dopo Esc; fermando -# o -E la riga dice che i file già scritti restano nella cartella. Chiudendo la ricerca durante Classifica o Ripara, Modifiche annullate non esce più sopra la domanda di salvataggio. Corretta la voce 9.5.144: Esc durante Ripara non ha effetto.</li>
+</ul>
 <h4>9.5.165 (30 novembre 2026)</h4>
 <ul>
   <li>* [Easyfish] Chiudendo Orologic dall'esploratore dopo aver aggiunto o tagliato il matto, il PGN salvato ha il risultato giusto, e il prompt dell'esploratore lo dice subito. Il risultato confermato a mano con .pt resta quello: prima, se era uguale a quello scritto da Orologic, togliendo il matto tornava l'asterisco.</li>
@@ -105,7 +109,7 @@ li { margin-bottom: 0.3em; }
 </ul>
 <h4>9.5.144 (29 novembre 2026)</h4>
 <ul>
-  <li>* [Ricerca PGN] Esc durante Ripara ferma il lavoro ma applica tutte le riparazioni calcolate, come Classifica; dopo Esc durante Classifica la riga dice quante partite non sono state guardate, invece di dirle senza apertura; chiudendo la finestra durante Classifica o Ripara la rilettura finale si ferma.</li>
+  <li>* [Ricerca PGN] Esc durante Ripara non ha effetto: le riparazioni calcolate entrano tutte, come in Classifica; dopo Esc durante Classifica la riga dice quante partite non sono state guardate, invece di dirle senza apertura; chiudendo la finestra durante Classifica o Ripara la rilettura finale si ferma.</li>
 </ul>
 <h4>9.5.143 (29 novembre 2026)</h4>
 <ul>

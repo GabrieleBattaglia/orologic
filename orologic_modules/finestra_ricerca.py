@@ -334,6 +334,9 @@ class FinestraRicerca(wx.Dialog):
         # Acceso solo dalla chiusura della finestra: ferma anche la rilettura
         # finale di Classifica e di Ripara, che Esc lascia finire (R153).
         self.chiusura = threading.Event()
+        # L'esito di un lavoro finito durante la chiusura, da dire se la
+        # finestra resta aperta (R176).
+        self._esito_da_dire = None
         self.Bind(wx.EVT_WINDOW_DESTROY, self._distrutta)
         # La ricerca dei doppioni, mentre si naviga.
         self._fermati_i_doppioni = None
@@ -527,6 +530,12 @@ class FinestraRicerca(wx.Dialog):
         if not self:
             return
         self._fermato = None
+        # Durante la chiusura l'esito resta da parte: la domanda di
+        # salvataggio puo' essere aperta, e "Modifiche annullate" ci usciva
+        # sopra. Se la finestra resta aperta arriva dopo la domanda (R176).
+        if self.chiusura.is_set():
+            self._esito_da_dire = (finito, risultato)
+            return
         finito(risultato)
 
     def carica(self, tipo, sorgente):
@@ -1133,8 +1142,12 @@ class FinestraRicerca(wx.Dialog):
         self.ferma()
         self._ferma_i_doppioni()
         if not salva_all_uscita(self, self.ricerca, self._chiedi_conferma, self._avvisa):
-            # La finestra resta aperta: i lavori dopo si rileggono interi.
+            # La finestra resta aperta: i lavori dopo si rileggono interi, e
+            # l'esito del lavoro fermato si dice adesso (R176).
             self.chiusura.clear()
+            esito, self._esito_da_dire = self._esito_da_dire, None
+            if esito is not None:
+                esito[0](esito[1])
             return
         finisci(self, wx.ID_CANCEL)
 

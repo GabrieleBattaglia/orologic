@@ -784,3 +784,41 @@ def test_l_eco_di_meno_e_senza_valore_non_si_azzera(aperta, archivio):
     prova.nella_catena(len(dialogo.scelti) - 1)
     dialogo.imposta_il_valore()
     assert "Il file di -d e' anche quello di -e, che pgn-extract legge: lo azzererebbe." in dialogo.problemi()
+
+
+def test_l_elenco_di_f_si_legge_a_pezzi_e_nella_codepage(tmp_path):
+    """R176: il file di -f o di -c si rileggeva per intero a ogni
+    aggiornamento della finestra, e un PGN grande scelto per sbaglio come
+    elenco la fermava a ogni tasto; e si leggeva in UTF-8, mentre
+    pgn-extract lo legge nella codepage di Windows."""
+    import time
+
+    grande = tmp_path / "grande.pgn"
+    grande.write_text("".join(f"[Event \"{numero}\"]\n" for numero in range(300000)), encoding="utf-8")
+    inizio = time.monotonic()
+    elencati = pgn_extract._elencati(str(grande))
+    assert len(elencati) == pgn_extract.RIGHE_DI_UN_ELENCO and time.monotonic() - inizio < 1
+    elenco = tmp_path / "elenco.txt"
+    elenco.write_bytes("café.pgn\r\n".encode("mbcs"))
+    assert [os.path.basename(nome) for nome in pgn_extract._elencati(str(elenco))] == ["café.pgn"]
+
+
+def test_il_lavoro_fallito_rimette_i_file_dei_parametri(tmp_path):
+    """R176: i file di -d e di -n tornavano com'erano solo se il lavoro era
+    fermato, non se falliva, e la riga non lo diceva; fermando -# o -E
+    restavano i file gia' scritti, e la riga diceva che la destinazione non
+    era cambiata."""
+    import types
+
+    pieno = tmp_path / "doppi.pgn"
+    pieno.write_text("a meta'", encoding="utf-8")
+    copia = tmp_path / "doppi copia.pgn"
+    copia.write_text("le partite di prima", encoding="utf-8")
+    finta = types.SimpleNamespace(_rimetti_i_file_dei_parametri=finestra_archivi.FinestraArchivi._rimetti_i_file_dei_parametri)
+    fallito = pgn_extract.Esito(1, False, pgn_extract.Riassunto(), str(tmp_path / "resoconto.txt"))
+    righe, riuscito = finestra_archivi.FinestraArchivi._dopo_il_lavoro(finta, fallito, None, str(tmp_path / "d.pgn"), None, [], False, (), {str(pieno): (True, str(copia))})
+    assert not riuscito and pieno.read_text(encoding="utf-8") == "le partite di prima"
+    assert any("torna com'era" in riga for riga in righe)
+    fermato = pgn_extract.Esito(None, True, pgn_extract.Riassunto(), str(tmp_path / "resoconto.txt"))
+    righe, _riuscito = finestra_archivi.FinestraArchivi._dopo_il_lavoro(finta, fermato, None, str(tmp_path / "d.pgn"), None, [], False, (), {}, str(tmp_path))
+    assert righe[0] == f"Fermato: i file che pgn-extract aveva gia' scritto restano nella cartella {tmp_path}."

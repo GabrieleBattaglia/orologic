@@ -33,6 +33,7 @@ import filecmp
 import hashlib
 import html
 import http.client
+import itertools
 import json
 import os
 import re
@@ -689,6 +690,12 @@ def _opzioni(scelti):
     return {scelto.parametro.opzione for scelto in scelti}
 
 
+def scrive_piu_file(scelti):
+    """Vero con -# ed -E, che scrivono le partite in piu' file nella
+    cartella (R176)."""
+    return bool(_opzioni(scelti) & set(IN_PIU_FILE))
+
+
 def scrive_la_destinazione(scelti):
     """Vero se pe scrive le partite nel file di destinazione: non con -r, che
     controlla soltanto, ne' con -# ed -E, che scrivono nella cartella."""
@@ -708,13 +715,23 @@ def _stessa_cartella(prima, seconda):
     return os.path.normcase(os.path.abspath(prima)) == os.path.normcase(os.path.abspath(seconda))
 
 
+# Quante righe di un elenco di -f o di -c si leggono: si rileggeva per intero
+# a ogni aggiornamento della finestra, e un PGN grande scelto per sbaglio
+# come elenco la fermava da 5 a 50 secondi a ogni tasto (R176).
+RIGHE_DI_UN_ELENCO = 1000
+# La codifica degli elenchi: quella in cui li legge pgn-extract, la codepage
+# di Windows. Prima si leggevano in UTF-8 (R176).
+CODIFICA_DEGLI_ELENCHI = "mbcs" if sys.platform == "win32" else "utf-8"
+
+
 def _elencati(percorso, cartella=None):
     """I file di un elenco di -f o di -c, uno per riga, coi percorsi
     relativi presi dalla cartella dove pgn-extract lavora, o da quella
-    dell'elenco; un elenco che non si legge non ne da' (R161)."""
+    dell'elenco; un elenco che non si legge non ne da' (R161). Le prime
+    RIGHE_DI_UN_ELENCO righe, nella codifica di pgn-extract (R176)."""
     try:
-        with open(percorso, encoding="utf-8", errors="replace") as file:
-            righe = [riga.strip() for riga in file]
+        with open(percorso, encoding=CODIFICA_DEGLI_ELENCHI, errors="replace") as file:
+            righe = [riga.strip() for riga in itertools.islice(file, RIGHE_DI_UN_ELENCO)]
     except OSError:
         return []
     base = cartella or os.path.dirname(os.path.abspath(percorso))

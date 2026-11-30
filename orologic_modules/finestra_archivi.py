@@ -935,6 +935,8 @@ class FinestraArchivi(wx.Dialog):
         self._annuncia([riga])
         serve = pgn_extract.serve_la_destinazione(self.scelti)
         resoconto = self.resoconto
+        # Con -# ed -E i file si scrivono nella cartella di lavoro (R176).
+        cartella_dei_file = cartella if pgn_extract.scrive_piu_file(self.scelti) else None
 
         def nel_filo():
             # Le righe delle copie restano in testa all'uscita e al
@@ -959,7 +961,7 @@ class FinestraArchivi(wx.Dialog):
             # archivi grandi, la finestra restava ferma proprio a lavoro
             # finito (R65).
             try:
-                righe, riuscito = self._dopo_il_lavoro(esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori, da_rimettere)
+                righe, riuscito = self._dopo_il_lavoro(esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori, da_rimettere, cartella_dei_file)
             # Anche qui il disco e i file dell'utente possono fallire in
             # modi imprevisti: il motivo va nell'uscita, e la finestra non
             # resta in attesa (R138).
@@ -979,11 +981,14 @@ class FinestraArchivi(wx.Dialog):
         if self._al_braille is not None and self.FindFocus() is self.uscita:
             self._al_braille(riga)
 
-    def _dopo_il_lavoro(self, esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori=(), da_rimettere=None):
+    def _dopo_il_lavoro(self, esito, uscita, destinazione, provvisorio, sorgenti, serve, provvisori=(), da_rimettere=None, cartella_dei_file=None):
         """Nel filo del lavoro, senza toccare la finestra: la destinazione
         al suo posto, e i file dei parametri dai loro provvisori (R105), le
         copie dei sorgenti, i file provvisori via, e le righe del
-        resoconto. Restituisce (righe, riuscito)."""
+        resoconto. A lavoro fermato o fallito i file dei parametri tornano
+        com'erano, e lo si dice; con -# ed -E, cartella_dei_file e' la
+        cartella dove pgn-extract scrive (R176). Restituisce (righe,
+        riuscito)."""
         if provvisorio:
             try:
                 os.remove(provvisorio)
@@ -994,7 +999,12 @@ class FinestraArchivi(wx.Dialog):
         if esito.errore:
             righe.append(_("pgn-extract non e' partito: {motivo}").format(motivo=esito.errore))
         elif esito.fermato:
-            righe.append(_("Fermato: la destinazione non e' cambiata."))
+            # Con -# ed -E i file gia' scritti restano, e la riga lo dice:
+            # prima diceva che la destinazione non era cambiata (R176).
+            if cartella_dei_file:
+                righe.append(_("Fermato: i file che pgn-extract aveva gia' scritto restano nella cartella {cartella}.").format(cartella=cartella_dei_file))
+            else:
+                righe.append(_("Fermato: la destinazione non e' cambiata."))
             righe.extend(self._rimetti_i_file_dei_parametri(da_rimettere or {}, provvisori))
         else:
             if esito.codice:
@@ -1004,6 +1014,10 @@ class FinestraArchivi(wx.Dialog):
                 scritte, riuscito = self._sostituisci(uscita, destinazione, riuscito)
                 righe.extend(scritte)
             righe.extend(pgn_extract.metti_i_provvisori(provvisori, riuscito))
+            # A lavoro fallito, come dopo Esc: prima i file di -d e di -n
+            # restavano troncati, e la riga non lo diceva (R176).
+            if not riuscito:
+                righe.extend(self._rimetti_i_file_dei_parametri(da_rimettere or {}, provvisori))
             if riuscito and serve:
                 righe.extend(self._copie_dei_sorgenti(sorgenti))
             righe.append(_("Finito in {secondi:.1f} secondi.").format(secondi=esito.secondi))

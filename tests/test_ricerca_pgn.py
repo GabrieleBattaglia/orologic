@@ -1429,3 +1429,45 @@ def test_classifica_fermata_su_una_partita_dice_il_singolare(prova, tmp_path, mo
     d.classifica()
     assert pompa(lambda: not d.in_corso() and p.avvisi)
     assert p.avvisi[-1].split("\n")[:2] == ["Classificata una partita su 2.", "Classificazione fermata: una partita non e' stata guardata."]
+
+
+def test_chiudendo_durante_classifica_l_avviso_non_copre_la_domanda(prova, tmp_path, monkeypatch):
+    """R176: chiudendo la finestra durante Classifica la rilettura si
+    fermava, e "Modifiche annullate: l'archivio resta com'era." usciva
+    sopra la domanda di salvataggio, mentre la domanda aspettava. Ora
+    l'avviso resta da parte: se la finestra si chiude non serve, se resta
+    aperta arriva dopo."""
+    import threading
+    import time
+
+    monkeypatch.setattr(archivio_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    file = tmp_path / "tre.pgn"
+    file.write_bytes(_da_classificare(3).encode("utf-8"))
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    d.ricerca.archivio.modificato = True
+    dentro = threading.Event()
+
+    def rilettura_lenta(_archivio, _cambi, _tolte, _avanzamento, fermato):
+        dentro.set()
+        while not fermato():
+            time.sleep(0.01)
+
+    monkeypatch.setattr(archivio_pgn, "riscritto", rilettura_lenta)
+    avvisi_durante_la_domanda = []
+
+    def domanda(_genitore, testo):
+        # Come il dialogo vero, la domanda fa girare gli eventi.
+        pompa(lambda: not d.in_corso(), 3)
+        avvisi_durante_la_domanda.extend(p.avvisi)
+        p.domande.append(testo)
+        return False
+
+    d._chiedi_conferma = domanda
+    d.albero.SelectItem(p.voce("Non classificate"))
+    d.classifica()
+    assert dentro.wait(10)
+    p.avvisi.clear()
+    d._chiudi()
+    assert p.domande and not any("Modifiche annullate" in avviso for avviso in avvisi_durante_la_domanda + p.avvisi)
