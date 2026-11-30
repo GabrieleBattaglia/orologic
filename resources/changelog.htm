@@ -18,6 +18,44 @@ li { margin-bottom: 0.3em; }
 <body>
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
+<h3>Versione 9.9</h3>
+<h4>9.9.3 (30 novembre 2026)</h4>
+<ul>
+  <li>* [Core] Nell'analisi manuale anche q e x dicono chi dà matto, con le parole dell'analisi automatica e di Rendi verbosa in Easyfish: Il Nero dà matto in 2, e poi la mossa migliore, invece di Matto subito in 2. Dal collaudo di Gabriele.</li>
+  <li>* [Manuale] La sezione 2.3 lo dice.</li>
+  <li>* [L10N] La frase nuova in inglese, spagnolo, francese e portoghese.</li>
+</ul>
+<h4>9.9.2 (30 novembre 2026)</h4>
+<ul>
+  <li>* [Core] La linea di matto nelle analisi di Easyfish come nell'analisi automatica. .ac scrive nel commento la linea intera quando porta al matto, invece delle prime dieci semimosse, che si fermavano prima del matto; senza matto restano dieci. In Rendi verbosa il matto dice chi lo dà, il Nero dà matto in 2, invece di matto in 2 e matto subito in 2. Le linee che il motore dà arrivano già fino al matto, anche quelle lunghe: verificato con Stockfish fino al matto in 18 di torre e re. Dal collaudo di Gabriele.</li>
+  <li>* [Manuale] La sezione 2.5 lo dice.</li>
+</ul>
+<h4>9.9.1 (30 novembre 2026)</h4>
+<ul>
+  <li>* [Core] Le valutazioni del motore sono tutte dal lato del Bianco, come vuole la regola di Orologic: positive quando sta meglio il Bianco, negative quando sta meglio il Nero, M3 il matto del Bianco e -M3 quello del Nero. L'analisi della posizione di Easyfish, con .a, con s nell'esploratore, con Analizza nel navigatore e con .a nella partita contro il motore, e i comandi e, w, q, x e t dell'analisi manuale le davano invece dal lato di chi aveva il tratto: col Nero a muovere i segni si capovolgevano. Lo stesso valeva per le probabilità, fra parentesi, in Rendi verbosa e in t: ora vittoria e sconfitta sono quelle del Bianco, e matto subito in 3 è il matto che il Bianco subisce. Il comando e scrive le valutazioni come w, +0.35 e -M3, invece dei centesimi grezzi del motore, +35 e #+3, e r dice il matto come M3 invece di +299.97. Dal collaudo di Gabriele.</li>
+  <li>* [Manuale] Le sezioni 2.3 e 2.5 lo dicono.</li>
+  <li>* [L10N] La frase nuova di r in inglese, spagnolo, francese e portoghese.</li>
+</ul>
+<h4>9.9.0 (30 novembre 2026)</h4>
+<ul>
+  <li>+ [Finestra] In Easyfish .pt apre la finestra Tag PGN: l'elenco completo dei tag nelle caselle di Windows, i sette obbligatori, poi Elo, titoli, FIDE ID, squadre, TimeControl, Annotator e gli altri dello standard, e quelli in più che la partita ha già. Spazio mette e toglie un tag, tranne gli obbligatori; Invio ne chiede il valore in una casella col valore di adesso, e su un tag non inserito prima lo inserisce; risultato, date ed Elo si controllano. OK salva, Annulla lascia tutto com'era. Prima .pt chiedeva sei valori uno dopo l'altro, e quello di prima si poteva solo riscrivere; nel terminale le domande restano.</li>
+  <li>+ [Core] Le partite nuove di Easyfish nascono con Annotator, Orologic e la sua versione, come quelle arbitrate e quelle contro il motore.</li>
+  <li>+ [Core] Quando Easyfish salva la partita, all'uscita, con una partita nuova o con una partita aperta al suo posto, scrive da sé ECO, Opening, Variation e SubVariation con le aperture di Lichess, e toglie quelli vecchi che l'apertura nuova non ha; una partita da una posizione di studio resta com'è, e il PGN ufficiale di Orolichess non si tocca.</li>
+  <li>* [Finestra] La casella dei valori, quella di PGN gestione archivi e della finestra Tag PGN, non si conferma più con l'Invio tenuto giù che l'ha aperta, come le finestre difese dalla 9.7.2.</li>
+  <li>+ [Manuale] Le sezioni 1.8.24 e 2.5.1 raccontano la finestra Tag PGN, Annotator e l'apertura scritta al salvataggio.</li>
+  <li>+ [L10N] Le frasi nuove in inglese, spagnolo, francese e portoghese.</li>
+</ul>
+<h3>Versione 9.8</h3>
+<h4>9.8.0 (30 novembre 2026)</h4>
+<ul>
+  <li>+ [Core] Le aperture vengono da Lichess. L'eco.pgn di Orologic nasce dall'elenco delle aperture di Lichess, lichess-org/chess-openings, di pubblico dominio, al posto di quello di pgn-extract preso dal sito di David Barnes, che non si usa più. Le linee passano da 2.014 a 3.865, coi nomi di oggi, gli stessi di lichess.org, scritti tutti allo stesso modo e con la sottovariante: per esempio Sicilian Defense, Najdorf Variation, English Attack. pgn-extract classifica con lo stesso file, e scrive anche lui la sottovariante. Issue 78.</li>
+  <li>+ [Core] La sottovariante entra nel PGN con l'intestazione SubVariation, accanto a ECO, Opening e Variation: nelle partite arbitrate, in quelle contro il motore, nell'albero delle aperture e in Classifica della ricerca PGN, che toglie anche le intestazioni vecchie che l'apertura nuova non ha. Negli annunci della partita e nel riepilogo di testo sta nella parentesi, dopo la variante: B90 - Sicilian Defense (Najdorf Variation, English Attack). Issue 78.</li>
+  <li>+ [Finestra] Ogni 30 giorni, all'avvio, Orologic controlla se le aperture di Lichess sono cambiate. Se sì, le scarica, le controlla e apre una finestra da leggere col riepilogo: le linee prima e dopo, le posizioni nuove e tolte, i nomi e i codici ECO cambiati, e sotto i nomi; Chiudi ed Esc la chiudono. Senza connessione tace e riprova all'avvio dopo; se i file di Lichess non passano i controlli lo dice in una riga e tiene le aperture di prima. Le aperture scaricate vanno in settings e valgono anche nel terminale, che il controllo non lo fa. Issue 78.</li>
+  <li>* [Core] In arbitraggio un nome d'apertura già annunciato non si ripete, nemmeno quando la partita ci torna dopo una posizione senza nome. L'apertura nel PGN delle partite arbitrate e di quelle contro il motore si sceglie come nell'analisi e in Classifica, col criterio di pgn-extract: prima si teneva l'ultima posizione con un nome. L'analisi automatica, quando salta la teoria, dice il nome intero e non più la sola famiglia. Issue 78.</li>
+  <li>* [Core] eco.pgn si legge in mezzo secondo, invece del secondo di prima, pur con quasi il doppio delle linee. Issue 78.</li>
+  <li>+ [Manuale] Le sezioni 1.6.1, 1.6.4, 2.1.5, 2.4.5, 2.8 e 2.14 e i ringraziamenti raccontano le aperture di Lichess, la sottovariante e il controllo ogni 30 giorni.</li>
+  <li>+ [L10N] Le frasi nuove in inglese, spagnolo, francese e portoghese.</li>
+</ul>
 <h3>Versione 9.7</h3>
 <h4>9.7.5 (30 novembre 2026)</h4>
 <ul>

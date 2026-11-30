@@ -56,8 +56,8 @@ CARTELLA = "pgn-extract"
 GUIDA = "help.html"
 # I file che si scaricano insieme, e che un aggiornamento riscrive tutti.
 # eco.pgn no: dal 25 novembre 2026 ce n'e' una copia sola, quella di
-# Orologic, che pe riceve col suo percorso (Gabriele); un eco.pgn nuovo del
-# sito arriva con le release di Orologic.
+# Orologic, che pe riceve col suo percorso (Gabriele); dalla issue 78 viene
+# dalle aperture di Lichess, e dal sito di David Barnes non si prende piu'.
 FILE_DEL_SITO = (ESEGUIBILE, "COPYING", GUIDA)
 # Il catalogo delle opzioni che David ha scritto per Orologic, arguments.json
 # (25 novembre 2026): nomi, valori, l'ancora nella guida e i conflitti. Non e'
@@ -810,8 +810,9 @@ def serve_la_destinazione(scelti):
 
 
 def percorso_eco():
-    """eco.pgn per -e senza file: pe lo cercherebbe nella cartella di
-    lavoro, che e' quella della destinazione."""
+    """eco.pgn per -e senza file, quello in uso di Orologic: pe lo
+    cercherebbe nella cartella di lavoro, che e' quella della
+    destinazione."""
     from . import board_utils
 
     return board_utils.percorso_eco()

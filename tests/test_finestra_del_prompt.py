@@ -112,9 +112,12 @@ def test_la_grazia_dell_invio_e_quella_di_windows(prova, monkeypatch):
     assert isinstance(d.guardia, GBwx.GuardiaInvio)
     assert d.guardia.grazia == 1.5
     cartella = pathlib.Path(dialoghi.__file__).parent
-    testi = [(cartella / nome).read_text(encoding="utf-8") for nome in ("dialoghi.py", "finestra_archivi.py", "finestra_orologi.py")]
+    nomi = ("dialoghi.py", "finestra_archivi.py", "finestra_orologi.py", "finestra_tag.py")
+    testi = [(cartella / nome).read_text(encoding="utf-8") for nome in nomi]
     assert not any("GRAZIA_INVIO" in testo or "ultimo_invio" in testo for testo in testi)
-    assert sum(testo.count("GuardiaInvio()") for testo in testi) == 5
+    # Le cinque della 9.7.2, piu' la casella dei valori e la finestra dei tag
+    # della 9.9.0.
+    assert sum(testo.count("GuardiaInvio()") for testo in testi) == 7
 
 
 def test_disponibili_e_prompt_all_apertura(prova):

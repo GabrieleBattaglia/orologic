@@ -252,6 +252,16 @@ class ApriEditor(ApriImpostazioni):
         self.nuova = None
 
 
+class ApriTag(ApriImpostazioni):
+    """Nella fila del testo, la finestra dei tag PGN di Easyfish; alla
+    chiusura esito dice (partita cambiata, risultato confermato)."""
+
+    def __init__(self, game):
+        super().__init__()
+        self.game = game
+        self.esito = (False, False)
+
+
 class CambioDiForma:
     """Nella fila del testo, il punto in cui l'area cambia forma: il
     fornitore dei dati del cruscotto, o None per tornare alla console. Sta
@@ -487,6 +497,13 @@ class FacciaFinestra:
         richiesta = ApriEditor(fen)
         self._apri_e_aspetta(richiesta)
         return richiesta.nuova
+
+    def tag_pgn(self, game):
+        """La finestra dei tag PGN di Easyfish: (partita cambiata,
+        risultato confermato)."""
+        richiesta = ApriTag(game)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.esito
 
     def _apri_e_aspetta(self, richiesta):
         self._aspetta(Attesa(None))
@@ -1180,6 +1197,9 @@ class Finestra(wx.Frame):
                 continue
             if isinstance(testo, ApriDisegni):
                 wx.CallAfter(self._disegni_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriTag):
+                wx.CallAfter(self._tag_dal_nucleo, testo)
                 continue
             if isinstance(testo, ApriImpostazioni):
                 wx.CallAfter(self._impostazioni_dal_nucleo, testo)
@@ -2107,6 +2127,18 @@ class Finestra(wx.Frame):
 
                 genitore = self._sopra()
                 richiesta.nuova = finestra_editor.modifica(genitore, self, richiesta.fen)
+                if genitore is self:
+                    self._rimetti_il_fuoco()
+        finally:
+            richiesta.chiuse.set()
+
+    def _tag_dal_nucleo(self, richiesta):
+        try:
+            if self:
+                from . import finestra_tag
+
+                genitore = self._sopra()
+                richiesta.esito = finestra_tag.modifica(genitore, richiesta.game, self.chiedi_valore, self.annuncia)
                 if genitore is self:
                     self._rimetti_il_fuoco()
         finally:

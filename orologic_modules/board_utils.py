@@ -536,6 +536,23 @@ def testo_valutazione(score):
     return f"{bianco.score() / 100:+.2f}"
 
 
+def matto_a_parole(score):
+    """Il matto della posizione a parole, dal lato del Bianco come ogni
+    valutazione: il Bianco da' matto in 3, il Nero da' matto in 2, o None se
+    non c'e' matto. Sono le frasi dell'analisi automatica, che pero' conta
+    dopo la mossa giocata; qui si conta dalla posizione, come M3 e -M3
+    (Gabriele, collaudo del 30 novembre 2026)."""
+    bianco = score.pov(chess.WHITE)
+    if not bianco.is_mate():
+        return None
+    mosse = bianco.mate()
+    if mosse == 0:
+        return _("scacco matto")
+    if mosse > 0:
+        return _("il Bianco dà matto in {m}").format(m=mosse)
+    return _("il Nero dà matto in {m}").format(m=-mosse)
+
+
 def format_pgn_comments(pgn_str):
     def repl(match):
         return "{\n" + match.group(1).strip() + "\n}"
@@ -726,96 +743,124 @@ class GameState:
 
 _eco_database_cache = {}
 
+# Le intestazioni e le mosse di eco.pgn, per leggerlo senza chess.pgn.
+_TAG_DI_ECO_PGN = re.compile(r'^\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]$')
+_NUMERO_DI_MOSSA = re.compile(r"^\d+\.+")
+_RISULTATI = frozenset({"*", "1-0", "0-1", "1/2-1/2"})
 
-def percorso_eco(filename="eco.pgn"):
-    """eco.pgn di pgn-extract, nella copia sola di Orologic, in resources:
-    la usa anche pe, che la riceve col percorso (Gabriele, 25 novembre
-    2026; fino alla 9.2.0 pe scaricava la sua, uguale). eco.db era il suo
-    nome in Orologic fino alla 9.0.0."""
-    return config.resource_path(os.path.join("resources", filename))
+
+def percorso_del_pacchetto():
+    """L'eco.pgn del pacchetto, in resources: lo rigenera a ogni release
+    strumenti/rigenera_eco.py, dalle aperture di Lichess (issue 78)."""
+    return config.resource_path(os.path.join("resources", "eco.pgn"))
+
+
+def percorso_scaricato():
+    """L'eco.pgn che scrive il controllo mensile delle aperture di Lichess,
+    in settings, accanto al programma (issue 78)."""
+    return config.percorso_salvataggio(os.path.join("settings", "eco.pgn"))
+
+
+def percorso_eco():
+    """L'eco.pgn in uso: quello scaricato, se c'e' ed e' convertito non
+    prima di quello del pacchetto, altrimenti quello del pacchetto. Lo usa
+    anche pgn-extract, che lo riceve col percorso (Gabriele, 25 novembre
+    2026). eco.db era il suo nome in Orologic fino alla 9.0.0."""
+    from . import aperture_lichess
+
+    pacchetto = percorso_del_pacchetto()
+    scaricato = percorso_scaricato()
+    if not os.path.isfile(scaricato):
+        return pacchetto
+    _impronte, dello_scaricato = aperture_lichess.intestazione(scaricato)
+    _impronte, del_pacchetto = aperture_lichess.intestazione(pacchetto)
+    if dello_scaricato is None:
+        return pacchetto
+    if del_pacchetto is None or dello_scaricato >= del_pacchetto:
+        return scaricato
+    return pacchetto
+
+
+def _aggiungi_la_linea(voci, tag, parole):
+    """La linea delle parole, con le sue intestazioni, in voci; una linea
+    senza mosse, o con una mossa che non si gioca, resta fuori."""
+    board = chess.Board()
+    giocate = []
+    try:
+        for parola in parole:
+            parola = _NUMERO_DI_MOSSA.sub("", parola)
+            if not parola or parola in _RISULTATI:
+                continue
+            board.push_san(parola)
+            giocate.append(parola)
+    except ValueError:
+        return
+    if not giocate:
+        return
+    posizione = board.epd()
+    voci.setdefault(posizione, []).append({
+        "eco": tag.get("ECO", ""),
+        "opening": tag.get("Opening", ""),
+        "variation": tag.get("Variation", ""),
+        "subvariation": tag.get("SubVariation", ""),
+        "moves": giocate,
+        "fen": posizione,
+        "ply": len(giocate),
+    })
+
+
+def leggi_eco(percorso):
+    """Le linee di un eco.pgn, {posizione EPD: [voci]}: ogni voce ha eco,
+    opening, variation, subvariation, moves (le mosse SAN), fen (la
+    posizione finale, in EPD) e ply. Il formato e' quello che scrive
+    aperture_lichess, uguale a quello di pgn-extract: un commento in testa,
+    poi intestazioni e mosse. Si legge senza chess.pgn, che con le 3.865
+    linee di Lichess chiedeva quasi due secondi. Solleva OSError e
+    UnicodeDecodeError per un file che non si legge."""
+    with open(percorso, encoding="utf-8") as file:
+        testo = re.sub(r"\{[^}]*\}", "", file.read())
+    voci = {}
+    tag, parole = {}, []
+    for riga in testo.splitlines():
+        riga = riga.strip()
+        if riga.startswith("["):
+            if parole:
+                _aggiungi_la_linea(voci, tag, parole)
+                tag, parole = {}, []
+            trovato = _TAG_DI_ECO_PGN.match(riga)
+            if trovato:
+                tag[trovato.group(1)] = re.sub(r"\\(.)", r"\1", trovato.group(2))
+        elif riga:
+            parole.extend(riga.split())
+    if parole:
+        _aggiungi_la_linea(voci, tag, parole)
+    return voci
 
 
 def LoadEcoDatabaseWithFEN(filename="eco.pgn"):
-    db_path = percorso_eco(filename)
-    # Una volta per file e per data: un eco.pgn cambiato si rilegge senza
-    # riavviare.
+    """Le aperture dell'eco.pgn in uso, {posizione EPD: [voci]}, come le da'
+    leggi_eco; filename resta per i chiamanti di sempre, ma l'eco.pgn e'
+    uno, quello di percorso_eco. Una volta per file e per data: un eco.pgn
+    cambiato si rilegge senza riavviare."""
+    db_path = percorso_eco()
     try:
         chiave = (db_path, os.path.getmtime(db_path))
     except OSError:
         chiave = (db_path, None)
     if chiave in _eco_database_cache:
         return _eco_database_cache[chiave]
-
-    eco_entries = {}
     if not os.path.exists(db_path):
         print(_("File {filename} non trovato.").format(filename=db_path))
-        return eco_entries
+        return {}
     try:
-        with open(db_path, encoding="utf-8") as f:
-            content = f.read()
+        eco_entries = leggi_eco(db_path)
     except (OSError, UnicodeDecodeError) as e:
         print(
             _("Errore durante la lettura di {filename}: {error}").format(
                 filename=db_path, error=e
             )
         )
-        return eco_entries
-    content = re.sub(r"\{[^}]*\}", "", content, flags=re.DOTALL)
-    stream = io.StringIO(content)
-    game_count = 0
-    skipped_count = 0
-    while True:
-        try:
-            game = chess.pgn.read_game(stream)
-            if game is None:
-                break
-            game_count += 1
-            eco_code = game.headers.get("ECO", "")
-            opening = game.headers.get("Opening", "")
-            variation = game.headers.get("Variation", "")
-            moves = []
-            node = game
-            parse_error = False
-            board = game.board()
-            while node.variations:
-                next_node = node.variations[0]
-                move = next_node.move
-                try:
-                    san = board.san(move)
-                    moves.append(san)
-                    board.push(move)
-                except (ValueError, AssertionError):
-                    parse_error = True
-                    break
-                node = next_node
-            if not parse_error and moves:
-                final_epd = board.epd()
-                ply_count = len(moves)
-                entry = {
-                    "eco": eco_code,
-                    "opening": opening,
-                    "variation": variation,
-                    "moves": moves,
-                    "fen": final_epd,
-                    "ply": ply_count,
-                }
-                if final_epd not in eco_entries:
-                    eco_entries[final_epd] = []
-                eco_entries[final_epd].append(entry)
-            elif parse_error:
-                skipped_count += 1
-        # Un archivio di aperture puo' contenere di tutto: qualunque cosa
-        # renda illeggibile una linea, si salta quella e si prosegue con
-        # le altre duemila.
-        except Exception:  # noqa: BLE001
-            skipped_count += 1
-            while True:
-                line = stream.readline()
-                if not line:
-                    break
-                if line.strip().startswith("["):
-                    stream.seek(stream.tell() - len(line))
-                    break
+        return {}
     num_entries = sum(len(v) for v in eco_entries.values())
     if num_entries:
         print(
@@ -871,8 +916,8 @@ def rileva_apertura(mosse, eco_db, tolleranza=6):
     Restituisce la voce del database e il numero di semimosse a cui
     l'apertura si chiude, oppure nulla e zero se non si riconosce niente.
 
-    Il metodo e' quello di pgn-extract, il programma da cui proviene il
-    nostro eco.pgn: si cercano le posizioni della partita nella tabella
+    Il metodo e' quello di pgn-extract, che classifica con lo stesso
+    eco.pgn: si cercano le posizioni della partita nella tabella
     delle linee catalogate e si tiene la corrispondenza piu' specifica,
     cioe' quella la cui linea e' piu' lunga. Non ci si ferma alla prima
     posizione che manca, perche' le linee catalogate non formano una
@@ -920,6 +965,90 @@ def DetectOpeningByFEN(current_board, eco_db):
     if not possible_matches:
         return None
     return max(possible_matches, key=lambda x: len(x.get("moves", [])))
+
+
+# Il nome e le intestazioni dell'apertura, uguali in tutto Orologic. Dalla
+# issue 78 le voci hanno anche la sottovariante, SubVariation nel PGN.
+TAG_DELL_APERTURA = ("ECO", "Opening", "Variation", "SubVariation")
+
+
+def dettagli_dell_apertura(voce):
+    """Variante e sottovariante di una voce, separate da una virgola:
+    Najdorf Variation, English Attack; vuoto se non ne ha."""
+    return ", ".join(parte for parte in (voce.get("variation"), voce.get("subvariation")) if parte)
+
+
+def nome_senza_codice(voce):
+    """Sicilian Defense (Najdorf Variation, English Attack)."""
+    dettagli = dettagli_dell_apertura(voce)
+    apertura = voce.get("opening", "")
+    return f"{apertura} ({dettagli})" if dettagli else apertura
+
+
+def nome_dell_apertura(voce):
+    """Il nome negli annunci della partita, nel riepilogo e nell'analisi:
+    B90 - Sicilian Defense (Najdorf Variation, English Attack), con la
+    sottovariante nella parentesi, dopo una virgola (Gabriele, 30 novembre
+    2026)."""
+    return "{eco} - {nome}".format(eco=voce.get("eco", ""), nome=nome_senza_codice(voce))
+
+
+def intestazioni_dell_apertura(voce):
+    """I tag del PGN di una voce, quelli che ha: ECO, Opening, Variation e
+    SubVariation."""
+    valori = {
+        "ECO": voce.get("eco") or "?",
+        "Opening": voce.get("opening"),
+        "Variation": voce.get("variation"),
+        "SubVariation": voce.get("subvariation"),
+    }
+    return {tag: valore for tag, valore in valori.items() if valore}
+
+
+def annuncio_dell_apertura(board, eco_db, ultimo):
+    """Il nome da annunciare dopo una mossa: quello della posizione, se
+    eco.pgn ce l'ha e non e' l'ultimo annunciato; altrimenti None. Un nome
+    gia' annunciato non si ripete, anche quando fra le due posizioni ce n'e'
+    una senza nome (Gabriele, 30 novembre 2026)."""
+    voce = DetectOpeningByFEN(board, eco_db)
+    if voce is None:
+        return None
+    nome = nome_dell_apertura(voce)
+    return None if nome == ultimo else nome
+
+
+def apertura_della_partita(partita, eco_db=None):
+    """La voce di eco.pgn dell'apertura di una partita, col criterio di
+    pgn-extract di rileva_apertura; None nel Chess960, nelle partite da una
+    posizione diversa da quella iniziale e quando nessuna posizione si
+    trova. Lo stesso criterio per l'arbitraggio, la partita col motore,
+    l'analisi e Classifica (issue 78): prima arbitraggio e partita col
+    motore tenevano l'ultima posizione con un nome."""
+    board = partita.board()
+    if board.chess960 or board.fen() != chess.STARTING_FEN:
+        return None
+    if eco_db is None:
+        eco_db = LoadEcoDatabaseWithFEN("eco.pgn")
+    voce, _semimosse = rileva_apertura(list(partita.mainline_moves()), eco_db)
+    return voce
+
+
+def metti_l_apertura(partita, eco_db=None):
+    """Le intestazioni ECO, Opening, Variation e SubVariation della partita
+    dalle aperture di eco.pgn; quelle che la voce non ha si tolgono. Una
+    partita che non si riconosce, o da una posizione diversa da quella
+    iniziale, resta com'era. Vero se l'apertura c'e'. La usa il salvataggio
+    di Easyfish (Gabriele, 30 novembre 2026)."""
+    voce = apertura_della_partita(partita, eco_db)
+    if voce is None:
+        return False
+    intestazioni = intestazioni_dell_apertura(voce)
+    for tag in TAG_DELL_APERTURA:
+        if tag in intestazioni:
+            partita.headers[tag] = intestazioni[tag]
+        else:
+            partita.headers.pop(tag, None)
+    return True
 
 
 # I nomi storici restano come rimando al modulo tempo, che ora e' l'unico

@@ -3,13 +3,14 @@
 
 """L'albero delle aperture, voce aperture del menu principale, solo nella
 finestra (Gabriele, 25 novembre 2026): le linee di eco.pgn, il file delle
-aperture di pgn-extract, in un albero di mosse, come la ricerca PGN ma piu'
-semplice.
+aperture, che dalla issue 78 vengono da Lichess, in un albero di mosse,
+come la ricerca PGN ma piu' semplice.
 
 Ogni mossa dice quante delle linee di eco.pgn passano di li', in
-percentuale sul totale, e il nome dell'apertura: il codice ECO, l'apertura
-e la variante della posizione, se una linea ci finisce, anche arrivandoci
-per un'altra strada, come classifica pgn-extract; altrimenti quello della
+percentuale sul totale, e il nome dell'apertura: il codice ECO, l'apertura,
+la variante e la sottovariante della posizione, se una linea ci finisce,
+anche arrivandoci per un'altra strada, come classifica pgn-extract;
+altrimenti quello della
 mossa sopra piu' vicina che ce l'ha. Da una linea di almeno due semimosse
 si passa all'analisi manuale o a Easyfish, per allenarsi; al ritorno
 l'albero si riapre allo stesso punto.
@@ -73,11 +74,11 @@ class Nodo:
 
 
 def nome_della_voce(voce):
-    """Il nome di una voce di eco.pgn: B90 Sicilian, Najdorf."""
+    """Il nome di una voce di eco.pgn: B90 Sicilian Defense, Najdorf
+    Variation, English Attack."""
     nome = " ".join(parte for parte in (voce.get("eco"), voce.get("opening")) if parte)
-    if voce.get("variation"):
-        nome = f"{nome}, {voce['variation']}"
-    return nome
+    dettagli = board_utils.dettagli_dell_apertura(voce)
+    return f"{nome}, {dettagli}" if dettagli else nome
 
 
 @dataclasses.dataclass
@@ -162,11 +163,7 @@ def partita(nodo):
     game.headers["Event"] = _("Albero aperture")
     voce = nodo.voce_piu_vicina()
     if voce:
-        game.headers["ECO"] = voce.get("eco") or "?"
-        if voce.get("opening"):
-            game.headers["Opening"] = voce["opening"]
-        if voce.get("variation"):
-            game.headers["Variation"] = voce["variation"]
+        game.headers.update(board_utils.intestazioni_dell_apertura(voce))
     corrente = game
     for giocata in nodo.percorso():
         corrente = corrente.add_variation(giocata)

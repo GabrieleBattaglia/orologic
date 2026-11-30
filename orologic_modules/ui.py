@@ -1192,8 +1192,9 @@ def save_text_summary(game_state, descriptive_moves, eco_entry):
         if eco_entry
         else _("Apertura: non rilevata\n")
     )
-    if eco_entry and eco_entry.get("variation"):
-        opening_text += " ({variation})\n".format(variation=eco_entry.get("variation"))
+    if eco_entry and board_utils.dettagli_dell_apertura(eco_entry):
+        # Variante e sottovariante nella parentesi (issue 78).
+        opening_text += f" ({board_utils.dettagli_dell_apertura(eco_entry)})\n"
     elif eco_entry:
         # Senza variante mancava l'a capo, e la lista delle mosse si
         # attaccava al nome dell'apertura (R51).

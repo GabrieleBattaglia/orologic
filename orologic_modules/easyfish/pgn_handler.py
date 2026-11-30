@@ -3,6 +3,7 @@
 
 import contextlib
 import datetime
+import io
 import os
 import re
 from collections import Counter
@@ -12,7 +13,7 @@ import chess.pgn
 import pyperclip
 from GBUtils import Acusticator, dgt, key, menu
 
-from .. import ui
+from .. import board_utils, strato, ui, version
 from ..board_utils import format_pgn_comments, validate_and_clean_pgn
 from ..config import (
     _,
@@ -290,6 +291,9 @@ def InitNewPGN(board=None, tags=None):
         game.headers["Black"] = DEFAULT_BLACK_SURENAME
 
     game.headers["Result"] = "*"
+    # La paternita' del file, come nell'arbitraggio e nella partita col
+    # motore (Gabriele, 30 novembre 2026).
+    game.headers["Annotator"] = f"Orologic V{version.VERSION} by {version.PROGRAMMER}"
 
     # Il nodo corrente per le variazioni è l'inizio del gioco
     node = game
@@ -385,7 +389,16 @@ def SaveGameToFile(game):
     game_flow.salva_pgn_partita, col ripiego nella cartella personale: prima
     SaveGameToFile non diceva se era riuscita, e chi la chiamava buttava
     subito la partita (R52). Il PGN va prima negli appunti, cosi' resta
-    anche quando il disco lo rifiuta."""
+    anche quando il disco lo rifiuta. Prima del salvataggio l'apertura,
+    ECO, Opening, Variation e SubVariation, dalle aperture di Lichess: al
+    termine della partita e all'uscita da Easyfish, ogni volta che Easyfish
+    salva (Gabriele, 30 novembre 2026). Il PGN ufficiale di Orolichess, che
+    passa da salva_la_partita, resta com'e'. Le aperture si caricano senza
+    la riga che LoadEcoDatabase stampa nell'area: nel salvataggio sarebbe
+    rumore."""
+    with strato.raccogli(io.StringIO()):
+        aperture = board_utils.LoadEcoDatabaseWithFEN("eco.pgn")
+    board_utils.metti_l_apertura(game, aperture)
     return salva_la_partita(game) is not None
 
 

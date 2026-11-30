@@ -451,7 +451,7 @@ def test_dopo_la_ripresa_dal_fen_i_tempi_vanno_alle_mosse_del_pgn(monkeypatch):
     monkeypatch.setattr(game_flow.ui, "save_text_summary", lambda *_argomenti: None)
     monkeypatch.setattr(game_flow.pyperclip, "copy", lambda _testo: None)
     monkeypatch.setattr(game_flow.clock, "registra_corsa", lambda _stato: None)
-    game_flow._finalizza_partita(stato, None, False)
+    game_flow._finalizza_partita(stato, False)
     tempo = game_flow.board_utils.format_pgn_clk
     assert f"[%clk {tempo(240.0)}] [%emt {tempo(11.0)}]" in salvati[0]
     assert f"[%clk {tempo(241.0)}] [%emt {tempo(12.0)}]" in salvati[0]

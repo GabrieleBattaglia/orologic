@@ -9,7 +9,7 @@ from conftest import pompa
 from test_easyfish_finestra import _premi, partita
 
 from orologic_modules import engine as orologic_engine
-from orologic_modules import finestra_navigatore
+from orologic_modules import finestra_navigatore, finestra_tag
 from orologic_modules.easyfish import easyfish_app
 
 
@@ -273,7 +273,8 @@ def test_un_errore_in_easyfish_salva_la_partita_modificata(finestra, monkeypatch
     def guasto(*_argomenti, **_opzioni):
         raise RuntimeError("guasto di prova")
 
-    monkeypatch.setattr(easyfish_app, "AddingPGNTAGS", guasto)
+    # .pt nella finestra passa da qui (9.9.0).
+    monkeypatch.setattr(easyfish_app, "_tag_della_partita", guasto)
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, "_Bella\r")
@@ -612,7 +613,9 @@ def test_il_risultato_confermato_con_pt_resta(finestra, monkeypatch):
     monkeypatch.setattr(orologic_engine, "ENGINE", object())
     salvate = []
     monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g.headers["Result"]) or True)
-    monkeypatch.setattr(easyfish_app, "AddingPGNTAGS", lambda _partita: None)
+    # Nella finestra .pt apre la finestra Tag PGN, dove il risultato si
+    # conferma scrivendolo (9.9.0).
+    monkeypatch.setattr(finestra_tag, "modifica", lambda *_argomenti: (False, True))
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: game.headers["Result"] == "1-0")
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)

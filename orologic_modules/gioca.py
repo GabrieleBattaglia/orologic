@@ -98,27 +98,13 @@ def _motore_pronto():
 
 
 def _classifica_apertura(partita):
-    """L'apertura nel PGN, come a fine arbitraggio: ECO, Opening e
-    Variation dell'ultima posizione della linea principale che il database
-    riconosce. Nel Fischer Random non c'e' apertura da classificare."""
-    if partita.headers.get("Variant", "") == "Chess960":
-        return
-    database = board_utils.LoadEcoDatabaseWithFEN("eco.pgn")
-    if not database:
-        return
-    scacchiera = partita.board()
-    trovata = None
-    for mossa in partita.mainline_moves():
-        scacchiera.push(mossa)
-        voce = board_utils.DetectOpeningByFEN(scacchiera, database)
-        if voce:
-            trovata = voce
-    if not trovata:
-        return
-    partita.headers["ECO"] = trovata["eco"]
-    partita.headers["Opening"] = trovata["opening"]
-    if trovata.get("variation"):
-        partita.headers["Variation"] = trovata["variation"]
+    """L'apertura nel PGN, come a fine arbitraggio: ECO, Opening, Variation
+    e SubVariation col criterio di pgn-extract, lo stesso dell'analisi e di
+    Classifica (issue 78). Nel Fischer Random non c'e' apertura da
+    classificare."""
+    voce = board_utils.apertura_della_partita(partita)
+    if voce:
+        partita.headers.update(board_utils.intestazioni_dell_apertura(voce))
 
 
 def _intestazioni(partita, nome, carriera):

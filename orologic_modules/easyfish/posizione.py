@@ -318,20 +318,36 @@ def inizio_della_variante(nodo):
     return None
 
 
+def probabilita_del_bianco(wdl):
+    """Vittoria, patta e sconfitta del Bianco, in millesimi. Il motore le
+    da' dal lato di chi ha il tratto; Orologic, come le valutazioni, dal
+    lato del Bianco (Gabriele, collaudo del 30 novembre 2026). Una terna
+    semplice si prende com'e'."""
+    if hasattr(wdl, "white"):
+        wdl = wdl.white()
+    if hasattr(wdl, "wins"):
+        return wdl.wins, wdl.draws, wdl.losses
+    return tuple(wdl[:3])
+
+
 def righe_dell_analisi(board, analisi):
     """Le righe di un'analisi a piu' linee, come le stampa l'esploratore:
-    1. +0.35 (52.0/40.0/8.0) e4 e5 Nf3."""
+    1. +0.35 (52.0/40.0/8.0) e4 e5 Nf3. Valutazione e probabilita' sono dal
+    lato del Bianco, come in tutta Orologic, e il matto ha il suo segno: M3
+    lo da' il Bianco, -M3 il Nero (R55). Prima erano dal lato di chi ha il
+    tratto, e col Nero a muovere i segni si capovolgevano (Gabriele,
+    collaudo del 30 novembre 2026)."""
     righe = []
     for indice, info in enumerate(analisi if isinstance(analisi, list) else [analisi]):
         pv = info.get("pv", [])
         if not pv or info.get("score") is None:
             continue
-        punteggio = info.get("score").pov(board.turn)
-        # Il matto col suo segno: -M3 quando lo subisce chi ha il tratto.
-        # Prima M3 valeva per chi lo dava e per chi lo subiva (R55).
-        valutazione = board_utils.testo_del_matto(punteggio.mate()) if punteggio.is_mate() else f"{punteggio.score(mate_score=10000) / 100:+.2f}"
+        valutazione = board_utils.testo_valutazione(info.get("score"))
         wdl = info.get("wdl")
-        probabilita = f"({wdl[0] / 10:.1f}/{wdl[1] / 10:.1f}/{wdl[2] / 10:.1f}) " if wdl else ""
+        probabilita = ""
+        if wdl:
+            vittoria, patta, sconfitta = probabilita_del_bianco(wdl)
+            probabilita = f"({vittoria / 10:.1f}/{patta / 10:.1f}/{sconfitta / 10:.1f}) "
         mosse = []
         prova = board.copy()
         for mossa in pv:

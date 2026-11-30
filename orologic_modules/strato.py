@@ -132,6 +132,10 @@ class FacciaTerminale:
         """Il terminale ha il menu .d."""
         return None
 
+    def tag_pgn(self, game):
+        """Il terminale ha le domande di .pt."""
+        return None
+
 
 _faccia = FacciaTerminale()
 # Cio' che menu restituisce quando la scelta della plancia e' interrotta.
@@ -458,6 +462,13 @@ def disegni(game, nodo):
     sulla mossa nodo; il nucleo aspetta, e riceve vero se la partita e'
     cambiata. Nel terminale None, e il nucleo usa il menu .d."""
     return _faccia.disegni(game, nodo)
+
+
+def tag_pgn(game):
+    """Nella finestra, la finestra dei tag PGN della partita di Easyfish; il
+    nucleo aspetta, e riceve (partita cambiata, risultato confermato). Nel
+    terminale None, e il nucleo usa le domande di .pt."""
+    return _faccia.tag_pgn(game)
 
 
 def editor_della_scacchiera(fen):

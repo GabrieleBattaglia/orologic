@@ -33,6 +33,7 @@ if __name__ == "__main__":
 
 from orologic_modules import (
     aperture,
+    aperture_lichess,
     board_utils,
     cleaner,
     clock,
@@ -368,6 +369,10 @@ def Main():
         from orologic_modules import stockfish_installer
 
         stockfish_installer.CheckForStockfishUpdatesSilent()
+
+    # Le aperture di Lichess, controllate ogni 30 giorni, solo nella
+    # finestra: il terminale riceve solo correzioni (issue 78).
+    aperture_lichess.controlla_ogni_trenta_giorni()
 
     # Controllo salvataggio automatico (Ripristino)
     autosave_file_path = config.percorso_salvataggio(

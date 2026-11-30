@@ -294,10 +294,18 @@ class FinestraValore(wx.Dialog):
         aspetto.applica_alla_finestra(self)
         adatta_finestra(self, pannello, (480, 200))
         self.Maximize()
-        self.campo.Bind(wx.EVT_TEXT_ENTER, lambda _evento: self.EndModal(wx.ID_OK))
+        self.campo.Bind(wx.EVT_TEXT_ENTER, self._invio)
         self.campo.SetFocus()
         if tipo == "testo":
             self.campo.SelectAll()
+        # L'Invio che ha aperto la casella, per esempio dall'elenco della
+        # finestra dei tag, non la conferma, come nelle altre finestre (R88).
+        self.guardia = GuardiaInvio()
+
+    def _invio(self, _evento):
+        # L'Invio del campo non e' un tasto: conta solo il tempo.
+        if self.guardia.vale():
+            self.EndModal(wx.ID_OK)
 
     @property
     def valore(self):

@@ -213,7 +213,8 @@ def _comandi_analisi(cmd_clean, board, engine, number_command, info, info_fen):
 
 
 # Quante semimosse della linea principale entrano nel commento di .ac: la
-# linea intera di un'analisi lunga sarebbe troppo da rileggere.
+# linea intera di un'analisi lunga sarebbe troppo da rileggere. Una linea di
+# matto invece entra intera, come nell'analisi automatica.
 LINEA_SEMIMOSSE = 10
 
 
@@ -248,13 +249,14 @@ def _analisi_nel_commento(board, node, engine, secondi, info, info_fen):
     if not pv or score is None:
         print(_("Nessuna linea trovata."))
         return info, info_fen, False
+    # Troncata, una linea di matto si fermava prima del matto (Gabriele,
+    # collaudo del 30 novembre 2026).
+    linea = pv if score.is_mate() else pv[:LINEA_SEMIMOSSE]
     annotazione = " ".join(
         (
             _("[Val: {ev}]").format(ev=testo_valutazione(score)),
             _("[BM: {bm}]").format(bm=format_pv_descriptively(board, pv[:1])),
-            _("[Linea: {linea}]").format(
-                linea=board.variation_san(pv[:LINEA_SEMIMOSSE])
-            ),
+            _("[Linea: {linea}]").format(linea=board.variation_san(linea)),
         )
     )
     accoda_commento(node, annotazione)
@@ -409,6 +411,22 @@ def run(partita=None):
 # testa al ciclo, che la rimette in game, e prima la si scriveva due volte
 # (R157).
 _APERTA = {"game": None, "modificata": False, "testo": None, "salvata": None}
+
+
+def _tag_della_partita(game):
+    """.pt: nella finestra la finestra Tag PGN, nel terminale le domande di
+    sempre (Gabriele, 30 novembre 2026). Vero se la partita e' cambiata. Il
+    risultato confermato o cambiato e' di chi usa Easyfish, e non torna
+    indietro se la fine cambia (R173): le domande lo chiedono sempre, la
+    finestra solo se lo si scrive."""
+    esito = strato.tag_pgn(game)
+    if esito is None:
+        AddingPGNTAGS(game)
+        esito = (True, True)
+    cambiata, risultato = esito
+    if risultato:
+        posizione.dimentica_il_risultato(game)
+    return cambiata
 
 
 def _salva_la_partita_aperta():
@@ -738,11 +756,8 @@ def _esegui(partita=None):
                         sharing_window.trigger_update()
 
             elif cmd == ".pt":
-                AddingPGNTAGS(game)
-                # Il risultato, confermato o cambiato qui, e' di chi usa
-                # Easyfish, e non torna indietro se la fine cambia (R173).
-                posizione.dimentica_il_risultato(game)
-                is_modified = True
+                if _tag_della_partita(game):
+                    is_modified = True
 
             elif cmd == ".cs":
                 sharing_window = _apri_condivisione(board, node, sharing_window)

@@ -6,7 +6,7 @@ import chess.engine
 
 from .. import board_utils, strato
 from ..config import _
-from .posizione import righe_dell_analisi
+from .posizione import probabilita_del_bianco, righe_dell_analisi
 
 
 def opzioni_del_motore(engine):
@@ -119,33 +119,28 @@ def dettagli_della_lettura(board, analisi, righe):
     return verbosa, inizio
 
 
-def _percentuali(wdl, colore):
-    """Vittoria, patta e sconfitta in millesimi, dal lato di colore."""
-    if hasattr(wdl, "pov"):
-        wdl = wdl.pov(colore)
-    return tuple(getattr(wdl, nome, None) for nome in ("wins", "draws", "losses")) if hasattr(wdl, "wins") else tuple(wdl[:3])
-
-
 def forma_verbosa(board, analisi):
     """Le linee a parole, per Rendi verbosa, senza l'intestazione del
     motore: Linea 1: +0.35, vittoria 52%, patta 40%, sconfitta 8%; sotto,
     una riga per mossa, come la descrive Orologic, 34. pedone domodossola
-    cattura en passant in como 6, Alfiere firenze 4."""
+    cattura en passant in como 6, Alfiere firenze 4. Tutto dal lato del
+    Bianco, come le righe di s: vittoria e sconfitta sono quelle del
+    Bianco. Prima era dal lato di chi aveva il tratto (Gabriele, collaudo
+    del 30 novembre 2026)."""
     righe = []
     for indice, info in enumerate(analisi if isinstance(analisi, list) else [analisi]):
         pv = info.get("pv", [])
         if not pv or info.get("score") is None:
             continue
-        punteggio = info.get("score").pov(board.turn)
-        if punteggio.is_mate():
-            matto = punteggio.mate()
-            valutazione = (_("matto in {n}") if matto > 0 else _("matto subito in {n}")).format(n=abs(matto))
-        else:
-            valutazione = f"{punteggio.score(mate_score=10000) / 100:+.2f}"
+        # Il matto dice chi lo da', come nell'analisi automatica: prima
+        # matto in 3 e matto subito in 3 (Gabriele, collaudo del 30
+        # novembre 2026).
+        punteggio = info.get("score").pov(chess.WHITE)
+        valutazione = board_utils.matto_a_parole(info.get("score")) or f"{punteggio.score() / 100:+.2f}"
         testa = _("Linea {n}: {valutazione}").format(n=indice + 1, valutazione=valutazione)
         wdl = info.get("wdl")
         if wdl:
-            vittoria, patta, sconfitta = _percentuali(wdl, board.turn)
+            vittoria, patta, sconfitta = probabilita_del_bianco(wdl)
             testa += _(", vittoria {v}%, patta {p}%, sconfitta {s}%").format(v=round(vittoria / 10), p=round(patta / 10), s=round(sconfitta / 10))
         righe.append(testa)
         # Solo le mosse legali: una linea vecchia non fa cadere la finestra.

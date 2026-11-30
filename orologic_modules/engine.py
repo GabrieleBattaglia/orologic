@@ -737,26 +737,21 @@ def CalculateBest(board, bestmove=True, as_san=False):
                     )
                     move_number += 1
             score = analysis[0].get("score")
-            mate_found = False
-            subito = False
-            if score is not None and score.relative.is_mate():
-                mate_moves = abs(score.relative.mate())
-                mate_found = True
-                # Chi ha il tratto subisce il matto: lo si dice, invece
-                # dello stesso "Matto in" di chi lo da' (R55).
-                subito = score.relative.mate() < 0
+            # Il matto a parole come nell'analisi automatica, dal lato del
+            # Bianco: Il Nero da' matto in 2. Prima Matto in 2 e Matto
+            # subito in 2, fino alla 9.9.0 dal lato di chi aveva il tratto
+            # (R55; Gabriele, collaudo del 30 novembre 2026).
+            matto = board_utils.matto_a_parole(score) if score is not None else None
             if bestmove:
-                if mate_found:
+                if matto:
                     Acusticator(["a6", 0.008, 1, config.VOLUME])
-                    frase = _("Matto subito in {moves}, {first_move}") if subito else _("Matto in {moves}, {first_move}")
-                    return [frase.format(moves=mate_moves, first_move=descriptive_moves[0])]
+                    return [f"{_maiuscola(matto)}, {descriptive_moves[0]}"]
                 else:
                     Acusticator(["f6", 0.008, 1, config.VOLUME])
                     return [descriptive_moves[0]]
             else:
-                if mate_found:
-                    frase = _("Matto subito in {moves}:") if subito else _("Matto in {moves}:")
-                    descriptive_moves.insert(0, frase.format(moves=mate_moves))
+                if matto:
+                    descriptive_moves.insert(0, _("{matto}:").format(matto=_maiuscola(matto)))
                 Acusticator(["d6", 0.008, 1, config.VOLUME])
                 return descriptive_moves
         elif bestmove:
@@ -779,8 +774,11 @@ def CalculateWDL(board):
             return None
         score = analysis_result[0].get("score")
         if score and hasattr(score, "wdl"):
-            wdl = score.wdl()
-            return (wdl[0] / 10, wdl[1] / 10, wdl[2] / 10)
+            # Dal lato del Bianco: W e' la vittoria del Bianco, L quella del
+            # Nero. Prima erano dal lato di chi ha il tratto (Gabriele,
+            # collaudo del 30 novembre 2026).
+            wdl = score.wdl().white()
+            return (wdl.wins / 10, wdl.draws / 10, wdl.losses / 10)
     # Come sopra: senza valutazione si prosegue lo stesso.
     except Exception:  # noqa: BLE001, S110
         pass
@@ -1101,14 +1099,17 @@ def _comandi_informativi(cmd, current_node):
                     valutazione = info.get("score")
                     if valutazione is None:
                         continue
-                    score = valutazione.pov(current_node.board().turn)
                     san_moves = []
                     temp_board = current_node.board().copy()
                     for m in pv:
                         san_moves.append(temp_board.san(m))
                         temp_board.push(m)
                     san_pv = " ".join(san_moves)
-                    print(_("Linea {i} ({s}): {pv}").format(i=i + 1, s=score, pv=san_pv))
+                    # Dal lato del Bianco e nella forma di w, +0.35 e -M3:
+                    # prima i centesimi del motore dal lato di chi ha il
+                    # tratto, +35 e #+3 (Gabriele, collaudo del 30 novembre
+                    # 2026).
+                    print(_("Linea {i} ({s}): {pv}").format(i=i + 1, s=board_utils.testo_valutazione(valutazione), pv=san_pv))
             if not analysis:
                 print(_("\nNessuna linea di analisi."))
             elif ui.enter_escape(_("\nIspezione smart? (INVIO si', ESC no): ")):
@@ -1202,27 +1203,16 @@ def _comandi_valutazione(cmd, current_node):
                         valutazione = info.get("score")
                         if valutazione is None:
                             continue
-                        score = valutazione.pov(current_node.board().turn)
-                        eval_str = (
-                            board_utils.testo_del_matto(score.mate())
-                            if score.is_mate()
-                            else f"{score.score() / 100:+.2f}"
-                            if score.score() is not None
-                            else _("N/A")
-                        )
+                        # Dal lato del Bianco, come in tutta Orologic: prima
+                        # dal lato di chi ha il tratto (Gabriele, collaudo
+                        # del 30 novembre 2026).
+                        eval_str = board_utils.testo_valutazione(valutazione)
                         print(_("Linea {i} ({score}):").format(i=i, score=eval_str))
                         print(board_utils.format_pv_descriptively(current_node.board(), pv))
 
                 if analysis[0].get("pv"):
                     bm_san = current_node.board().san(analysis[0]["pv"][0])
-                    score = analysis[0].get("score").pov(current_node.board().turn)
-                    eval_str = (
-                        board_utils.testo_del_matto(score.mate())
-                        if score.is_mate()
-                        else f"{score.score() / 100:+.2f}"
-                        if score.score() is not None
-                        else _("N/A")
-                    )
+                    eval_str = board_utils.testo_valutazione(analysis[0].get("score"))
                     extra_prompt = _(" BM: {score} {san} ").format(
                         score=eval_str, san=bm_san
                     )
@@ -1238,8 +1228,9 @@ def _comandi_valutazione(cmd, current_node):
     elif cmd == "r":
         score = CalculateEvaluation(current_node.board())
         if score:
-            ev = score.white().score(mate_score=30000)
-            extra_prompt = _(" CP: {ev:+.2f} ").format(ev=ev / 100)
+            # Il matto come M3 e -M3, come in w e nei commenti: prima usciva
+            # come +299.97 (Gabriele, collaudo del 30 novembre 2026).
+            extra_prompt = _(" CP: {ev} ").format(ev=board_utils.testo_valutazione(score))
             Acusticator(["g5", 0.05, 0, config.VOLUME], kind=1, adsr=[2, 5, 90, 5])
     elif cmd == "t":
         wdl = CalculateWDL(current_node.board())
@@ -2015,10 +2006,9 @@ def _parametri_analisi_automatica(pgn_game, db):
                 list(pgn_game.mainline_moves()), eco_db
             )
             if isinstance(last_valid_eco_entry, dict):
-                opening_name = last_valid_eco_entry.get(
-                    "opening", _("Nome non trovato")
-                )
-                print(_("Trovata apertura: {name}").format(name=opening_name))
+                # Il nome intero, con codice, variante e sottovariante: prima
+                # diceva solo la famiglia (issue 78).
+                print(_("Trovata apertura: {name}").format(name=board_utils.nome_dell_apertura(last_valid_eco_entry)))
             print(
                 _("L'analisi saltera' le prime {n} semimosse.").format(
                     n=mosse_da_saltare

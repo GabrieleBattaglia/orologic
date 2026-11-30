@@ -204,7 +204,7 @@ def test_nessun_separatore_grafico_nel_programma():
 @pytest.mark.parametrize(
     ("mosse", "attese", "codice"),
     [
-        ("1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 *", 9, "C53"),
+        ("1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 *", 9, "C54"),
         ("1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 *", 10, "B90"),
         ("1. Nf3 d5 2. g3 Nf6 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 *", 8, "A07"),
         # Dopo 1.e3 nessuna posizione e' in eco.pgn, nemmeno per trasposizione.

@@ -128,10 +128,11 @@ def test_il_matto_subito_ha_il_segno(monkeypatch):
     riga = posizione.righe_dell_analisi(scacchiera, linea)[0]
     assert "M2" in riga and "-M2" not in riga
     assert board_utils.testo_del_matto(-1) == "-M1"
-    # La linea migliore del motore dice chi subisce il matto.
+    # La linea migliore del motore dice chi da' matto, come l'analisi
+    # automatica (9.9.3): prima Matto subito in 3.
     monkeypatch.setattr(engine, "Acusticator", lambda *a, **k: None)
     monkeypatch.setattr(engine, "_analizza_con_cache", lambda board, linee: [{"score": chess.engine.PovScore(chess.engine.Mate(-3), chess.WHITE), "pv": [chess.Move.from_uci("e2e4")]}])
-    assert engine.CalculateBest(scacchiera, as_san=True)[0].startswith("Matto subito in 3")
+    assert engine.CalculateBest(scacchiera, as_san=True)[0].startswith("Il Nero dà matto in 3")
 
 
 class MortoInPartita:

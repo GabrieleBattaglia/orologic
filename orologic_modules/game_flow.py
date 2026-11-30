@@ -194,8 +194,8 @@ def _gioca_e_finalizza(game_state, eco_database, autosave_is_on):
     col salvataggio automatico spento, si perdeva tutto (R11). Anche su un
     errore del nucleo, e col nucleo fermo alla chiusura (R107)."""
     with strato.salvataggio_d_emergenza(lambda: _salvataggio_d_emergenza(game_state)):
-        last_valid_eco_entry = _loop_principale_partita(game_state, eco_database, autosave_is_on)
-        _finalizza_partita(game_state, last_valid_eco_entry, autosave_is_on)
+        _loop_principale_partita(game_state, eco_database, autosave_is_on)
+        _finalizza_partita(game_state, autosave_is_on)
 
 
 def _salvataggio_d_emergenza(game_state):
@@ -648,7 +648,6 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
     # Qui c'e' un arbitro: puo' fermare gli orologi e correggere i tempi.
     game_state.arbitro_presente = True
     last_eco_msg = ""
-    last_valid_eco_entry = None
     current_turn_clock_before = None
     while not game_state.game_over:
         if current_turn_clock_before is None:
@@ -841,21 +840,13 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                     game_state.cancelled_san_moves = []
                 game_state.pgn_node = new_node
                 if eco_database:
-                    current_board = game_state.board
-                    eco_entry = board_utils.DetectOpeningByFEN(
-                        current_board, eco_database
+                    # Il nome si annuncia quando cambia, anche dopo una
+                    # posizione senza nome; l'apertura del PGN la sceglie
+                    # la chiusura, sulle mosse della partita (issue 78).
+                    new_eco_msg = board_utils.annuncio_dell_apertura(
+                        game_state.board, eco_database, last_eco_msg
                     )
-                    new_eco_msg = ""
-                    current_entry_this_turn = eco_entry if eco_entry else None
-                    if eco_entry:
-                        new_eco_msg = "{eco} - {opening}".format(
-                            eco=eco_entry["eco"], opening=eco_entry["opening"]
-                        )
-                        if eco_entry["variation"]:
-                            new_eco_msg += " ({variation})".format(
-                                variation=eco_entry["variation"]
-                            )
-                    if new_eco_msg and new_eco_msg != last_eco_msg:
+                    if new_eco_msg:
                         print(
                             _("Apertura rilevata: {apertura}").format(
                                 apertura=new_eco_msg
@@ -863,9 +854,6 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                         )
                         Acusticator(["f7", 0.018, 0, config.VOLUME])
                         last_eco_msg = new_eco_msg
-                        last_valid_eco_entry = current_entry_this_turn
-                    elif not new_eco_msg and last_eco_msg:
-                        last_eco_msg = ""
                 if verifica_fine_partita(game_state):
                     break
                 if autosave_is_on:
@@ -889,10 +877,9 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                         move=move_san_only, alternatives=illegal_result
                     )
                 )
-    return last_valid_eco_entry
 
 
-def _finalizza_partita(game_state, last_valid_eco_entry, autosave_is_on):
+def _finalizza_partita(game_state, autosave_is_on):
     # I tag WhiteClock e BlackClock non si scrivono piu': per la convenzione
     # Enhanced PGN indicano gli orologi all'inizio del gioco, nelle partite
     # aggiornate, e metterci i residui finali li faceva leggere al contrario.
@@ -915,11 +902,11 @@ def _finalizza_partita(game_state, last_valid_eco_entry, autosave_is_on):
                 )
             ):
                 board_utils.AggiungiTempiPgn(game_state.pgn_game, *_tempi_del_pgn(game_state))
-    if last_valid_eco_entry:
-        game_state.pgn_game.headers["ECO"] = last_valid_eco_entry["eco"]
-        game_state.pgn_game.headers["Opening"] = last_valid_eco_entry["opening"]
-        if last_valid_eco_entry["variation"]:
-            game_state.pgn_game.headers["Variation"] = last_valid_eco_entry["variation"]
+    # L'apertura col criterio di pgn-extract, sulle mosse del PGN, anche
+    # quelle di prima di una ripresa, con la sottovariante (issue 78).
+    apertura = board_utils.apertura_della_partita(game_state.pgn_game)
+    if apertura:
+        game_state.pgn_game.headers.update(board_utils.intestazioni_dell_apertura(apertura))
     pgn_str = str(game_state.pgn_game)
     pgn_str = board_utils.format_pgn_comments(pgn_str)
     base_filename = "{white}-{black}-{result}-{timestamp}.pgn".format(
@@ -932,7 +919,7 @@ def _finalizza_partita(game_state, last_valid_eco_entry, autosave_is_on):
     salva_pgn_partita(pgn_str, sanitized_name)
     game_state.pgn_salvato = True
     # Dal PGN, che ha anche le mosse di prima di una ripresa (R46).
-    ui.save_text_summary(game_state, board_utils.descrizioni_della_partita(game_state.pgn_game), last_valid_eco_entry)
+    ui.save_text_summary(game_state, board_utils.descrizioni_della_partita(game_state.pgn_game), apertura)
     try:
         pyperclip.copy(pgn_str)
         print(_("PGN copiato negli appunti."))

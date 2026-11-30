@@ -620,21 +620,26 @@ def _testa(righe):
 def metti_le_intestazioni(testo, valori):
     """Il testo di una partita con le intestazioni di valori, {tag: valore}:
     quelle che ci sono cambiano valore, le altre si aggiungono dopo
-    l'ultima, nell'ordine di valori. Il resto resta com'era."""
+    l'ultima, nell'ordine di valori. Un valore None toglie l'intestazione,
+    se c'e': una SubVariation vecchia non resta accanto all'apertura nuova
+    (issue 78). Il resto resta com'era."""
     righe = testo.split("\n")
     prima, dopo = _testa(righe)
     da_mettere = dict(valori)
-    for numero in range(prima, dopo):
-        trovata = INTESTAZIONE.match(righe[numero].strip())
+    testa = []
+    for riga in righe[prima:dopo]:
+        trovata = INTESTAZIONE.match(riga.strip())
         if trovata and trovata.group(1) in da_mettere:
-            righe[numero] = f'[{trovata.group(1)} "{_valore(da_mettere.pop(trovata.group(1)))}"]'
-    nuove = [f'[{tag} "{_valore(valore)}"]' for tag, valore in da_mettere.items()]
-    if nuove:
-        if prima == dopo:
-            # Senza intestazioni: in cima, con la riga vuota prima delle mosse.
-            nuove.append("")
-        righe[dopo:dopo] = nuove
-    return "\n".join(righe)
+            valore = da_mettere.pop(trovata.group(1))
+            if valore is not None:
+                testa.append(f'[{trovata.group(1)} "{_valore(valore)}"]')
+        else:
+            testa.append(riga)
+    nuove = [f'[{tag} "{_valore(valore)}"]' for tag, valore in da_mettere.items() if valore is not None]
+    if nuove and prima == dopo:
+        # Senza intestazioni: in cima, con la riga vuota prima delle mosse.
+        nuove.append("")
+    return "\n".join(righe[:prima] + testa + nuove + righe[dopo:])
 
 
 def metti_il_segno(testo, risultato):
@@ -762,7 +767,7 @@ class Classificate(dict):
 
 
 def classifica(archivio, indici, aperture, avanzamento=None, fermato=None):
-    """Le intestazioni ECO, Opening e Variation da eco.pgn per le partite di
+    """Le intestazioni ECO, Opening, Variation e SubVariation da eco.pgn per le partite di
     indici che le mosse fanno riconoscere: Classificate, {partita: testo
     nuovo}. avanzamento(percentuale) ogni tre secondi; fermato() ferma il
     lavoro e tiene quello che e' fatto."""
@@ -780,11 +785,9 @@ def classifica(archivio, indici, aperture, avanzamento=None, fermato=None):
         voce, _semimosse = board_utils.rileva_apertura(mosse, aperture)
         if voce is None or not voce.get("eco"):
             continue
-        valori = {"ECO": voce["eco"]}
-        if voce.get("opening"):
-            valori["Opening"] = voce["opening"]
-        if voce.get("variation"):
-            valori["Variation"] = voce["variation"]
+        # Le intestazioni che la voce non ha si tolgono (issue 78).
+        intestazioni = board_utils.intestazioni_dell_apertura(voce)
+        valori = {tag: intestazioni.get(tag) for tag in board_utils.TAG_DELL_APERTURA}
         cambi[indice] = metti_le_intestazioni(archivio.testo_della_partita(indice), valori)
     return cambi
 
