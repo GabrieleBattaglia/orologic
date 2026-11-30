@@ -836,7 +836,7 @@ class FinestraArchivi(wx.Dialog):
                     righe.append(_("pgn-extract scrive i suoi file nella cartella {cartella}, dove c'e' il sorgente {file}: potrebbe leggerlo mentre scrive. Scegli un'altra cartella.").format(cartella=cartella, file=dentro))
                 esistenti = [] if pgn_extract.scrive_la_destinazione(self.scelti) else pgn_extract.file_che_sovrascriverebbe(self.scelti, cartella)
                 if esistenti:
-                    nomi = ", ".join(esistenti[:5]) + (_(" e altri {n}").format(n=len(esistenti) - 5) if len(esistenti) > 5 else "")
+                    nomi = config.con_gli_altri(", ".join(esistenti[:5]), len(esistenti) - 5)
                     righe.append(_("Nella cartella {cartella} ci sono gia' {nomi}: pgn-extract li sovrascriverebbe, o vi aggiungerebbe le partite. Scegli una cartella vuota.").format(cartella=cartella, nomi=nomi))
         # I file che pgn-extract non saprebbe aprire, nemmeno col nome corto
         # 8.3: i sorgenti e i file che legge per i parametri, come l'eco di

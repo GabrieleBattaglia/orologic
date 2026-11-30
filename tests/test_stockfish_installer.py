@@ -238,3 +238,22 @@ def test_un_percorso_del_motore_che_non_e_testo_non_fa_cadere(motore, impostazio
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
+
+
+def test_le_righe_col_numero_hanno_la_forma_per_uno(motore, capsys):
+    """R178, con la scelta di Gabriele del 30 novembre 2026: ogni frase col
+    numero prende la forma per uno, come "Un'altra riga nell'area.". Prima
+    usciva "restano anche 1 file che non sono di Stockfish", e "e altri 1"."""
+    from orologic_modules import config
+
+    cartella, scaricati, tmp_path = motore
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    capsys.readouterr()
+    stockfish_installer.DownloadAndInstallEngine()
+    assert "Nella cartella del motore resta anche un file che non e' di Stockfish: note.txt." in capsys.readouterr().out
+    assert stockfish_installer._in_breve([f"f{numero}" for numero in range(9)]).endswith(" e un altro")
+    assert stockfish_installer._in_breve([f"f{numero}" for numero in range(10)]).endswith(" e altri 2")
+    assert stockfish_installer._riga_dei_non_riportati(["uno.bin"], "vecchia") == "Non sono riuscita a riportare un file: uno.bin. La cartella di prima resta in vecchia."
+    assert config.con_gli_altri("a, b", 0) == "a, b" and config.con_gli_altri("a, b", 3) == "a, b e altri 3"

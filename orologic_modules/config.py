@@ -305,3 +305,15 @@ def e_un_numero(testo):
     cadere il nucleo (R130). La funzione sola per tutto Orologic: prima la
     stessa forma, isdigit e poi int, era sparsa nei moduli (R160)."""
     return isinstance(testo, str) and testo.isascii() and testo.isdigit()
+
+
+def con_gli_altri(nomi, altri):
+    """I nomi detti e quanti altri ce ne sono, con la forma per uno: "a, b e
+    un altro", "a, b e altri 3"; senza altri, i soli nomi. Prima la stessa
+    frase era scritta in tre posti, e usciva "e altri 1" (R178, scelta di
+    Gabriele del 30 novembre 2026)."""
+    if altri <= 0:
+        return nomi
+    if altri == 1:
+        return _("{nomi} e un altro").format(nomi=nomi)
+    return _("{nomi} e altri {n}").format(nomi=nomi, n=altri)

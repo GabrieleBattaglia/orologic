@@ -1028,9 +1028,16 @@ class FinestraRicerca(wx.Dialog):
         def lavoro(avanzamento, fermato):
             aperture = archivio_pgn.carica_le_aperture()
             cambi = archivio_pgn.classifica(archivio, senza_eco, aperture, lambda pct: avanzamento(_("Classificazione: {pct}%").format(pct=pct)), fermato)
-            righe = [_("Classificate {n} partite su {m}.").format(n=len(cambi), m=len(senza_eco))]
+            # Le due righe col numero hanno la forma per uno (scelta di
+            # Gabriele del 30 novembre 2026, R178).
+            if len(cambi) == 1:
+                righe = [_("Classificata una partita su {m}.").format(m=len(senza_eco))]
+            else:
+                righe = [_("Classificate {n} partite su {m}.").format(n=len(cambi), m=len(senza_eco))]
             non_guardate = len(senza_eco) - cambi.guardate
-            if non_guardate:
+            if non_guardate == 1:
+                righe.append(_("Classificazione fermata: una partita non e' stata guardata."))
+            elif non_guardate:
                 # Dopo Esc la riga di eco.pgn diceva il falso: le altre non
                 # erano state guardate (scelta di Gabriele del 27 novembre
                 # 2026, R153).

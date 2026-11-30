@@ -1377,6 +1377,7 @@ def ImpostazioniAnalisi():
             s=thresholds["calo_svarione"],
         )
     )
+    soglie_cambiate = False
     if enter_escape(
         _(
             "Vuoi modificare le soglie di analisi? (INVIO per modificare, ESC per mantenere): "
@@ -1412,9 +1413,13 @@ def ImpostazioniAnalisi():
             "calo_errore": t_err,
             "calo_svarione": t_svar,
         }
-        print(_("Soglie analisi aggiornate."))
-        Acusticator(["f7", 0.09, 0, config.VOLUME, "d4", 0.07, 0, config.VOLUME])
+        soglie_cambiate = True
 
     # Aggiornate solo se salvate: SaveDB dice da se' perche' no (R163).
+    # Anche le soglie, col loro bip: la riga usciva prima del salvataggio
+    # (R178).
     if storage.SaveDB(db):
+        if soglie_cambiate:
+            print(_("Soglie analisi aggiornate."))
+            Acusticator(["f7", 0.09, 0, config.VOLUME, "d4", 0.07, 0, config.VOLUME])
         print(_("Impostazioni dell'analisi aggiornate."))

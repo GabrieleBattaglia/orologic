@@ -930,7 +930,7 @@ def test_classifica_nella_finestra(prova, tmp_path, monkeypatch):
     d.albero.SelectItem(fuori)
     d.classifica()
     assert pompa(lambda: not d.in_corso() and p.avvisi)
-    assert p.avvisi[-1].split("\n")[:2] == ["Classificate 1 partite su 1.", "Le partite senza mosse o da una posizione di studio non si classificano."]
+    assert p.avvisi[-1].split("\n")[:2] == ["Classificata una partita su 1.", "Le partite senza mosse o da una posizione di studio non si classificano."]
     assert p.testi(p.voce("Non classificate")) == ["Senza mosse (1 partite)", "Da una posizione di studio (1 partite)"]
     # Di nuovo: nessuna da classificare.
     d.albero.SelectItem(p.voce("Non classificate"))
@@ -1157,7 +1157,7 @@ def test_esc_durante_classifica_tiene_quello_che_e_fatto(prova, tmp_path, monkey
     d.albero.SelectItem(p.voce("Non classificate"))
     d.classifica()
     assert pompa(lambda: not d.in_corso() and p.avvisi)
-    assert p.avvisi[-1].split("\n")[0] == "Classificate 1 partite su 1."
+    assert p.avvisi[-1].split("\n")[0] == "Classificata una partita su 1."
     assert p.testi(p.voce("Non classificate")) == ["Senza mosse (1 partite)", "Da una posizione di studio (1 partite)"]
 
 
@@ -1317,7 +1317,7 @@ def test_esc_durante_classifica_dice_quante_partite_non_ha_guardato(prova, tmp_p
     d.albero.SelectItem(p.voce("Non classificate"))
     d.classifica()
     assert pompa(lambda: not d.in_corso() and p.avvisi)
-    assert p.avvisi[-1].split("\n")[:2] == ["Classificate 1 partite su 3.", "Classificazione fermata: 2 partite non sono state guardate."]
+    assert p.avvisi[-1].split("\n")[:2] == ["Classificata una partita su 3.", "Classificazione fermata: 2 partite non sono state guardate."]
 
 
 def test_esc_durante_ripara_applica_tutte_le_riparazioni(prova, tmp_path, monkeypatch):
@@ -1404,3 +1404,28 @@ def test_la_decodifica_di_un_archivio_utf8_non_raddoppia_la_memoria():
     assert picco < 1.5 * len(dati), picco / len(dati)
     con_windows, cattive, a_capo, _bom = archivio_pgn.decodifica(dati.replace(b"\n", b"\r\n"))
     assert con_windows == testo and a_capo == "\r\n" and len(cattive) == 0
+
+
+def test_classifica_fermata_su_una_partita_dice_il_singolare(prova, tmp_path, monkeypatch):
+    """R178, con la scelta di Gabriele del 30 novembre 2026: la riga di
+    Classifica fermata prende la forma per uno, "Classificazione fermata:
+    una partita non e' stata guardata.", e cosi' quella delle classificate."""
+    from orologic_modules import board_utils
+
+    monkeypatch.setattr(archivio_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    file = tmp_path / "due.pgn"
+    file.write_bytes(_da_classificare(2).encode("utf-8"))
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    vera = board_utils.rileva_apertura
+
+    def con_esc(*argomenti, **opzioni):
+        d._fermato.set()
+        return vera(*argomenti, **opzioni)
+
+    monkeypatch.setattr(board_utils, "rileva_apertura", con_esc)
+    d.albero.SelectItem(p.voce("Non classificate"))
+    d.classifica()
+    assert pompa(lambda: not d.in_corso() and p.avvisi)
+    assert p.avvisi[-1].split("\n")[:2] == ["Classificata una partita su 2.", "Classificazione fermata: una partita non e' stata guardata."]

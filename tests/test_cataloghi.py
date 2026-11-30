@@ -113,3 +113,20 @@ def test_le_frasi_del_codice_senza_barre_fra_i_campi():
     maggiore."""
     trovate = [dove for dove, testo in _stringhe_del_codice() if " | " in testo or ">>>" in testo]
     assert trovate == []
+
+
+def test_le_voci_nuove_tengono_il_registro_del_catalogo():
+    """R178: due voci nuove in francese e due in portoghese davano del tu
+    in cataloghi che danno del voi e del lei, e il portoghese aveva base de
+    dados accanto a banco de dados."""
+    import polib
+
+    from orologic_modules import config
+
+    def tradotte(lingua):
+        po = polib.pofile(os.path.join(config.CARTELLA_LOCALES, lingua, "LC_MESSAGES", "messages.po"))
+        return [voce.msgstr for voce in po if not voce.obsolete]
+
+    francese = [testo for testo in tradotte("fr") if "Choisis " in testo or "choisis-en" in testo]
+    portoghese = [testo for testo in tradotte("pt") if "Escolhe " in testo or "escolhe outro" in testo or "base de dados" in testo]
+    assert francese == [] and portoghese == []

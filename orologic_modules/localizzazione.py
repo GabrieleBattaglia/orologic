@@ -226,10 +226,12 @@ def carica(silenziosa=False):
         if copia:
             storage.SetValue("localization", sfoltite)
             tolte = len(_foglie(scelte_utente)) - len(_foglie(sfoltite))
-            storage.avvisa(
-                _("Nomi personalizzati: ho tolto {n} voci uguali ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(n=tolte, copia=copia),
-                silenziosa,
-            )
+            # Con la forma per uno (R178).
+            if tolte == 1:
+                avviso = _("Nomi personalizzati: ho tolto una voce uguale ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(copia=copia)
+            else:
+                avviso = _("Nomi personalizzati: ho tolto {n} voci uguali ai nomi di partenza, e restano le tue scelte. Il database di prima e' in {copia}").format(n=tolte, copia=copia)
+            storage.avvisa(avviso, silenziosa)
         scelte_utente = sfoltite
     if scelte_utente:
         unisci(dizionario, scelte_utente)

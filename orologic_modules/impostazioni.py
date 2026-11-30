@@ -98,6 +98,14 @@ def _bip():
     Acusticator(["f7", 0.09, 0, config.VOLUME, "d4", 0.07, 0, config.VOLUME])
 
 
+def _bip_se_salvato():
+    """Il bip del valore cambiato, solo se il database l'ha salvato: prima
+    suonava anche dopo una scrittura fallita, mentre lo storage diceva
+    perche' non era riuscita (R178)."""
+    if storage.salvataggio_riuscito():
+        _bip()
+
+
 class Impostazioni:
     """Le righe e i cambi dell'elenco. finestra da' le scelte, scegli e
     chiedi_valore, che le prove sostituiscono, gli annunci in uso e i suoni."""
@@ -202,7 +210,7 @@ class Impostazioni:
         if nuovo is not None and nuovo != attuale:
             storage.SetValue("default_analysis_time", nuovo)
             engine.SetAnalysisTime(nuovo)
-            _bip()
+            _bip_se_salvato()
 
     def _linee(self, dialogo):
         attuale = storage.LoadDB().get("default_multipv", 3)
@@ -212,7 +220,7 @@ class Impostazioni:
         if nuovo is not None and nuovo != attuale:
             storage.SetValue("default_multipv", nuovo)
             engine.SetMultipv(nuovo)
-            _bip()
+            _bip_se_salvato()
 
     def _attesa_della_scacchiera(self, dialogo):
         """I millisecondi che nella scacchiera interattiva un tasto aspetta il
@@ -233,7 +241,7 @@ class Impostazioni:
         )
         if nuovo is not None and nuovo != attuale:
             storage.SetValue(finestra_scacchiera.CHIAVE_ATTESA, nuovo)
-            _bip()
+            _bip_se_salvato()
 
     def _righe_dell_area(self, dialogo):
         """Le righe che l'area principale conserva: oltre, le piu' vecchie se
@@ -255,7 +263,7 @@ class Impostazioni:
             storage.SetValue(finestra.CHIAVE_DELLE_RIGHE, nuovo)
             if hasattr(self.finestra, "righe_tenute"):
                 self.finestra.righe_tenute = nuovo
-            _bip()
+            _bip_se_salvato()
 
     @staticmethod
     def _soglie(db):
@@ -291,7 +299,7 @@ class Impostazioni:
             db["analysis_thresholds"] = {**self._soglie(db), chiave: nuovo}
 
         storage.UpdateDB(modifica)
-        _bip()
+        _bip_se_salvato()
 
     # Il nome, gli interruttori e il volume.
 
@@ -317,7 +325,7 @@ class Impostazioni:
         if indice is None or (indice == 0) == acceso:
             return
         storage.SetValue(chiave, indice == 0)
-        _bip()
+        _bip_se_salvato()
 
     def _volume(self, dialogo):
         prima = config.VOLUME

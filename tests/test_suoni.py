@@ -279,3 +279,26 @@ def test_ogni_voce_del_menu_principale_ha_il_suo_suono(monkeypatch):
         tema()
         suonati.setdefault(tuple(chiamate), []).append(voce)
     assert [voci for voci in suonati.values() if len(voci) > 1] == []
+
+
+def test_niente_conferme_dopo_un_salvataggio_fallito(registro, gestore, monkeypatch, capsys):
+    """R178: "Soglie analisi aggiornate." usciva prima del salvataggio, col
+    suo bip, e i bip delle impostazioni della finestra suonavano anche dopo
+    una scrittura fallita. Qui il database e' davvero in sola lettura."""
+    import stat
+
+    monkeypatch.setattr(storage, "PAUSA_FRA_I_TENTATIVI", 0)
+    monkeypatch.setattr(ui, "dgt", _risposte(2.0, 3, 4, 9, 14))
+    monkeypatch.setattr(ui, "enter_escape", lambda *_a, **_o: True)
+    os.chmod(config.DB_FILE, stat.S_IREAD)
+    try:
+        capsys.readouterr()
+        ui.ImpostazioniAnalisi()
+        uscita = capsys.readouterr().out
+        assert "Soglie analisi aggiornate." not in uscita and "Impostazioni dell'analisi aggiornate." not in uscita
+        registro.prendi()
+        gestore.risposte(2.5)
+        gestore.cambia("analisi_tempo", None)
+        assert registro.prendi() == []
+    finally:
+        os.chmod(config.DB_FILE, stat.S_IREAD | stat.S_IWRITE)

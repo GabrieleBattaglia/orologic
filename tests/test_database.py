@@ -528,3 +528,20 @@ def test_eliminare_un_orologio_nel_terminale_dice_solo_il_vero(database, monkeyp
     capsys.readouterr()
     clock.DeleteClock()
     assert "Orologio eliminato." not in capsys.readouterr().out
+
+
+def test_lo_sfoltimento_di_una_voce_dice_il_singolare(database, monkeypatch):
+    """R178: l'avviso dello sfoltimento prende la forma per uno. Una voce
+    sola si toglie solo da un dizionario riconosciuto intero con poche
+    voci: qui la quota dell'intero e' a zero."""
+    from orologic_modules import localizzazione
+
+    monkeypatch.setattr(localizzazione, "QUOTA_DEL_DIZIONARIO_INTERO", 0)
+    nomi = localizzazione.predefinito()
+    _scrivi(database, {"localization": {"columns": {"a": nomi["columns"]["a"], "b": "Bari"}}})
+    storage.avvisi_in_sospeso()
+    localizzazione.carica(silenziosa=True)
+    avvisi = storage.avvisi_in_sospeso()
+    assert len(avvisi) == 1 and avvisi[0].startswith("Nomi personalizzati: ho tolto una voce uguale ai nomi di partenza")
+    for copia in _copie_dello_sfoltimento(database):
+        copia.unlink()

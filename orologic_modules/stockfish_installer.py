@@ -222,9 +222,13 @@ def DownloadAndInstallEngine():
 
     riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, del_programma)
     if riportati:
-        print(_("Nella cartella del motore restano anche {n} file che non sono di Stockfish: {nomi}.").format(n=len(riportati), nomi=_in_breve(riportati)))
+        # Con la forma per uno (R178).
+        if len(riportati) == 1:
+            print(_("Nella cartella del motore resta anche un file che non e' di Stockfish: {nomi}.").format(nomi=_in_breve(riportati)))
+        else:
+            print(_("Nella cartella del motore restano anche {n} file che non sono di Stockfish: {nomi}.").format(n=len(riportati), nomi=_in_breve(riportati)))
     if rimasti:
-        print(_("Non sono riuscita a riportare {n} file: {nomi}. La cartella di prima resta in {cartella}.").format(n=len(rimasti), nomi=_in_breve(rimasti), cartella=vecchio))
+        print(_riga_dei_non_riportati(rimasti, vecchio))
     else:
         shutil.rmtree(vecchio, ignore_errors=True)
     cartella_finale = os.path.normpath(os.path.join(destinazione, cartella_relativa))
@@ -245,9 +249,15 @@ def _in_breve(relativi):
     NOMI_IN_BREVE, e quanti altri. Prima la riga li nominava uno per uno, e
     con 290 file erano 5840 caratteri per la voce e la barra (R150)."""
     primi = sorted({relativo.split(os.sep)[0] for relativo in relativi}, key=str.lower)
-    if len(primi) > NOMI_IN_BREVE:
-        return _("{nomi} e altri {n}").format(nomi=", ".join(primi[:NOMI_IN_BREVE]), n=len(primi) - NOMI_IN_BREVE)
-    return ", ".join(primi)
+    return config.con_gli_altri(", ".join(primi[:NOMI_IN_BREVE]), len(primi) - NOMI_IN_BREVE)
+
+
+def _riga_dei_non_riportati(rimasti, vecchio):
+    """La riga dei file dell'utente che non si sono riportati, con la forma
+    per uno (R178)."""
+    if len(rimasti) == 1:
+        return _("Non sono riuscita a riportare un file: {nomi}. La cartella di prima resta in {cartella}.").format(nomi=_in_breve(rimasti), cartella=vecchio)
+    return _("Non sono riuscita a riportare {n} file: {nomi}. La cartella di prima resta in {cartella}.").format(n=len(rimasti), nomi=_in_breve(rimasti), cartella=vecchio)
 
 
 def _e_di_stockfish(nome):

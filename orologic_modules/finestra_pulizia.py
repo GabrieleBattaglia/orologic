@@ -190,9 +190,8 @@ class FinestraPulizia(wx.Dialog):
         if rimasti:
             suona("no")
             nomi = [file["nome"] for file in rimasti]
-            elenco = ", ".join(nomi[:NOMI_NELL_AVVISO])
-            if len(nomi) > NOMI_NELL_AVVISO:
-                elenco = _("{elenco} e altri {n}").format(elenco=elenco, n=len(nomi) - NOMI_NELL_AVVISO)
+            # Con la forma per uno: usciva "e altri 1" (R178).
+            elenco = config.con_gli_altri(", ".join(nomi[:NOMI_NELL_AVVISO]), len(nomi) - NOMI_NELL_AVVISO)
             self._avvisa(self, _("Non sono andati nel cestino: {elenco}.").format(elenco=elenco))
 
     def elimina_il_file(self):

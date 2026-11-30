@@ -234,3 +234,14 @@ def test_si_apre_dal_nucleo_e_dalle_impostazioni(finestra, cartelle):
     wx.CallLater(30, chiudi)
     finestra.gestore.cambia("pulizia", None)
     assert finestra.dialogo_pulizia is None
+
+
+def test_l_avviso_con_un_file_in_piu_dice_un_altro(prova, cartelle):
+    """R178: "e altri 1" diventa "e un altro", per la scelta di Gabriele
+    del 30 novembre 2026 sulle frasi col numero."""
+    for numero in range(11):
+        cartelle("txt", f"f{numero:02d}.txt", 5)
+    p = prova()
+    p.cestino_rotto = True
+    p.lavora(p.dialogo.elimina_tutto)
+    assert p.avvisi[-1].endswith(" e un altro.")
