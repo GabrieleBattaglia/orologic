@@ -165,8 +165,14 @@ def ha_la_forma_di_una_mossa(testo):
     sbagliato (R121); poi la forma era piu' stretta di quello che il proprio
     turno accetta, e e8q, ed5, e7e8Q e b2-b4 ricevevano Mossa non valida
     (R162)."""
-    mossa = _SEGNI.sub("", testo)
+    mossa = senza_i_segni(testo)
     return bool(chess.SAN_REGEX.match(mossa) or _FORMA_ARROCCO.match(mossa) or _FORMA_UCI.match(mossa))
+
+
+def senza_i_segni(testo):
+    """La mossa senza i segni ! e ? in fondo: la premossa li accettava, e
+    poi al proprio turno si dichiarava non piu' valida (R177)."""
+    return _SEGNI.sub("", testo)
 
 
 def _disambiguazione(board, move, tipo_pezzo):

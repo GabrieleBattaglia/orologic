@@ -403,6 +403,17 @@ def _aggiorna(id_torneo, token, username=None):
     return nuovo
 
 
+def _con_i_punti_di_prima(nuovo, vecchio, username):
+    """Se la lettura nuova del torneo non ha i punti dell'utente e il posto
+    e' lo stesso, tiene la classifica di prima: i punti arrivano da una
+    seconda richiesta, che puo' mancare, e senza la riga li perdeva e la
+    voce ripeteva l'annuncio a ogni rilettura, senza cambi (R177)."""
+    if punti_dell_utente(nuovo, username) is not None or punti_dell_utente(vecchio, username) is None:
+        return
+    if (nuovo.get("me") or {}).get("rank") == (vecchio.get("me") or {}).get("rank"):
+        nuovo["standing"] = vecchio.get("standing")
+
+
 def _rinnova(id_torneo, token):
     """Chiede a Lichess di abbinare subito; vale un minuto. A chi e' gia'
     iscritto non servono password ne' squadra. Restituisce (riuscito,
@@ -475,6 +486,7 @@ def attesa(torneo, token, username, db):
                 letto = time.time()
                 nuovo = _aggiorna(id_torneo, token, username)
                 if nuovo:
+                    _con_i_punti_di_prima(nuovo, torneo, username)
                     torneo, partenza = nuovo, time.monotonic()
             adesso = time.time()
             vista = _in_vista(torneo, partenza)
@@ -488,6 +500,7 @@ def attesa(torneo, token, username, db):
                 letto = adesso
                 nuovo = _aggiorna(id_torneo, token, username)
                 if nuovo:
+                    _con_i_punti_di_prima(nuovo, torneo, username)
                     torneo, partenza = nuovo, time.monotonic()
                     vista = _in_vista(torneo, partenza)
             if torneo.get("isStarted") and not iniziato:
@@ -671,6 +684,11 @@ def _scheda(dall_elenco, token, db, username=None):
             # Lichess le ha gia'.
             riuscito, errore = _rinnova(id_torneo, token)
             if riuscito:
+                # Rientrato, la pausa e' finita, anche se i dati letti prima
+                # la dicono ancora: prima riga e voce dicevano "In pausa."
+                # per trenta secondi (R177).
+                if isinstance(torneo.get("me"), dict):
+                    torneo["me"]["withdraw"] = False
                 attesa(torneo, token, username, db)
             else:
                 Acusticator([400.0, 0.2, 0, config.VOLUME], kind=1)

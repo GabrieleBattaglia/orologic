@@ -129,15 +129,23 @@ def save_lichess_game(game_state, result_str="*"):
     # Le righe della ricostruzione si dicono solo se il PGN ufficiale non
     # arriva: prima a ogni fine partita uscivano sei righe, con due PGN
     # copiato e due PGN salvato (R162).
+    # La ricostruzione si salva in silenzio: se il disco rifiuta, il suono
+    # d'errore suona una volta, con le righe che si dicono. Prima, col PGN
+    # ufficiale arrivato e il disco che rifiutava, uscivano sei righe e due
+    # suoni (R177).
     della_ricostruzione = io.StringIO()
     with strato.raccogli(della_ricostruzione):
-        percorso = salva_la_ricostruzione(game_state, result_str)
+        percorso = salva_la_ricostruzione(game_state, result_str, suona=False)
 
     def di_la_ricostruzione():
         testo = della_ricostruzione.getvalue()
         if testo:
             sys.stdout.write(testo)
             sys.stdout.flush()
+        if percorso is None:
+            from . import game_flow
+
+            game_flow.suona_il_pgn_non_salvato()
 
     if not getattr(game_state, "game_id", None):
         di_la_ricostruzione()
@@ -173,20 +181,31 @@ def save_lichess_game(game_state, result_str="*"):
     # dell'asterisco restava anche dopo (R157).
     ufficiale = pgn_handler.salva_la_partita(game)
     if not ufficiale:
-        di_la_ricostruzione()
+        # Se non si e' salvata nemmeno la ricostruzione, le sue righe
+        # direbbero lo stesso errore una seconda volta (R177).
+        if percorso:
+            della_ricostruzione.seek(0)
+            sys.stdout.write(della_ricostruzione.getvalue())
+            sys.stdout.flush()
         return
     if percorso and os.path.normcase(os.path.abspath(percorso)) != os.path.normcase(os.path.abspath(ufficiale)):
         with contextlib.suppress(OSError):
             os.remove(percorso)
     # Gli appunti li dice salva_la_partita, e solo se la copia riesce: prima
-    # questa riga li diceva comunque (R162).
-    print(_("La partita e' stata scaricata da Lichess e salvata nella cartella PGN."))
+    # questa riga li diceva comunque (R162). La cartella PGN solo se il file
+    # e' li': prima si diceva anche per la cartella personale, dove va
+    # quando la cartella di sempre non si scrive (R177).
+    if os.path.normcase(os.path.dirname(os.path.abspath(ufficiale))) == os.path.normcase(os.path.abspath(config.percorso_salvataggio("pgn"))):
+        print(_("La partita e' stata scaricata da Lichess e salvata nella cartella PGN."))
+    else:
+        print(_("La partita e' stata scaricata da Lichess."))
 
 
-def salva_la_ricostruzione(game_state, result_str="*"):
+def salva_la_ricostruzione(game_state, result_str="*", suona=True):
     """La partita ricostruita dalle mosse giocate, senza rete, nella
     cartella PGN: il percorso, o None. Una volta sola: la chiamano la fine
-    della partita e il salvataggio d'emergenza (R107)."""
+    della partita e il salvataggio d'emergenza (R107). suona falso: senza
+    il suono d'errore, che dice chi chiama (R177)."""
     from .easyfish import pgn_handler
 
     # Una volta sola, ma solo a salvataggio riuscito: prima la bandiera
@@ -196,10 +215,10 @@ def salva_la_ricostruzione(game_state, result_str="*"):
     with strato.LUCCHETTO_DEI_SALVATAGGI:
         if getattr(game_state, "ricostruzione_salvata", None):
             return game_state.ricostruzione_salvata
-        return _salva_la_ricostruzione(game_state, result_str, pgn_handler)
+        return _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona)
 
 
-def _salva_la_ricostruzione(game_state, result_str, pgn_handler):
+def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
     game = chess.pgn.Game()
 
     def clean_name(name_str):
@@ -258,7 +277,7 @@ def _salva_la_ricostruzione(game_state, result_str, pgn_handler):
         )
 
     try:
-        percorso = pgn_handler.salva_la_partita(game)
+        percorso = pgn_handler.salva_la_partita(game, suona=suona)
     # La partita online continua anche se un dato secondario non si legge.
     except Exception as e:  # noqa: BLE001
         print(_("Errore nel salvataggio della partita PGN: {e}").format(e=e))
@@ -311,12 +330,10 @@ def _stato_a_parole(stato):
     }.get(stato, stato)
 
 
-def _annuncia_la_fine(game_state, msg):
-    """La fine della partita che Lichess manda in gameState, o gia' nella
-    prima gameFull: lo stato, il vincitore e il suono di fine partita; il
-    vincitore resta in game_state.winner, anche per la patta (R157, R162)."""
-    stato = msg.get("status")
-    vincitore = msg.get("winner")
+def _dici_la_fine(stato, vincitore):
+    """La riga della fine della partita, con lo stato e il vincitore in
+    parole, e il suono di tutte le fini: la usano la partita e
+    l'osservazione, che ne teneva una copia sua (R162, R177)."""
     if vincitore == "white":
         chi = _("Il Bianco vince")
     elif vincitore == "black":
@@ -326,6 +343,15 @@ def _annuncia_la_fine(game_state, msg):
     ui.pulisci_riga()
     sys.stdout.write(_("\nPartita terminata: {s}. {w}.\n").format(s=_stato_a_parole(stato), w=chi))
     board_utils.suona_la_fine()
+
+
+def _annuncia_la_fine(game_state, msg):
+    """La fine della partita che Lichess manda in gameState, o gia' nella
+    prima gameFull: lo stato, il vincitore e il suono di fine partita; il
+    vincitore resta in game_state.winner, anche per la patta (R157, R162)."""
+    stato = msg.get("status")
+    vincitore = msg.get("winner")
+    _dici_la_fine(stato, vincitore)
     game_state.winner = esito_della_fine(stato, vincitore)
 
 
@@ -621,35 +647,9 @@ def async_spectator_loop(q, game_state):
             elif tipo == "esito":
                 status_name = msg.get("stato", "unknown")
                 winner = msg.get("vincitore")
-                status_tr = {
-                    "mate": _("Scacco matto"),
-                    "resign": _("Abbandono"),
-                    "stalemate": _("Stallo"),
-                    "timeout": _("Tempo scaduto"),
-                    "draw": _("Patta"),
-                    "outoftime": _("Tempo scaduto"),
-                    "cheat": _("Vittoria a tavolino (Cheat)"),
-                    "noStart": _("Partita non iniziata"),
-                    "unknownFinish": _("Fine sconosciuta"),
-                    "variantEnd": _("Fine variante"),
-                    "aborted": _("Partita annullata"),
-                }.get(status_name, status_name)
-
-                if winner == "white":
-                    winner_str = _("Il Bianco vince")
-                elif winner == "black":
-                    winner_str = _("Il Nero vince")
-                else:
-                    winner_str = _("Nessun vincitore")
-
-                ui.pulisci_riga()
-                sys.stdout.write(
-                    _("\nPartita terminata: {s}. {w}.\n").format(
-                        s=status_tr, w=winner_str
-                    )
-                )
-                # Il suono di tutte le fini (R167).
-                board_utils.suona_la_fine()
+                # Le frasi e il suono della partita: prima l'osservazione ne
+                # teneva una copia sua (R167, R177).
+                _dici_la_fine(status_name, winner)
                 # Una volta sola: all'uscita dall'osservazione non si salva
                 # di nuovo, e nemmeno dopo "Salto il salvataggio" (R78).
                 game_state.salvataggio_fatto = True
@@ -991,6 +991,10 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
     try:
         falliti = 0
         finita = False
+        # Le mosse piu' lunghe viste finora, dai collegamenti di prima e da
+        # questo: un collegamento conta come vivo se la partita si muove
+        # (R177).
+        mosse_viste = None
         while not stop_event.is_set():
             risposta, errore = rete.apri(url, token=token, timeout=rete.TIMEOUT_STREAM)
             if _errore_permanente(errore):
@@ -999,7 +1003,7 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
             durato = False
             if not errore:
                 inizio = time.monotonic()
-                righe = 0
+                mosso = False
                 try:
                     with risposta as resp:
                         for line in resp:
@@ -1007,7 +1011,10 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
                                 break
                             if line.strip():
                                 msg = json.loads(line.decode("utf-8"))
-                                righe += 1
+                                quante = _mosse_del_messaggio(msg)
+                                if quante is not None:
+                                    mosso = mosso or (mosse_viste is not None and quante > mosse_viste)
+                                    mosse_viste = quante if mosse_viste is None else max(mosse_viste, quante)
                                 finita = finita or _partita_finita(msg)
                                 q.put(msg)
                     errore = ""
@@ -1017,12 +1024,13 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
                     errore = _("Lichess ha mandato una riga che non si legge.")
                 except (OSError, http.client.HTTPException):
                     errore = _("Il collegamento con Lichess si e' interrotto.")
-                # Un collegamento vivo azzera il conto: durato, o con piu'
-                # righe, cioe' la partita che si muove. Prima solo dopo
-                # trenta secondi, e un collegamento vero caduto prima contava
-                # come una rete morta; un flusso con una riga sola e poi
-                # chiuso conta ancora come caduto (R120, R162).
-                durato = righe >= 2 or time.monotonic() - inizio >= COLLEGAMENTO_DURATO
+                # Un collegamento vivo azzera il conto: durato, o con la
+                # partita che si muove. Prima solo dopo trenta secondi, e un
+                # collegamento vero caduto prima contava come una rete morta
+                # (R120, R162); poi bastavano due righe, e un flusso che
+                # manda la partita e si chiude, senza mosse nuove, si
+                # riprendeva per sempre (R177).
+                durato = mosso or time.monotonic() - inizio >= COLLEGAMENTO_DURATO
             # A partita finita il flusso si chiude, e non si riprende.
             if stop_event.is_set() or finita:
                 break
@@ -1034,6 +1042,17 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
             stop_event.wait(min(PAUSA_MASSIMA, PAUSA_INIZIALE * 2 ** (falliti - 1)))
     finally:
         q.put({"type": "eof"})
+
+
+def _mosse_del_messaggio(msg):
+    """Quante mosse dice un messaggio del flusso della partita, gameFull o
+    gameState, o None per gli altri (R177)."""
+    if not isinstance(msg, dict):
+        return None
+    stato = msg.get("state") if msg.get("type") == "gameFull" else msg if msg.get("type") == "gameState" else None
+    if not isinstance(stato, dict):
+        return None
+    return len(str(stato.get("moves") or "").split())
 
 
 def send_action(game_id, token, action, uci=None, chat_text=None, motivo=None):
@@ -1092,6 +1111,12 @@ def suono_dell_invio_fallito():
     Acusticator(["b4", 0.07, 0, config.VOLUME, "f4", 0.07, 0, config.VOLUME, "b3", 0.25, 0, config.VOLUME], kind=2, adsr=[2, 10, 70, 20])
 
 
+def _e_un_rifiuto(codice):
+    """Vero per un codice HTTP con cui Lichess rifiuta una richiesta
+    arrivata (R177)."""
+    return isinstance(codice, int) and 400 <= codice < 500 and codice != 429
+
+
 def invia_e_riferisci(q, game_id, token, azione, uci=None, testo=None, riuscita=None, fallita=""):
     """Manda l'azione a Lichess in un filo suo e ne mette l'esito nella coda
     dei messaggi della partita: la conferma, riuscita, solo a invio fatto,
@@ -1108,7 +1133,10 @@ def invia_e_riferisci(q, game_id, token, azione, uci=None, testo=None, riuscita=
         # Arrivata e rifiutata, con la risposta di Lichess: si dice solo
         # il suo motivo. Prima la frase del non arrivato veniva prima, e le
         # due si contraddicevano (R162).
-        rifiutata = any(getattr(parte, "codice", None) for parte in motivo)
+        # Rifiutata vuol dire arrivata: i codici 4xx, tranne il 429 del
+        # limite di frequenza. Col 429 e coi 5xx la mossa non e' arrivata, e
+        # la frase lo dice: prima ogni codice valeva un rifiuto (R177).
+        rifiutata = any(_e_un_rifiuto(getattr(parte, "codice", None)) for parte in motivo)
         parti = [parte for parte in motivo if parte] if rifiutata else [fallita, *[parte for parte in motivo if parte]]
         q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False})
 
@@ -1873,7 +1901,9 @@ def _gioca_partita(game_id, token, username, aperta=None):
                     Acusticator([600.0, 0.6, 0, config.VOLUME], adsr=[5, 0, 35, 90])
                     print(_("Mossa non valida. Digita .? per l'aiuto."))
                     continue
-                game_state.premove = premossa
+                # Senza i segni: Nf3! passava la forma, e al proprio turno
+                # si dichiarava non piu' valida (R177).
+                game_state.premove = board_utils.senza_i_segni(premossa)
                 print(_("Premove impostata: {m}. Verra' giocata al tuo turno.").format(m=game_state.premove))
                 continue
 

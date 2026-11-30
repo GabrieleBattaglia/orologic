@@ -389,12 +389,13 @@ def SaveGameToFile(game):
     return salva_la_partita(game) is not None
 
 
-def salva_la_partita(game, percorso=None):
+def salva_la_partita(game, percorso=None, suona=True):
     """Come SaveGameToFile, ma restituisce il percorso scritto, o None.
     percorso, se c'e', e' il file da riscrivere invece di uno nuovo col nome
     della partita: Orolichess ci mette il PGN ufficiale al posto della
     ricostruzione locale salvata prima (R107); se non si riscrive, la
-    partita va in un file nuovo."""
+    partita va in un file nuovo. suona falso: senza il suono d'errore, che
+    dice chi chiama (R177)."""
     # Aggiorna data salvataggio solo se assente
     if "Date" not in game.headers or game.headers["Date"] == "????.??.??":
         game.headers["Date"] = datetime.datetime.now().strftime("%Y.%m.%d")
@@ -433,4 +434,4 @@ def salva_la_partita(game, percorso=None):
         except OSError:
             with contextlib.suppress(OSError):
                 os.remove(temporaneo)
-    return salva_pgn_partita(pgn_str, sanitized_name)
+    return salva_pgn_partita(pgn_str, sanitized_name, suona=suona)

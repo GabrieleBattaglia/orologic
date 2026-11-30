@@ -131,3 +131,34 @@ def test_un_401_degli_eventi_durante_la_partita_si_dice_alla_fine(monkeypatch):
         lichess_eventi._ascolta("token", "prova", threading.Event())
         assert scritti == []
     assert len(scritti) == 1 and "non arrivano piu'" in scritti[0]
+
+
+def test_rientrando_dalla_pausa_l_attesa_non_dice_in_pausa(monkeypatch):
+    """R177: rientrando nell'attesa da in pausa, per trenta secondi riga e
+    voce dicevano ancora "In pausa.": l'attesa partiva coi dati letti
+    prima del rientro."""
+    torneo = {"id": "abcd1234", "isStarted": True, "secondsToFinish": 600, "me": {"rank": 3, "withdraw": True}}
+    monkeypatch.setattr(lichess_tornei.rete, "leggi_json", lambda *_a, **_k: (dict(torneo, me=dict(torneo["me"])), None))
+    monkeypatch.setattr(lichess_tornei, "righe_scheda", lambda *_a, **_k: [])
+    monkeypatch.setattr(lichess_tornei, "perche_non_si_gioca", lambda _torneo: None)
+    scelte = iter(["attesa", "."])
+    monkeypatch.setattr(lichess_tornei, "menu", lambda *_a, **_k: next(scelte))
+    monkeypatch.setattr(lichess_tornei, "_rinnova", lambda *_a: (True, None))
+    righe = []
+    monkeypatch.setattr(lichess_tornei, "attesa", lambda letto, *_a: righe.append(lichess_tornei.riga_attesa(letto)))
+    lichess_tornei._scheda({"id": "abcd1234"}, "token", {})
+    assert righe and not righe[0].startswith("In pausa.")
+
+
+def test_i_punti_di_prima_restano_se_la_seconda_lettura_manca():
+    """R177: i punti arrivano da una seconda richiesta, quella della pagina
+    della classifica dove sta l'utente; se manca, la riga li perdeva e la
+    voce ripeteva l'annuncio a ogni rilettura, senza cambi. Col posto
+    uguale valgono quelli di prima."""
+    vecchio = {"me": {"rank": 23}, "standing": {"players": [{"name": "Prova", "score": 9}]}}
+    nuovo = {"me": {"rank": 23}, "standing": {"players": [{"name": "Altro", "score": 30}]}}
+    lichess_tornei._con_i_punti_di_prima(nuovo, vecchio, "prova")
+    assert lichess_tornei.punti_dell_utente(nuovo, "prova") == 9
+    spostato = {"me": {"rank": 22}, "standing": {"players": [{"name": "Altro", "score": 30}]}}
+    lichess_tornei._con_i_punti_di_prima(spostato, vecchio, "prova")
+    assert lichess_tornei.punti_dell_utente(spostato, "prova") is None

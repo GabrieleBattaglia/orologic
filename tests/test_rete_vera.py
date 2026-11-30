@@ -77,6 +77,8 @@ class _Lichess(http.server.BaseHTTPRequestHandler):
         self.server.ricevute.append(("POST", self.path, self.headers.get("Authorization")))
         if self.path.endswith("/abort"):
             self._rispondi(400, {"error": "This game cannot be aborted"})
+        elif "/move/" in self.path:
+            self._rispondi(502, {"error": "Bad gateway"})
         else:
             self._rispondi(200, {"ok": True})
 
@@ -124,6 +126,18 @@ def test_il_429_vero_mette_il_freno_col_suo_tempo(lichess_finto):
     assert [percorso for _metodo, percorso, _token in lichess_finto.ricevute] == ["/troppe"]
 
 
+def test_un_errore_del_server_dopo_una_mossa_dice_che_non_e_arrivata(lichess_finto):
+    """R177: ogni errore con un codice era preso per un rifiuto di Lichess,
+    e con 429 o 502 dopo una mossa spariva "La mossa non e' arrivata a
+    Lichess.": la mossa non era arrivata, e chi giocava non lo sapeva."""
+    import queue
+
+    coda = queue.Queue()
+    lichess_board.invia_e_riferisci(coda, "abcd1234", "token", "move", "e2e4", fallita="La mossa e4 non e' arrivata a Lichess.")
+    esito = coda.get(timeout=10)
+    assert not esito["riuscito"] and esito["testo"].startswith("La mossa e4 non e' arrivata a Lichess.")
+
+
 def test_la_partita_vera_con_la_premossa_e_l_annullamento(lichess_finto, monkeypatch):
     """R121 e R139, col ciclo vero della partita e i tasti scritti: a tratto
     altrui drwa riceve Mossa non valida e Nf3 diventa premossa; abort, dopo
@@ -145,7 +159,7 @@ def test_la_partita_vera_con_la_premossa_e_l_annullamento(lichess_finto, monkeyp
 
     passi = [
         ("drwa\r", lambda: getattr(aperta.get("stato"), "started", False)),
-        ("Nf3\r", detto("Mossa non valida")),
+        ("Nf3!\r", detto("Mossa non valida")),
         ("abort\r", detto("Premove impostata: Nf3")),
         (".\r", detto("This game cannot be aborted")),
     ]
@@ -163,6 +177,7 @@ def test_la_partita_vera_con_la_premossa_e_l_annullamento(lichess_finto, monkeyp
     filo.join(20)
     testo = uscita.getvalue()
     assert not filo.is_alive(), testo[-1500:]
-    assert "Mossa non valida" in testo and "Premove impostata: Nf3" in testo
+    # La premossa senza i segni: Nf3! si dichiarava poi non piu' valida (R177).
+    assert "Mossa non valida" in testo and "Premove impostata: Nf3. " in testo
     assert "Lichess ha rifiutato la richiesta: This game cannot be aborted" in testo
     assert ("POST", "/api/board/game/abcd1234/abort", "Bearer token") in lichess_finto.ricevute

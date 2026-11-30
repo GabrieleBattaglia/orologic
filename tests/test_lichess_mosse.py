@@ -547,10 +547,18 @@ def test_un_collegamento_vivo_azzera_il_conto_anche_se_breve(monkeypatch):
     """R162: il conto e la pausa della riconnessione si azzeravano solo dopo
     trenta secondi di flusso: un collegamento vero, con piu' righe, caduto
     prima, contava come una rete morta. Un flusso con una riga sola e
-    chiuso, come in R120, conta ancora come caduto."""
-    vivo = ['{"type": "gameState", "moves": "e2e4", "status": "started"}\n', '{"type": "gameState", "moves": "e2e4 e7e5", "status": "started"}\n']
-    finita = '{"type": "gameState", "moves": "e2e4 e7e5", "status": "resign"}\n'
-    messaggi = _messaggi_del_filo(monkeypatch, [(_Flusso(vivo), None)] * 4 + [(_Flusso([finita]), None)], tentativi=3)
+    chiuso, come in R120, conta ancora come caduto. R177: ogni collegamento
+    porta una mossa nuova, come la partita vera; le stesse righe ripetute,
+    senza mosse nuove, non azzerano piu' il conto."""
+    import json
+
+    uci = ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"]
+
+    def vivo(fino):
+        return _Flusso([json.dumps({"type": "gameState", "moves": " ".join(uci[:quante]), "status": "started"}) + "\n" for quante in (fino, fino + 1)])
+
+    finita = '{"type": "gameState", "moves": "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6", "status": "resign"}\n'
+    messaggi = _messaggi_del_filo(monkeypatch, [(vivo(fino), None) for fino in range(1, 5)] + [(_Flusso([finita]), None)], tentativi=3)
     tipi = [messaggio["type"] for messaggio in messaggi]
     assert "error" not in tipi and tipi[-1] == "eof"
     assert {messaggio["tentativo"] for messaggio in messaggi if messaggio["type"] == "riconnessione"} == {1}
@@ -661,3 +669,80 @@ def test_l_osservazione_salva_una_volta_sola_e_solo_una_partita_vista(monkeypatc
     monkeypatch.setattr(lichess_board.rete, "apri", lambda *_a, **_k: (None, "senza rete"))
     lichess_board.spectate_game("abcd1234")
     assert salvate == []
+
+
+# R177: Orolichess, dalla terza verifica.
+
+PGN_UFFICIALE = '[Event "Rated game"]\n[White "Bianco"]\n[Black "Nero"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n'
+
+
+def _disco_che_rifiuta(monkeypatch, tmp_path, casa=None):
+    """La cartella dei PGN dentro un file, che non si crea; e la cartella
+    personale uguale, o casa se c'e'. Gli appunti e i suoni non si toccano:
+    i suoni d'errore si contano."""
+    import os
+
+    from orologic_modules import config, game_flow
+    from orologic_modules.easyfish import pgn_handler
+
+    tappo = tmp_path / "tappo"
+    tappo.write_text("un file", encoding="utf-8")
+    monkeypatch.setattr(config, "percorso_salvataggio", lambda relativo: str(tappo / relativo))
+    monkeypatch.setattr(os.path, "expanduser", lambda _percorso: str(casa or (tappo / "casa")))
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda _testo: None)
+    monkeypatch.setattr(game_flow.pyperclip, "copy", lambda _testo: None)
+    suoni = []
+    monkeypatch.setattr(game_flow, "Acusticator", lambda *_a, **_k: suoni.append(True))
+    monkeypatch.setattr(lichess_board.rete, "leggi", lambda _indirizzo, token=None: (PGN_UFFICIALE, None))
+    return suoni
+
+
+def test_col_disco_che_rifiuta_un_avviso_solo(monkeypatch, tmp_path, capsys):
+    """R177: col PGN ufficiale arrivato e il disco che rifiuta uscivano sei
+    righe e due suoni d'errore: quelli della ricostruzione e quelli del PGN
+    ufficiale."""
+    suoni = _disco_che_rifiuta(monkeypatch, tmp_path)
+    capsys.readouterr()
+    lichess_board.save_lichess_game(_partita_di_dodici_semimosse(), "white")
+    uscita = capsys.readouterr().out
+    assert uscita.count("Non sono riuscita a salvare il PGN su disco") == 1
+    assert len(suoni) == 1
+
+
+def test_la_partita_salvata_fuori_dalla_cartella_pgn_non_la_dice_li(monkeypatch, tmp_path, capsys):
+    """R177: "salvata nella cartella PGN" si diceva anche quando il file
+    andava nella cartella personale."""
+    casa = tmp_path / "casa"
+    casa.mkdir()
+    _disco_che_rifiuta(monkeypatch, tmp_path, casa)
+    capsys.readouterr()
+    lichess_board.save_lichess_game(_partita_di_dodici_semimosse(), "white")
+    uscita = capsys.readouterr().out
+    assert "salvata nella cartella PGN" not in uscita
+    assert "La partita e' stata scaricata da Lichess." in uscita
+
+
+def test_due_righe_senza_mosse_nuove_non_azzerano_la_riconnessione(monkeypatch):
+    """R177: due righe buone azzeravano il conto della riconnessione: un
+    flusso che manda la partita e poi si chiude, senza che la partita si
+    muova, si riprendeva per sempre. Conta come durato solo se la partita
+    si muove, o dopo trenta secondi."""
+    import http.client
+    import json
+
+    riga = json.dumps(_partita_intera(["e2e4"])) + "\n"
+    stato = json.dumps({"type": "gameState", "moves": "e2e4", "wtime": 600000, "btime": 600000, "status": "started"}) + "\n"
+    risposte = [(_FlussoTagliato([riga, stato], http.client.IncompleteRead(b"", 10)), None) for _volta in range(6)]
+    messaggi = _messaggi_del_filo(monkeypatch, risposte, tentativi=3)
+    tipi = [messaggio["type"] for messaggio in messaggi]
+    assert tipi.count("riconnessione") == 2 and tipi[-2:] == ["error", "eof"]
+
+
+def test_l_osservazione_usa_le_frasi_della_fine_della_partita():
+    """R177: l'osservazione teneva la sua copia degli stati e delle frasi
+    del vincitore; ora usa quelle della partita."""
+    import inspect
+
+    sorgente = inspect.getsource(lichess_board)
+    assert sorgente.count('"mate": _("Scacco matto")') == 1
+    assert sorgente.count('_("Il Bianco vince")') == 1

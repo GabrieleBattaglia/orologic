@@ -587,13 +587,14 @@ def annuncia_la_patta_alla_ripresa(game_state):
         _segnala_la_patta(game_state, fine)
 
 
-def salva_pgn_partita(pgn_str, nome_file):
+def salva_pgn_partita(pgn_str, nome_file, suona=True):
     """Scrive su disco il PGN della partita appena finita.
 
     Se la cartella di sempre non si puo' usare, per disco pieno o permessi,
     prova nella cartella personale invece di lasciare cadere il programma
     con un errore: la partita e' appena stata giocata e non si rigioca.
     Restituisce il percorso scritto, oppure nulla se non c'e' stato verso.
+    suona falso: senza il suono d'errore, che dice chi chiama (R177).
     """
     percorsi = [config.percorso_salvataggio(os.path.join("pgn", nome_file))]
     percorsi.append(os.path.join(os.path.expanduser("~"), nome_file))
@@ -628,12 +629,18 @@ def salva_pgn_partita(pgn_str, nome_file):
         print(_("La partita resta negli appunti, incollala subito da qualche parte."))
     except (pyperclip.PyperclipException, OSError):
         print(_("Non e' finita nemmeno negli appunti: gli appunti di Windows sono occupati."))
+    if suona:
+        suona_il_pgn_non_salvato()
+    return None
+
+
+def suona_il_pgn_non_salvato():
+    """Il suono del PGN che non si e' potuto salvare su disco."""
     Acusticator(
         ["e3", 0.4, 0, config.VOLUME, "a2", 0.6, 0, config.VOLUME],
         kind=3,
         adsr=[1, 7, 100, 92],
     )
-    return None
 
 
 @strato.in_partita
