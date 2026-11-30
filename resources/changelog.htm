@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.7</h3>
+<h4>9.7.4 (30 novembre 2026)</h4>
+<ul>
+  <li>* [Finestra] All'avvio la finestra non importa più in anticipo tutte le librerie della voce: lo faceva per non perdere le righe che il programma scriveva mentre la voce si preparava la prima volta, perché in quel momento lo schermo veniva zittito per tutti. Ora ci pensa GBsintesi, che dalla 1.0.7 lo zittisce soltanto a chi sta importando, e le righe del programma arrivano. R84, issue 65 di GBUtils.</li>
+</ul>
 <h4>9.7.3 (30 novembre 2026)</h4>
 <ul>
   <li>* [Core] Gli scaricamenti di Stockfish, di pgn-extract e degli archivi PGN, nella finestra e nel terminale, passano tutti dallo scaricamento a blocchi di GBUtils: prima ciascuno aveva il suo ciclo, con controlli diversi. Ora anche Stockfish e gli archivi PGN dicono quando arrivano meno byte di quanti il sito ne dichiara, e degli archivi restano le partite arrivate; la fermata con Esc e il limite dei 60 minuti rispondono senza aspettare un blocco intero. R94, issue 80.</li>

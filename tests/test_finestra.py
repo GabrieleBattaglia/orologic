@@ -312,6 +312,52 @@ def test_eco_si_carica_senza_scambiare_lo_schermo_di_tutti(finestra, monkeypatch
     assert archivio_pgn.carica_le_aperture() is not None
 
 
+def test_la_voce_che_si_importa_non_zittisce_il_nucleo(finestra):
+    """R84: il primo import delle librerie della voce zittiva lo schermo di
+    tutti i fili, e le righe che il nucleo scriveva intanto si perdevano; la
+    finestra le importava in anticipo per evitarlo. Dalla V319 di GBUtils,
+    GBsintesi 1.0.7, il silenzio e' del solo filo che importa, e l'anticipo
+    non c'e' piu' (issue 65 di GBUtils)."""
+    import sys
+
+    import GBsintesi
+
+    from orologic_modules import finestra as modulo
+
+    assert not hasattr(modulo, "_prepara_le_uscite_della_voce")
+    dentro, esci, scritta = threading.Event(), threading.Event(), threading.Event()
+    visti = {}
+
+    def voce():
+        # Come il primo import della voce: zittito, e scrive in console.
+        with GBsintesi._console_muta():
+            print("Riga della libreria.")
+            dentro.set()
+            scritta.wait(10)
+            visti["durante"] = sys.stdout
+            esci.wait(10)
+
+    def nucleo():
+        dentro.wait(10)
+        print("Riga del nucleo.")
+        scritta.set()
+
+    filo = threading.Thread(target=voce, name="voce di prova", daemon=True)
+    filo.start()
+    finestra.avvia_il_nucleo(nucleo)
+    try:
+        assert pompa(lambda: "Riga del nucleo." in finestra.area.GetValue())
+    finally:
+        scritta.set()
+        esci.set()
+        filo.join(10)
+    assert "Riga della libreria." not in finestra.area.GetValue()
+    # Durante il silenzio c'era il filtro di GBsintesi; dopo, lo schermo
+    # della finestra e' tornato al suo posto.
+    assert not isinstance(visti["durante"], modulo.UscitaFinestra)
+    assert isinstance(sys.stdout, modulo.UscitaFinestra)
+
+
 def test_l_analisi_del_navigatore_si_ferma_alla_chiusura(monkeypatch):
     """R140: chiuso il navigatore, l'analisi continuava sul motore fino a
     1800 secondi."""

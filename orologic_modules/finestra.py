@@ -2347,7 +2347,9 @@ def prepara():
         stdin=sys.stdin,
         getpass=getpass.getpass,
     )
-    _prepara_le_uscite_della_voce()
+    # Le librerie della voce non si importano piu' qui in anticipo: dalla
+    # V319 di GBUtils, GBsintesi 1.0.7, il primo import zittisce lo schermo
+    # al solo filo che importa, e le righe del nucleo arrivano (R84).
     sys.stdout = UscitaFinestra(faccia)
     sys.stdin = IngressoFinestra(faccia)
 
@@ -2357,20 +2359,6 @@ def prepara():
 
     getpass.getpass = password
     return finestra
-
-
-def _prepara_le_uscite_della_voce():
-    """Le librerie delle uscite della voce importate adesso, prima del
-    nucleo: GBsintesi le importa la prima volta con lo schermo zittito, e
-    lo zittiva mentre il nucleo scriveva, che perdeva le sue righe (R84).
-    Importate, GBsintesi non lo zittisce piu'."""
-    import importlib
-
-    from GBsintesi import USCITE
-
-    for nome in ("win32com.client.dynamic", *(f"accessible_output2.outputs.{modulo}" for modulo, _classe in USCITE.values())):
-        with contextlib.suppress(Exception):
-            importlib.import_module(nome)
 
 
 def ripristina():
