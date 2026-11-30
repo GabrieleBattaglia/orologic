@@ -1,7 +1,7 @@
 # Orologic, modulo stockfish_installer: scarica e aggiorna il motore.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
 
-import contextlib
+import http.client
 import os
 import re
 import shutil
@@ -103,7 +103,10 @@ def _scarica_file(url, destinazione):
                             _("Scaricato il {p}%.").format(p=prossimo_avviso)
                         )
                         prossimo_avviso += 25
-    except OSError as e:
+    # Anche lo scaricamento a pezzi troncato, IncompleteRead, e una
+    # lunghezza dichiarata che non e' un numero: prima facevano cadere
+    # l'installazione (R168).
+    except (OSError, http.client.HTTPException, ValueError) as e:
         return _("Scaricamento interrotto: {motivo}").format(motivo=e)
     return None
 
@@ -162,7 +165,7 @@ def DownloadAndInstallEngine():
     eseguibile = None
     for radice, _cartelle, file_presenti in os.walk(lavorazione):
         for nome in file_presenti:
-            if nome.lower().startswith("stockfish") and nome.lower().endswith(".exe"):
+            if _e_di_stockfish(nome):
                 eseguibile = (radice, nome)
                 break
         if eseguibile:
@@ -178,10 +181,16 @@ def DownloadAndInstallEngine():
     cartella_relativa = os.path.relpath(eseguibile[0], lavorazione)
     vecchio = destinazione + ".vecchio"
     configurato = _eseguibile_configurato(destinazione)
-    if os.path.exists(vecchio):
-        _rimetti_la_cartella_rimasta(vecchio, destinazione)
+    # La cartella di un aggiornamento passato che non si lascia mettere da
+    # parte resta com'e', coi file dell'utente, e l'aggiornamento si ferma:
+    # prima l'errore si ingoiava e la cartella si cancellava lo stesso
+    # (R168).
+    if os.path.exists(vecchio) and not _rimetti_la_cartella_rimasta(vecchio, destinazione):
+        print(_("La cartella di un aggiornamento passato, {cartella}, non si lascia mettere da parte: l'aggiornamento si ferma, e i suoi file restano.").format(cartella=vecchio))
+        print(_("Il motore gia' installato resta invariato."))
+        shutil.rmtree(lavorazione, ignore_errors=True)
+        return None, None
     try:
-        shutil.rmtree(vecchio, ignore_errors=True)
         if os.path.exists(destinazione):
             os.replace(destinazione, vecchio)
         os.replace(lavorazione, destinazione)
@@ -199,7 +208,9 @@ def DownloadAndInstallEngine():
     # per un'installazione di prima, resta tutto quello che il programma
     # nuovo non sostituisce, tranne l'eseguibile della configurazione, che
     # restava come file dell'utente e la ricerca del motore trovava per
-    # primo (R150).
+    # primo (R150); ma solo se e' Stockfish: prima si toglieva qualunque
+    # motore fosse, e un lc0 configurato nella cartella engine si
+    # cancellava, coi suoi pesi rimasti (R168).
     di_prima = leggi_l_elenco(vecchio)
 
     def del_programma(relativo):
@@ -207,7 +218,7 @@ def DownloadAndInstallEngine():
             return True
         if di_prima is not None:
             return relativo in di_prima
-        return configurato is not None and os.path.normcase(relativo) == os.path.normcase(configurato)
+        return configurato is not None and os.path.normcase(relativo) == os.path.normcase(configurato) and _e_di_stockfish(configurato)
 
     riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, del_programma)
     if riportati:
@@ -239,12 +250,21 @@ def _in_breve(relativi):
     return ", ".join(primi)
 
 
+def _e_di_stockfish(nome):
+    """Vero per l'eseguibile di Stockfish, riconosciuto dal nome, come
+    nell'archivio scaricato (R168)."""
+    nome = os.path.basename(nome).lower()
+    return nome.startswith("stockfish") and nome.endswith(".exe")
+
+
 def _eseguibile_configurato(cartella):
     """Il percorso, relativo a cartella, dell'eseguibile del motore che la
-    configurazione indica, se sta dentro cartella; altrimenti None (R150)."""
+    configurazione indica, se sta dentro cartella; altrimenti None (R150).
+    Anche per un percorso che non e' testo, da un database ritoccato: prima
+    faceva cadere l'installazione a scaricamento fatto (R168)."""
     impostazioni = storage.LoadDB().get("engine_config", {})
-    percorso = impostazioni.get("engine_path")
-    if not percorso:
+    percorso = impostazioni.get("engine_path") if isinstance(impostazioni, dict) else None
+    if not isinstance(percorso, str) or not percorso:
         return None
     assoluto = os.path.abspath(config.percorso_salvataggio(percorso) if impostazioni.get("engine_is_relative") else percorso)
     try:
@@ -260,17 +280,23 @@ def _rimetti_la_cartella_rimasta(vecchio, destinazione):
     riportare tutto, con dentro file dell'utente: prima si cancellava senza
     riportarli (R150). Con l'elenco del suo programma, i file dell'utente
     tornano nella cartella del motore; senza, o se qualcosa non si sposta,
-    la cartella si mette da parte col nome e l'ora, e lo si dice."""
+    la cartella si mette da parte col nome e l'ora, e lo si dice. Vero se
+    la cartella non c'e' piu'; falso se resta, perche' non si e' lasciata
+    mettere da parte (R168)."""
     elenco = leggi_l_elenco(vecchio)
     if elenco is not None:
         _riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, lambda relativo: relativo == ELENCO or relativo in elenco)
         if not rimasti:
             shutil.rmtree(vecchio, ignore_errors=True)
-            return
+            if not os.path.exists(vecchio):
+                return True
     da_parte = "{cartella}-{ora}".format(cartella=vecchio, ora=time.strftime("%Y%m%d-%H%M%S"))
-    with contextlib.suppress(OSError):
+    try:
         os.replace(vecchio, da_parte)
-        print(_("La cartella di un aggiornamento passato resta in {cartella}, con i file che conteneva.").format(cartella=da_parte))
+    except OSError:
+        return False
+    print(_("La cartella di un aggiornamento passato resta in {cartella}, con i file che conteneva.").format(cartella=da_parte))
+    return True
 
 
 def scrivi_l_elenco(cartella):

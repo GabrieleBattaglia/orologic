@@ -157,3 +157,84 @@ def test_la_cartella_vecchia_rimasta_non_si_cancella_coi_file_dentro(motore):
         assert not os.path.exists(os.path.join(cartella, "stockfish", "stockfish-di-prima.exe"))
     finally:
         shutil.rmtree(da_parte, ignore_errors=True)
+
+
+def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rimesse):
+    """R168, regressione di R150: senza l'elenco, l'eseguibile della
+    configurazione si toglieva qualunque motore fosse. Con lc0 nella
+    cartella engine, scaricando Stockfish lc0.exe si cancellava senza
+    cestino, e i suoi pesi restavano. Ora si toglie solo se e' Stockfish,
+    riconosciuto come nell'archivio dal nome."""
+    from orologic_modules import storage
+
+    cartella, scaricati, tmp_path = motore
+    lc0 = os.path.join(cartella, "lc0", "lc0.exe")
+    _scrivi(lc0, "un altro motore")
+    _scrivi(os.path.join(cartella, "lc0", "pesi.pb.gz"), "i suoi pesi")
+    _scrivi(os.path.join(cartella, "stockfish", "stockfish-vecchio.exe"), "vecchio")
+    storage.SetValue("engine_config", {"engine_path": os.path.join("engine", "lc0", "lc0.exe"), "engine_is_relative": True})
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    stockfish_installer.DownloadAndInstallEngine()
+    assert _leggi(lc0) == "un altro motore"
+    assert _leggi(os.path.join(cartella, "lc0", "pesi.pb.gz")) == "i suoi pesi"
+    assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
+
+
+def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypatch, capsys):
+    """R168: se la cartella di un aggiornamento passato non si lasciava
+    mettere da parte, l'errore si ingoiava e la riga dopo la cancellava lo
+    stesso, coi file dell'utente dentro. Ora l'aggiornamento si ferma, e i
+    file restano."""
+    cartella, scaricati, tmp_path = motore
+    vecchia = cartella + ".vecchio"
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(vecchia, "mio.bin"), "il mio file")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    vero_replace = os.replace
+
+    def replace(sorgente, destinazione):
+        if os.path.normcase(os.path.abspath(sorgente)) == os.path.normcase(os.path.abspath(vecchia)):
+            raise PermissionError("in uso")
+        return vero_replace(sorgente, destinazione)
+
+    monkeypatch.setattr(stockfish_installer.os, "replace", replace)
+    assert stockfish_installer.DownloadAndInstallEngine() == (None, None)
+    assert _leggi(os.path.join(vecchia, "mio.bin")) == "il mio file"
+    assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "vecchio"
+    assert "resta invariato" in capsys.readouterr().out
+
+
+def test_uno_scaricamento_troncato_non_fa_cadere(monkeypatch, tmp_path):
+    """R168: _scarica_file prendeva solo OSError, e uno scaricamento a
+    pezzi troncato, IncompleteRead, faceva cadere l'installazione."""
+    import http.client
+
+    class Risposta:
+        def __init__(self):
+            self.headers = {"content-length": "100"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_errore):
+            return False
+
+        def read(self, _quanto):
+            raise http.client.IncompleteRead(b"", 100)
+
+    monkeypatch.setattr(stockfish_installer.rete, "apri", lambda *_a, **_k: (Risposta(), None))
+    errore = stockfish_installer._scarica_file("https://example.invalid/stockfish.zip", str(tmp_path / "stockfish.zip"))
+    assert errore and "interrotto" in errore
+
+
+def test_un_percorso_del_motore_che_non_e_testo_non_fa_cadere(motore, impostazioni_rimesse):
+    """R168: un engine_path che non e' testo, da un database ritoccato,
+    faceva cadere l'installazione a scaricamento fatto."""
+    from orologic_modules import storage
+
+    cartella, scaricati, tmp_path = motore
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    storage.SetValue("engine_config", {"engine_path": 5, "engine_is_relative": True})
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    stockfish_installer.DownloadAndInstallEngine()
+    assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"

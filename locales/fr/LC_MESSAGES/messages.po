@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 22:08+0100\n"
+"POT-Creation-Date: 2026-11-30 07:53+0100\n"
 "PO-Revision-Date: 2026-04-12 16:04+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -10322,7 +10322,7 @@ msgid "Sul sito di pgn-extract non trovo la versione."
 msgstr "Je ne trouve pas la version sur le site de pgn-extract."
 
 #: orologic_modules/pgn_extract.py:1443
-#: orologic_modules/stockfish_installer.py:107
+#: orologic_modules/stockfish_installer.py:110
 #, python-brace-format
 msgid "Scaricamento interrotto: {motivo}"
 msgstr "Téléchargement interrompu : {motivo}"
@@ -10333,7 +10333,7 @@ msgid "Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}."
 msgstr "Téléchargement tronqué : {arrivati} octets reçus sur {dichiarati}."
 
 #: orologic_modules/pgn_extract.py:1496
-#: orologic_modules/stockfish_installer.py:128
+#: orologic_modules/stockfish_installer.py:131
 #, python-brace-format
 msgid "Impossibile preparare la cartella di lavoro: {motivo}"
 msgstr "Impossible de préparer le dossier de travail : {motivo}"
@@ -10348,7 +10348,7 @@ msgid "Il pgn-extract scaricato non risponde: resta quello di prima."
 msgstr "Le pgn-extract téléchargé ne répond pas : l'ancien reste en place."
 
 #: orologic_modules/pgn_extract.py:1525
-#: orologic_modules/stockfish_installer.py:189
+#: orologic_modules/stockfish_installer.py:198
 #, python-brace-format
 msgid "Sostituzione non riuscita: {motivo}"
 msgstr "Échec du remplacement : {motivo}"
@@ -11094,39 +11094,49 @@ msgstr "L'archive contient un chemin invalide : {p}"
 msgid "Scaricato il {p}%."
 msgstr "Téléchargé à {p}%."
 
-#: orologic_modules/stockfish_installer.py:132
+#: orologic_modules/stockfish_installer.py:135
 msgid "Scaricamento di Stockfish in corso, attendere."
 msgstr "Stockfish est en cours de téléchargement, veuillez patienter."
 
-#: orologic_modules/stockfish_installer.py:135
+#: orologic_modules/stockfish_installer.py:138
 #, python-brace-format
 msgid "Motore non aggiornato. {motivo}"
 msgstr "Moteur non mis à jour. {motivo}"
 
-#: orologic_modules/stockfish_installer.py:136
-#: orologic_modules/stockfish_installer.py:146
-#: orologic_modules/stockfish_installer.py:173
+#: orologic_modules/stockfish_installer.py:139
+#: orologic_modules/stockfish_installer.py:149
+#: orologic_modules/stockfish_installer.py:176
+#: orologic_modules/stockfish_installer.py:190
 msgid "Il motore gia' installato resta invariato."
 msgstr "Le moteur déjà installé reste inchangé."
 
-#: orologic_modules/stockfish_installer.py:140
+#: orologic_modules/stockfish_installer.py:143
 msgid "Scaricamento completato, estrazione in corso."
 msgstr "Téléchargement terminé, extraction en cours."
 
-#: orologic_modules/stockfish_installer.py:145
+#: orologic_modules/stockfish_installer.py:148
 #, python-brace-format
 msgid "Archivio non utilizzabile: {motivo}"
 msgstr "Archive inutilisable : {motivo}"
 
-#: orologic_modules/stockfish_installer.py:172
+#: orologic_modules/stockfish_installer.py:175
 msgid "Nell'archivio non c'e' l'eseguibile di Stockfish."
 msgstr "Il n'y a pas d'exécutable Stockfish dans l'archive."
 
-#: orologic_modules/stockfish_installer.py:192
+#: orologic_modules/stockfish_installer.py:189
+#, python-brace-format
+msgid ""
+"La cartella di un aggiornamento passato, {cartella}, non si lascia mettere "
+"da parte: l'aggiornamento si ferma, e i suoi file restano."
+msgstr ""
+"Le dossier d'une mise à jour précédente, {cartella}, ne se laisse pas mettre"
+" de côté : la mise à jour s'arrête, et ses fichiers restent."
+
+#: orologic_modules/stockfish_installer.py:201
 msgid "Ripristinato il motore precedente."
 msgstr "J'ai restauré le moteur précédent."
 
-#: orologic_modules/stockfish_installer.py:214
+#: orologic_modules/stockfish_installer.py:225
 #, python-brace-format
 msgid ""
 "Nella cartella del motore restano anche {n} file che non sono di Stockfish: "
@@ -11135,7 +11145,7 @@ msgstr ""
 "Le dossier du moteur garde aussi {n} fichiers qui ne sont pas de Stockfish :"
 " {nomi}."
 
-#: orologic_modules/stockfish_installer.py:216
+#: orologic_modules/stockfish_installer.py:227
 #, python-brace-format
 msgid ""
 "Non sono riuscita a riportare {n} file: {nomi}. La cartella di prima resta "
@@ -11144,16 +11154,16 @@ msgstr ""
 "Je n'ai pas pu remettre {n} fichiers : {nomi}. Le dossier précédent reste "
 "dans {cartella}."
 
-#: orologic_modules/stockfish_installer.py:220
+#: orologic_modules/stockfish_installer.py:231
 msgid "Installazione di Stockfish completata."
 msgstr "Installation de Stockfish terminée."
 
-#: orologic_modules/stockfish_installer.py:238
+#: orologic_modules/stockfish_installer.py:249
 #, python-brace-format
 msgid "{nomi} e altri {n}"
 msgstr "{nomi} et {n} autres"
 
-#: orologic_modules/stockfish_installer.py:273
+#: orologic_modules/stockfish_installer.py:298
 #, python-brace-format
 msgid ""
 "La cartella di un aggiornamento passato resta in {cartella}, con i file che "
@@ -11162,36 +11172,36 @@ msgstr ""
 "Le dossier d'une mise à jour précédente reste dans {cartella}, avec les "
 "fichiers qu'il contenait."
 
-#: orologic_modules/stockfish_installer.py:324
+#: orologic_modules/stockfish_installer.py:350
 #, python-brace-format
 msgid "Aggiornamenti del motore non verificati. {motivo}"
 msgstr "Mises à jour du moteur non vérifiées. {motivo}"
 
-#: orologic_modules/stockfish_installer.py:340
+#: orologic_modules/stockfish_installer.py:366
 #, python-brace-format
 msgid "E' uscito {nuova}, ma non riconosco il suo pacchetto per Windows."
 msgstr "{nuova} est sorti, mais je ne reconnais pas son paquet pour Windows."
 
-#: orologic_modules/stockfish_installer.py:346
+#: orologic_modules/stockfish_installer.py:372
 msgid "Aggiornamento del motore disponibile."
 msgstr "Mise à niveau du moteur disponible."
 
-#: orologic_modules/stockfish_installer.py:348
+#: orologic_modules/stockfish_installer.py:374
 #, python-brace-format
 msgid "Versione nuova: {new}. Installata: {curr}."
 msgstr "Nouvelle version : {new}. Installée : {curr}."
 
-#: orologic_modules/stockfish_installer.py:353
+#: orologic_modules/stockfish_installer.py:379
 msgid "Desideri aggiornare il motore ora? (INVIO per si', ESC per ignorare): "
 msgstr ""
 "Voulez-vous mettre à niveau votre moteur maintenant ? (ENTRÉE pour oui, ESC "
 "pour ignorer) : "
 
-#: orologic_modules/stockfish_installer.py:360
+#: orologic_modules/stockfish_installer.py:386
 msgid "Aggiornamento non riuscito, riavvio il motore precedente."
 msgstr "La mise à jour a échoué, je redémarre le moteur précédent."
 
-#: orologic_modules/stockfish_installer.py:378
+#: orologic_modules/stockfish_installer.py:404
 msgid "Aggiornamento completato."
 msgstr "Mise à jour terminée."
 
