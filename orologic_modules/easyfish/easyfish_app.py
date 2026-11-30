@@ -4,7 +4,6 @@
 import builtins
 import contextlib
 import re
-import weakref
 
 import chess
 import chess.engine
@@ -83,40 +82,8 @@ def GetDynamicPrompt(board, node):
         return f"{prefix}{n}. {last_san}: "
 
 
-# Le partite di cui Result l'ha scritto Orologic, in questa sessione, dalla
-# fine della linea principale: il risultato scritto e quello che c'era
-# prima, da rimettere se quella fine non e' piu' conclusa, per esempio dopo
-# .u dal matto (R112, R146).
-_RISULTATI_SCRITTI = weakref.WeakKeyDictionary()
-# Le patte che si scrivono in Result solo sopra l'asterisco, o sopra un
-# risultato scritto da Orologic: chi apre un PGN 1-0 finito su una
-# ripetizione tiene il suo 1-0. Matto, stallo e le altre fini che chiudono
-# da sole correggono sempre (scelta di Gabriele del 27 novembre 2026, R145).
-PATTE_CHE_NON_CORREGGONO = ("triplice", "50")
-
-
-def _segna_il_risultato(game):
-    """Result della partita dalla fine della linea principale: l'esito, se
-    e' una posizione conclusa; quello di prima, se non lo e' piu' e l'esito
-    l'aveva scritto Orologic. Dentro una variante il PGN salvato e il nome
-    del file prendevano un risultato che la partita non ha (R14); dopo .vm o
-    .u restava quello di prima (R112). La triplice e le 50 mosse non
-    toccano un risultato deciso; un risultato che c'era gia' non si segna
-    come scritto da Orologic, e tolta la fine torna quello d'origine, non
-    l'asterisco (R145, R146)."""
-    fine = board_utils.fine_della_partita(game.end().board())
-    attuale = game.headers.get("Result", "*")
-    scritto = _RISULTATI_SCRITTI.get(game)
-    nostro = scritto is not None and scritto[0] == attuale
-    if fine is not None:
-        if fine.motivo in PATTE_CHE_NON_CORREGGONO and attuale != "*" and not nostro:
-            return
-        if attuale != fine.risultato:
-            game.headers["Result"] = fine.risultato
-            _RISULTATI_SCRITTI[game] = (fine.risultato, scritto[1] if nostro else attuale)
-    elif nostro:
-        game.headers["Result"] = scritto[1]
-        _RISULTATI_SCRITTI.pop(game, None)
+# Il Result dei PGN, dalla fine della linea principale, sta in posizione:
+# lo usano anche l'esploratore e il salvataggio d'emergenza (R173).
 
 
 def CheckGameOver(board, node=None):
@@ -125,7 +92,7 @@ def CheckGameOver(board, node=None):
     cinquanta mosse solo a fatto avvenuto (R9, R94). Con node, Result della
     partita segue la fine della sua linea principale (R14, R112)."""
     if node is not None:
-        _segna_il_risultato(node.root())
+        posizione.segna_il_risultato(node.root())
     fine = board_utils.fine_della_partita(board)
     if fine is None:
         return
@@ -449,7 +416,12 @@ def _salva_la_partita_aperta():
     """Il salvataggio d'emergenza: la partita aperta, se e' cambiata, una
     volta sola, e segnata solo a salvataggio riuscito (R157)."""
     game = _APERTA["game"]
-    if game is None or game is _APERTA.get("salvata") or (not _APERTA["modificata"] and str(game) == _APERTA["testo"]):
+    if game is None or game is _APERTA.get("salvata"):
+        return
+    # Result della fine di adesso: chiudendo dall'esploratore, dopo aver
+    # aggiunto o tagliato il matto, il file prendeva quello di prima (R173).
+    posizione.segna_il_risultato(game)
+    if not _APERTA["modificata"] and str(game) == _APERTA["testo"]:
         return
     print(_("Orologic si chiude con la partita modificata: la salvo."))
     if SaveGameToFile(game):
@@ -516,7 +488,7 @@ def _esegui(partita=None):
         # Result segue la fine della linea principale a ogni giro: Promuovi
         # e Taglia del navigatore, e il taglio nell'esploratore, la cambiano
         # senza cambiare la posizione (R146).
-        _segna_il_risultato(game)
+        posizione.segna_il_risultato(game)
         # Il PGN di confronto del salvataggio d'emergenza dopo il controllo:
         # prima un Result corretto all'apertura faceva salvare una copia di
         # una partita mai toccata (R145).
@@ -768,6 +740,9 @@ def _esegui(partita=None):
 
             elif cmd == ".pt":
                 AddingPGNTAGS(game)
+                # Il risultato, confermato o cambiato qui, e' di chi usa
+                # Easyfish, e non torna indietro se la fine cambia (R173).
+                posizione.dimentica_il_risultato(game)
                 is_modified = True
 
             elif cmd == ".cs":

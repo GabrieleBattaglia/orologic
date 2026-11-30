@@ -557,3 +557,56 @@ def test_una_partita_960_dopo_le_prime_mosse_resta_960():
     # normale coi diritti puliti (R147).
     board, _correzioni, _errori = interaction.posizione_dal_fen("rnb1kbnr/pppp1ppp/8/8/2B1Pp1q/8/PPPP2PP/RNBQ1KNR b KQkq - 3 4")
     assert not board.chess960 and board.castling_rights == chess.BB_A8 | chess.BB_H8
+
+
+def test_il_salvataggio_d_emergenza_ricalcola_il_risultato(monkeypatch):
+    """R173: Result si ricalcolava solo in testa al ciclo: chiudendo come
+    con Alt+F4 da dentro l'esploratore, dopo aver aggiunto il matto, il file
+    prendeva il risultato di prima."""
+    import chess
+
+    game = _letta("1. f3 e5 2. g4 *")
+    salvate = []
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g.headers["Result"]) or True)
+    monkeypatch.setattr(easyfish_app, "_APERTA", {"game": game, "modificata": False, "testo": str(game), "salvata": None})
+    game.end().add_main_variation(chess.Move.from_uci("d8h4"))
+    easyfish_app._salva_la_partita_aperta()
+    assert salvate == ["0-1"]
+
+
+def test_l_esploratore_dice_il_risultato_della_partita_di_adesso(monkeypatch):
+    """R173: il prompt dell'esploratore, in fondo alla linea, mostrava
+    Result di prima del matto aggiunto o tagliato; ora si ricalcola a ogni
+    giro dell'esploratore."""
+    import chess
+
+    from orologic_modules.easyfish import posizione
+
+    game = _letta("1. f3 e5 2. g4 *")
+    game.end().add_main_variation(chess.Move.from_uci("d8h4"))
+    posizione.segna_il_risultato(game)
+    assert game.headers["Result"] == "0-1"
+    fine = game.end()
+    fine.parent.variations.remove(fine)
+    posizione.segna_il_risultato(game)
+    assert game.headers["Result"] == "*"
+
+
+def test_il_risultato_confermato_con_pt_resta(finestra, monkeypatch):
+    """R173: il risultato confermato a mano con .pt, se era uguale a quello
+    scritto da Orologic, restava segnato come suo, e tolto il matto tornava
+    l'asterisco."""
+    game = _partita_dal_testo("1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# *\n")
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    salvate = []
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g.headers["Result"]) or True)
+    monkeypatch.setattr(easyfish_app, "AddingPGNTAGS", lambda _partita: None)
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: game.headers["Result"] == "1-0")
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, ".pt\r")
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, ".u\r")
+    assert pompa(lambda: len(list(game.mainline_moves())) == 6)
+    _esci_da_easyfish(finestra)
+    assert salvate and salvate[-1] == "1-0" and game.headers["Result"] == "1-0"

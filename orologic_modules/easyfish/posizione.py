@@ -15,6 +15,7 @@ analisi e i disegni. La mossa digitata, coi ripieghi di sempre.
 """
 
 import re
+import weakref
 
 import chess
 import chess.pgn
@@ -342,3 +343,50 @@ def righe_dell_analisi(board, analisi):
         righe.append(f"{indice + 1}. {valutazione} {probabilita}{' '.join(mosse)}")
     return righe
 
+
+
+# Le partite di cui Result l'ha scritto Orologic, in questa sessione, dalla
+# fine della linea principale: il risultato scritto e quello che c'era
+# prima, da rimettere se quella fine non e' piu' conclusa, per esempio dopo
+# .u dal matto (R112, R146).
+RISULTATI_SCRITTI = weakref.WeakKeyDictionary()
+# Le patte che si scrivono in Result solo sopra l'asterisco, o sopra un
+# risultato scritto da Orologic: chi apre un PGN 1-0 finito su una
+# ripetizione tiene il suo 1-0. Matto, stallo e le altre fini che chiudono
+# da sole correggono sempre (scelta di Gabriele del 27 novembre 2026, R145).
+PATTE_CHE_NON_CORREGGONO = ("triplice", "50")
+
+
+def segna_il_risultato(game):
+    """Result della partita dalla fine della linea principale: l'esito, se
+    e' una posizione conclusa; quello di prima, se non lo e' piu' e l'esito
+    l'aveva scritto Orologic. Dentro una variante il PGN salvato e il nome
+    del file prendevano un risultato che la partita non ha (R14); dopo .vm o
+    .u restava quello di prima (R112). La triplice e le 50 mosse non
+    toccano un risultato deciso; un risultato che c'era gia' non si segna
+    come scritto da Orologic, e tolta la fine torna quello d'origine, non
+    l'asterisco (R145, R146). Lo chiamano il ciclo di Easyfish, quello
+    dell'esploratore e il salvataggio d'emergenza: prima solo il primo, e
+    chiudendo dall'esploratore il file prendeva il risultato di prima
+    (R173)."""
+    fine = board_utils.fine_della_partita(game.end().board())
+    attuale = game.headers.get("Result", "*")
+    scritto = RISULTATI_SCRITTI.get(game)
+    nostro = scritto is not None and scritto[0] == attuale
+    if fine is not None:
+        if fine.motivo in PATTE_CHE_NON_CORREGGONO and attuale != "*" and not nostro:
+            return
+        if attuale != fine.risultato:
+            game.headers["Result"] = fine.risultato
+            RISULTATI_SCRITTI[game] = (fine.risultato, scritto[1] if nostro else attuale)
+    elif nostro:
+        game.headers["Result"] = scritto[1]
+        RISULTATI_SCRITTI.pop(game, None)
+
+
+def dimentica_il_risultato(game):
+    """Il risultato di game non e' piu' di Orologic: l'ha confermato chi
+    usa .pt, e resta anche se la fine cambia. Prima, uguale a quello scritto
+    da Orologic, restava segnato come suo, e tolto il matto tornava
+    l'asterisco (R173)."""
+    RISULTATI_SCRITTI.pop(game, None)

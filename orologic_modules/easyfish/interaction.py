@@ -380,6 +380,9 @@ def ExplorerMode(game, engine, analysis_time_default=2, sharing_window=None, nod
     is_modified = False
 
     while True:
+        # Result della fine di adesso, per il prompt in fondo alla linea:
+        # prima restava quello di prima del matto aggiunto o tagliato (R173).
+        posizione.segna_il_risultato(game)
         if sharing_window and sharing_window.is_active():
             sharing_window.update_board(current_board, node)
         variant_count = len(node.variations)
