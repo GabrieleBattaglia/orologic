@@ -324,9 +324,13 @@ def test_il_motore_riavviato_tiene_la_forza_della_partita(impostazioni_rimesse, 
     Elo 1500 il motore rinato giocava a piena forza senza dirlo. Lo stesso
     per il riavvio dentro interroga. La prova di prima sostituiva InitEngine
     con una funzione che non azzerava."""
+    import types
+
     from orologic_modules.easyfish import game_mode
 
     nati = _motori_che_muoiono(monkeypatch)
+    # Il riavvio rimette la forza solo a partita in corso (R174).
+    monkeypatch.setattr(engine, "PARTITA_IN_CORSO", {"stato": types.SimpleNamespace(a_punteggio=True)})
     try:
         assert engine.InitEngine()
         partita = {"tipo": "elo", "valore": 1500, "profondita": None}
@@ -481,3 +485,130 @@ def test_nelle_linee_il_matto_e_i_centesimi_hanno_lo_stesso_segno():
     assert engine._valutazione_della_linea(chess.engine.PovScore(chess.engine.Cp(300), chess.BLACK)) == "-3.00"
     assert engine._valutazione_della_linea(chess.engine.PovScore(chess.engine.Mate(2), chess.WHITE)) == "M2"
     assert engine._valutazione_della_linea(None) == "0.00"
+
+
+# R174: il motore, dalla terza verifica.
+
+
+def test_il_motore_morto_da_fermo_riparte_alla_forza_della_configurazione(impostazioni_rimesse, monkeypatch):
+    """R174: se il motore moriva da fermo dopo una partita a forza ridotta,
+    il riavvio gli rimetteva la forza della partita, ed Easyfish e le
+    analisi lavoravano con un motore indebolito. La forza della partita
+    torna solo con una partita in corso."""
+    from orologic_modules.easyfish import game_mode
+
+    nati = _motori_che_muoiono(monkeypatch)
+    monkeypatch.setattr(engine, "PARTITA_IN_CORSO", {"stato": None})
+    try:
+        assert engine.InitEngine()
+        assert game_mode.applica_forza(engine.ENGINE, {"tipo": "elo", "valore": 1500, "profondita": None})
+        assert engine.interroga(chess.Board(), chess.engine.Limit(time=0.1), multipv=1)[0]["pv"] == [chess.Move.from_uci("e2e4")]
+        assert len(nati) == 2
+        assert "UCI_Elo" not in nati[1].configurazioni and engine.forza["tipo"] == "livello"
+    finally:
+        engine.CloseEngine()
+
+
+def test_in_carriera_il_motore_rinato_senza_la_forza_non_fa_contare_la_partita(impostazioni_rimesse, monkeypatch, capsys):
+    """R174: se il motore rinato non accettava la forza, la partita di
+    carriera continuava e contava lo stesso, contro un motore a piena
+    forza."""
+    import types
+
+    from orologic_modules.easyfish import game_mode
+
+    nati = _motori_che_muoiono(monkeypatch)
+    stato = types.SimpleNamespace(a_punteggio=True)
+    monkeypatch.setattr(engine, "PARTITA_IN_CORSO", {"stato": stato})
+    try:
+        assert engine.InitEngine()
+        assert game_mode.applica_forza(engine.ENGINE, {"tipo": "elo", "valore": 1500, "profondita": None})
+        monkeypatch.setattr(game_mode, "applica_forza", lambda *_argomenti: False)
+        engine.gioca_la_mossa(chess.Board(), chess.engine.Limit(time=0.1))
+        assert len(nati) == 2 and stato.a_punteggio is False
+        assert "non conta per la carriera" in capsys.readouterr().out
+    finally:
+        engine.CloseEngine()
+
+
+def test_il_motore_nato_dopo_l_uscita_si_chiude(monkeypatch):
+    """R174: l'uscita aspettava un riavvio in corso cinque secondi, e se
+    durava di piu' il motore nasceva dopo, senza che nessuno lo chiudesse.
+    Ora il riavvio, finito, guarda l'uscita, e lo chiude lui."""
+    import threading
+
+    chiusi = []
+
+    class Nuovo:
+        def quit(self):
+            pass
+
+        def close(self):
+            chiusi.append(True)
+
+    lento = threading.Event()
+
+    def avvia():
+        lento.wait(5)
+        engine.ENGINE = Nuovo()
+        return True
+
+    monkeypatch.setattr(engine, "ENGINE", None)
+    monkeypatch.setattr(engine, "InitEngine", avvia)
+    monkeypatch.setattr(engine, "ATTESA_DEL_RIAVVIO", 0.1)
+    esiti = []
+    filo = threading.Thread(target=lambda: esiti.append(engine._riavviato()), daemon=True)
+    filo.start()
+    engine.chiudi_per_uscire(attesa=0.1)
+    lento.set()
+    filo.join(5)
+    assert esiti == [False] and chiusi == [True] and engine.ENGINE is None
+
+
+def test_il_controllo_del_960_con_un_motore_morto_non_fa_cadere():
+    """R174: chess960_utils leggeva le opzioni del motore senza
+    protezione, e con un motore morto una partita arbitrata Fischer Random
+    faceva cadere Orologic."""
+    from orologic_modules import chess960_utils
+
+    class Morto:
+        @property
+        def options(self):
+            raise chess.engine.EngineTerminatedError("engine process died unexpectedly")
+
+    # Un motore che non dice le sue opzioni non riceve l'avviso.
+    assert chess960_utils.verifica_motore_chess960(Morto(), True) is True
+
+
+def test_l_analisi_del_navigatore_col_motore_che_non_risponde_non_resta_appesa(monkeypatch):
+    """R174: col motore vivo che non risponde l'analisi del navigatore
+    restava appesa finche' non lo si chiudeva. Ora, passato il tempo
+    dell'analisi e un margine, il motore si riavvia come se fosse morto."""
+    import threading
+
+    from orologic_modules import finestra_navigatore
+
+    class Ferma(_CorsaCheMuore):
+        def wait(self):
+            threading.Event().wait(30)
+
+    class Motore:
+        def __init__(self, corsa):
+            self.corsa = corsa
+
+        def analysis(self, _board, _limit, multipv=1):
+            return self.corsa
+
+    monkeypatch.setattr(engine, "ENGINE", Motore(Ferma()))
+    monkeypatch.setattr(finestra_navigatore, "ATTESA_OLTRE_IL_TEMPO", 0.3)
+
+    def riavvia():
+        engine.ENGINE = Motore(_CorsaBuona())
+        return True
+
+    monkeypatch.setattr(engine, "_riavviato", riavvia)
+    esiti = []
+    filo = threading.Thread(target=lambda: esiti.append(finestra_navigatore.analisi_fermabile(threading.Event()).analyse(chess.Board(), chess.engine.Limit(time=0.1))), daemon=True)
+    filo.start()
+    filo.join(5)
+    assert esiti and esiti[0][0]["pv"] == [chess.Move.from_uci("e2e4")]

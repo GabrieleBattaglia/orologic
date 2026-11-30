@@ -246,3 +246,29 @@ def test_alla_fine_della_sessione_di_windows_le_partite_si_salvano():
     with strato.salvataggio_d_emergenza(lambda: chiamati.append("salvata")):
         finestra._fine_della_sessione(Evento())
     assert chiamati == ["salvata", "skip"]
+
+
+def test_un_salvataggio_fermo_all_uscita_non_ferma_gli_altri_ne_il_motore(monkeypatch):
+    """R174: all'uscita col nucleo fermo, i salvataggi d'emergenza e la
+    chiusura del motore stavano in fila in un filo solo, e se il primo si
+    fermava si usciva senza gli altri. Ora ognuno ha il suo filo, e tutti
+    hanno lo stesso tempo."""
+    import threading
+
+    from orologic_modules import engine, finestra
+
+    uscite = []
+    chiusure = []
+    salvate = []
+    # Lo stato al momento dell'uscita: dopo, il salvataggio fermo si libera.
+    monkeypatch.setattr(finestra.os, "_exit", lambda codice: uscite.append((codice, list(salvate), list(chiusure))))
+    monkeypatch.setattr(finestra, "TEMPO_DEI_SALVATAGGI", 0.5)
+    monkeypatch.setattr(engine, "chiudi_per_uscire", lambda: chiusure.append(True))
+    libero = threading.Event()
+    with strato.salvataggio_d_emergenza(lambda: salvate.append("seconda")), strato.salvataggio_d_emergenza(lambda: libero.wait(3)):
+        finestra.Finestra._esci_col_nucleo_fermo()
+    libero.set()
+    for filo in threading.enumerate():
+        if filo.name == "salvataggi dell'uscita":
+            filo.join(5)
+    assert uscite == [(0, ["seconda"], [True])]

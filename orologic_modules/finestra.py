@@ -2297,18 +2297,22 @@ class Finestra(wx.Frame):
         un'analisi lunga: le partite aperte si salvano, il motore si chiude e
         si esce comunque. Prima si usciva senza salvare (R107). I salvataggi
         hanno TEMPO_DEI_SALVATAGGI secondi, in un filo loro: prima un
-        salvataggio fermo teneva vivo il processo (R157)."""
+        salvataggio fermo teneva vivo il processo (R157). Ognuno ha il suo
+        filo, e la chiusura del motore anche, tutti col tempo comune: prima
+        stavano in fila, e se il primo si fermava si usciva senza gli altri
+        (R174)."""
         from . import engine
 
-        def salva():
-            strato.salva_le_partite_aperte()
-            # Senza riavvii, e aspettando il processo del motore: os._exit
-            # arriva subito dopo (R158).
-            engine.chiudi_per_uscire()
-
-        filo = threading.Thread(target=salva, name="salvataggi dell'uscita", daemon=True)
-        filo.start()
-        filo.join(TEMPO_DEI_SALVATAGGI)
+        # Il motore senza riavvii, e aspettando il suo processo: os._exit
+        # arriva subito dopo (R158).
+        lavori = [lambda salva=salva: strato.salva_senza_cadere(salva) for salva in strato.salvataggi_aperti()]
+        lavori.append(engine.chiudi_per_uscire)
+        fili = [threading.Thread(target=lavoro, name="salvataggi dell'uscita", daemon=True) for lavoro in lavori]
+        for filo in fili:
+            filo.start()
+        scadenza = time.monotonic() + TEMPO_DEI_SALVATAGGI
+        for filo in fili:
+            filo.join(max(0.0, scadenza - time.monotonic()))
         os._exit(0)
 
 

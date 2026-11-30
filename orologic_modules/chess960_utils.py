@@ -56,8 +56,13 @@ def verifica_motore_chess960(engine_instance, e_chess960=True):
     """
     if engine_instance is None or not e_chess960:
         return False
-    opzioni = getattr(engine_instance, "options", None)
-    if opzioni is not None and "UCI_Chess960" not in opzioni:
+    from . import engine as orologic_engine
+
+    # Protette: con un motore morto una partita arbitrata Fischer Random
+    # faceva cadere Orologic. Un motore che non dice le sue opzioni non
+    # riceve l'avviso (R174).
+    opzioni = orologic_engine.opzioni_del_motore(engine_instance)
+    if opzioni and "UCI_Chess960" not in opzioni:
         print(
             _(
                 "Attenzione: il motore non conosce la variante Fischer Random. Le analisi degli arrocchi saranno inattendibili."

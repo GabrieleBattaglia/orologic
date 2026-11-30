@@ -279,6 +279,11 @@ _LUCCHETTO_DEL_RIAVVIO = threading.RLock()
 ATTESA_DEL_MOTORE = 2.0
 # I secondi che l'uscita aspetta un riavvio gia' cominciato.
 ATTESA_DEL_RIAVVIO = 5.0
+# La partita contro il motore in corso, col suo stato, o None: solo allora
+# il riavvio rimette la forza della partita, e se non ci riesce la partita
+# di carriera non conta piu'. Prima la rimetteva anche dopo, da fermo, e le
+# analisi lavoravano con un motore indebolito (R174).
+PARTITA_IN_CORSO = {"stato": None}
 
 
 # I percorsi passano tutti da config: una sola definizione per l'intero
@@ -561,11 +566,23 @@ def _riavviato():
         if not InitEngine() or ENGINE is None:
             ENGINE = None
             return False
+        # Un riavvio piu' lungo dell'attesa dell'uscita finisce dopo di lei:
+        # il motore nato qui lo chiude il riavvio stesso. Prima restava
+        # acceso, e nessuno lo chiudeva (R174).
+        if _IN_USCITA.is_set():
+            CloseEngine()
+            return False
         analysis_time, multipv = tempo, linee
-        if di_prima != forza:
+        stato = PARTITA_IN_CORSO["stato"]
+        if stato is not None and di_prima != forza:
             from .easyfish import game_mode
 
-            if not game_mode.applica_forza(ENGINE, di_prima):
+            if game_mode.applica_forza(ENGINE, di_prima):
+                return True
+            if getattr(stato, "a_punteggio", False):
+                stato.a_punteggio = False
+                print(_("Il motore e' ripartito senza la forza della partita: questa partita non conta per la carriera."))
+            else:
                 print(_("Il motore e' ripartito, ma senza la forza di prima: ora ha quella della configurazione."))
         return True
 

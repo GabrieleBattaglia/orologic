@@ -18,6 +18,7 @@ all'uscita come sempre.
 """
 
 import threading
+import time
 
 import chess.engine
 import wx
@@ -27,6 +28,11 @@ from . import aspetto, dialoghi
 from . import engine as orologic_engine
 from .config import _
 from .easyfish import analysis_utils, posizione
+
+# I secondi oltre il tempo dell'analisi dopo i quali il motore vivo che non
+# risponde si da' per fermo, e si riavvia: prima l'analisi del navigatore
+# restava appesa finche' non lo si chiudeva (R174).
+ATTESA_OLTRE_IL_TEMPO = 10.0
 
 
 class analisi_fermabile:
@@ -74,10 +80,14 @@ class analisi_fermabile:
                     finita.set()
 
             threading.Thread(target=aspetta, name="analisi del navigatore", daemon=True).start()
+            scadenza = time.monotonic() + (getattr(limit, "time", None) or 0) + ATTESA_OLTRE_IL_TEMPO
             while not finita.wait(0.1):
                 if self.ferma.is_set():
                     corsa.stop()
                     break
+                if time.monotonic() > scadenza:
+                    corsa.stop()
+                    raise TimeoutError(_("Il motore non risponde."))
             finita.wait(5)
             if errori:
                 raise errori[0]

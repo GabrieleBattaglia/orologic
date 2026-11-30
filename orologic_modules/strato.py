@@ -38,6 +38,7 @@ import io
 import os
 import shutil
 import threading
+import weakref
 
 try:
     import msvcrt
@@ -215,7 +216,7 @@ def salvataggio_d_emergenza(salva):
         yield
     # Anche SystemExit e le altre uscite che non sono Exception (R157).
     except BaseException:
-        _salva_senza_cadere(salva)
+        salva_senza_cadere(salva)
         raise
     finally:
         with contextlib.suppress(ValueError):
@@ -224,22 +225,44 @@ def salvataggio_d_emergenza(salva):
 
 def salva_le_partite_aperte():
     """I salvataggi d'emergenza di tutte le partite aperte, dall'ultima: la
-    finestra li chiama prima di uscire col nucleo fermo (R107)."""
-    for salva in reversed(list(_emergenze)):
-        _salva_senza_cadere(salva)
+    chiusura della sessione di Windows (R107, R157)."""
+    for salva in salvataggi_aperti():
+        salva_senza_cadere(salva)
 
 
-# Un salvataggio d'emergenza alla volta: lo chiamano il nucleo e il filo
-# della finestra, e senza lucchetto due fili potevano scrivere la stessa
-# partita insieme (R157). Rientrante: un salvataggio puo' chiamarne un altro.
+def salvataggi_aperti():
+    """I salvataggi d'emergenza delle partite aperte, dall'ultima: la
+    finestra, uscendo col nucleo fermo, li lancia ognuno nel suo filo
+    (R174)."""
+    return list(reversed(_emergenze))
+
+
+# Il lucchetto dei salvataggi di Lichess, fra il nucleo e la finestra (R157).
 LUCCHETTO_DEI_SALVATAGGI = threading.RLock()
+# Un lucchetto per ogni salvataggio d'emergenza: lo stesso salvataggio, dal
+# nucleo e dal filo della finestra, uno alla volta, perche' due fili
+# potevano scrivere la stessa partita insieme (R157); salvataggi diversi
+# insieme, e uno fermo non ferma gli altri. Prima il lucchetto era uno solo
+# (R174). Rientranti: un salvataggio puo' chiamarne un altro.
+_LUCCHETTI_DEI_SALVATAGGI = weakref.WeakKeyDictionary()
+_LUCCHETTO_DEI_LUCCHETTI = threading.Lock()
 
 
-def _salva_senza_cadere(salva):
+def _lucchetto_di(salva):
+    with _LUCCHETTO_DEI_LUCCHETTI:
+        try:
+            return _LUCCHETTI_DEI_SALVATAGGI.setdefault(salva, threading.RLock())
+        # Un salvataggio che non prende riferimenti deboli usa quello di
+        # Lichess, comune.
+        except TypeError:
+            return LUCCHETTO_DEI_SALVATAGGI
+
+
+def salva_senza_cadere(salva):
     """Un salvataggio d'emergenza che non fa cadere chi lo chiama: si e' gia'
     dentro un errore, o all'uscita."""
     try:
-        with LUCCHETTO_DEI_SALVATAGGI:
+        with _lucchetto_di(salva):
             salva()
     # Qualunque cosa vada storta qui non deve coprire l'errore di prima ne'
     # fermare l'uscita, nemmeno una seconda interruzione, che prima fermava

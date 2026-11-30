@@ -783,6 +783,8 @@ def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=Fa
     game_state.inizio_tratto = time.time()
 
     current_node = game_node
+    # La partita in corso, per il riavvio del motore (R174).
+    orologic_engine.PARTITA_IN_CORSO["stato"] = game_state
 
     try:
         while not game_state.game_over:
@@ -1096,6 +1098,7 @@ def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=Fa
         raise
     finally:
         game_state.game_over = True
+        orologic_engine.PARTITA_IN_CORSO["stato"] = None
         # Il riepilogo che segue si legge nella console, non nel cruscotto.
         strato.fine_del_gioco()
 
