@@ -114,10 +114,11 @@ MASSIMO_DEL_BRAILLE = 8
 
 
 def _dialoghi_aperti():
-    """I dialoghi modali aperti, come la scacchiera, per il loro id: quando
-    ne nasce uno, le righe vecchie della coda della barra coprirebbero
-    quello che si legge (R127, R144)."""
-    return frozenset(id(finestra) for finestra in wx.GetTopLevelWindows() if isinstance(finestra, wx.Dialog) and finestra.IsModal())
+    """I dialoghi modali aperti, come la scacchiera: quando ne nasce uno, le
+    righe vecchie della coda della barra coprirebbero quello che si legge
+    (R127, R144). Le finestre stesse, e non il loro id, che dopo una
+    chiusura puo' tornare a un dialogo nuovo (R172)."""
+    return frozenset(finestra for finestra in wx.GetTopLevelWindows() if isinstance(finestra, wx.Dialog) and finestra.IsModal())
 RIGHE_PREDEFINITE = 200
 RIGHE_MINIME = 20
 RIGHE_MASSIME = 10000
@@ -801,6 +802,15 @@ class Finestra(wx.Frame):
         # I dialoghi modali aperti l'ultima volta che la coda li ha guardati
         # (R144).
         self.dialoghi_della_barra = frozenset()
+        # Gli annunci del dialogo ancora in fila, coi dialoghi da cui
+        # vengono: un annuncio nuovo dello stesso dialogo prende il loro
+        # posto (R172).
+        self._annunci_del_dialogo = []
+        self._dialoghi_degli_annunci = None
+        # Vero dopo un blocco saltato perche' e' nato un dialogo: la Coda
+        # tiene ancora il suo tempo, e il primo annuncio del dialogo lo
+        # aspettava (R172).
+        self._barra_da_liberare = False
         self.annunci = annunci.carica()
         # Le impostazioni: chi scrive le righe e le cambia, e l'elenco aperto.
         self.gestore = modulo_impostazioni.Impostazioni(self)
@@ -1376,12 +1386,15 @@ class Finestra(wx.Frame):
         collaudo della finestra del prompt)."""
         if not self.annunci["attivi"]:
             return
-        self._annuncia_le_righe(righe, False)
+        self._annuncia_le_righe(righe, False, _dialoghi_aperti() or None)
 
-    def _annuncia_le_righe(self, righe, interrompi):
+    def _annuncia_le_righe(self, righe, interrompi, dai_dialoghi=None):
         """Le righe alla voce, se la destinazione la vuole, e alla barra per
         la coda del braille, che le mostra una dopo l'altra (R89). interrompi
-        vale solo per la prima, e per la barra svuota la coda di prima."""
+        vale solo per la prima, e per la barra svuota la coda di prima.
+        dai_dialoghi, i dialoghi aperti quando l'annuncio viene da loro: il
+        nuovo prende il posto dei loro ancora in fila, e le righe oltre il
+        tetto non fanno la riga delle altre, che li' sarebbe falsa (R172)."""
         destinazione = self.annunci["destinazione"]
         if destinazione in ("entrambi", "sintesi"):
             for numero, riga in enumerate(righe):
@@ -1389,27 +1402,41 @@ class Finestra(wx.Frame):
         if destinazione in ("entrambi", "braille"):
             # Un dialogo nato dopo le righe in coda le butta prima, e quelle
             # nuove, chieste dal dialogo, passano (R144).
-            if self._dialogo_appena_aperto() or interrompi:
+            if self._dialogo_appena_aperto() or interrompi or self._barra_da_liberare:
                 self._svuota_la_coda_della_barra()
+            if dai_dialoghi is not None and dai_dialoghi == self._dialoghi_degli_annunci:
+                for numero in self._annunci_del_dialogo:
+                    self.coda_del_braille.togli(numero)
+                    with contextlib.suppress(ValueError):
+                        self.testi_della_barra.remove(numero)
+            self._annunci_del_dialogo = []
+            self._dialoghi_degli_annunci = dai_dialoghi
             for riga in righe:
                 # Il tetto: oltre, se ne va la riga piu' vecchia in fila, che
                 # resta nell'area, e la nuova entra. Prima se ne andavano le
                 # nuove (R127, R156).
                 if self.coda_del_braille.in_fila >= MASSIMO_DEL_BRAILLE - 1 and self.testi_della_barra:
                     self.coda_del_braille.togli(self.testi_della_barra.popleft())
-                    self.righe_oltre_la_barra += 1
-                self._alla_coda(riga)
+                    if dai_dialoghi is None:
+                        self.righe_oltre_la_barra += 1
+                numero = self._alla_coda(riga)
+                if dai_dialoghi is not None and numero is not None:
+                    self._annunci_del_dialogo.append(numero)
 
-    def _alla_coda(self, riga):
+    def _alla_coda(self, riga, contata=True):
         """Una riga nella coda della barra, col suo numero nella fila dei
-        testi; la Coda ferma la mostra subito, e allora in fila non c'e'."""
+        testi; la Coda ferma la mostra subito, e allora in fila non c'e'.
+        contata falso per la riga delle altre, che il tetto non deve
+        buttare: buttata, il numero finale era sbagliato (R172). Il numero
+        della Coda, o None."""
         numero = self.coda_del_braille.aggiungi(riga, minimo=MINIMO_DEL_BRAILLE)
-        if numero is not None and self.coda_del_braille.in_fila > len(self.testi_della_barra):
+        if contata and numero is not None and self.coda_del_braille.in_fila > len(self.testi_della_barra):
             self.testi_della_barra.append(numero)
+        return numero
 
     def _alla_coda_se_c_e(self, riga):
         if self:
-            self._alla_coda(riga)
+            self._alla_coda(riga, contata=False)
 
     def _svuota_la_coda_della_barra(self):
         """La coda vuota, e la barra libera subito: dopo un tasto la riga del
@@ -1418,6 +1445,8 @@ class Finestra(wx.Frame):
         self.testi_della_barra.clear()
         self.righe_oltre_la_barra = 0
         self.braille_libero_dal = 0.0
+        self._annunci_del_dialogo = []
+        self._barra_da_liberare = False
 
     def _dialogo_appena_aperto(self):
         """Vero se dall'ultima volta e' nato un dialogo modale, come la
@@ -1442,6 +1471,10 @@ class Finestra(wx.Frame):
             self.testi_della_barra.popleft()
         if self._dialogo_appena_aperto():
             self._svuota_la_coda_della_barra()
+            # La Coda, finito questo giro, tiene il tempo del blocco
+            # saltato: il primo annuncio del dialogo svuota di nuovo, e passa
+            # subito (R172).
+            self._barra_da_liberare = True
             return
         self.sintesi.dici(blocco, self.annunci["uscita"], "braille")
         self.braille_libero_dal = time.monotonic() + MINIMO_DEL_BRAILLE

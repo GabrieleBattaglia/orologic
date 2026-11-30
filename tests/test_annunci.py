@@ -320,3 +320,90 @@ def test_l_ultima_riga_della_coda_ha_il_suo_tempo(finestra, monkeypatch):
     finestra.braille_indietro = True
     finestra._ripassa_il_braille()
     assert len(finestra.al_braille_mandati) == mandati + 1
+
+
+def _nel_dialogo(finestra, quando, azione, dopo=1500):
+    """Un dialogo modale vero, sul desktop nascosto: azione dopo quando
+    millesimi, e la chiusura dopo altri dopo."""
+    import wx
+
+    dialogo = wx.Dialog(finestra, title="Prova")
+
+    def dentro():
+        azione()
+        wx.CallLater(dopo, dialogo.EndModal, wx.ID_OK)
+
+    wx.CallLater(quando, dentro)
+    try:
+        dialogo.ShowModal()
+    finally:
+        dialogo.Destroy()
+
+
+def test_nel_dialogo_un_annuncio_prende_il_posto_di_quelli_in_fila(finestra, monkeypatch):
+    """R172: nei dialoghi gli annunci si accodavano a due secondi l'uno, e
+    nessun tasto li toglieva: scorrendo in fretta dodici voci la
+    spiegazione di quella su cui ci si ferma arrivava dopo dodici secondi,
+    e poi usciva "Un'altra riga nell'area.", che in un dialogo e' falsa. Ora
+    un annuncio del dialogo toglie quelli dello stesso dialogo ancora in
+    fila, senza la riga delle altre."""
+    import time
+
+    minimo = 0.5
+    alla_barra = _solo_braille(finestra, monkeypatch, minimo=minimo)
+    arrivi = {}
+
+    def scorri():
+        for numero in range(1, 13):
+            finestra.annuncia([f"Voce {numero}."])
+        arrivi["fine"] = time.monotonic()
+
+    _nel_dialogo(finestra, 50, scorri, dopo=int(minimo * 1000) + 200)
+    assert "Voce 12." in alla_barra()
+    assert not any("nell'area" in testo for testo in alla_barra())
+
+
+def test_la_riga_delle_altre_resta_anche_se_arrivano_altre_righe(finestra, monkeypatch):
+    """R172: la riga Altre n righe nell'area. entrava in fila come le
+    altre, e se intanto arrivavano righe nuove il tetto buttava lei, e il
+    numero finale era sbagliato. Ora resta, col suo numero."""
+    from orologic_modules import finestra as modulo_finestra
+
+    alla_barra = _solo_braille(finestra, monkeypatch, minimo=0.4)
+    massimo = modulo_finestra.MASSIMO_DEL_BRAILLE
+    finestra.faccia.scrivi("".join(f"Riga {numero}.\n" for numero in range(1, 31)), None)
+    assert pompa(lambda: "Riga 30." in alla_barra(), 10)
+    assert pompa(lambda: finestra.coda_del_braille.in_fila == 1, 1)
+    finestra.faccia.scrivi("".join(f"Nuova {numero}.\n" for numero in range(1, massimo + 2)), None)
+    assert pompa(lambda: f"Altre {30 - massimo} righe nell'area." in alla_barra(), 10)
+
+
+def test_il_primo_annuncio_del_dialogo_non_aspetta_il_blocco_saltato(finestra, monkeypatch):
+    """R172: quando era il blocco della coda a vedere il dialogo nuovo, la
+    coda si svuotava, ma il primo annuncio del dialogo aspettava ancora il
+    tempo del blocco saltato, due secondi."""
+    import time
+
+    minimo = 1.0
+    alla_barra = _solo_braille(finestra, monkeypatch, minimo=minimo)
+    tempi = {}
+    vera = finestra.sintesi.dici
+
+    def dici(testo, chiave=None, dove="entrambi", interrompi=False):
+        if dove == "braille" and testo == "Dal dialogo.":
+            tempi["arrivo"] = time.monotonic()
+        return vera(testo, chiave, dove, interrompi)
+
+    monkeypatch.setattr(finestra.sintesi, "dici", dici)
+    finestra.faccia.scrivi("Prima.\nSeconda.\nTerza.\n", None)
+    assert pompa(lambda: alla_barra() == ["Prima."], 3)
+
+    def annuncia():
+        tempi["annuncio"] = time.monotonic()
+        finestra.annuncia(["Dal dialogo."])
+
+    # Il blocco di Seconda. scatta dopo il minimo, col dialogo aperto, e
+    # vede il dialogo nuovo; l'annuncio arriva subito dopo.
+    _nel_dialogo(finestra, int(minimo * 1000) + 150, annuncia, dopo=int(minimo * 1000) + 300)
+    assert alla_barra() == ["Prima.", "Dal dialogo."]
+    assert tempi["arrivo"] - tempi["annuncio"] < minimo / 2
