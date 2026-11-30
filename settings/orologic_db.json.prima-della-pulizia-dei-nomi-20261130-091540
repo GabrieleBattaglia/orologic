@@ -1,0 +1,584 @@
+{
+    "clocks": [
+        {
+            "name": "Open d'Aurec",
+            "same_time": true,
+            "phases": [
+                {
+                    "white_time": 6300,
+                    "black_time": 6300,
+                    "white_inc": 0,
+                    "black_inc": 0,
+                    "moves": 0
+                }
+            ],
+            "alarms": [
+                3150,
+                1800,
+                900,
+                300,
+                120
+            ],
+            "note": "",
+            "created": "2026-10-01T23:30",
+            "run_seconds": 2105
+        },
+        {
+            "name": "ASCID-Sociale11",
+            "same_time": true,
+            "phases": [
+                {
+                    "white_time": 3600,
+                    "black_time": 3600,
+                    "white_inc": 0,
+                    "black_inc": 0,
+                    "moves": 0
+                }
+            ],
+            "alarms": [
+                1800,
+                900,
+                300,
+                120,
+                45
+            ],
+            "note": "Un'ora secca. Creato per il sociale ASCID, 11° edizione.",
+            "created": "2026-10-01T23:30",
+            "run_seconds": 150
+        },
+        {
+            "name": "Primavera2",
+            "same_time": true,
+            "phases": [
+                {
+                    "white_time": 2400,
+                    "black_time": 2400,
+                    "white_inc": 20,
+                    "black_inc": 20,
+                    "moves": 0
+                }
+            ],
+            "alarms": [
+                1200,
+                600,
+                120
+            ],
+            "note": "Il primavera2 - 2026",
+            "created": "2026-10-01T23:30",
+            "run_seconds": 0
+        },
+        {
+            "name": "Gioco_d'Autunno",
+            "same_time": true,
+            "phases": [
+                {
+                    "white_time": 2400,
+                    "black_time": 2400,
+                    "white_inc": 10,
+                    "black_inc": 10,
+                    "moves": 0
+                }
+            ],
+            "alarms": [
+                1200,
+                300
+            ],
+            "note": "",
+            "created": "2026-10-01T23:30",
+            "run_seconds": 0
+        },
+        {
+            "name": "Autunneo2",
+            "same_time": true,
+            "phases": [
+                {
+                    "white_time": 2700,
+                    "black_time": 2700,
+                    "white_inc": 15,
+                    "black_inc": 15,
+                    "moves": 0
+                }
+            ],
+            "alarms": [
+                1800,
+                600,
+                300,
+                60,
+                15
+            ],
+            "note": "2026",
+            "created": "2026-10-01T23:30",
+            "run_seconds": 17194
+        },
+        {
+            "name": "Clessidra1",
+            "same_time": true,
+            "phases": [
+                {
+                    "white_time": 900,
+                    "black_time": 900,
+                    "white_inc": 0,
+                    "black_inc": 0,
+                    "moves": 0,
+                    "tipo": "clessidra",
+                    "white_ritardo": 5,
+                    "black_ritardo": 5,
+                    "white_periodo": 30,
+                    "black_periodo": 30,
+                    "white_periodi": 5,
+                    "black_periodi": 5,
+                    "white_minuti_periodo": 5,
+                    "black_minuti_periodo": 5,
+                    "white_mosse_periodo": 25,
+                    "black_mosse_periodo": 25
+                }
+            ],
+            "alarms": [
+                45
+            ],
+            "note": "Test della clessidra",
+            "created": "2026-11-25T20:34",
+            "run_seconds": 0
+        }
+    ],
+    "default_pgn": {
+        "Event": "test",
+        "Site": "pc",
+        "Round": "-",
+        "White": "Testb",
+        "Black": "Testn",
+        "WhiteElo": "1500",
+        "BlackElo": "1500"
+    },
+    "volume": 0.41,
+    "launch_count": 760,
+    "localization": {
+        "pieces": {
+            "pawn": {
+                "name": "Pedone",
+                "pname": "Pedoni"
+            },
+            "knight": {
+                "name": "Cavallo"
+            },
+            "bishop": {
+                "name": "Alfiere"
+            },
+            "rook": {
+                "name": "Torre"
+            },
+            "queen": {
+                "name": "Donna"
+            },
+            "king": {
+                "name": "Re"
+            }
+        },
+        "columns": {
+            "a": "ancona",
+            "b": "bologna",
+            "c": "como",
+            "d": "domodossola",
+            "e": "empoli",
+            "f": "firenze",
+            "g": "genova",
+            "h": "hotel"
+        },
+        "moves": {
+            "capture": "per",
+            "en_passant": "al varco",
+            "promotes_to": "promuove a",
+            "check": "scacco!",
+            "checkmate": "Matto!"
+        },
+        "annotations": {
+            "!!": "mossa geniale!",
+            "??": "mossa pessima",
+            "!?": "mossa dubbia"
+        },
+        "analysis": {
+            "blunder": "Errore grave",
+            "brilliant": "Ottima"
+        }
+    },
+    "engine_config": {
+        "engine_path": "engine\\stockfish\\stockfish-windows-x86-64-universal.exe",
+        "engine_is_relative": true,
+        "hash_size": 2048,
+        "num_cores": 8,
+        "skill_level": 20,
+        "move_overhead": 0
+    },
+    "autosave_enabled": false,
+    "menu_numerati": false,
+    "default_analysis_time": 2.0,
+    "default_multipv": 1,
+    "image_settings": {
+        "square_light": [
+            94,
+            85,
+            71
+        ],
+        "square_dark": [
+            41,
+            30,
+            25
+        ],
+        "pieces_white": [
+            96,
+            96,
+            94
+        ],
+        "pieces_black": [
+            3,
+            3,
+            3
+        ],
+        "border": [
+            0,
+            0,
+            38
+        ],
+        "size": 600,
+        "margin": [
+            12,
+            12,
+            20
+        ],
+        "coord": [
+            98,
+            98,
+            34
+        ],
+        "inner_border": [
+            100,
+            100,
+            0
+        ],
+        "outer_border": [
+            0,
+            0,
+            6
+        ],
+        "piece_stroke_width": 1.4,
+        "last_move_light": [
+            50,
+            90,
+            15
+        ],
+        "last_move_dark": [
+            70,
+            40,
+            40
+        ],
+        "check_color": [
+            100,
+            0,
+            0
+        ],
+        "shadow": true,
+        "pieces_white_stroke": [
+            0,
+            21,
+            14
+        ],
+        "pieces_black_stroke": [
+            100,
+            85,
+            6
+        ]
+    },
+    "db_version": 1,
+    "analysis_thresholds": {
+        "inesattezza": 50,
+        "errore": 100,
+        "svarione": 250,
+        "mossa_buona": 20,
+        "mossa_geniale_gap": 180,
+        "calo_inesattezza": 5,
+        "calo_errore": 10,
+        "calo_svarione": 15
+    },
+    "nome_utente": "Battaglia, Gabriele",
+    "modello_del_motore": {
+        "tipo": "inseguimento"
+    },
+    "partita_a_punteggio": {
+        "elo_motore": 1320
+    },
+    "punteggio_contro_il_motore": {
+        "punteggio": 1101,
+        "partite": 12,
+        "vinte": 3,
+        "patte": 0,
+        "perse": 9,
+        "massimo": 1174,
+        "minimo": 1100,
+        "ultimo_avversario": 1320,
+        "ultima_partita": "2026-11-21T10:16"
+    },
+    "partite_contro_il_motore": [
+        {
+            "data": "2026-11-10T11:22",
+            "colore": "w",
+            "risultato": "1-0",
+            "punti": 1,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1340
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1132,
+            "variazione": 32,
+            "elo_motore": 1345
+        },
+        {
+            "data": "2026-11-10T12:41",
+            "colore": "b",
+            "risultato": "1-0",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1345
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1123,
+            "variazione": -9,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-11T08:42",
+            "colore": "b",
+            "risultato": "1-0",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1113,
+            "variazione": -10,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-12T10:55",
+            "colore": "w",
+            "risultato": "1-0",
+            "punti": 1,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1144,
+            "variazione": 31,
+            "elo_motore": 1325
+        },
+        {
+            "data": "2026-11-13T11:37",
+            "colore": "b",
+            "risultato": "0-1",
+            "punti": 1,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1325
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1174,
+            "variazione": 30,
+            "elo_motore": 1325
+        },
+        {
+            "data": "2026-11-14T09:29",
+            "colore": "w",
+            "risultato": "0-1",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1325
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1162,
+            "variazione": -12,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-15T10:20",
+            "colore": "b",
+            "risultato": "1-0",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1151,
+            "variazione": -11,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-17T07:19",
+            "colore": "w",
+            "risultato": "0-1",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1140,
+            "variazione": -11,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-18T15:32",
+            "colore": "b",
+            "risultato": "1-0",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1130,
+            "variazione": -10,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-19T12:10",
+            "colore": "w",
+            "risultato": "0-1",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1120,
+            "variazione": -10,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-20T08:51",
+            "colore": "b",
+            "risultato": "1-0",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1110,
+            "variazione": -10,
+            "elo_motore": 1320
+        },
+        {
+            "data": "2026-11-21T10:16",
+            "colore": "w",
+            "risultato": "0-1",
+            "punti": 0,
+            "forza": {
+                "tipo": "elo",
+                "valore": 1320
+            },
+            "profondita": null,
+            "elo": true,
+            "carriera": true,
+            "elo_utente": 1101,
+            "variazione": -9,
+            "elo_motore": 1320
+        }
+    ],
+    "annunci": {
+        "attivi": true,
+        "uscita": "automatica",
+        "destinazione": "sintesi",
+        "tasti_interrompono": true,
+        "testo_interrompe": false
+    },
+    "pulizia_giorni": 365,
+    "forza_del_motore": {
+        "tipo": "livello",
+        "valore": 20,
+        "profondita": null
+    },
+    "pgn_extract_catene": [
+        {
+            "nome": "ECO e pulizia",
+            "parametri": [
+                [
+                    "-r",
+                    null
+                ],
+                [
+                    "--commentlines",
+                    null
+                ],
+                [
+                    "--fixresulttags",
+                    null
+                ],
+                [
+                    "--fixtagstrings",
+                    null
+                ],
+                [
+                    "-e",
+                    null
+                ]
+            ]
+        },
+        {
+            "nome": "Togli giocatore",
+            "parametri": [
+                [
+                    "-Tp",
+                    null
+                ],
+                [
+                    "-n",
+                    null
+                ]
+            ]
+        },
+        {
+            "nome": "via i -16",
+            "parametri": [
+                [
+                    "-pl",
+                    "16"
+                ],
+                [
+                    "-e",
+                    null
+                ],
+                [
+                    "--commentlines",
+                    null
+                ]
+            ]
+        }
+    ]
+}
