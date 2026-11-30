@@ -284,3 +284,19 @@ def test_un_file_dei_punteggi_col_bom_si_legge(tmp_path, monkeypatch):
     punteggi = memoboard_app.load_scores()
     assert [voce["username"] for voce in punteggi["mixed"]] == ["Gabry"]
     assert list(tmp_path.iterdir()) == [file]
+
+
+def test_un_intero_enorme_in_un_record_non_fa_cadere(tmp_path, monkeypatch):
+    """R181: un intero di oltre 308 cifre in un record, da un file
+    ritoccato a mano, sollevava OverflowError, che nessuno prendeva. Ora
+    il record si scarta, come gli altri guasti."""
+    import json
+
+    enorme = int("9" * 400)
+    buono = {"username": "Gabry", "score": 1000, "wins": 18, "repetitions": 20, "duration": 60.0}
+    file = tmp_path / "memoboard.json"
+    file.write_text(json.dumps({"mixed": [buono, dict(buono, username="Enorme", wins=enorme)], "knights": [dict(buono, username="Metrica", net_per_minute=enorme)]}), encoding="utf-8")
+    monkeypatch.setattr(memoboard_app, "SCORES_FILE", str(file))
+    punteggi = memoboard_app.load_scores()
+    assert [voce["username"] for voce in punteggi["mixed"]] == ["Gabry"]
+    assert punteggi["knights"] == []

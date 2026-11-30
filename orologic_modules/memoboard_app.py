@@ -127,13 +127,21 @@ def _numero_del_record(valore):
     """Il valore di un campo numerico del record come numero: quello scritto
     come testo, per esempio "12.5", diventa numero (R114); uno che non e' un
     numero, o non e' finito, solleva ValueError o TypeError, e il record si
-    scarta. Prima passava la lettura e faceva cadere la classifica (R166)."""
+    scarta. Prima passava la lettura e faceva cadere la classifica (R166).
+    Anche un intero troppo grande per un decimale, da un file ritoccato a
+    mano: sollevava OverflowError nella classifica (R181)."""
     if isinstance(valore, bool):
         raise TypeError(valore)
     if isinstance(valore, str):
         valore = float(valore)
         valore = int(valore) if valore.is_integer() else valore
-    if not isinstance(valore, (int, float)) or not math.isfinite(valore):
+    if not isinstance(valore, (int, float)):
+        raise ValueError(valore)
+    try:
+        decimale = float(valore)
+    except OverflowError as errore:
+        raise ValueError(valore) from errore
+    if not math.isfinite(decimale):
         raise ValueError(valore)
     return valore
 
@@ -164,7 +172,7 @@ def _deduplicate_scores(data):
                     # giuste, domande e durata.
                     rec["net_per_minute"] = nette_al_minuto(rec.get("wins", 0), rec.get("repetitions", 0), rec.get("duration", 0))
                 val = float(rec.get(metric_key, 0))
-            except (TypeError, ValueError, AttributeError, ZeroDivisionError):
+            except (TypeError, ValueError, AttributeError, ZeroDivisionError, OverflowError):
                 continue
             # La misura scritta come testo, per esempio "12.5", diventa un
             # numero: l'ordinamento falliva fra testo e numero, e il file
