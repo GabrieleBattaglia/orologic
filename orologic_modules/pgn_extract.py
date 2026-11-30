@@ -1440,27 +1440,20 @@ def mancano_dei_file():
 def _scarica_un_file(indirizzo, destinazione, fermato):
     """Il file dell'indirizzo nella destinazione: None, o perche' no. Un
     flusso che si tronca, con IncompleteRead o con meno byte di quanti il
-    sito ne dichiara, non passa per uno scaricamento riuscito (R163)."""
+    sito ne dichiara, non passa per uno scaricamento riuscito (R163). Il
+    ciclo a blocchi e' scarica di GBUtils (R94, issue 80)."""
+    from GBUtils import scarica
+
     risposta, errore = _apri(indirizzo, ATTESA_DELLO_SCARICAMENTO)
     if errore:
         return errore
-    arrivati = 0
-    try:
-        with risposta as sorgente, open(destinazione, "wb") as file:
-            dichiarati = (getattr(sorgente, "headers", None) or {}).get("Content-Length")
-            while True:
-                if fermato():
-                    return _("Scaricamento fermato.")
-                blocco = sorgente.read(65536)
-                if not blocco:
-                    break
-                file.write(blocco)
-                arrivati += len(blocco)
-    except (OSError, http.client.HTTPException) as errore:
-        return _("Scaricamento interrotto: {motivo}").format(motivo=errore)
-    with contextlib.suppress(TypeError, ValueError):
-        if dichiarati is not None and arrivati != int(dichiarati):
-            return _("Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}.").format(arrivati=arrivati, dichiarati=int(dichiarati))
+    esito = scarica(risposta, destinazione, fermata=fermato)
+    if esito.motivo == "fermato":
+        return _("Scaricamento fermato.")
+    if esito.motivo == "lunghezza":
+        return _("Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}.").format(arrivati=esito.arrivati, dichiarati=esito.dichiarati)
+    if not esito:
+        return _("Scaricamento interrotto: {motivo}").format(motivo=esito.errore)
     return None
 
 

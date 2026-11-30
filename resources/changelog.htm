@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.7</h3>
+<h4>9.7.3 (30 novembre 2026)</h4>
+<ul>
+  <li>* [Core] Gli scaricamenti di Stockfish, di pgn-extract e degli archivi PGN, nella finestra e nel terminale, passano tutti dallo scaricamento a blocchi di GBUtils: prima ciascuno aveva il suo ciclo, con controlli diversi. Ora anche Stockfish e gli archivi PGN dicono quando arrivano meno byte di quanti il sito ne dichiara, e degli archivi restano le partite arrivate; la fermata con Esc e il limite dei 60 minuti rispondono senza aspettare un blocco intero. R94, issue 80.</li>
+</ul>
 <h4>9.7.2 (30 novembre 2026)</h4>
 <ul>
   <li>* [Finestra] Nelle finestre del prompt di gioco, del caffè, dei colori e dimensioni, degli orologi e di PGN gestione archivi, l'Invio tenuto giù si riconosce col tempo di ripetizione dei tasti impostato in Windows, che ora dà GBwx: prima era fisso a 0,65 secondi, e a chi in Windows ha allungato l'attesa della ripetizione un Invio poteva contare due volte. R88, issue 80. * [Manuale] La sezione 1.8 lo dice.</li>

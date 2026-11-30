@@ -1,7 +1,6 @@
 # Orologic, modulo stockfish_installer: scarica e aggiorna il motore.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
 
-import http.client
 import os
 import re
 import shutil
@@ -81,33 +80,29 @@ def _scarica_file(url, destinazione):
 
     Niente barre disegnate con caratteri ripetuti: solo qualche riga di
     avanzamento, leggibile dalla sintesi vocale senza diventare invadente.
+    Il ciclo a blocchi e' scarica di GBUtils, che controlla anche la
+    lunghezza dichiarata: prima un archivio arrivato a meta' lo scopriva
+    solo l'estrazione (R94, issue 80). Lo scaricamento a pezzi troncato e
+    una lunghezza dichiarata che non e' un numero non fanno cadere
+    l'installazione (R168).
     """
+    from GBUtils import scarica
+
     risposta, errore = rete.apri(url, timeout=TIMEOUT_DOWNLOAD)
     if errore:
         return errore
-    try:
-        with risposta as sorgente, open(destinazione, "wb") as f:
-            totale = int(sorgente.headers.get("content-length", 0) or 0)
-            scaricato = 0
-            prossimo_avviso = 25
-            while True:
-                blocco = sorgente.read(65536)
-                if not blocco:
-                    break
-                f.write(blocco)
-                scaricato += len(blocco)
-                if totale > 0:
-                    percentuale = scaricato * 100 // totale
-                    if percentuale >= prossimo_avviso:
-                        print(
-                            _("Scaricato il {p}%.").format(p=prossimo_avviso)
-                        )
-                        prossimo_avviso += 25
-    # Anche lo scaricamento a pezzi troncato, IncompleteRead, e una
-    # lunghezza dichiarata che non e' un numero: prima facevano cadere
-    # l'installazione (R168).
-    except (OSError, http.client.HTTPException, ValueError) as e:
-        return _("Scaricamento interrotto: {motivo}").format(motivo=e)
+    prossimo_avviso = [25]
+
+    def avanza(arrivati, dichiarati):
+        if dichiarati and arrivati * 100 // dichiarati >= prossimo_avviso[0]:
+            print(_("Scaricato il {p}%.").format(p=prossimo_avviso[0]))
+            prossimo_avviso[0] += 25
+
+    esito = scarica(risposta, destinazione, avanzamento=avanza)
+    if esito.motivo == "lunghezza":
+        return _("Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}.").format(arrivati=esito.arrivati, dichiarati=esito.dichiarati)
+    if not esito:
+        return _("Scaricamento interrotto: {motivo}").format(motivo=esito.errore)
     return None
 
 

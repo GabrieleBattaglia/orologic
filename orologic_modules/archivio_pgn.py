@@ -28,7 +28,6 @@ non carica.
 import array
 import codecs
 import contextlib
-import http.client
 import io
 import os
 import re
@@ -159,41 +158,37 @@ def decodifica(dati):
 
 def _scarica(indirizzo, righe, avanzamento=None, fermato=None):
     """I byte dell'indirizzo, a blocchi: Esc, cioe' fermato, e il limite
-    dei sessanta minuti tengono quello che e' arrivato, come nel terminale."""
+    dei sessanta minuti tengono quello che e' arrivato, come nel terminale.
+    Il ciclo a blocchi e' scarica di GBUtils, che controlla anche la
+    lunghezza dichiarata (R94, issue 80)."""
+    from GBUtils import scarica
+
     pulita = pgn_search.pulita
-    data = []
-    downloaded = 0
-    start_time = time.time()
-    last_print = start_time
+    inizio = time.time()
+
+    def avanza(arrivati, _dichiarati):
+        mb = arrivati / (1024 * 1024)
+        avanzamento(pulita(_("\rScaricamento in corso: {mb:.2f} MB ({elapsed:.0f}s)...\r").format(mb=mb, elapsed=time.time() - inizio)))
+
     with pgn_search._apri_indirizzo(indirizzo) as resp:
-        while True:
-            if fermato is not None and fermato():
-                righe.append(pulita(_("Scaricamento interrotto dall'utente. Elaborazione delle partite caricate finora...")))
-                break
-            # Un errore di rete a meta' tiene quello che e' arrivato, come
-            # Esc: prima si buttavano tutti i blocchi (R64). Senza niente
-            # arrivato, l'errore sale come prima.
-            try:
-                chunk = resp.read(pgn_search.BLOCCO)
-            except (OSError, http.client.HTTPException) as errore:
-                if not data:
-                    raise
-                righe.append(pulita(_("Scaricamento interrotto dalla rete: {motivo}. Elaborazione delle partite caricate finora...").format(motivo=errore)))
-                break
-            if not chunk:
-                break
-            data.append(chunk)
-            downloaded += len(chunk)
-            now = time.time()
-            elapsed = now - start_time
-            if elapsed > pgn_search.LIMITE_DELLO_SCARICAMENTO:
-                righe.append(pulita(_("Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle partite caricate finora...")))
-                break
-            if now - last_print >= pgn_search.OGNI_QUANTO and avanzamento is not None:
-                mb = downloaded / (1024 * 1024)
-                avanzamento(pulita(_("\rScaricamento in corso: {mb:.2f} MB ({elapsed:.0f}s)...\r").format(mb=mb, elapsed=elapsed)))
-                last_print = now
-    return b"".join(data)
+        esito = scarica(
+            resp, None, avanzamento=avanza if avanzamento is not None else None, fermata=fermato,
+            intervallo=pgn_search.OGNI_QUANTO, durata_massima=pgn_search.LIMITE_DELLO_SCARICAMENTO, blocco=pgn_search.BLOCCO,
+        )
+    if esito.motivo == "fermato":
+        righe.append(pulita(_("Scaricamento interrotto dall'utente. Elaborazione delle partite caricate finora...")))
+    elif esito.motivo == "scaduto":
+        righe.append(pulita(_("Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle partite caricate finora...")))
+    elif esito.motivo == "rete":
+        # Un errore di rete a meta' tiene quello che e' arrivato, come Esc:
+        # prima si buttavano tutti i blocchi (R64). Senza niente arrivato,
+        # l'errore sale come prima.
+        if not esito.arrivati:
+            raise esito.errore
+        righe.append(pulita(_("Scaricamento interrotto dalla rete: {motivo}. Elaborazione delle partite caricate finora...").format(motivo=esito.errore)))
+    elif esito.motivo == "lunghezza":
+        righe.append(pulita(_("Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}.").format(arrivati=esito.arrivati, dichiarati=esito.dichiarati)))
+    return esito.dati
 
 
 def carica(tipo, sorgente, avanzamento=None, fermato=None):

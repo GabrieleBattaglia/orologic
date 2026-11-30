@@ -21,7 +21,7 @@ from collections import defaultdict
 import chess
 import chess.pgn
 import pyperclip
-from GBUtils import dgt, enter_escape, key, menu
+from GBUtils import dgt, enter_escape, key, menu, scarica
 
 from orologic_modules import board_utils, engine, strato
 from orologic_modules.config import _
@@ -133,56 +133,39 @@ def _carica_archivio():
     elif tipo == "url":
         print(_("Rilevato URL: {url}").format(url=clipboard))
         try:
+            inizio = time.time()
+
+            def esc_premuto():
+                # Controllo tasto ESC per interruzione manuale
+                return os.name == "nt" and strato.kbhit() and strato.getwch() == "\x1b"
+
+            def avanza(arrivati, _dichiarati):
+                sys.stdout.write(
+                    _(
+                        "\rScaricamento in corso: {mb:.2f} MB ({elapsed:.0f}s)...\r"
+                    ).format(mb=arrivati / (1024 * 1024), elapsed=time.time() - inizio)
+                )
+                sys.stdout.flush()
+
+            # Scarica a blocchi di 64KB per mostrare il progresso ed evitare
+            # freeze: il ciclo e' scarica di GBUtils (R94, issue 80). Un
+            # errore di rete sale come prima, e il limite e' di 60 minuti.
             with _apri_indirizzo(clipboard) as resp:
-                # Scarica a blocchi di 64KB per mostrare il progresso ed evitare freeze
-                chunk_size = BLOCCO
-                data = []
-                downloaded = 0
-                last_download_print = 0.0
-                start_time = time.time()
-                while True:
-                    # Controllo tasto ESC per interruzione manuale
-                    if os.name == "nt":
-                        if strato.kbhit():
-                            ch = strato.getwch()
-                            if ch == "\x1b":
-                                sys.stdout.write("\n")
-                                print(
-                                    _(
-                                        "Scaricamento interrotto dall'utente. Elaborazione delle partite caricate finora..."
-                                    )
-                                )
-                                break
-
-                    chunk = resp.read(chunk_size)
-                    if not chunk:
-                        break
-                    data.append(chunk)
-                    downloaded += len(chunk)
-
-                    now = time.time()
-                    elapsed = now - start_time
-                    if elapsed > LIMITE_DELLO_SCARICAMENTO:  # Timeout di 60 minuti (3600 secondi)
-                        sys.stdout.write("\n")
-                        print(
-                            _(
-                                "Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle partite caricate finora..."
-                            )
-                        )
-                        break
-
-                    if now - last_download_print >= 0.5:
-                        mb = downloaded / (1024 * 1024)
-                        sys.stdout.write(
-                            _(
-                                "\rScaricamento in corso: {mb:.2f} MB ({elapsed:.0f}s)...\r"
-                            ).format(mb=mb, elapsed=elapsed)
-                        )
-                        sys.stdout.flush()
-                        last_download_print = now
-                if downloaded > 0:
-                    sys.stdout.write("\n")
-                pgn_text = b"".join(data).decode("utf-8", errors="replace")
+                esito = scarica(resp, None, avanzamento=avanza, fermata=esc_premuto, intervallo=0.5, durata_massima=LIMITE_DELLO_SCARICAMENTO, blocco=BLOCCO)
+            if esito.motivo == "rete":
+                raise esito.errore
+            if esito.motivo == "fermato":
+                sys.stdout.write("\n")
+                print(_("Scaricamento interrotto dall'utente. Elaborazione delle partite caricate finora..."))
+            elif esito.motivo == "scaduto":
+                sys.stdout.write("\n")
+                print(_("Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle partite caricate finora..."))
+            elif esito.motivo == "lunghezza":
+                sys.stdout.write("\n")
+                print(_("Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}.").format(arrivati=esito.arrivati, dichiarati=esito.dichiarati))
+            if esito.arrivati > 0:
+                sys.stdout.write("\n")
+            pgn_text = esito.dati.decode("utf-8", errors="replace")
         # Gli archivi PGN arrivano da fuori e possono essere malformati
         # in modi imprevedibili.
         except Exception as e:  # noqa: BLE001
