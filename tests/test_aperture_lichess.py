@@ -608,6 +608,9 @@ def test_classifica_scrive_la_sottovariante_e_toglie_le_vecchie(tmp_path, monkey
 def test_metti_le_intestazioni_toglie_quelle_a_none():
     testo = '[Event "A"]\n[Variation "X"]\n\n1. e4 *'
     assert archivio_pgn.metti_le_intestazioni(testo, {"ECO": "B00", "Variation": None, "SubVariation": None}) == '[Event "A"]\n[ECO "B00"]\n\n1. e4 *'
+    # R200: di due righe dello stesso tag se ne andava solo la prima.
+    doppie = '[Event "A"]\n[Variation "Prima"]\n[Variation "Seconda"]\n[ECO "A00"]\n[ECO "A01"]\n\n1. e4 *'
+    assert archivio_pgn.metti_le_intestazioni(doppie, {"ECO": "B00", "Variation": None}) == '[Event "A"]\n[ECO "B00"]\n\n1. e4 *'
 
 
 def test_l_albero_dice_la_sottovariante():

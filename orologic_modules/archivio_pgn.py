@@ -634,17 +634,20 @@ def metti_le_intestazioni(testo, valori):
     (issue 78). Il resto resta com'era."""
     righe = testo.split("\n")
     prima, dopo = _testa(righe)
-    da_mettere = dict(valori)
+    messi = set()
     testa = []
     for riga in righe[prima:dopo]:
         trovata = INTESTAZIONE.match(riga.strip())
-        if trovata and trovata.group(1) in da_mettere:
-            valore = da_mettere.pop(trovata.group(1))
-            if valore is not None:
-                testa.append(f'[{trovata.group(1)} "{_valore(valore)}"]')
+        if trovata and trovata.group(1) in valori:
+            tag = trovata.group(1)
+            # Di due righe dello stesso tag la seconda se ne va: prima
+            # restava, anche quando l'apertura nuova non l'ha (R200).
+            if tag not in messi and valori[tag] is not None:
+                testa.append(f'[{tag} "{_valore(valori[tag])}"]')
+            messi.add(tag)
         else:
             testa.append(riga)
-    nuove = [f'[{tag} "{_valore(valore)}"]' for tag, valore in da_mettere.items() if valore is not None]
+    nuove = [f'[{tag} "{_valore(valore)}"]' for tag, valore in valori.items() if tag not in messi and valore is not None]
     if nuove and prima == dopo:
         # Senza intestazioni: in cima, con la riga vuota prima delle mosse.
         nuove.append("")
