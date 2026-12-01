@@ -862,6 +862,36 @@ def test_la_ricostruzione_fuori_dalla_cartella_pgn_non_la_dice_li(monkeypatch, t
     assert "La partita e' stata salvata (ricostruzione locale)." in uscita
 
 
+def test_il_429_non_promette_di_riprovare_e_il_5xx_non_e_un_rifiuto(monkeypatch):
+    """R217: col 429 la riga diceva che Orologic aspettava e riprovava, ma
+    la mossa non la riprovava nessuno; con un 5xx che porta il motivo, la
+    riga diceva insieme non arrivata e rifiutata."""
+    import email.message
+    import io
+    import queue
+    import urllib.error
+
+    from orologic_modules import rete
+
+    def manda(codice):
+        def send_action(*_argomenti, motivo=None, **_opzioni):
+            motivo.append(rete.ErroreDiRete("dal server", codice))
+            return False
+
+        monkeypatch.setattr(lichess_board, "send_action", send_action)
+        coda = queue.Queue()
+        lichess_board._invia(coda, "abcd1234", "token", "move", "e2e4", None, None, "La mossa e4 non e' arrivata a Lichess.")
+        return coda.get_nowait()["testo"]
+
+    testo = manda(429)
+    assert testo.startswith("La mossa e4 non e' arrivata a Lichess. Lichess sta limitando le richieste: riprova fra ")
+    assert "Aspetto" not in testo
+    corpo = io.BytesIO(b'{"error": "Service unavailable"}')
+    errore = urllib.error.HTTPError("https://lichess.org/api/board/game/x/move/e2e4", 503, "x", email.message.Message(), corpo)
+    assert "rifiutato" not in rete._messaggio_http(errore)
+    assert "problema momentaneo" in rete._messaggio_http(errore)
+
+
 def test_la_conferma_arrivata_dopo_la_fine_si_dice(monkeypatch, capsys):
     """R214: quando il flusso portava la fine della partita prima della
     risposta a un reclamo o a un annullamento, la conferma e il suo suono si

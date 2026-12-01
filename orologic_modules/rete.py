@@ -166,14 +166,17 @@ def _messaggio_http(errore):
         return _("Il token di accesso non e' piu' valido: rifai il login a Lichess.")
     if codice == 403:
         return _("Il tuo token non ha i permessi necessari per questa operazione.")
-    if dettaglio:
-        return _("Lichess ha rifiutato la richiesta: {motivo}").format(motivo=dettaglio)
-    if codice == 404:
-        return _("Non trovato: l'indirizzo richiesto non esiste su Lichess.")
+    # Un errore del server non e' un rifiuto, anche col suo motivo: prima il
+    # dettaglio veniva prima, e la riga diceva insieme che la mossa non era
+    # arrivata e che Lichess l'aveva rifiutata (R217).
     if 500 <= codice < 600:
         return _(
             "Lichess ha un problema momentaneo (errore {c}). Riprova piu' tardi."
         ).format(c=codice)
+    if dettaglio:
+        return _("Lichess ha rifiutato la richiesta: {motivo}").format(motivo=dettaglio)
+    if codice == 404:
+        return _("Non trovato: l'indirizzo richiesto non esiste su Lichess.")
     return _("Lichess ha risposto con l'errore {c}.").format(c=codice)
 
 

@@ -1237,6 +1237,11 @@ def _invia(q, game_id, token, azione, uci, testo, riuscita, fallita):
     # lo dice: prima ogni codice valeva un rifiuto (R177).
     rifiutata = any(_e_un_rifiuto(getattr(parte, "codice", None)) for parte in motivo)
     parti = [parte for parte in motivo if parte] if rifiutata else [fallita, *[parte for parte in motivo if parte]]
+    # Col 429 la frase di rete.py diceva che Orologic aspettava e riprovava,
+    # ma l'invio non lo riprova nessuno: chi ci credeva aspettava col suo
+    # orologio che correva. Si dice quando riprovare, a mano (R217).
+    if any(getattr(parte, "codice", None) == 429 for parte in motivo):
+        parti = [fallita, _("Lichess sta limitando le richieste: riprova fra {n} secondi.").format(n=int(rete.attesa_residua()) + 1)]
     q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False, "azione": azione})
 
 
