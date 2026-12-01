@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-01 11:52+0100\n"
+"POT-Creation-Date: 2026-12-01 12:29+0100\n"
 "PO-Revision-Date: 2025-07-08 09:44+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language: en\n"
@@ -998,48 +998,48 @@ msgstr "White mates in {m}"
 msgid "il Nero dà matto in {m}"
 msgstr "Black mates in {m}"
 
-#: orologic_modules/board_utils.py:726
+#: orologic_modules/board_utils.py:731
 #, python-brace-format
 msgid "{giocatore} entra in fase {numero}, ha ora {tempo}"
 msgstr "{giocatore} enters phase {numero}, now has {tempo}"
 
-#: orologic_modules/board_utils.py:945
+#: orologic_modules/board_utils.py:950
 #, python-brace-format
 msgid "File {filename} non trovato."
 msgstr "File {filename} not found."
 
-#: orologic_modules/board_utils.py:951
+#: orologic_modules/board_utils.py:956
 #, python-brace-format
 msgid "Errore durante la lettura di {filename}: {error}"
 msgstr "Error while reading {filename}: {error}"
 
-#: orologic_modules/board_utils.py:959
+#: orologic_modules/board_utils.py:964
 #, python-brace-format
 msgid "Caricate {num_entries} linee di apertura ECO."
 msgstr "Loaded {num_entries} ECO opening lines."
 
-#: orologic_modules/board_utils.py:1174
+#: orologic_modules/board_utils.py:1179
 msgid "Il testo e' vuoto o non contiene dati."
 msgstr "The text is empty or contains no data."
 
-#: orologic_modules/board_utils.py:1190
+#: orologic_modules/board_utils.py:1195
 msgid "Impossibile trovare un PGN o una partita nel testo."
 msgstr "Could not find a PGN or game in the text."
 
-#: orologic_modules/board_utils.py:1199
+#: orologic_modules/board_utils.py:1204
 msgid "Il testo non contiene un PGN valido."
 msgstr "The text does not contain a valid PGN."
 
-#: orologic_modules/board_utils.py:1206
+#: orologic_modules/board_utils.py:1211
 #, python-brace-format
 msgid "Partita {idx}: "
 msgstr "Game {idx}: "
 
-#: orologic_modules/board_utils.py:1211
+#: orologic_modules/board_utils.py:1216
 msgid "Il PGN e' corrotto o contiene mosse non valide:\n"
 msgstr "The PGN is corrupted or contains invalid moves:\n"
 
-#: orologic_modules/board_utils.py:1234
+#: orologic_modules/board_utils.py:1239
 msgid ""
 "Il PGN presentava lievi imperfezioni di layout ed e' stato corretto e "
 "aggiornato automaticamente."
@@ -1047,16 +1047,16 @@ msgstr ""
 "The PGN had minor layout imperfections and was automatically corrected "
 "and updated."
 
-#: orologic_modules/board_utils.py:1237
+#: orologic_modules/board_utils.py:1242
 msgid "Il PGN e' perfettamente valido."
 msgstr "The PGN is perfectly valid."
 
-#: orologic_modules/board_utils.py:1250
+#: orologic_modules/board_utils.py:1255
 #, python-brace-format
 msgid "Errore imprevisto durante l'analisi del PGN: {error}"
 msgstr "Unexpected error parsing PGN: {error}"
 
-#: orologic_modules/board_utils.py:1330 orologic_modules/controlli.py:289
+#: orologic_modules/board_utils.py:1335 orologic_modules/controlli.py:289
 #: orologic_modules/cruscotto.py:69 orologic_modules/cruscotto.py:225
 #: orologic_modules/easyfish/constants.py:26
 #: orologic_modules/easyfish/easyfish_app.py:681
@@ -1075,7 +1075,7 @@ msgstr "Unexpected error parsing PGN: {error}"
 msgid "Bianco"
 msgstr "White"
 
-#: orologic_modules/board_utils.py:1330 orologic_modules/controlli.py:289
+#: orologic_modules/board_utils.py:1335 orologic_modules/controlli.py:289
 #: orologic_modules/cruscotto.py:70 orologic_modules/cruscotto.py:226
 #: orologic_modules/easyfish/constants.py:28
 #: orologic_modules/easyfish/easyfish_app.py:681
@@ -1094,16 +1094,16 @@ msgstr "White"
 msgid "Nero"
 msgstr "Black"
 
-#: orologic_modules/board_utils.py:1332
+#: orologic_modules/board_utils.py:1337
 #, python-brace-format
 msgid "Statistiche del tempo: {colore}"
 msgstr "Time statistics: {colore}"
 
-#: orologic_modules/board_utils.py:1342
+#: orologic_modules/board_utils.py:1347
 msgid "Mosse dalla piu' lenta alla piu' rapida:"
 msgstr "Moves from slowest to fastest:"
 
-#: orologic_modules/board_utils.py:1349
+#: orologic_modules/board_utils.py:1354
 msgid ""
 "\n"
 "Suddivisione della partita in 4 fasi:"
@@ -1111,11 +1111,11 @@ msgstr ""
 "\n"
 "Division of the game into 4 phases:"
 
-#: orologic_modules/board_utils.py:1353
+#: orologic_modules/board_utils.py:1358
 msgid "nessuna mossa."
 msgstr "no move."
 
-#: orologic_modules/board_utils.py:1363
+#: orologic_modules/board_utils.py:1368
 #, no-python-format, python-brace-format
 msgid ""
 "Q{num} da mossa {start_num} a mossa {end_num}: {time_str}, pari al "
@@ -1124,16 +1124,16 @@ msgstr ""
 "Q{num} from move {start_num} to move {end_num}: {time_str}, equal to "
 "{perc:.1f}"
 
-#: orologic_modules/board_utils.py:1371
+#: orologic_modules/board_utils.py:1376
 msgid "del tempo;"
 msgstr "of time;"
 
-#: orologic_modules/board_utils.py:1378
+#: orologic_modules/board_utils.py:1383
 #, python-brace-format
 msgid "La mossa piu' lenta e' la {move}, {time};"
 msgstr "The slowest move is {move}, {time};"
 
-#: orologic_modules/board_utils.py:1384
+#: orologic_modules/board_utils.py:1389
 #, python-brace-format
 msgid "la piu' veloce e' la {move}, {time}."
 msgstr "the fastest is {move}, {time}."
@@ -1278,7 +1278,7 @@ msgstr "Warning ignored. The file modification date has been updated."
 msgid "Scelta non valida. Premi v, c, oppure i."
 msgstr "Invalid choice. Press v, c, or i."
 
-#: orologic_modules/clock.py:115
+#: orologic_modules/clock.py:119
 msgid ""
 "Tempo non riconosciuto: scrivilo come ore:minuti:secondi, minuti:secondi "
 "o secondi."
@@ -1286,159 +1286,167 @@ msgstr ""
 "Time not recognized: write it as hours:minutes:seconds, minutes:seconds "
 "or seconds."
 
-#: orologic_modules/clock.py:121
+#: orologic_modules/clock.py:125
 #, python-brace-format
 msgid "Tempo troppo breve: il minimo e' {quanto}."
 msgstr "Time too short: the minimum is {quanto}."
 
-#: orologic_modules/clock.py:130
+#: orologic_modules/clock.py:134
 msgid "Creazione orologi"
 msgstr "Creation of clocks"
 
-#: orologic_modules/clock.py:131 orologic_modules/finestra_orologi.py:215
+#: orologic_modules/clock.py:135 orologic_modules/finestra_orologi.py:219
 msgid "Nome dell'orologio: "
 msgstr "Clock name: "
 
-#: orologic_modules/clock.py:135 orologic_modules/finestra_orologi.py:610
+#: orologic_modules/clock.py:139 orologic_modules/finestra_orologi.py:619
 msgid "Un orologio con questo nome esiste gia'."
 msgstr "A clock with this name already exists."
 
-#: orologic_modules/clock.py:139
+#: orologic_modules/clock.py:143
 msgid "Bianco e Nero partono con lo stesso tempo? (Invio per si', 'n' per no): "
 msgstr "Do White and Black start with the same time? (Enter for yes, 'n' for no): "
 
-#: orologic_modules/clock.py:152
+#: orologic_modules/clock.py:156
 #, python-brace-format
 msgid "Tempo (hh:mm:ss) per fase {num}, punto per annullare: "
 msgstr "Time (hh:mm:ss) for phase {num}, dot to cancel: "
 
-#: orologic_modules/clock.py:157 orologic_modules/clock.py:173
-#: orologic_modules/clock.py:186 orologic_modules/clock.py:226
+#: orologic_modules/clock.py:161 orologic_modules/clock.py:177
+#: orologic_modules/clock.py:190 orologic_modules/clock.py:230
 msgid "Creazione dell'orologio annullata."
 msgstr "Clock creation cancelled."
 
-#: orologic_modules/clock.py:160
+#: orologic_modules/clock.py:164
 #, python-brace-format
 msgid "Incremento in secondi per fase {num}: "
 msgstr "Increment in seconds for phase {num}: "
 
-#: orologic_modules/clock.py:169
+#: orologic_modules/clock.py:173
 #, python-brace-format
 msgid "Tempo per il bianco (hh:mm:ss) fase {num}, punto per annullare: "
 msgstr "Time for White (hh:mm:ss) phase {num}, dot to cancel: "
 
-#: orologic_modules/clock.py:176
+#: orologic_modules/clock.py:180
 #, python-brace-format
 msgid "Incremento per il bianco fase {num}: "
 msgstr "Increment for White phase {num}: "
 
-#: orologic_modules/clock.py:182
+#: orologic_modules/clock.py:186
 #, python-brace-format
 msgid "Tempo per il nero (hh:mm:ss) fase {num}, punto per annullare: "
 msgstr "Time for Black (hh:mm:ss) phase {num}, dot to cancel: "
 
-#: orologic_modules/clock.py:189
+#: orologic_modules/clock.py:193
 #, python-brace-format
 msgid "Incremento per il nero fase {num}: "
 msgstr "Increment for Black phase {num}: "
 
-#: orologic_modules/clock.py:199
+#: orologic_modules/clock.py:203
 #, python-brace-format
 msgid "Numero di mosse per fase {num} (0 per terminare): "
 msgstr "Number of moves for phase {num} (0 to end): "
 
-#: orologic_modules/clock.py:212
+#: orologic_modules/clock.py:216
 msgid "Numero di allarmi da inserire (max 5, 0 per nessuno): "
 msgstr "Number of alarms to set (max 5, 0 for none): "
 
-#: orologic_modules/clock.py:221
+#: orologic_modules/clock.py:225
 #, python-brace-format
 msgid "Inserisci il tempo (mm:ss) per l'allarme {num}, punto per annullare: "
 msgstr "Enter the time (mm:ss) for alarm {num}, dot to cancel: "
 
-#: orologic_modules/clock.py:231 orologic_modules/finestra_orologi.py:221
+#: orologic_modules/clock.py:235 orologic_modules/finestra_orologi.py:225
 msgid "Inserisci una nota per l'orologio (opzionale): "
 msgstr "Enter a note for the clock (optional): "
 
-#: orologic_modules/clock.py:268
+#: orologic_modules/clock.py:272
 msgid "Orologio creato e salvato."
 msgstr "Clock created and saved."
 
-#: orologic_modules/clock.py:274 orologic_modules/controlli.py:173
+#: orologic_modules/clock.py:278 orologic_modules/controlli.py:173
 #, python-brace-format
 msgid "{t} piu' {i} di incremento"
 msgstr "{t} plus {i} increment"
 
-#: orologic_modules/clock.py:294 orologic_modules/finestra_orologi.py:227
+#: orologic_modules/clock.py:298 orologic_modules/finestra_orologi.py:231
 msgid "  Tempo uguale per i due colori"
 msgstr "  Equal time for the two colors"
 
-#: orologic_modules/clock.py:296
+#: orologic_modules/clock.py:300
 msgid "  Tempi distinti per bianco e nero"
 msgstr "  Separate times for White and Black"
 
-#: orologic_modules/clock.py:301 orologic_modules/finestra_orologi.py:118
+#: orologic_modules/clock.py:305 orologic_modules/finestra_orologi.py:119
 #, python-brace-format
 msgid "  fase {n}: {t}"
 msgstr "  phase {n}: {t}"
 
-#: orologic_modules/clock.py:308
+#: orologic_modules/clock.py:312
 #, python-brace-format
 msgid "  fase {n}, bianco: {t}"
 msgstr "  phase {n}, white: {t}"
 
-#: orologic_modules/clock.py:314
+#: orologic_modules/clock.py:318
 #, python-brace-format
 msgid "  fase {n}, nero: {t}"
 msgstr "  phase {n}, black: {t}"
 
-#: orologic_modules/clock.py:322 orologic_modules/finestra_orologi.py:120
+#: orologic_modules/clock.py:326 orologic_modules/finestra_orologi.py:121
 #, python-brace-format
 msgid "  per: {n} mosse"
 msgstr "  for: {n} moves"
 
-#: orologic_modules/clock.py:324
+#: orologic_modules/clock.py:328
 msgid "  per: tutte le mosse restanti"
 msgstr "  for: all remaining moves"
 
-#: orologic_modules/clock.py:329 orologic_modules/finestra_orologi.py:124
+#: orologic_modules/clock.py:333 orologic_modules/finestra_orologi.py:125
 #, python-brace-format
 msgid "  allarmi a: {elenco}"
 msgstr "  alarms at: {elenco}"
 
-#: orologic_modules/clock.py:334 orologic_modules/finestra_orologi.py:126
+#: orologic_modules/clock.py:338 orologic_modules/finestra_orologi.py:127
 msgid "  nessun allarme"
 msgstr "  no alarm"
 
-#: orologic_modules/clock.py:344
+#: orologic_modules/clock.py:340
+msgid "  bip negli ultimi secondi e al cambio di fase"
+msgstr "  beeps in the last seconds and at phase change"
+
+#: orologic_modules/clock.py:342
+msgid "  senza bip negli ultimi secondi e al cambio di fase"
+msgstr "  no beeps in the last seconds or at phase change"
+
+#: orologic_modules/clock.py:353
 #, python-brace-format
 msgid "  creato {data}, ha {eta}"
 msgstr "  created {data}, {eta} ago"
 
-#: orologic_modules/clock.py:351
+#: orologic_modules/clock.py:360
 msgid "  Tachimetro: questo orologio ha corso per 1 secondo."
 msgstr "  Odometer: this clock has run for 1 second."
 
-#: orologic_modules/clock.py:353
+#: orologic_modules/clock.py:362
 #, python-brace-format
 msgid "  Tachimetro: questo orologio ha corso per {n} secondi."
 msgstr "  Odometer: this clock has run for {n} seconds."
 
-#: orologic_modules/clock.py:384
+#: orologic_modules/clock.py:393
 #, python-brace-format
 msgid "Orologi {a} a {b} di {n}, ESC per uscire, un altro tasto continua"
 msgstr "Clocks {a} to {b} of {n}, ESC to exit, another key continues"
 
-#: orologic_modules/clock.py:392 orologic_modules/finestra_orologi.py:180
-#: orologic_modules/finestra_orologi.py:182
+#: orologic_modules/clock.py:401 orologic_modules/finestra_orologi.py:184
+#: orologic_modules/finestra_orologi.py:186
 msgid "Orologi salvati"
 msgstr "Saved clocks"
 
-#: orologic_modules/clock.py:395 orologic_modules/clock.py:413
+#: orologic_modules/clock.py:404 orologic_modules/clock.py:422
 msgid "Nessun orologio salvato."
 msgstr "No saved clocks."
 
-#: orologic_modules/clock.py:404 orologic_modules/memoboard_app.py:748
+#: orologic_modules/clock.py:413 orologic_modules/memoboard_app.py:748
 #: orologic_modules/memoboard_app.py:781 orologic_modules/memoboard_app.py:859
 msgid ""
 "\n"
@@ -1447,21 +1455,21 @@ msgstr ""
 "\n"
 "Press a key to return to the menu..."
 
-#: orologic_modules/clock.py:421
+#: orologic_modules/clock.py:430
 #, python-brace-format
 msgid "{fasi}, tempi distinti per bianco e nero"
 msgstr "{fasi}, separate times for white and black"
 
-#: orologic_modules/clock.py:430
+#: orologic_modules/clock.py:439
 msgid "Eliminazione di un orologio salvato"
 msgstr "Deleting a saved clock"
 
-#: orologic_modules/clock.py:434
+#: orologic_modules/clock.py:443
 #, python-brace-format
 msgid "Sei sicuro di voler eliminare {name}? (INVIO per si', ESC per no): "
 msgstr "Are you sure you want to delete {name}? (ENTER for yes, ESC for no): "
 
-#: orologic_modules/clock.py:449
+#: orologic_modules/clock.py:458
 msgid "Orologio eliminato."
 msgstr "Clock deleted."
 
@@ -2185,7 +2193,7 @@ msgstr ""
 #: orologic_modules/finestra_aperture.py:63
 #: orologic_modules/finestra_disegni.py:166
 #: orologic_modules/finestra_navigatore.py:146
-#: orologic_modules/finestra_orologi.py:197
+#: orologic_modules/finestra_orologi.py:201
 #: orologic_modules/finestra_pulizia.py:115
 #: orologic_modules/finestra_ricerca.py:250
 #: orologic_modules/finestra_ricerca.py:355
@@ -4282,150 +4290,158 @@ msgstr "Analysis in progress..."
 msgid "Analisi"
 msgstr "Analysis"
 
-#: orologic_modules/finestra_orologi.py:117
+#: orologic_modules/finestra_orologi.py:118
 #, python-brace-format
 msgid "bianco {b}, nero {n}"
 msgstr "white {b}, black {n}"
 
-#: orologic_modules/finestra_orologi.py:127
+#: orologic_modules/finestra_orologi.py:130
+msgid "senza bip"
+msgstr "no beeps"
+
+#: orologic_modules/finestra_orologi.py:131
 #, python-brace-format
 msgid "{nome}: {sommario}"
 msgstr "{nome}: {sommario}"
 
-#: orologic_modules/finestra_orologi.py:167
+#: orologic_modules/finestra_orologi.py:171
 msgid "Orologi"
 msgstr "Clocks"
 
-#: orologic_modules/finestra_orologi.py:185
+#: orologic_modules/finestra_orologi.py:189
 msgid "&Modifica"
 msgstr "&Edit"
 
-#: orologic_modules/finestra_orologi.py:191
 #: orologic_modules/finestra_orologi.py:195
+#: orologic_modules/finestra_orologi.py:199
 msgid "Scheda dell'orologio"
 msgstr "Clock details"
 
-#: orologic_modules/finestra_orologi.py:229
-#: orologic_modules/finestra_orologi.py:231
+#: orologic_modules/finestra_orologi.py:233
+#: orologic_modules/finestra_orologi.py:235
 msgid "Fasi"
 msgstr "Phases"
 
-#: orologic_modules/finestra_orologi.py:246
+#: orologic_modules/finestra_orologi.py:250
 msgid "Mosse della fase, 0 per tutte le restanti:"
 msgstr "Moves in the phase, 0 for all remaining moves:"
 
-#: orologic_modules/finestra_orologi.py:247
-#: orologic_modules/finestra_orologi.py:249
+#: orologic_modules/finestra_orologi.py:251
+#: orologic_modules/finestra_orologi.py:253
 msgid "Tipologia"
 msgstr "Timing method"
 
-#: orologic_modules/finestra_orologi.py:251
-#: orologic_modules/finestra_orologi.py:253
+#: orologic_modules/finestra_orologi.py:255
+#: orologic_modules/finestra_orologi.py:257
 msgid "Allarmi"
 msgstr "Alarms"
 
-#: orologic_modules/finestra_orologi.py:262
+#: orologic_modules/finestra_orologi.py:266
 msgid "Ore dell'allarme"
 msgstr "Alarm hours"
 
-#: orologic_modules/finestra_orologi.py:263
+#: orologic_modules/finestra_orologi.py:267
 msgid "Minuti dell'allarme"
 msgstr "Alarm minutes"
 
-#: orologic_modules/finestra_orologi.py:264
+#: orologic_modules/finestra_orologi.py:268
 msgid "Secondi dell'allarme"
 msgstr "Alarm seconds"
 
-#: orologic_modules/finestra_orologi.py:266
+#: orologic_modules/finestra_orologi.py:271
+msgid "Bip negli ultimi secondi e al cambio di fase"
+msgstr "Beeps in the last seconds and at phase change"
+
+#: orologic_modules/finestra_orologi.py:274
 msgid "&Salva"
 msgstr "&Save"
 
-#: orologic_modules/finestra_orologi.py:267
+#: orologic_modules/finestra_orologi.py:275
 #: orologic_modules/finestra_tag.py:179 orologic_modules/pub.py:22
 msgid "&Annulla"
 msgstr "&Cancel"
 
-#: orologic_modules/finestra_orologi.py:289
+#: orologic_modules/finestra_orologi.py:297
 msgid "Crea nuovo"
 msgstr "Create new"
 
-#: orologic_modules/finestra_orologi.py:319
+#: orologic_modules/finestra_orologi.py:327
 #, python-brace-format
 msgid "Sei sicuro di voler eliminare {name}?"
 msgstr "Are you sure you want to delete {name}?"
 
-#: orologic_modules/finestra_orologi.py:329
+#: orologic_modules/finestra_orologi.py:337
 msgid ""
 "L'orologio non si e' eliminato: il database delle impostazioni non si "
 "scrive."
 msgstr "The clock was not deleted: the settings database cannot be written."
 
-#: orologic_modules/finestra_orologi.py:385
+#: orologic_modules/finestra_orologi.py:394
 #, python-brace-format
 msgid "Fase {n}"
 msgstr "Phase {n}"
 
-#: orologic_modules/finestra_orologi.py:387
+#: orologic_modules/finestra_orologi.py:396
 msgid "Nuova fase"
 msgstr "New phase"
 
-#: orologic_modules/finestra_orologi.py:435
+#: orologic_modules/finestra_orologi.py:444
 #, python-brace-format
 msgid "{campo} del Bianco"
 msgstr "{campo} for White"
 
-#: orologic_modules/finestra_orologi.py:436
+#: orologic_modules/finestra_orologi.py:445
 #, python-brace-format
 msgid "{campo} del Nero"
 msgstr "{campo} for Black"
 
-#: orologic_modules/finestra_orologi.py:438
+#: orologic_modules/finestra_orologi.py:447
 msgid "Ore"
 msgstr "Hours"
 
-#: orologic_modules/finestra_orologi.py:439
+#: orologic_modules/finestra_orologi.py:448
 msgid "Minuti"
 msgstr "Minutes"
 
-#: orologic_modules/finestra_orologi.py:440
+#: orologic_modules/finestra_orologi.py:449
 msgid "Secondi"
 msgstr "Seconds"
 
-#: orologic_modules/finestra_orologi.py:504
-#: orologic_modules/finestra_orologi.py:538
+#: orologic_modules/finestra_orologi.py:513
+#: orologic_modules/finestra_orologi.py:547
 #, python-brace-format
 msgid "Allarme {n}: {t}"
 msgstr "Alarm {n}: {t}"
 
-#: orologic_modules/finestra_orologi.py:506
+#: orologic_modules/finestra_orologi.py:515
 msgid "Nuovo allarme"
 msgstr "New alarm"
 
-#: orologic_modules/finestra_orologi.py:566
+#: orologic_modules/finestra_orologi.py:575
 #, python-brace-format
 msgid "Allarme {n}: il minimo e' {quanto}."
 msgstr "Alarm {n}: the minimum is {quanto}."
 
-#: orologic_modules/finestra_orologi.py:568
+#: orologic_modules/finestra_orologi.py:577
 #, python-brace-format
 msgid "Allarme {n}: c'e' gia' un allarme a {t}."
 msgstr "Alarm {n}: there is already an alarm at {t}."
 
-#: orologic_modules/finestra_orologi.py:570
+#: orologic_modules/finestra_orologi.py:579
 #, python-brace-format
 msgid "Allarme {n}: {t} non e' sotto il tempo totale dell'orologio, {totale}."
 msgstr "Alarm {n}: {t} is not below the total time of the clock, {totale}."
 
-#: orologic_modules/finestra_orologi.py:607
+#: orologic_modules/finestra_orologi.py:616
 msgid "Scrivi il nome dell'orologio."
 msgstr "Enter the name of the clock."
 
-#: orologic_modules/finestra_orologi.py:617
+#: orologic_modules/finestra_orologi.py:626
 #, python-brace-format
 msgid "La fase {n} ha 0 mosse: la fase dopo non comincerebbe mai."
 msgstr "Phase {n} has 0 moves: the next phase would never start."
 
-#: orologic_modules/finestra_orologi.py:658
+#: orologic_modules/finestra_orologi.py:668
 msgid ""
 "L'orologio non si e' salvato: il database delle impostazioni non si "
 "scrive. La bozza resta aperta."
@@ -10269,12 +10285,12 @@ msgstr "Back to the default prompt."
 msgid "Modello del prompt salvato."
 msgstr "Prompt template saved."
 
-#: orologic_modules/orologio.py:168
+#: orologic_modules/orologio.py:208
 #, python-brace-format
 msgid "Allarme {n}, {chi} e' sceso a {quanto}"
 msgstr "Alarm {n}, {chi} dropped to {quanto}"
 
-#: orologic_modules/orologio.py:204
+#: orologic_modules/orologio.py:250
 #, python-brace-format
 msgid "Bandierina caduta: tempo scaduto per {chi}."
 msgstr "Flag dropped: Time's up for {chi}."
@@ -11350,49 +11366,49 @@ msgstr "Update failed, I restart the previous engine."
 msgid "Aggiornamento completato."
 msgstr "Update completed."
 
-#: orologic_modules/storage.py:323 orologic_modules/storage.py:404
-#: orologic_modules/storage.py:442 orologic_modules/storage.py:515
+#: orologic_modules/storage.py:325 orologic_modules/storage.py:406
+#: orologic_modules/storage.py:444 orologic_modules/storage.py:517
 msgid "Le modifiche non si salvano finche' il database non torna leggibile."
 msgstr "Changes are not saved until the database can be read again."
 
-#: orologic_modules/storage.py:326
+#: orologic_modules/storage.py:328
 msgid "Ora il database si legge di nuovo, e le modifiche si salvano."
 msgstr "The database can be read again now, and changes are saved."
 
-#: orologic_modules/storage.py:403
+#: orologic_modules/storage.py:405
 #, python-brace-format
 msgid "Nemmeno l'ultima copia buona si lascia leggere: {errore}"
 msgstr "The last good copy cannot be read either: {errore}"
 
-#: orologic_modules/storage.py:415
+#: orologic_modules/storage.py:417
 #, python-brace-format
 msgid "Riparto dall'ultima copia buona: {percorso}"
 msgstr "Starting again from the last good copy: {percorso}"
 
-#: orologic_modules/storage.py:416
+#: orologic_modules/storage.py:418
 #, python-brace-format
 msgid "Riparto dall'ultima copia buona, del {quando}: {percorso}"
 msgstr "Starting again from the last good copy, from {quando}: {percorso}"
 
-#: orologic_modules/storage.py:429
+#: orologic_modules/storage.py:431
 msgid "Il database delle impostazioni manca."
 msgstr "The settings database is missing."
 
-#: orologic_modules/storage.py:439
+#: orologic_modules/storage.py:441
 #, python-brace-format
 msgid "Il database delle impostazioni non e' leggibile: {errore}"
 msgstr "Settings database is not readable: {errore}"
 
-#: orologic_modules/storage.py:441
+#: orologic_modules/storage.py:443
 msgid "Attenzione: non sono riuscita a metterne da parte una copia."
 msgstr "Warning: I wasn't able to put aside a copy."
 
-#: orologic_modules/storage.py:444
+#: orologic_modules/storage.py:446
 #, python-brace-format
 msgid "Ne ho messo da parte una copia in {percorso}"
 msgstr "I saved a copy in {percorso}"
 
-#: orologic_modules/storage.py:454
+#: orologic_modules/storage.py:456
 msgid ""
 "Riparto dalle impostazioni predefinite, gli orologi salvati non sono "
 "andati perduti nella copia."
@@ -11400,27 +11416,27 @@ msgstr ""
 "I restart from the default settings, the saved clocks were not lost in "
 "the copy."
 
-#: orologic_modules/storage.py:514
+#: orologic_modules/storage.py:516
 #, python-brace-format
 msgid "Il database delle impostazioni non si lascia leggere: {errore}"
 msgstr "The settings database cannot be read: {errore}"
 
-#: orologic_modules/storage.py:522
+#: orologic_modules/storage.py:524
 msgid "non contiene le impostazioni"
 msgstr "it does not contain the settings"
 
-#: orologic_modules/storage.py:525
+#: orologic_modules/storage.py:527
 #, python-brace-format
 msgid "Ho ignorato {numero} orologi salvati perche' incompleti."
 msgstr "I ignored {numero} saved clocks because they were incomplete."
 
-#: orologic_modules/storage.py:610
+#: orologic_modules/storage.py:612
 msgid ""
 "Modifica non salvata: il database delle impostazioni non si e' potuto "
 "leggere."
 msgstr "Change not saved: the settings database could not be read."
 
-#: orologic_modules/storage.py:619 orologic_modules/storage.py:623
+#: orologic_modules/storage.py:621 orologic_modules/storage.py:625
 #, python-brace-format
 msgid "Errore nel salvataggio del database: {errore}"
 msgstr "Error saving database: {errore}"

@@ -45,9 +45,12 @@ def generate_time_control_string(clock_config):
 
 
 class ClockConfig:
-    def __init__(self, name, same_time, phases, alarms, note):
+    def __init__(self, name, same_time, phases, alarms, note, beeps=True):
         self.name = name
         self.same_time = same_time
+        # I bip di fine tempo e del cambio di fase: dal terminale, che
+        # riceve solo correzioni, accesi sempre; li decide la finestra.
+        self.beeps = beeps
         self.phases = phases
         self.alarms = alarms
         self.note = note
@@ -60,6 +63,7 @@ class ClockConfig:
         return {
             "name": self.name,
             "same_time": self.same_time,
+            "beeps": self.beeps,
             "phases": self.phases,
             "alarms": self.alarms,
             "note": self.note,
@@ -332,6 +336,11 @@ def descrivi_orologio(numero, orologio):
         )
     else:
         righe.append(_("  nessun allarme"))
+    righe.append(
+        _("  bip negli ultimi secondi e al cambio di fase")
+        if orologio.get("beeps", True)
+        else _("  senza bip negli ultimi secondi e al cambio di fase")
+    )
     try:
         creato = datetime.datetime.fromisoformat(orologio.get("created") or "")
     except (TypeError, ValueError):

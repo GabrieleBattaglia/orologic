@@ -101,6 +101,50 @@ def _suona_allarme(numero, bianco):
     Acusticator.play(voce, volume=config.VOLUME, pan=lato)
 
 
+# I bip di fine tempo, come gli orologi DGT: a dieci secondi il preset
+# Mancano_10_secondi della collezione, due impulsi brevi; uno corto per
+# ciascuno degli ultimi cinque, uno lungo alla bandierina. Il corto suona
+# anche al cambio di fase. Corti e lunghi hanno la nota, l'onda e
+# l'inviluppo del preset, e le durate scelte da Gabriele il 1 dicembre
+# 2026.
+SOGLIA_DIECI = 10
+SOGLIE_BIP = (SOGLIA_DIECI, 5, 4, 3, 2, 1)
+VOCE_DIECI = "Mancano_10_secondi"
+BIP_CORTO = ("d#8", 0.25)
+BIP_LUNGO = ("d#8", 1.0)
+BIP_ONDA = 1
+BIP_ADSR = [0.002, 0, 100, 0.002]
+
+
+def bip_accesi(stato):
+    """Vero se l'orologio della partita vuole i bip: lo decide la casella
+    dell'orologio, e un orologio che non ne dice niente li vuole."""
+    orologio = getattr(stato, "clock_config", None) or {}
+    return bool(orologio.get("beeps", True))
+
+
+def suona_bip(lungo=False, pan=0.0, sync=False):
+    """Un bip, corto o lungo, dal lato chiesto."""
+    nota, durata = BIP_LUNGO if lungo else BIP_CORTO
+    Acusticator([nota, durata, pan, config.VOLUME], kind=BIP_ONDA, adsr=BIP_ADSR, sync=sync)
+
+
+def suona_dieci(pan=0.0):
+    """L'avviso dei dieci secondi, il preset della collezione, che sta al
+    centro: play lo sposta del lato chiesto, come gli allarmi."""
+    Acusticator.play(VOCE_DIECI, volume=config.VOLUME, pan=pan)
+
+
+def _soglia_passata(prima, dopo):
+    """La soglia dei bip sotto cui il residuo e' sceso, la piu' bassa se
+    in un passo ne sono passate piu' d'una, o None. Si guarda il passaggio
+    e non il valore, cosi' il bip suona una volta sola, e risuona se il
+    tempo risale sopra la soglia, per l'incremento o per una fase nuova, e
+    poi torna a scendere."""
+    passate = [soglia for soglia in SOGLIE_BIP if prima > soglia >= dopo]
+    return min(passate) if passate else None
+
+
 def _suona_bandierina():
     Acusticator(
         [
@@ -128,6 +172,7 @@ def _ciclo(stato):
     # con time.time, un aggiustamento di Windows durante la partita entrava
     # nel tempo di chi aveva il tratto.
     ultimo = time.monotonic()
+    bip = bip_accesi(stato)
     allarmi = []
     if getattr(stato, "clock_config", None):
         allarmi = stato.clock_config.get("alarms", []) or []
@@ -142,6 +187,8 @@ def _ciclo(stato):
         trascorso = adesso - ultimo
         ultimo = adesso
         avvisi = []
+        lato_del_bip = None
+        soglia_del_bip = None
 
         with LUCCHETTO:
             in_corso = not stato.paused and not stato.ignore_clock
@@ -159,6 +206,12 @@ def _ciclo(stato):
                     corso = max(0.0, min(trascorso, prima)) if controlli.scaduto(stato, bianco) else trascorso
                     stato.tempo_corso = getattr(stato, "tempo_corso", 0.0) + corso
                     chiave_colore = "white" if bianco else "black"
+                    # Col conta in su il tempo risale e non c'e' bip; nel
+                    # passo in cui comincia, o in cui entrano i periodi, il
+                    # residuo salta in alto e non passa nessuna soglia.
+                    soglia_del_bip = _soglia_passata(prima, _residuo(stato, bianco)) if bip else None
+                    if soglia_del_bip is not None:
+                        lato_del_bip = -0.75 if bianco else 0.75
                     for numero, soglia in enumerate(allarmi, 1):
                         if (chiave_colore, soglia) in suonati:
                             continue
@@ -190,6 +243,11 @@ def _ciclo(stato):
                 stato.flag_fallen = True
                 stato.paused = True
 
+        if soglia_del_bip == SOGLIA_DIECI:
+            suona_dieci(pan=lato_del_bip)
+        elif soglia_del_bip is not None:
+            suona_bip(pan=lato_del_bip)
+
         for testo, suono in avvisi:
             # Fuori dal lucchetto, come la bandierina: byo-yomi, periodi,
             # canadese e conta in su.
@@ -198,13 +256,17 @@ def _ciclo(stato):
 
         if primo_avviso:
             # Fuori dal lucchetto: suoni e messaggi non devono trattenere il
-            # tempo di gioco.
-            _suona_bandierina()
+            # tempo di gioco. Il messaggio subito, poi il bip lungo, e si
+            # aspetta che finisca: i suoni partono insieme, e si sarebbero
+            # sovrapposti. La partita e' ferma, l'attesa non toglie niente.
             print(
                 _("Bandierina caduta: tempo scaduto per {chi}.").format(
                     chi=_nome(stato, bianco_scaduto)
                 )
             )
+            if bip:
+                suona_bip(lungo=True, pan=-0.75 if bianco_scaduto else 0.75, sync=True)
+            _suona_bandierina()
 
         time.sleep(PASSO)
 

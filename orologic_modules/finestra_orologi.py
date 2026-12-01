@@ -14,7 +14,8 @@ Gabriele nel modulo): il nome, la nota, il tempo uguale per i due colori,
 l'elenco delle fasi con Nuova fase, le combo di ore, minuti e secondi e
 quelle della tipologia, per il Bianco e, senza la spunta, per il Nero, le
 mosse della fase, l'elenco delle tipologie, l'elenco degli allarmi con
-Nuovo allarme e le combo del tempo dell'allarme, Salva e Annulla. In fondo
+Nuovo allarme e le combo del tempo dell'allarme, la casella dei bip di
+fine tempo, Salva e Annulla. In fondo
 la scheda dell'orologio scelto, senza a capo, col tachimetro, che non si
 modifica; Invio su un orologio ci porta. Il pulsante Vedi c'era, e il
 collaudo l'ha tolto: la scheda c'e' sempre.
@@ -101,7 +102,7 @@ def fase_nuova(precedente=None):
 
 
 def orologio_nuovo():
-    return {"name": "", "note": "", "same_time": True, "phases": [fase_nuova()], "alarms": []}
+    return {"name": "", "note": "", "same_time": True, "beeps": True, "phases": [fase_nuova()], "alarms": []}
 
 
 def sommario(orologio):
@@ -124,6 +125,9 @@ def sommario(orologio):
         parti.append(_("  allarmi a: {elenco}").format(elenco=", ".join(tempo.parlato(a) for a in allarmi)).strip())
     else:
         parti.append(_("  nessun allarme").strip())
+    # I bip si dicono solo spenti: accesi e' il solito.
+    if not orologio.get("beeps", True):
+        parti.append(_("senza bip"))
     return _("{nome}: {sommario}").format(nome=orologio["name"], sommario="; ".join(parti))
 
 
@@ -262,6 +266,10 @@ class FinestraOrologi(wx.Dialog):
         self.allarme["ore"].nome(_("Ore dell'allarme"))
         self.allarme["minuti"].nome(_("Minuti dell'allarme"))
         self.allarme["secondi"].nome(_("Secondi dell'allarme"))
+        # I bip di fine tempo, accesi per i nuovi orologi (Gabriele, 1
+        # dicembre 2026).
+        self.bip = wx.CheckBox(editor, label=_("Bip negli ultimi secondi e al cambio di fase"))
+        sizer.Add(self.bip, 0, wx.ALL, 5)
         riga = wx.BoxSizer(wx.HORIZONTAL)
         self.pulsante_salva = wx.Button(editor, label=_("&Salva"))
         self.pulsante_annulla = wx.Button(editor, label=_("&Annulla"))
@@ -356,6 +364,7 @@ class FinestraOrologi(wx.Dialog):
         self.nome.ChangeValue(orologio["name"])
         self.nota.ChangeValue(orologio.get("note", ""))
         self.stesso_tempo.SetValue(orologio.get("same_time", True))
+        self.bip.SetValue(orologio.get("beeps", True))
         self._caricando = False
         self._riempi_le_fasi(0)
         self._riempi_gli_allarmi(0)
@@ -630,9 +639,10 @@ class FinestraOrologi(wx.Dialog):
         orologio["name"] = " ".join(self.nome.GetValue().split())
         orologio["note"] = self.nota.GetValue().strip()
         orologio["same_time"] = self.stesso_tempo.GetValue()
+        orologio["beeps"] = self.bip.GetValue()
         indice = self.in_modifica
         if indice is None:
-            nuovo = clock.ClockConfig(orologio["name"], orologio["same_time"], orologio["phases"], orologio["alarms"], orologio["note"]).to_dict()
+            nuovo = clock.ClockConfig(orologio["name"], orologio["same_time"], orologio["phases"], orologio["alarms"], orologio["note"], orologio["beeps"]).to_dict()
 
             def scrivi(db):
                 db.setdefault("clocks", []).append(nuovo)
@@ -645,7 +655,7 @@ class FinestraOrologi(wx.Dialog):
             def scrivi(db):
                 for salvato in db.get("clocks", []):
                     if salvato.get("name") == vecchio_nome:
-                        for chiave in ("name", "note", "same_time", "phases", "alarms"):
+                        for chiave in ("name", "note", "same_time", "beeps", "phases", "alarms"):
                             salvato[chiave] = copy.deepcopy(orologio[chiave])
                         return
 

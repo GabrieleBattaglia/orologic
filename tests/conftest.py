@@ -253,10 +253,17 @@ def impostazioni_rimesse():
 def _suoni_muti(monkeypatch):
     """Il volume a zero in ogni prova: quando il database torna leggibile,
     Orologic rilegge il volume dal database della prova, che puo' non
-    averlo, e i suoni dopo si sarebbero sentiti (R136)."""
-    from orologic_modules import config
+    averlo, e i suoni dopo si sarebbero sentiti (R136).
+
+    E i bip di fine tempo, che non suonano proprio: il lungo della
+    bandierina aspetta la sua fine, un secondo, e il filo dell'orologio di
+    una prova scriveva la bandierina dentro la prova dopo (9.10.0). Le
+    prove dei bip li registrano col fixture loro, che viene dopo."""
+    from orologic_modules import config, orologio
 
     monkeypatch.setattr(config, "VOLUME", 0.0)
+    monkeypatch.setattr(orologio, "suona_bip", lambda **_o: None)
+    monkeypatch.setattr(orologio, "suona_dieci", lambda **_o: None)
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -140,6 +140,8 @@ def _normalizza_orologio(orologio):
     return {
         "name": nome,
         "same_time": bool(orologio.get("same_time", True)),
+        # I bip di fine tempo: accesi se l'orologio non ne dice niente.
+        "beeps": bool(orologio.get("beeps", True)),
         "phases": [_normalizza_fase(f) for f in fasi],
         "alarms": [a for a in allarmi if isinstance(a, (int, float))],
         "note": nota,

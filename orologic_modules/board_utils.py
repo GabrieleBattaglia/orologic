@@ -703,7 +703,12 @@ class GameState:
             return 0
         return fasi[indice].get(f"{colore}_time", 0)
 
-    def _annuncia_fase(self, giocatore, indice, residuo):
+    def _annuncia_fase(self, giocatore, indice, residuo, bianco):
+        # Il bip corto dei secondi finali, dal lato di chi entra nella fase,
+        # se l'orologio vuole i bip; prima del suono della fase, che
+        # altrimenti gli si sovrapporrebbe.
+        if orologio.bip_accesi(self):
+            orologio.suona_bip(pan=-0.75 if bianco else 0.75, sync=True)
         Acusticator(
             [
                 "d2",
@@ -739,7 +744,7 @@ class GameState:
                 # vogliono le regole: chi ha risparmiato tempo se lo tiene.
                 with orologio.blocco():
                     self.white_remaining += self._tempo_fase(nuova_fase, "white")
-                self._annuncia_fase(self.white_player, nuova_fase, self.white_remaining)
+                self._annuncia_fase(self.white_player, nuova_fase, self.white_remaining, True)
         else:
             self.black_moves += 1
             nuova_fase = self.fase_per_mosse(self.black_moves)
@@ -747,7 +752,7 @@ class GameState:
                 self.black_phase = nuova_fase
                 with orologio.blocco():
                     self.black_remaining += self._tempo_fase(nuova_fase, "black")
-                self._annuncia_fase(self.black_player, nuova_fase, self.black_remaining)
+                self._annuncia_fase(self.black_player, nuova_fase, self.black_remaining, False)
         self.active_color = "black" if self.active_color == "white" else "white"
 
     def annulla_mossa(self):
