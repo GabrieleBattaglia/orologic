@@ -56,6 +56,9 @@ CODICE_ECO = re.compile(r"^[A-E]\d\d$")
 NUMERO_DI_MOSSA = re.compile(r"^\d+\.+")
 RISULTATI = frozenset({"*", "1-0", "0-1", "1/2-1/2"})
 CONVERTITO = re.compile(r"^Converted: (\S+)$")
+# Il numero delle linee, per accorgersi alla lettura di un file guasto o
+# troncato (R185).
+LINEE = re.compile(r"^Lines: (\d+)$")
 IMPRONTA = re.compile(r"^([a-e]\.tsv): ([0-9a-f]{40})$")
 # Le righe dell'intestazione si leggono fino alla graffa che la chiude, e
 # comunque non oltre queste.
@@ -174,6 +177,7 @@ def testo_di_eco_pgn(voci, impronte, quando):
         "https://github.com/lichess-org/chess-openings",
         "Converted by Orologic with the tags ECO, Opening, Variation and SubVariation.",
         f"Converted: {quando.isoformat(timespec='seconds')}",
+        f"Lines: {len(voci)}",
         *(f"{nome}: {impronte[nome]}" for nome in FILE_DI_LICHESS),
         "}",
     ]
@@ -188,15 +192,15 @@ def testo_di_eco_pgn(voci, impronte, quando):
     return "\n".join(righe) + "\n"
 
 
-def intestazione(percorso):
-    """Le impronte dei file di Lichess e il momento della conversione,
-    dall'intestazione di un eco.pgn: ({}, None) per un file che non ce
-    l'ha, come quello di pgn-extract, o che non si legge."""
-    impronte, quando = {}, None
+def _leggi_l_intestazione(percorso):
+    """Le impronte, il momento della conversione e il numero delle linee
+    dall'intestazione di un eco.pgn; ({}, None, None) per un file che non
+    ce l'ha, come quello di pgn-extract, o che non si legge."""
+    impronte, quando, linee = {}, None, None
     try:
         with open(percorso, encoding="utf-8") as file:
             if file.readline().strip() != "{":
-                return {}, None
+                return {}, None, None
             for _numero, riga in zip(range(RIGHE_DELL_INTESTAZIONE), file, strict=False):
                 riga = riga.strip()
                 if riga.startswith("}"):
@@ -207,9 +211,26 @@ def intestazione(percorso):
                 trovato = CONVERTITO.match(riga)
                 if trovato:
                     quando = _data(trovato.group(1))
+                contate = LINEE.match(riga)
+                if contate:
+                    linee = int(contate.group(1))
     except (OSError, UnicodeDecodeError):
-        return {}, None
+        return {}, None, None
+    return impronte, quando, linee
+
+
+def intestazione(percorso):
+    """Le impronte dei file di Lichess e il momento della conversione,
+    dall'intestazione di un eco.pgn: ({}, None) per un file che non ce
+    l'ha, come quello di pgn-extract, o che non si legge."""
+    impronte, quando, _linee = _leggi_l_intestazione(percorso)
     return impronte, quando
+
+
+def linee_dichiarate(percorso):
+    """Il numero delle linee scritto nell'intestazione, o None per i file
+    convertiti prima della 9.9.7, che non lo hanno (R185)."""
+    return _leggi_l_intestazione(percorso)[2]
 
 
 def _data(testo):
@@ -365,7 +386,13 @@ def controlla(adesso=None):
             return None
         testi, impronte = scaricati
         voci = converti(testi)
-        vecchio = board_utils.leggi_eco(attivo) if os.path.isfile(attivo) else {}
+        # Un file in uso che non si legge conta come vuoto, e il nuovo lo
+        # sostituisce: prima il suo errore fermava tutto, a ogni avvio
+        # (R185).
+        try:
+            vecchio = board_utils.leggi_eco(attivo) if os.path.isfile(attivo) else {}
+        except (OSError, UnicodeDecodeError):
+            vecchio = {}
         linee_di_prima = sum(len(voci_della_posizione) for voci_della_posizione in vecchio.values())
         if len(voci) < linee_di_prima * QUANTO_POSSONO_CALARE:
             raise DatiGuasti(_("le linee scenderebbero da {prima} a {dopo}").format(prima=linee_di_prima, dopo=len(voci)))

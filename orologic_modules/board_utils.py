@@ -805,9 +805,46 @@ def percorso_eco():
     _impronte, del_pacchetto = aperture_lichess.intestazione(pacchetto)
     if dello_scaricato is None:
         return pacchetto
-    if del_pacchetto is None or dello_scaricato >= del_pacchetto:
+    if (del_pacchetto is None or dello_scaricato >= del_pacchetto) and _scaricato_buono(scaricato):
         return scaricato
     return pacchetto
+
+
+def _chiave_del_file(percorso):
+    try:
+        stato = os.stat(percorso)
+    except OSError:
+        return (percorso, None, None)
+    return (percorso, stato.st_mtime, stato.st_size)
+
+
+# Per ogni eco.pgn scaricato, per percorso, data e dimensione: se si legge e
+# ha le linee che dichiara (R185).
+_scaricati_buoni = {}
+
+
+def _scaricato_buono(percorso):
+    """Vero se l'eco.pgn scaricato si legge e ha almeno una linea, e tutte
+    quelle che l'intestazione dichiara. Uno guasto, per esempio vuoto o
+    troncato dopo una mancanza di corrente, lasciava Orologic senza
+    aperture, mentre quello del pacchetto era buono (R185). Si legge una
+    volta per data e dimensione, e le voci lette vanno nella memoria di
+    LoadEcoDatabaseWithFEN."""
+    from . import aperture_lichess
+
+    chiave = _chiave_del_file(percorso)
+    if chiave not in _scaricati_buoni:
+        try:
+            voci = leggi_eco(percorso)
+        except (OSError, UnicodeDecodeError):
+            voci = {}
+        linee = sum(len(v) for v in voci.values())
+        dichiarate = aperture_lichess.linee_dichiarate(percorso)
+        buono = linee > 0 and (dichiarate is None or linee == dichiarate)
+        _scaricati_buoni[chiave] = buono
+        if buono:
+            _eco_database_cache[(percorso, chiave[1])] = voci
+    return _scaricati_buoni[chiave]
 
 
 def _aggiungi_la_linea(voci, tag, parole):

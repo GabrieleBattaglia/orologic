@@ -829,6 +829,10 @@ def scrivi_il_file(percorso, testo, a_capo="\n", bom=False):
     temporaneo = percorso + ".orologic"
     with open(temporaneo, "w", encoding="utf-8-sig" if bom else "utf-8", newline="") as file:
         file.write(testo)
+        # Sul disco prima dello scambio: dopo una mancanza di corrente il
+        # file nuovo poteva restare vuoto o di zeri (R185).
+        file.flush()
+        os.fsync(file.fileno())
     os.replace(temporaneo, percorso)
 
 

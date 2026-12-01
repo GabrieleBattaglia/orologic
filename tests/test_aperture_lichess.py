@@ -224,6 +224,45 @@ def test_il_file_in_uso_e_il_piu_recente(ambiente):
     assert board_utils.percorso_eco() == str(ambiente.pacchetto)
 
 
+@pytest.mark.parametrize("guasto", ["vuoto", "zeri", "troncato", "illeggibile"])
+def test_uno_scaricato_guasto_lascia_il_posto_al_pacchetto(ambiente, guasto):
+    """R185: uno scaricato con l'intestazione buona e il corpo guasto, come
+    dopo una mancanza di corrente, lasciava Orologic senza aperture, o con
+    una parte, mentre quello del pacchetto era buono."""
+    _scrivi_eco(ambiente.pacchetto, FILE, datetime.datetime(2026, 11, 30))
+    _scrivi_eco(ambiente.scaricato, CAMBIATI, datetime.datetime(2026, 12, 31))
+    testo = ambiente.scaricato.read_bytes()
+    testa = testo[: testo.index(b"}") + 2]
+    corpo = testo[len(testa):]
+    guasti = {
+        "vuoto": testa,
+        "zeri": testa + b"\0" * len(corpo),
+        "troncato": testa + corpo[: len(corpo) // 2],
+        "illeggibile": testa + corpo[:100] + b"\xff\xfe" + corpo[100:],
+    }
+    ambiente.scaricato.write_bytes(guasti[guasto])
+    assert board_utils.percorso_eco() == str(ambiente.pacchetto)
+    db = board_utils.LoadEcoDatabaseWithFEN("eco.pgn")
+    assert sum(len(voci) for voci in db.values()) == 12
+
+
+def test_il_controllo_ripara_uno_scaricato_guasto(ambiente, monkeypatch, capsys):
+    """R185: con un byte illeggibile nello scaricato il controllo cadeva a
+    ogni avvio senza scrivere il file nuovo, e la riga diceva che restava il
+    database di prima."""
+    _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=100))
+    _scrivi_eco(ambiente.scaricato, FILE, ADESSO - datetime.timedelta(days=61))
+    testo = ambiente.scaricato.read_bytes()
+    ambiente.scaricato.write_bytes(testo[:-40] + b"\xff\xfe" + testo[-38:])
+    monkeypatch.setattr(rete, "leggi_json", lambda _indirizzo, **_opzioni: (_elenco(CAMBIATI), None))
+    monkeypatch.setattr(GBUtils, "scarica", _scarica_da(CAMBIATI))
+    al.controlla(ADESSO)
+    assert "Le aperture di Lichess non si sono aggiornate" not in capsys.readouterr().out
+    assert board_utils.percorso_eco() == str(ambiente.scaricato)
+    assert al.linee_dichiarate(str(ambiente.scaricato)) == 12
+    assert ambiente.registro[al.CHIAVE_DEL_CONTROLLO] == ADESSO.isoformat(timespec="seconds")
+
+
 def test_load_eco_database_legge_la_copia_in_uso(ambiente):
     _scrivi_eco(ambiente.pacchetto, FILE, datetime.datetime(2026, 11, 30))
     _scrivi_eco(ambiente.scaricato, CAMBIATI, datetime.datetime(2026, 12, 31))
