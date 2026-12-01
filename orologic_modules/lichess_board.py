@@ -2002,7 +2002,9 @@ def _gioca_partita(game_id, token, username, aperta=None):
                 continue
 
             try:
-                raw_input = board_utils.NormalizeMove(user_input)
+                # Senza i segni, come la premossa: Nf3! valeva da premossa
+                # e al proprio turno era una mossa non valida (R215).
+                raw_input = board_utils.senza_i_segni(board_utils.NormalizeMove(user_input))
                 move = game_state.board.parse_san(raw_input)
                 is_valid = True
             except ValueError:

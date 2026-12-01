@@ -632,6 +632,23 @@ def test_la_premossa_ha_la_forma_del_proprio_turno():
         assert not forma(board_utils.NormalizeMove(testo)), testo
 
 
+def test_al_proprio_turno_la_mossa_coi_segni_vale():
+    """R215: da premossa Nf3! si teneva senza i segni, ma al proprio turno
+    la stessa scritta andava a parse_san cosi' com'era, e dava Mossa non
+    valida. Il proprio turno toglie i segni come la premossa."""
+    import inspect
+
+    import chess
+
+    from orologic_modules import board_utils
+
+    sorgente = inspect.getsource(lichess_board._gioca_partita)
+    assert "raw_input = board_utils.senza_i_segni(board_utils.NormalizeMove(user_input))" in sorgente
+    board = chess.Board()
+    for scritta, attesa in (("Nf3!", "g1f3"), ("e4??", "e2e4"), ("Nf3!?", "g1f3")):
+        assert board.parse_san(board_utils.senza_i_segni(board_utils.NormalizeMove(scritta))).uci() == attesa
+
+
 def test_la_prima_gamefull_dice_le_offerte_e_la_fine(monkeypatch):
     """R162: la prima gameFull non guardava ne' lo stato ne' le offerte: una
     partita gia' finita si apriva come in corso, e una patta offerta prima
