@@ -19,6 +19,11 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.9</h3>
+<h4>9.9.14 (1 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] L'apertura delle partite si sceglie davvero come fa pgn-extract: vince l'ultima posizione catalogata che la partita raggiunge, e una linea più lunga delle mosse giocate non conta. Prima vinceva la linea più lunga, anche oltre le mosse giocate, e la Catalana chiusa diventava una Bogo-Indiana, diversa da pgn-extract e dall'albero delle aperture; anche nei rientri si teneva la più lunga invece dell'ultima. Vale per arbitraggio, partita col motore, Classifica, Easyfish e analisi. R198, decisione di Gabriele.</li>
+  <li>* [Manuale] La sezione 2.1.5 lo dice.</li>
+</ul>
 <h4>9.9.13 (1 dicembre 2026)</h4>
 <ul>
   <li>* [Core] In arbitraggio un nome d'apertura già annunciato non si ripete per tutta la partita, come diceva la 9.8.0: prima il confronto era solo con l'ultimo nome detto, e con 1. e4 e6 2. d4 d5 la Difesa Francese tornava dopo la sua variante, nel 6% circa delle partite. La memoria riparte a ogni partita e alla ripresa. R197, decisione di Gabriele.</li>

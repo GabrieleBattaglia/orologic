@@ -503,6 +503,17 @@ def test_gli_annunci_solo_quando_il_nome_cambia():
     assert detti == ["B00 - King's Pawn Game", "B20 - Sicilian Defense", "B50 - Sicilian Defense (Modern Variations)"]
 
 
+def test_la_catalana_chiusa_resta_catalana_come_per_pgn_extract():
+    """R198: vinceva la linea catalogata piu' lunga, anche oltre le mosse
+    giocate, e la Catalana chiusa diventava una Bogo-Indiana, mentre
+    pgn-extract e l'albero dicono Catalana (decisione di Gabriele, 1
+    dicembre 2026). Con l'eco.pgn vero del pacchetto."""
+    db = board_utils.leggi_eco(board_utils.percorso_del_pacchetto())
+    partita = chess.pgn.read_game(io.StringIO("1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O Nbd7 7. Qc2 c6 8. Bf4 b6 9. Nbd2 a5 *"))
+    voce, _semimosse = board_utils.rileva_apertura(list(partita.mainline_moves()), db)
+    assert (voce["eco"], voce["opening"]) == ("E08", "Catalan Opening")
+
+
 def test_un_nome_gia_detto_non_torna_dopo_un_altro():
     """R197: il confronto era solo con l'ultimo nome detto, e con 1. e4 e6
     2. d4 d5 la Difesa Francese tornava dopo la sua variante (decisione di

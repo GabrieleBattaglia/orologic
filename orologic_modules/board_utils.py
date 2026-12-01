@@ -988,18 +988,20 @@ def rileva_apertura(mosse, eco_db, tolleranza=6):
     l'apertura si chiude, oppure nulla e zero se non si riconosce niente.
 
     Il metodo e' quello di pgn-extract, che classifica con lo stesso
-    eco.pgn: si cercano le posizioni della partita nella tabella
-    delle linee catalogate e si tiene la corrispondenza piu' specifica,
-    cioe' quella la cui linea e' piu' lunga. Non ci si ferma alla prima
-    posizione che manca, perche' le linee catalogate non formano una
-    catena continua: una posizione a meta' apertura puo' non esserci
+    eco.pgn: si cercano le posizioni della partita nella tabella delle
+    linee catalogate, e vince l'ultima posizione trovata. Non ci si ferma
+    alla prima posizione che manca, perche' le linee catalogate non formano
+    una catena continua: una posizione a meta' apertura puo' non esserci
     mentre quella successiva c'e'.
 
-    In piu' si scartano le corrispondenze in cui la partita e' molto piu'
-    avanti della linea catalogata: sono ripetizioni o rientri, non
-    l'apertura giocata. Senza questo controllo una partita che ripete una
-    posizione d'apertura dopo qualche manovra farebbe credere che la
-    teoria sia durata fino a quel punto.
+    Una corrispondenza vale solo se la linea catalogata non e' piu' lunga
+    delle mosse giocate fin li', e se la partita non e' molto piu' avanti
+    della linea: piu' lunga e' una trasposizione con mosse in piu', molto
+    piu' avanti sono ripetizioni o rientri, non l'apertura giocata. Prima
+    vinceva la linea piu' lunga, anche oltre le mosse giocate, e la
+    Catalana chiusa diventava una Bogo-Indiana, diversa da pgn-extract e
+    dall'albero delle aperture (R198, Gabriele, 1 dicembre 2026). Fra due
+    voci della stessa posizione vince la piu' lunga.
     """
     if not eco_db or not mosse:
         return None, 0
@@ -1011,11 +1013,9 @@ def rileva_apertura(mosse, eco_db, tolleranza=6):
             board.push(mossa)
         except (ValueError, AssertionError):
             break
-        for voce in _voci_per_posizione(board, eco_db):
-            if numero - voce.get("ply", 0) > tolleranza:
-                continue
-            if migliore is None or voce.get("ply", 0) > migliore.get("ply", 0):
-                migliore, semimosse = voce, numero
+        valide = [voce for voce in _voci_per_posizione(board, eco_db) if 0 <= numero - voce.get("ply", 0) <= tolleranza]
+        if valide:
+            migliore, semimosse = max(valide, key=lambda voce: voce.get("ply", 0)), numero
     return migliore, semimosse
 
 
