@@ -199,7 +199,12 @@ class FinestraTag(wx.Dialog):
     def _tasto_dell_elenco(self, evento):
         if evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and not evento.HasAnyModifiers():
             if self.guardia.vale(evento):
-                scelto = self.elenco.GetFirstSelected()
+                # La riga col fuoco, quella che NVDA legge e dove Spazio
+                # mette la casella: con Ctrl e le frecce il fuoco si sposta
+                # senza la selezione, e Invio apriva un altro tag (R195).
+                scelto = self.elenco.GetFocusedItem()
+                if scelto == wx.NOT_FOUND:
+                    scelto = self.elenco.GetFirstSelected()
                 if scelto != wx.NOT_FOUND:
                     self.attiva(scelto)
             return

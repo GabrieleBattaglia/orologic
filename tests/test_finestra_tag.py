@@ -244,6 +244,14 @@ def test_invio_nell_elenco_e_la_sua_difesa(aperta):
     prova.dialogo.elenco.Select(0)
     _invio(prova.dialogo)
     assert prova.domande == [("Tag PGN", "Event: ", "Rapid Roma")]
+    # R195: il fuoco su Date e la selezione rimasta su Event, come dopo Ctrl
+    # con le frecce: Invio apre il tag che NVDA ha letto.
+    prova.dialogo.guardia.ultimo = 0
+    prova.risposte = [None]
+    prova.dialogo.elenco.Focus(prova.indice("Date"))
+    assert prova.dialogo.elenco.GetFirstSelected() == 0
+    _invio(prova.dialogo)
+    assert prova.domande[-1][1] == "Date: "
 
 
 def test_invio_su_un_tag_non_inserito_lo_inserisce(aperta):
