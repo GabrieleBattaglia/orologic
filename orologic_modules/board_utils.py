@@ -1121,6 +1121,9 @@ def metti_l_apertura(partita, eco_db=None):
             partita.headers[tag] = intestazioni[tag]
         else:
             partita.headers.pop(tag, None)
+    # Il codice di New In Chess era dell'apertura di prima, e restava
+    # accanto a quella nuova senza poterlo togliere (R194).
+    partita.headers.pop("NIC", None)
     return True
 
 

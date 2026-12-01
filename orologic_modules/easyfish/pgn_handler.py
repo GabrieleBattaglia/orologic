@@ -403,6 +403,10 @@ def SaveGameToFile(game):
     with strato.raccogli(io.StringIO()):
         aperture = board_utils.LoadEcoDatabaseWithFEN("eco.pgn")
     board_utils.metti_l_apertura(game, aperture)
+    # PlyCount, se la partita lo ha, si conta: restava quello di quando la
+    # partita era stata aperta, anche dopo mosse nuove (R194).
+    if "PlyCount" in game.headers:
+        game.headers["PlyCount"] = str(sum(1 for _mossa in game.mainline_moves()))
     return salva_la_partita(game) is not None
 
 

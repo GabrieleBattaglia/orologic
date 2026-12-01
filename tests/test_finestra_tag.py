@@ -429,6 +429,21 @@ def test_la_data_sconosciuta_resta_sconosciuta(monkeypatch):
     assert '[Date "????.??.??"]' in scritti[0]
 
 
+def test_plycount_si_conta_e_nic_se_ne_va(monkeypatch):
+    """R194: PlyCount restava quello di quando la partita era stata aperta,
+    e NIC, dell'apertura di prima, restava accanto a quella nuova; dalla
+    finestra Tag non si vedono."""
+    monkeypatch.setattr(board_utils, "LoadEcoDatabaseWithFEN", lambda _nome="eco.pgn": DB)
+    salvate = []
+    monkeypatch.setattr(pgn_handler, "salva_la_partita", lambda game: (salvate.append(dict(game.headers)), "file.pgn")[1])
+    game = chess.pgn.read_game(io.StringIO('[PlyCount "2"]\n[NIC "SI 14"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 *'))
+    assert pgn_handler.SaveGameToFile(game)
+    assert salvate[0]["PlyCount"] == "6" and "NIC" not in salvate[0]
+    # Una partita senza PlyCount non lo riceve.
+    assert pgn_handler.SaveGameToFile(chess.pgn.read_game(io.StringIO("1. e4 *")))
+    assert "PlyCount" not in salvate[1]
+
+
 def test_metti_l_apertura():
     game = chess.pgn.read_game(io.StringIO("1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 *"))
     assert board_utils.metti_l_apertura(game, DB)

@@ -14,8 +14,9 @@ col valore di adesso, e su un tag non inserito prima lo inserisce. Risultato,
 date ed Elo si controllano. OK salva, Annulla ed Esc lasciano tutto com'era.
 
 ECO, Opening, Variation e SubVariation non ci sono: li calcola Easyfish,
-quando salva, con le aperture di Lichess (issue 78); FEN, SetUp e Variant
-li tiene Orologic, e PlyCount si conta.
+quando salva, con le aperture di Lichess (issue 78), e toglie NIC, che era
+dell'apertura di prima; FEN, SetUp e Variant li tiene Orologic, e PlyCount,
+se la partita lo ha, si conta al salvataggio (R194).
 """
 
 import dataclasses
