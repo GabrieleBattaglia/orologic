@@ -221,7 +221,9 @@ def DownloadAndInstallEngine():
         # nuovo, presentati come file che non sono di Stockfish (R209).
         return _e_di_stockfish(relativo) and os.path.normcase(os.path.normpath(os.path.dirname(relativo) or ".")) == cartella_di_stockfish
 
-    riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, del_programma)
+    # Con l'elenco, un file dell'utente con lo stesso nome di uno del
+    # programma nuovo, ma diverso, tiene ferma la cartella di prima (R211).
+    riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, del_programma, diversi_restano=di_prima is not None)
     if riportati:
         # Con la forma per uno (R178).
         if len(riportati) == 1:
@@ -296,7 +298,7 @@ def _rimetti_la_cartella_rimasta(vecchio, destinazione):
     mettere da parte (R168)."""
     elenco = leggi_l_elenco(vecchio)
     if elenco is not None:
-        _riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, lambda relativo: relativo == ELENCO or relativo in elenco)
+        _riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, lambda relativo: relativo == ELENCO or relativo in elenco, diversi_restano=True)
         if not rimasti:
             shutil.rmtree(vecchio, ignore_errors=True)
             if not os.path.exists(vecchio):

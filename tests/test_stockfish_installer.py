@@ -159,6 +159,30 @@ def test_la_cartella_vecchia_rimasta_non_si_cancella_coi_file_dentro(motore):
         shutil.rmtree(da_parte, ignore_errors=True)
 
 
+def test_un_file_dell_utente_omonimo_non_si_perde(motore):
+    """R211: nella cartella rimasta da un aggiornamento passato, un file
+    dell'utente con lo stesso nome di uno della cartella del motore, ma
+    diverso, si saltava in silenzio e si cancellava con la cartella. Ora la
+    cartella si mette da parte, col nome e l'ora."""
+    cartella, scaricati, tmp_path = motore
+    vecchia = cartella + ".vecchio"
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(cartella, "note.txt"), "le note di adesso")
+    _scrivi(os.path.join(vecchia, "stockfish", "stockfish-di-prima.exe"), "di prima")
+    _scrivi(os.path.join(vecchia, stockfish_installer.ELENCO), os.path.join("stockfish", "stockfish-di-prima.exe") + "\n")
+    _scrivi(os.path.join(vecchia, "note.txt"), "le note di prima")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    stockfish_installer.DownloadAndInstallEngine()
+    messe_da_parte = [nome for nome in os.listdir(os.path.dirname(cartella)) if nome.startswith(os.path.basename(vecchia) + "-")]
+    try:
+        assert len(messe_da_parte) == 1
+        assert _leggi(os.path.join(os.path.dirname(cartella), messe_da_parte[0], "note.txt")) == "le note di prima"
+        assert _leggi(os.path.join(cartella, "note.txt")) == "le note di adesso"
+    finally:
+        for nome in messe_da_parte:
+            shutil.rmtree(os.path.join(os.path.dirname(cartella), nome), ignore_errors=True)
+
+
 def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rimesse):
     """R168, regressione di R150: senza l'elenco, l'eseguibile della
     configurazione si toglieva qualunque motore fosse. Con lc0 nella

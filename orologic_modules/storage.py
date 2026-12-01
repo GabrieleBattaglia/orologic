@@ -4,6 +4,7 @@
 import contextlib
 import copy
 import datetime
+import filecmp
 import json
 import os
 import shutil
@@ -216,7 +217,7 @@ def metti_da_parte(percorso):
         return None
 
 
-def riporta_i_file_dell_utente(vecchia, nuova, del_programma=None):
+def riporta_i_file_dell_utente(vecchia, nuova, del_programma=None, diversi_restano=False):
     """Dopo che la cartella nuova di un programma scaricato ha preso il posto
     della vecchia, riporta nella nuova i file che stavano nella vecchia e
     nella nuova non ci sono, tranne quelli che del_programma(relativo)
@@ -226,14 +227,21 @@ def riporta_i_file_dell_utente(vecchia, nuova, del_programma=None):
     dentro le sottocartelle, file per file: un libro messo nella sottocartella
     del programma spariva con la cartella vecchia (R109). Restituisce
     (riportati, rimasti): i percorsi relativi spostati e quelli che non si
-    sono potuti spostare."""
+    sono potuti spostare. Con diversi_restano, per chi sa riconoscere i file
+    del programma, un file dell'utente che nella nuova c'e' gia' con un
+    contenuto diverso va fra i rimasti, e la cartella vecchia resta: prima
+    si saltava, e si cancellava con lei (R211)."""
     riportati, rimasti = [], []
     for radice, _cartelle, nomi in os.walk(vecchia):
         for nome in nomi:
             sorgente = os.path.join(radice, nome)
             relativo = os.path.relpath(sorgente, vecchia)
             arrivo = os.path.join(nuova, relativo)
-            if os.path.exists(arrivo) or (del_programma is not None and del_programma(relativo)):
+            if del_programma is not None and del_programma(relativo):
+                continue
+            if os.path.exists(arrivo):
+                if diversi_restano and not _uguali(sorgente, arrivo):
+                    rimasti.append(relativo)
                 continue
             try:
                 os.makedirs(os.path.dirname(arrivo), exist_ok=True)
@@ -242,6 +250,13 @@ def riporta_i_file_dell_utente(vecchia, nuova, del_programma=None):
             except OSError:
                 rimasti.append(relativo)
     return riportati, rimasti
+
+
+def _uguali(primo, secondo):
+    try:
+        return filecmp.cmp(primo, secondo, shallow=False)
+    except OSError:
+        return False
 
 
 def copia_accanto(percorso, motivo):
