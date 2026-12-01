@@ -31,8 +31,9 @@ import chess.pgn
 
 OGNI_QUANTO = 3.0
 FINE_DELLA_PARTITA = frozenset(("1-0", "0-1", "1/2-1/2", "*"))
-# Le date come le vuole il PGN.
-DATA = re.compile(r"^(\d{4}|\?{4})\.(\d{2}|\?{2})\.(\d{2}|\?{2})$")
+# Le date come le vuole il PGN: ogni parte tutta cifre o tutta punti di
+# domanda; mese e giorno si controllano in data_valida.
+DATA = re.compile(r"^([0-9]{4}|\?{4})\.([0-9]{2}|\?{2})\.([0-9]{2}|\?{2})$")
 # Un Elo del PGN: solo cifre da 0 a 9 (R160).
 ELO = re.compile(r"[0-9]+\Z")
 # I caratteri che nel valore di un tag rompono il file: le virgolette
@@ -327,6 +328,27 @@ def _linee(game):
     return linee or ()
 
 
+def data_valida(testo):
+    """Vero se testo e' una data del PGN, coi punti di domanda per le parti
+    che non si sanno, e con un mese da 01 a 12 e un giorno da 01 a 31
+    quando sono scritti. E' la regola sola della ricerca PGN e della
+    finestra Tag, che prima ne avevano due diverse, e nessuna guardava mese
+    e giorno (R189)."""
+    trovata = DATA.match(testo)
+    if trovata is None:
+        return False
+    _anno, mese, giorno = trovata.groups()
+    if mese != "??" and not 1 <= int(mese) <= 12:
+        return False
+    return giorno == "??" or 1 <= int(giorno) <= 31
+
+
+def elo_valido(valore):
+    """Vero se valore e' un Elo del PGN: le cifre, o vuoto, il punto di
+    domanda e il trattino, che dicono l'Elo sconosciuto (R189)."""
+    return valore in ("", "?", "-") or ELO.match(valore) is not None
+
+
 def risultato_della_posizione(scacchiera):
     """Il risultato che la posizione finale impone: il matto o lo stallo."""
     if scacchiera is None:
@@ -361,12 +383,12 @@ def _problemi(game, presenti, scacchiera, segno):
     elif segno is not None and "Result" in presenti and segno != risultato:
         trovati["risultato"] = ("segno", segno)
     data = game.headers.get("Date")
-    if data is not None and not DATA.match(data):
+    if data is not None and not data_valida(data):
         trovati["data"] = data
     # Le cifre vere, come config.e_un_numero, che qui non si importa: la
     # lettura gira anche nei processi paralleli, che non caricano config.
     # isdigit lasciava passare le cifre in apice (R160).
-    elo = [f"{tag} {valore}" for tag in ("WhiteElo", "BlackElo") if (valore := game.headers.get(tag)) not in (None, "", "?", "-") and not ELO.match(valore)]
+    elo = [f"{tag} {valore}" for tag in ("WhiteElo", "BlackElo") if (valore := game.headers.get(tag)) is not None and not elo_valido(valore)]
     if elo:
         trovati["elo"] = ", ".join(elo)
     return trovati or None

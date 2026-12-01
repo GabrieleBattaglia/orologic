@@ -85,6 +85,8 @@ def test_i_valori_buoni(tag, testo, atteso):
     ("tag", "testo"),
     [
         ("Result", "2-0"), ("Date", "30/11/2026"), ("UTCDate", "2026.1.3"), ("BlackElo", "2400a"), ("WhiteElo", "24²"),
+        # R189: una regola sola con la ricerca PGN, e mese e giorno veri.
+        ("Date", "202?.11.30"), ("Date", "2026.13.01"), ("EventDate", "2026.02.32"), ("Date", "2026.00.10"),
         # R182: rompevano il file salvato.
         ("Event", 'Memorial "Mario Rossi"'), ("Site", "Circolo\\"), ("Event", "Girone { 3"), ("Annotator", "fine}"),
     ],

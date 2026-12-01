@@ -19,7 +19,6 @@ li tiene Orologic, e PlyCount si conta.
 """
 
 import dataclasses
-import re
 
 import wx
 from GBUtils import Acusticator
@@ -27,7 +26,7 @@ from GBwx import STILE_ADATTABILE, GuardiaInvio, adatta_finestra, pannello_scorr
 
 from . import aspetto, board_utils, config
 from .config import _
-from .lettura_pgn import VIETATI_NEI_TAG
+from .lettura_pgn import VIETATI_NEI_TAG, data_valida, elo_valido
 
 TAG_OBBLIGATORI = ("Event", "Site", "Date", "Round", "White", "Black", "Result")
 # L'ordine della proposta scelta da Gabriele: gli obbligatori, poi quelli
@@ -55,7 +54,6 @@ FINI_CHE_DECIDONO = {
 TAG_DELLE_DATE = ("Date", "EventDate", "UTCDate")
 TAG_DEGLI_ELO = ("WhiteElo", "BlackElo")
 TAG_DEI_NOMI = ("White", "Black")
-DATA = re.compile(r"^[0-9?]{4}\.[0-9?]{2}\.[0-9?]{2}$")
 
 SUONI = {
     # Come il no della finestra dei disegni: adesso non si puo'.
@@ -118,11 +116,13 @@ def controlla(tag, testo):
         return None, _("Nel valore non possono stare le virgolette doppie, la barra rovesciata e le parentesi graffe.")
     if tag == "Result" and valore not in RISULTATI:
         return None, _("Il risultato si scrive 1-0, 0-1, 1/2-1/2 o con l'asterisco.")
-    if tag in TAG_DELLE_DATE and not DATA.match(valore):
+    # Le regole di date ed Elo sono quelle della ricerca PGN, in
+    # lettura_pgn: prima la finestra ne aveva di sue (R189).
+    if tag in TAG_DELLE_DATE and not data_valida(valore):
         return None, _("La data si scrive AAAA.MM.GG, coi punti di domanda per le parti che non si sanno.")
     # Il punto di domanda, che la finestra stessa propone, e il trattino
-    # sono l'Elo sconosciuto, come per la ricerca PGN (R188).
-    if tag in TAG_DEGLI_ELO and valore not in ("?", "-") and not config.e_un_numero(valore):
+    # sono l'Elo sconosciuto (R188).
+    if tag in TAG_DEGLI_ELO and not elo_valido(valore):
         return None, _("L'Elo si scrive solo con le cifre.")
     if tag in TAG_DEI_NOMI:
         valore = config.maiuscole_nomi(valore)
