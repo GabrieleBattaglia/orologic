@@ -572,6 +572,21 @@ def test_una_partita_960_dopo_le_prime_mosse_resta_960():
     assert not board.chess960 and board.castling_rights == chess.BB_A8 | chess.BB_H8
 
 
+def test_un_fen_normale_coi_re_sulla_stessa_colonna_resta_normale():
+    """R208: coi diritti KQkq rimasti e i due Re spostati sulla stessa
+    colonna, come Kf1 e Kf8, la posizione diventava una partita 960, con
+    arrocchi che il gioco normale non ha."""
+    from orologic_modules.easyfish import interaction
+
+    for fen in (
+        "rnbq1knr/pppp1ppp/8/2b1p3/2B1P3/8/PPPP1PPP/RNBQ1KNR w KQkq - 4 4",
+        "rnbk1bnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBK1BNR w KQkq - 4 4",
+    ):
+        board, _correzioni, _errori = interaction.posizione_dal_fen(fen)
+        assert not board.chess960, fen
+        assert not any(board.is_castling(mossa) for mossa in board.legal_moves), fen
+
+
 def test_il_fen_copiato_di_una_partita_960_torna_con_gli_arrocchi():
     """R187: .gf copiava il FEN coi diritti KQkq, e dopo un arrocco o una
     mossa di torre .fg la prendeva per una partita normale e toglieva gli

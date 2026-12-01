@@ -66,6 +66,13 @@ def _schieramenti_speculari(prova):
     re_bianco, re_nero = prova.king(chess.WHITE), prova.king(chess.BLACK)
     if not bianchi or not neri or re_bianco is None or re_nero is None:
         return False
+    # Le torri dei diritti proprio negli angoli sono quelle della partita
+    # normale: un FEN coi diritti rimasti dopo che i due Re si sono spostati
+    # sulla stessa colonna, come Kf1 e Kf8, diventava una partita 960, con
+    # arrocchi che il gioco normale non ha (R208). Il 960 con le torri negli
+    # angoli si riconosce dalla forma con le lettere, che .gf scrive.
+    if prova.castling_rights & ~chess.BB_CORNERS == 0:
+        return False
 
     def colonne(diritti):
         return {chess.square_file(casa) for casa in chess.scan_forward(diritti)}
