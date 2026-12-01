@@ -1076,16 +1076,18 @@ def intestazioni_dell_apertura(voce):
     return {tag: valore for tag, valore in valori.items() if valore}
 
 
-def annuncio_dell_apertura(board, eco_db, ultimo):
+def annuncio_dell_apertura(board, eco_db, detti):
     """Il nome da annunciare dopo una mossa: quello della posizione, se
-    eco.pgn ce l'ha e non e' l'ultimo annunciato; altrimenti None. Un nome
-    gia' annunciato non si ripete, anche quando fra le due posizioni ce n'e'
-    una senza nome (Gabriele, 30 novembre 2026)."""
+    eco.pgn ce l'ha e non e' fra i nomi gia' detti nella partita, l'insieme
+    detti; altrimenti None. Un nome gia' annunciato non si ripete, anche
+    quando nel frattempo se n'e' sentito un altro (Gabriele, 30 novembre e 1
+    dicembre 2026): prima si confrontava solo con l'ultimo, e con 1. e4 e6
+    2. d4 d5 la Difesa Francese tornava dopo la sua variante (R197)."""
     voce = DetectOpeningByFEN(board, eco_db)
     if voce is None:
         return None
     nome = nome_dell_apertura(voce)
-    return None if nome == ultimo else nome
+    return None if nome in detti else nome
 
 
 def apertura_della_partita(partita, eco_db=None):

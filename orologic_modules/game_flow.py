@@ -647,7 +647,9 @@ def suona_il_pgn_non_salvato():
 def _loop_principale_partita(game_state, eco_database, autosave_is_on):
     # Qui c'e' un arbitro: puo' fermare gli orologi e correggere i tempi.
     game_state.arbitro_presente = True
-    last_eco_msg = ""
+    # I nomi d'apertura detti in questa partita: ripartono a ogni partita e
+    # alla ripresa (R197).
+    aperture_dette = set()
     current_turn_clock_before = None
     while not game_state.game_over:
         if current_turn_clock_before is None:
@@ -840,11 +842,11 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                     game_state.cancelled_san_moves = []
                 game_state.pgn_node = new_node
                 if eco_database:
-                    # Il nome si annuncia quando cambia, anche dopo una
-                    # posizione senza nome; l'apertura del PGN la sceglie
-                    # la chiusura, sulle mosse della partita (issue 78).
+                    # Un nome si annuncia una volta sola nella partita;
+                    # l'apertura del PGN la sceglie la chiusura, sulle mosse
+                    # della partita (issue 78, R197).
                     new_eco_msg = board_utils.annuncio_dell_apertura(
-                        game_state.board, eco_database, last_eco_msg
+                        game_state.board, eco_database, aperture_dette
                     )
                     if new_eco_msg:
                         print(
@@ -853,7 +855,7 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                             )
                         )
                         Acusticator(["f7", 0.018, 0, config.VOLUME])
-                        last_eco_msg = new_eco_msg
+                        aperture_dette.add(new_eco_msg)
                 if verifica_fine_partita(game_state):
                     break
                 if autosave_is_on:

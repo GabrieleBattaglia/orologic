@@ -493,14 +493,34 @@ def test_gli_annunci_solo_quando_il_nome_cambia():
         _voce("B20", "Sicilian Defense", "e4 c5 Nf3 d6"),
         _voce("B50", "Sicilian Defense", "e4 c5 Nf3 d6 d4", "Modern Variations"),
     )
-    board, ultimo, detti = chess.Board(), "", []
+    board, gia_detti, detti = chess.Board(), set(), []
     for san in ["e4", "c5", "Nf3", "d6", "d4"]:
         board.push_san(san)
-        nome = board_utils.annuncio_dell_apertura(board, db, ultimo)
+        nome = board_utils.annuncio_dell_apertura(board, db, gia_detti)
         if nome:
             detti.append(nome)
-            ultimo = nome
+            gia_detti.add(nome)
     assert detti == ["B00 - King's Pawn Game", "B20 - Sicilian Defense", "B50 - Sicilian Defense (Modern Variations)"]
+
+
+def test_un_nome_gia_detto_non_torna_dopo_un_altro():
+    """R197: il confronto era solo con l'ultimo nome detto, e con 1. e4 e6
+    2. d4 d5 la Difesa Francese tornava dopo la sua variante (decisione di
+    Gabriele, 1 dicembre 2026)."""
+    db = _db(
+        _voce("B00", "King's Pawn Game", "e4"),
+        _voce("C00", "French Defense", "e4 e6"),
+        _voce("C00", "French Defense", "e4 e6 d4", "Normal Variation"),
+        _voce("C00", "French Defense", "e4 e6 d4 d5"),
+    )
+    board, gia_detti, detti = chess.Board(), set(), []
+    for san in ["e4", "e6", "d4", "d5"]:
+        board.push_san(san)
+        nome = board_utils.annuncio_dell_apertura(board, db, gia_detti)
+        if nome:
+            detti.append(nome)
+            gia_detti.add(nome)
+    assert detti == ["B00 - King's Pawn Game", "C00 - French Defense", "C00 - French Defense (Normal Variation)"]
 
 
 def test_l_apertura_della_partita_col_criterio_di_pgn_extract():
