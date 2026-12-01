@@ -237,6 +237,22 @@ def test_il_cestino_in_una_chiamata_sola(prova, cartelle):
     assert p.voci(p.dialogo.elenco) == ["Nessun file."]
 
 
+def test_un_errore_del_cestino_si_dice(prova, cartelle, monkeypatch):
+    """R222: se nel_cestino sollevava, per esempio con un GBUtils prima
+    della V320 che non prende l'elenco, il filo moriva in silenzio: niente
+    suono e niente avviso. Ora i file valgono rimasti, e l'avviso li nomina."""
+    cartelle("txt", "vecchio.txt", 500)
+    p = prova()
+
+    def guasto(_elenco, _finestra=None):
+        raise TypeError("expected str, bytes or os.PathLike object, not list")
+
+    monkeypatch.setattr(finestra_pulizia, "nel_cestino", guasto)
+    p.lavora(p.dialogo.elimina_tutto)
+    assert p.suoni[-1] == "no"
+    assert p.avvisi[-1] == "Non sono andati nel cestino: vecchio.txt."
+
+
 def test_ripristina_date(prova, cartelle):
     cartelle("txt", "vecchio.txt", 500)
     p = prova()

@@ -179,8 +179,15 @@ class FinestraPulizia(wx.Dialog):
         maniglia = self.GetHandle()
 
         def filo():
-            fuori = set(nel_cestino([file["percorso"] for file in files], maniglia))
-            rimasti = [file for file in files if file["percorso"] in fuori]
+            try:
+                fuori = set(nel_cestino([file["percorso"] for file in files], maniglia))
+                rimasti = [file for file in files if file["percorso"] in fuori]
+            # Il cestino e' di Windows e di GBUtils, e un suo errore, come
+            # con un GBUtils prima della V320 che non prende l'elenco, faceva
+            # morire il filo in silenzio: niente suono e niente avviso. Ora i
+            # file valgono rimasti, e lo si dice (R222).
+            except Exception:  # noqa: BLE001
+                rimasti = list(files)
             wx.CallAfter(self._dopo, files, rimasti, indice)
 
         self.lavoro = threading.Thread(target=filo, name="pulizia", daemon=True)
