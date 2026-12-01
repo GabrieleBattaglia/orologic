@@ -225,23 +225,25 @@ DOT_COMMANDS = {
     ".?": _("Aiuto"),
 }
 
+# Le descrizioni non ripetono la chiave, che menu stampa davanti: dicono
+# soltanto che cosa fa la voce (Gabriele, 1 dicembre 2026).
 MENU_CHOICES = {
-    "analizza": _("Modalita' analisi partita"),
-    "easyfish": _("Easyfish (Interfaccia Accessibile)"),
-    "gioca": _("Gioca contro il motore (carriera e libero)"),
-    "lichess": _("Orolichess (Integrazione Lichess)"),
-    "memoboard": _("Memoboard (Allenamento alla cieca)"),
-    "arbitra": _("Inizia partita (Arbitraggio)"),
-    "tempo": _("Tempo (Orologio nudo e crudo)"),
-    "manuale": _("Guida app"),
-    "novita": _("Novita' (changelog)"),
-    "orologi": _("Orologi (crea, vedi, elimina)"),
-    "ricerca": _("Ricerca PGN"),
+    "analizza": _("Analisi col motore della partita copiata negli appunti"),
+    "easyfish": _("La scacchiera accessibile, con il motore e l'analisi"),
+    "gioca": _("Contro il motore, in carriera o libera"),
+    "lichess": _("Orolichess, per giocare e guardare partite su Lichess"),
+    "memoboard": _("Allenamento della scacchiera mentale"),
+    "arbitra": _("Una partita sulla scacchiera vera, con orologio, mosse e PGN"),
+    "tempo": _("L'orologio nudo e crudo, senza scacchiera"),
+    "manuale": _("La guida di Orologic"),
+    "novita": _("Le novità di ogni versione"),
+    "orologi": _("Crea, vedi ed elimina i tuoi orologi"),
+    "ricerca": _("Cerca partite nei file PGN"),
     # Motore, nomi e volume stavano qui, sparsi fra le modalita' di gioco:
     # ora stanno nel sottomenu delle impostazioni, insieme a cio' che
     # prima era un'unica sequenza di domande. Le voci del sottomenu le
     # costruisce orologic.py, perche' dicono lo stato attuale.
-    "impostazioni": _("Impostazioni (motore, nomi, analisi, volume)"),
+    "impostazioni": _("Motore, nomi, analisi, volume, annunci e il resto"),
     ".": _("Esci"),
 }
 
@@ -249,10 +251,10 @@ MENU_CHOICES = {
 # dove l'ordine alfabetico del menu la mette, dopo arbitra: il terminale
 # riceve soltanto correzioni (decisione
 # del 22 novembre 2026), e orologic.py la aggiunge quando c'e' la plancia.
-VOCE_ARCHIVI = _("PGN gestione archivi (pgn-extract)")
+VOCE_ARCHIVI = _("Lavora sui file PGN con pgn-extract")
 # L'albero delle aperture di eco.pgn, anche lui solo nella finestra
 # (Gabriele, 25 novembre 2026): in ordine alfabetico va dopo analizza.
-VOCE_APERTURE = _("Albero aperture")
+VOCE_APERTURE = _("Esplora mossa per mossa l'albero di eco.pgn")
 
 # Le tre voci degli orologi stavano nel menu principale, sparse fra le
 # modalita' di gioco: raccolte qui si trovano subito e il menu

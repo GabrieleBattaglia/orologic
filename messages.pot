@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 12:49+0100\n"
+"POT-Creation-Date: 2026-12-01 17:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -134,7 +134,7 @@ msgstr ""
 msgid "Volume dei suoni: {vol}%"
 msgstr ""
 
-#: orologic.py:207 orologic_modules/config.py:264
+#: orologic.py:207 orologic_modules/config.py:266
 #: orologic_modules/easyfish/constants.py:124
 #: orologic_modules/easyfish/drawing.py:17 orologic_modules/gioca.py:472
 msgid "Torna al menu principale"
@@ -368,8 +368,7 @@ msgstr ""
 msgid "{descrizione} ({numero} {mossa}) = {pct:.1f}%"
 msgstr ""
 
-#: orologic_modules/aperture.py:163 orologic_modules/config.py:255
-#: orologic_modules/finestra_aperture.py:40
+#: orologic_modules/aperture.py:163 orologic_modules/finestra_aperture.py:40
 msgid "Albero aperture"
 msgstr ""
 
@@ -1734,81 +1733,84 @@ msgstr ""
 msgid "Aiuto"
 msgstr ""
 
-#: orologic_modules/config.py:229
-msgid "Modalita' analisi partita"
-msgstr ""
-
-#: orologic_modules/config.py:230
-msgid "Easyfish (Interfaccia Accessibile)"
-msgstr ""
-
 #: orologic_modules/config.py:231
-msgid "Gioca contro il motore (carriera e libero)"
+msgid "Analisi col motore della partita copiata negli appunti"
 msgstr ""
 
 #: orologic_modules/config.py:232
-msgid "Orolichess (Integrazione Lichess)"
+msgid "La scacchiera accessibile, con il motore e l'analisi"
 msgstr ""
 
 #: orologic_modules/config.py:233
-msgid "Memoboard (Allenamento alla cieca)"
+msgid "Contro il motore, in carriera o libera"
 msgstr ""
 
 #: orologic_modules/config.py:234
-msgid "Inizia partita (Arbitraggio)"
+msgid "Orolichess, per giocare e guardare partite su Lichess"
 msgstr ""
 
 #: orologic_modules/config.py:235
-msgid "Tempo (Orologio nudo e crudo)"
+msgid "Allenamento della scacchiera mentale"
 msgstr ""
 
 #: orologic_modules/config.py:236
-msgid "Guida app"
+msgid "Una partita sulla scacchiera vera, con orologio, mosse e PGN"
 msgstr ""
 
 #: orologic_modules/config.py:237
-msgid "Novita' (changelog)"
+msgid "L'orologio nudo e crudo, senza scacchiera"
 msgstr ""
 
 #: orologic_modules/config.py:238
-msgid "Orologi (crea, vedi, elimina)"
+msgid "La guida di Orologic"
 msgstr ""
 
-#: orologic_modules/config.py:239 orologic_modules/finestra_ricerca.py:145
-#: orologic_modules/finestra_ricerca.py:321 orologic_modules/pgn_search.py:48
-msgid "Ricerca PGN"
+#: orologic_modules/config.py:239
+msgid "Le novità di ogni versione"
 msgstr ""
 
-#: orologic_modules/config.py:244
-msgid "Impostazioni (motore, nomi, analisi, volume)"
+#: orologic_modules/config.py:240
+msgid "Crea, vedi ed elimina i tuoi orologi"
 msgstr ""
 
-#: orologic_modules/config.py:245 orologic_modules/finestra_archivi.py:339
+#: orologic_modules/config.py:241
+msgid "Cerca partite nei file PGN"
+msgstr ""
+
+#: orologic_modules/config.py:246
+msgid "Motore, nomi, analisi, volume, annunci e il resto"
+msgstr ""
+
+#: orologic_modules/config.py:247 orologic_modules/finestra_archivi.py:339
 msgid "Esci"
 msgstr ""
 
-#: orologic_modules/config.py:252
-msgid "PGN gestione archivi (pgn-extract)"
+#: orologic_modules/config.py:254
+msgid "Lavora sui file PGN con pgn-extract"
 msgstr ""
 
-#: orologic_modules/config.py:261
-msgid "Nuovo orologio"
-msgstr ""
-
-#: orologic_modules/config.py:262
-msgid "Vedi orologi"
+#: orologic_modules/config.py:257
+msgid "Esplora mossa per mossa l'albero di eco.pgn"
 msgstr ""
 
 #: orologic_modules/config.py:263
+msgid "Nuovo orologio"
+msgstr ""
+
+#: orologic_modules/config.py:264
+msgid "Vedi orologi"
+msgstr ""
+
+#: orologic_modules/config.py:265
 msgid "Elimina orologio"
 msgstr ""
 
-#: orologic_modules/config.py:318
+#: orologic_modules/config.py:320
 #, python-brace-format
 msgid "{nomi} e un altro"
 msgstr ""
 
-#: orologic_modules/config.py:319
+#: orologic_modules/config.py:321
 #, python-brace-format
 msgid "{nomi} e altri {n}"
 msgstr ""
@@ -4393,6 +4395,11 @@ msgstr ""
 
 #: orologic_modules/finestra_ricerca.py:109
 msgid "Non specificato (*)"
+msgstr ""
+
+#: orologic_modules/finestra_ricerca.py:145
+#: orologic_modules/finestra_ricerca.py:321 orologic_modules/pgn_search.py:48
+msgid "Ricerca PGN"
 msgstr ""
 
 #: orologic_modules/finestra_ricerca.py:157

@@ -477,8 +477,8 @@ def test_la_voce_del_menu_principale_solo_nella_finestra(monkeypatch):
     # dal 25 novembre aperture, l'albero delle aperture, sta dopo analizza.
     ordinate = sorted(orologic._voci_del_menu_principale(), key=str.lower)
     assert ordinate[:5] == [".", "analizza", "aperture", "arbitra", "archivi"]
-    assert orologic._voci_del_menu_principale()["archivi"] == "PGN gestione archivi (pgn-extract)"
-    assert orologic._voci_del_menu_principale()["aperture"] == "Albero aperture"
+    assert orologic._voci_del_menu_principale()["archivi"] == "Lavora sui file PGN con pgn-extract"
+    assert orologic._voci_del_menu_principale()["aperture"] == "Esplora mossa per mossa l'albero di eco.pgn"
     monkeypatch.setattr(strato, "con_la_plancia", lambda: False)
     assert "archivi" not in orologic._voci_del_menu_principale()
     assert "aperture" not in orologic._voci_del_menu_principale()

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 12:49+0100\n"
+"POT-Creation-Date: 2026-12-01 17:55+0100\n"
 "PO-Revision-Date: 2026-04-12 16:04+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -137,7 +137,7 @@ msgstr "Style des menus : {stato}"
 msgid "Volume dei suoni: {vol}%"
 msgstr "Volume des sons : {vol}%"
 
-#: orologic.py:207 orologic_modules/config.py:264
+#: orologic.py:207 orologic_modules/config.py:266
 #: orologic_modules/easyfish/constants.py:124
 #: orologic_modules/easyfish/drawing.py:17 orologic_modules/gioca.py:472
 msgid "Torna al menu principale"
@@ -390,8 +390,7 @@ msgstr "{etichetta} : {valore}"
 msgid "{descrizione} ({numero} {mossa}) = {pct:.1f}%"
 msgstr "{descrizione} ({numero} {mossa}) = {pct:.1f}%"
 
-#: orologic_modules/aperture.py:163 orologic_modules/config.py:255
-#: orologic_modules/finestra_aperture.py:40
+#: orologic_modules/aperture.py:163 orologic_modules/finestra_aperture.py:40
 msgid "Albero aperture"
 msgstr "Arbre des ouvertures"
 
@@ -1821,81 +1820,84 @@ msgstr "Petit ou grand roque ; O-O, 0-0 et les formes longues fonctionnent aussi
 msgid "Aiuto"
 msgstr "Aide"
 
-#: orologic_modules/config.py:229
-msgid "Modalita' analisi partita"
-msgstr "Mode d'analyse de la partie"
-
-#: orologic_modules/config.py:230
-msgid "Easyfish (Interfaccia Accessibile)"
-msgstr "Easyfish (interface accessible)"
-
 #: orologic_modules/config.py:231
-msgid "Gioca contro il motore (carriera e libero)"
-msgstr "Jouer contre le moteur (carrière et libre)"
+msgid "Analisi col motore della partita copiata negli appunti"
+msgstr "Analyse par le moteur de la partie copiée dans le presse-papiers"
 
 #: orologic_modules/config.py:232
-msgid "Orolichess (Integrazione Lichess)"
-msgstr "Orolichess (intégration Lichess)"
+msgid "La scacchiera accessibile, con il motore e l'analisi"
+msgstr "L'échiquier accessible, avec le moteur et l'analyse"
 
 #: orologic_modules/config.py:233
-msgid "Memoboard (Allenamento alla cieca)"
-msgstr "Memoboard (entraînement à l'aveugle)"
+msgid "Contro il motore, in carriera o libera"
+msgstr "Contre le moteur, en carrière ou en partie libre"
 
 #: orologic_modules/config.py:234
-msgid "Inizia partita (Arbitraggio)"
-msgstr "Commencer la partie (arbitrage)"
+msgid "Orolichess, per giocare e guardare partite su Lichess"
+msgstr "Orolichess, pour jouer et regarder des parties sur Lichess"
 
 #: orologic_modules/config.py:235
-msgid "Tempo (Orologio nudo e crudo)"
-msgstr "Temps (horloge seule)"
+msgid "Allenamento della scacchiera mentale"
+msgstr "Entraînement de l'échiquier mental"
 
 #: orologic_modules/config.py:236
-msgid "Guida app"
-msgstr "Guide de l'application"
+msgid "Una partita sulla scacchiera vera, con orologio, mosse e PGN"
+msgstr "Une partie sur un vrai échiquier, avec horloge, coups et PGN"
 
 #: orologic_modules/config.py:237
-msgid "Novita' (changelog)"
-msgstr "Nouveautés (changelog)"
+msgid "L'orologio nudo e crudo, senza scacchiera"
+msgstr "L'horloge toute seule, sans échiquier"
 
 #: orologic_modules/config.py:238
-msgid "Orologi (crea, vedi, elimina)"
-msgstr "Horloges (créer, afficher, supprimer)"
+msgid "La guida di Orologic"
+msgstr "Le guide d'Orologic"
 
-#: orologic_modules/config.py:239 orologic_modules/finestra_ricerca.py:145
-#: orologic_modules/finestra_ricerca.py:321 orologic_modules/pgn_search.py:48
-msgid "Ricerca PGN"
-msgstr "Recherche PGN"
+#: orologic_modules/config.py:239
+msgid "Le novità di ogni versione"
+msgstr "Les nouveautés de chaque version"
 
-#: orologic_modules/config.py:244
-msgid "Impostazioni (motore, nomi, analisi, volume)"
-msgstr "Paramètres (moteur, noms, analyse, volume)"
+#: orologic_modules/config.py:240
+msgid "Crea, vedi ed elimina i tuoi orologi"
+msgstr "Créez, affichez et supprimez vos horloges"
 
-#: orologic_modules/config.py:245 orologic_modules/finestra_archivi.py:339
+#: orologic_modules/config.py:241
+msgid "Cerca partite nei file PGN"
+msgstr "Recherchez des parties dans les fichiers PGN"
+
+#: orologic_modules/config.py:246
+msgid "Motore, nomi, analisi, volume, annunci e il resto"
+msgstr "Moteur, noms, analyse, volume, annonces et le reste"
+
+#: orologic_modules/config.py:247 orologic_modules/finestra_archivi.py:339
 msgid "Esci"
 msgstr "Quitter"
 
-#: orologic_modules/config.py:252
-msgid "PGN gestione archivi (pgn-extract)"
-msgstr "Gestion des archives PGN (pgn-extract)"
+#: orologic_modules/config.py:254
+msgid "Lavora sui file PGN con pgn-extract"
+msgstr "Travaillez sur les fichiers PGN avec pgn-extract"
 
-#: orologic_modules/config.py:261
+#: orologic_modules/config.py:257
+msgid "Esplora mossa per mossa l'albero di eco.pgn"
+msgstr "Explorez coup par coup l'arbre d'eco.pgn"
+
+#: orologic_modules/config.py:263
 msgid "Nuovo orologio"
 msgstr "Nouvelle horloge"
 
-#: orologic_modules/config.py:262
+#: orologic_modules/config.py:264
 msgid "Vedi orologi"
 msgstr "Voir les horloges"
 
-#: orologic_modules/config.py:263
+#: orologic_modules/config.py:265
 msgid "Elimina orologio"
 msgstr "Supprimer l'horloge"
 
-#: orologic_modules/config.py:318
+#: orologic_modules/config.py:320
 #, python-brace-format
 msgid "{nomi} e un altro"
 msgstr "{nomi} et un autre"
 
-#: orologic_modules/config.py:319
+#: orologic_modules/config.py:321
 #, python-brace-format
 msgid "{nomi} e altri {n}"
 msgstr "{nomi} et {n} autres"
@@ -4674,6 +4676,11 @@ msgstr "Nulle (1/2-1/2)"
 #: orologic_modules/finestra_ricerca.py:109
 msgid "Non specificato (*)"
 msgstr "Non spécifié (*)"
+
+#: orologic_modules/finestra_ricerca.py:145
+#: orologic_modules/finestra_ricerca.py:321 orologic_modules/pgn_search.py:48
+msgid "Ricerca PGN"
+msgstr "Recherche PGN"
 
 #: orologic_modules/finestra_ricerca.py:157
 #: orologic_modules/finestra_ricerca.py:411
@@ -16281,4 +16288,31 @@ msgstr "Aucune."
 
 #~ msgid "  bip negli ultimi secondi e al cambio di fase"
 #~ msgstr "  bips dans les dernières secondes et au changement de phase"
+
+#~ msgid "Modalita' analisi partita"
+#~ msgstr "Mode d'analyse de la partie"
+
+#~ msgid "Easyfish (Interfaccia Accessibile)"
+#~ msgstr "Easyfish (interface accessible)"
+
+#~ msgid "Orolichess (Integrazione Lichess)"
+#~ msgstr "Orolichess (intégration Lichess)"
+
+#~ msgid "Memoboard (Allenamento alla cieca)"
+#~ msgstr "Memoboard (entraînement à l'aveugle)"
+
+#~ msgid "Inizia partita (Arbitraggio)"
+#~ msgstr "Commencer la partie (arbitrage)"
+
+#~ msgid "Guida app"
+#~ msgstr "Guide de l'application"
+
+#~ msgid "Novita' (changelog)"
+#~ msgstr "Nouveautés (changelog)"
+
+#~ msgid "Orologi (crea, vedi, elimina)"
+#~ msgstr "Horloges (créer, afficher, supprimer)"
+
+#~ msgid "PGN gestione archivi (pgn-extract)"
+#~ msgstr "Gestion des archives PGN (pgn-extract)"
 
