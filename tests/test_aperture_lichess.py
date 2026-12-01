@@ -300,6 +300,24 @@ def test_prima_dei_trenta_giorni_non_si_controlla(ambiente):
     assert al.controlla(ADESSO) is None
 
 
+def test_la_scrittura_fallita_non_lascia_il_provvisorio(tmp_path, monkeypatch):
+    """R205: col file occupato o il disco pieno os.replace falliva, e il
+    file provvisorio .orologic restava accanto."""
+    import os
+
+    destinazione = tmp_path / "eco.pgn"
+    destinazione.write_text("prima", encoding="utf-8")
+
+    def occupato(_da, _a):
+        raise PermissionError(13, "file occupato")
+
+    monkeypatch.setattr(os, "replace", occupato)
+    with pytest.raises(OSError):
+        archivio_pgn.scrivi_il_file(str(destinazione), "dopo")
+    assert destinazione.read_text(encoding="utf-8") == "prima"
+    assert not (tmp_path / "eco.pgn.orologic").exists()
+
+
 def test_le_date_col_fuso_o_nel_futuro_non_bloccano(ambiente):
     """R204: una data col fuso faceva sollevare TypeError a ogni confronto,
     e una data nel futuro bloccava il controllo fino a quel giorno."""

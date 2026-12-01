@@ -830,13 +830,20 @@ def scrivi_il_file(percorso, testo, a_capo="\n", bom=False):
     if a_capo != "\n":
         testo = testo.replace("\n", a_capo)
     temporaneo = percorso + ".orologic"
-    with open(temporaneo, "w", encoding="utf-8-sig" if bom else "utf-8", newline="") as file:
-        file.write(testo)
-        # Sul disco prima dello scambio: dopo una mancanza di corrente il
-        # file nuovo poteva restare vuoto o di zeri (R185).
-        file.flush()
-        os.fsync(file.fileno())
-    os.replace(temporaneo, percorso)
+    try:
+        with open(temporaneo, "w", encoding="utf-8-sig" if bom else "utf-8", newline="") as file:
+            file.write(testo)
+            # Sul disco prima dello scambio: dopo una mancanza di corrente il
+            # file nuovo poteva restare vuoto o di zeri (R185).
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporaneo, percorso)
+    except OSError:
+        # Col file occupato o il disco pieno il provvisorio restava accanto
+        # al file (R205); l'errore sale come prima.
+        with contextlib.suppress(OSError):
+            os.remove(temporaneo)
+        raise
 
 
 def riscritto(archivio, cambi, tolte=(), avanzamento=None, fermato=None):
