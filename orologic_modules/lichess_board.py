@@ -196,7 +196,7 @@ def save_lichess_game(game_state, result_str="*"):
     # questa riga li diceva comunque (R162). La cartella PGN solo se il file
     # e' li': prima si diceva anche per la cartella personale, dove va
     # quando la cartella di sempre non si scrive (R177).
-    if os.path.normcase(os.path.dirname(os.path.abspath(ufficiale))) == os.path.normcase(os.path.abspath(config.percorso_salvataggio("pgn"))):
+    if _nella_cartella_pgn(ufficiale):
         print(_("La partita e' stata scaricata da Lichess e salvata nella cartella PGN."))
     else:
         print(_("La partita e' stata scaricata da Lichess."))
@@ -287,11 +287,19 @@ def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
         print(_("Errore nel salvataggio della partita PGN: {e}").format(e=e))
         return None
     game_state.ricostruzione_salvata = percorso
-    if percorso:
-        print(
-            _("La partita e' stata salvata nella cartella PGN (ricostruzione locale).")
-        )
+    # La cartella PGN solo se il file e' li', come per il PGN ufficiale:
+    # prima si diceva anche per la cartella personale (R213).
+    if percorso and _nella_cartella_pgn(percorso):
+        print(_("La partita e' stata salvata nella cartella PGN (ricostruzione locale)."))
+    elif percorso:
+        print(_("La partita e' stata salvata (ricostruzione locale)."))
     return percorso
+
+
+def _nella_cartella_pgn(percorso):
+    """Vero se il file sta nella cartella PGN, e non nella cartella
+    personale, dove va quando quella di sempre non si scrive (R177, R213)."""
+    return os.path.normcase(os.path.dirname(os.path.abspath(percorso))) == os.path.normcase(os.path.abspath(config.percorso_salvataggio("pgn")))
 
 
 # Gli stati di fine partita senza vincitore che non sono una patta: la

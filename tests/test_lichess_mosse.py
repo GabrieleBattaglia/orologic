@@ -831,6 +831,20 @@ def test_la_partita_salvata_fuori_dalla_cartella_pgn_non_la_dice_li(monkeypatch,
     assert "La partita e' stata scaricata da Lichess." in uscita
 
 
+def test_la_ricostruzione_fuori_dalla_cartella_pgn_non_la_dice_li(monkeypatch, tmp_path, capsys):
+    """R213: la riga gemella della ricostruzione locale diceva la cartella
+    PGN anche quando il file andava nella cartella personale."""
+    casa = tmp_path / "casa"
+    casa.mkdir()
+    _disco_che_rifiuta(monkeypatch, tmp_path, casa)
+    stato = _partita_di_dodici_semimosse()
+    capsys.readouterr()
+    percorso = lichess_board.salva_la_ricostruzione(stato, "1-0")
+    uscita = capsys.readouterr().out
+    assert percorso and "nella cartella PGN" not in uscita
+    assert "La partita e' stata salvata (ricostruzione locale)." in uscita
+
+
 def test_due_righe_senza_mosse_nuove_non_azzerano_la_riconnessione(monkeypatch):
     """R177: due righe buone azzeravano il conto della riconnessione: un
     flusso che manda la partita e poi si chiude, senza che la partita si
