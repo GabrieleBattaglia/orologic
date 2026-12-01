@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.9</h3>
+<h4>9.9.8 (1 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Se il motore muore mentre Orologic è fermo, per esempio chiuso dal Task Manager o da un antivirus, Easyfish, l'analisi di una partita e l'analisi dopo l'arbitraggio non fanno più cadere Orologic: il motore si riavvia alla prima analisi, alla forza della configurazione. Prima la lettura delle sue opzioni, fuori da ogni protezione, fermava tutto prima del riavvio. R186.</li>
+</ul>
 <h4>9.9.7 (1 dicembre 2026)</h4>
 <ul>
   <li>* [Core] Un eco.pgn scaricato guasto non lascia più Orologic senza aperture. Se il file in settings è vuoto, troncato o illeggibile, per esempio dopo una mancanza di corrente, Orologic usa quello del pacchetto; prima lo usava lo stesso, e annunci, ECO, Classifica e albero delle aperture restavano muti. Il controllo mensile lo ripara al giro dopo, invece di fermarsi a ogni avvio con una riga che diceva il falso. Il file nuovo dichiara nell'intestazione quante linee ha, e si scrive sul disco prima di prendere il posto del vecchio. R185.</li>

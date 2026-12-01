@@ -450,7 +450,13 @@ def forza_della_configurazione():
     if ENGINE is None:
         return
     livello = storage.LoadDB().get("engine_config", {}).get("skill_level", 20)
-    opzioni = getattr(ENGINE, "options", {})
+    # Le opzioni di un motore morto sollevano EngineTerminatedError, che
+    # getattr non prende: Easyfish e le analisi cadevano prima che interroga
+    # potesse riavviare il motore (R186). Vuote, la forza non si tocca, e il
+    # primo interroga lo riavvia, alla forza della configurazione.
+    opzioni = opzioni_del_motore(ENGINE)
+    if not opzioni:
+        return
     try:
         if "UCI_LimitStrength" in opzioni:
             ENGINE.configure({"UCI_LimitStrength": False})

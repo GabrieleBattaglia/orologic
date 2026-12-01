@@ -606,6 +606,24 @@ def test_il_controllo_del_960_con_un_motore_morto_non_fa_cadere():
     assert chess960_utils.verifica_motore_chess960(Morto(), True) is True
 
 
+def test_la_forza_della_configurazione_con_un_motore_morto_non_fa_cadere(monkeypatch):
+    """R186: forza_della_configurazione leggeva le opzioni fuori dalla
+    protezione, e col motore morto da fermo Easyfish e le analisi facevano
+    cadere Orologic prima che interroga potesse riavviarlo. Un SimpleEngine
+    vero gia' spento, come dopo la morte del processo."""
+    import threading
+
+    morto = chess.engine.SimpleEngine.__new__(chess.engine.SimpleEngine)
+    morto._shutdown_lock = threading.Lock()
+    morto._shutdown = True
+    with pytest.raises(chess.engine.EngineTerminatedError):
+        _opzioni = morto.options
+    monkeypatch.setattr(engine, "ENGINE", morto)
+    prima = dict(engine.forza)
+    engine.forza_della_configurazione()
+    assert engine.forza == prima
+
+
 def test_l_analisi_del_navigatore_col_motore_che_non_risponde_non_resta_appesa(monkeypatch):
     """R174: col motore vivo che non risponde l'analisi del navigatore
     restava appesa finche' non lo si chiudeva. Ora, passato il tempo
