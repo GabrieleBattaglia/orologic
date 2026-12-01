@@ -27,6 +27,7 @@ from GBwx import STILE_ADATTABILE, GuardiaInvio, adatta_finestra, pannello_scorr
 
 from . import aspetto, config
 from .config import _
+from .lettura_pgn import VIETATI_NEI_TAG
 
 TAG_OBBLIGATORI = ("Event", "Site", "Date", "Round", "White", "Black", "Result")
 # L'ordine della proposta scelta da Gabriele: gli obbligatori, poi quelli
@@ -102,6 +103,10 @@ def controlla(tag, testo):
     valore = " ".join(testo.split())
     if not valore:
         return predefinito(tag), None
+    # Virgolette, barra rovesciata e graffe rompevano il file salvato
+    # (R182, Gabriele, 1 dicembre 2026).
+    if VIETATI_NEI_TAG.intersection(valore):
+        return None, _("Nel valore non possono stare le virgolette doppie, la barra rovesciata e le parentesi graffe.")
     if tag == "Result" and valore not in RISULTATI:
         return None, _("Il risultato si scrive 1-0, 0-1, 1/2-1/2 o con l'asterisco.")
     if tag in TAG_DELLE_DATE and not DATA.match(valore):

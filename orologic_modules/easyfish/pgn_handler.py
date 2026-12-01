@@ -22,7 +22,7 @@ from ..config import (
     percorso_salvataggio,
     sanitize_filename,
 )
-from ..lettura_pgn import RighePGN
+from ..lettura_pgn import VIETATI_NEI_TAG, RighePGN
 from .constants import (
     DEFAULT_BLACK_SURENAME,
     DEFAULT_EVENT,
@@ -300,6 +300,17 @@ def InitNewPGN(board=None, tags=None):
     return game, node
 
 
+def _chiedi_il_tag(**domanda):
+    """Il valore di un tag nel terminale, chiesto di nuovo finche' non ha
+    virgolette doppie, barra rovesciata o graffe, che rompono il file
+    salvato (R182)."""
+    while True:
+        valore = dgt(kind="s", **domanda)
+        if not VIETATI_NEI_TAG.intersection(valore):
+            return valore
+        print(_("Nel valore non possono stare le virgolette doppie, la barra rovesciata e le parentesi graffe."))
+
+
 def AddingPGNTAGS(game):
     """Permette all'utente di modificare i tag PGN."""
     print(
@@ -309,34 +320,30 @@ def AddingPGNTAGS(game):
     )
 
     current_event = game.headers.get("Event", DEFAULT_EVENT)
-    event = dgt(
+    event = _chiedi_il_tag(
         prompt=_("Evento [{d}]: ").format(d=current_event),
-        kind="s",
         smax=128,
         default=current_event,
     )
 
     current_site = game.headers.get("Site", DEFAULT_SITE)
-    site = dgt(
+    site = _chiedi_il_tag(
         prompt=_("Luogo [{d}]: ").format(d=current_site),
-        kind="s",
         smax=128,
         default=current_site,
     )
 
     current_round = game.headers.get("Round", DEFAULT_ROUND)
-    round_number = dgt(
+    round_number = _chiedi_il_tag(
         prompt=_("Round [{d}]: ").format(d=current_round),
-        kind="s",
         smin=1,
         smax=5,
         default=current_round,
     )
 
     current_white = game.headers.get("White", DEFAULT_WHITE_SURENAME)
-    white_player = dgt(
+    white_player = _chiedi_il_tag(
         prompt=_("Giocatore Bianco [{d}]: ").format(d=current_white),
-        kind="s",
         smin=2,
         smax=64,
         default=current_white,
@@ -344,9 +351,8 @@ def AddingPGNTAGS(game):
     white_player = maiuscole_nomi(white_player)
 
     current_black = game.headers.get("Black", DEFAULT_BLACK_SURENAME)
-    black_player = dgt(
+    black_player = _chiedi_il_tag(
         prompt=_("Giocatore Nero [{d}]: ").format(d=current_black),
-        kind="s",
         smin=2,
         smax=64,
         default=current_black,

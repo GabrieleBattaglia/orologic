@@ -19,6 +19,11 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.9</h3>
+<h4>9.9.4 (1 dicembre 2026)</h4>
+<ul>
+  <li>* [Finestra] Nella finestra Tag PGN un valore con le virgolette doppie, la barra rovesciata o le parentesi graffe si rifiuta, col no e la ragione nell'etichetta della casella: prima passava, e il file salvato non si rileggeva più giusto, in PGN gestione archivi e, con una graffa, nemmeno in Orologic. Nel terminale, le domande di .pt si ripetono finché il valore va bene. R182, decisione di Gabriele.</li>
+  <li>* [Core] I commenti delle partite salvate si mettono su righe loro senza toccare le intestazioni: una graffa nel valore di un tag, anche in un PGN aperto da fuori, non spezza più la riga. R182.</li>
+</ul>
 <h4>9.9.3 (30 novembre 2026)</h4>
 <ul>
   <li>* [Core] Nell'analisi manuale anche q e x dicono chi dà matto, con le parole dell'analisi automatica e di Rendi verbosa in Easyfish: Il Nero dà matto in 2, e poi la mossa migliore, invece di Matto subito in 2. Dal collaudo di Gabriele.</li>

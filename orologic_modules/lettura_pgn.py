@@ -35,6 +35,9 @@ FINE_DELLA_PARTITA = frozenset(("1-0", "0-1", "1/2-1/2", "*"))
 DATA = re.compile(r"^(\d{4}|\?{4})\.(\d{2}|\?{2})\.(\d{2}|\?{2})$")
 # Un Elo del PGN: solo cifre da 0 a 9 (R160).
 ELO = re.compile(r"[0-9]+\Z")
+# I caratteri che nel valore di un tag rompono il file: le virgolette
+# doppie e la barra rovesciata per pgn-extract, le graffe per tutti (R182).
+VIETATI_NEI_TAG = frozenset('"\\{}')
 # Il messaggio di python-chess per una mossa che non va: la mossa e la
 # posizione, col colore che muove e il numero della mossa in fondo.
 MOSSA_SBAGLIATA = re.compile(r"san: '([^']*)' in \S+ ([wb]) \S+ \S+ \d+ (\d+)")

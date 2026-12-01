@@ -554,10 +554,39 @@ def matto_a_parole(score):
 
 
 def format_pgn_comments(pgn_str):
+    """Ogni commento fra graffe su righe sue. Le righe delle intestazioni
+    restano come sono: prima l'espressione passava anche su quelle, e una
+    graffa nel valore di un tag spezzava la riga e rompeva il file, fino al
+    commento dopo (R182)."""
+
     def repl(match):
         return "{\n" + match.group(1).strip() + "\n}"
 
-    return re.sub(r"\{(.*?)\}", repl, pgn_str, flags=re.DOTALL)
+    def mosse(righe):
+        return re.sub(r"\{(.*?)\}", repl, "\n".join(righe), flags=re.DOTALL)
+
+    pezzi, righe, dentro = [], [], False
+    for riga in pgn_str.split("\n"):
+        if not dentro and _RIGA_DEL_TAG.match(riga):
+            if righe:
+                pezzi.append(mosse(righe))
+                righe = []
+            pezzi.append(riga)
+            continue
+        righe.append(riga)
+        for carattere in riga:
+            if carattere == "{" and not dentro:
+                dentro = True
+            elif carattere == "}" and dentro:
+                dentro = False
+    if righe:
+        pezzi.append(mosse(righe))
+    return "\n".join(pezzi)
+
+
+# Una riga d'intestazione del PGN, anche col valore scritto senza le barre
+# davanti alle virgolette, come lo scrive python-chess.
+_RIGA_DEL_TAG = re.compile(r'^\[[A-Za-z0-9_]+\s+".*"\]\s*$')
 
 
 class CustomBoard(chess.Board):

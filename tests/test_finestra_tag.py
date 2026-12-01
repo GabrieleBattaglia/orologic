@@ -79,7 +79,12 @@ def test_i_valori_buoni(tag, testo, atteso):
 
 
 @pytest.mark.parametrize(
-    ("tag", "testo"), [("Result", "2-0"), ("Date", "30/11/2026"), ("UTCDate", "2026.1.3"), ("BlackElo", "2400a"), ("WhiteElo", "24²")]
+    ("tag", "testo"),
+    [
+        ("Result", "2-0"), ("Date", "30/11/2026"), ("UTCDate", "2026.1.3"), ("BlackElo", "2400a"), ("WhiteElo", "24²"),
+        # R182: rompevano il file salvato.
+        ("Event", 'Memorial "Mario Rossi"'), ("Site", "Circolo\\"), ("Event", "Girone { 3"), ("Annotator", "fine}"),
+    ],
 )
 def test_i_valori_sbagliati(tag, testo):
     valore, motivo = finestra_tag.controlla(tag, testo)
@@ -332,6 +337,31 @@ def test_il_salvataggio_di_easyfish_scrive_l_apertura(monkeypatch):
     studio = chess.pgn.read_game(io.StringIO('[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/8/4K3 w - - 0 1"]\n[ECO "A00"]\n\n1. Kd2 *'))
     assert pgn_handler.SaveGameToFile(studio)
     assert salvate[1]["ECO"] == "A00"
+
+
+def test_una_graffa_in_un_tag_non_rompe_il_file():
+    """R182: format_pgn_comments passava anche sulle intestazioni, e una
+    graffa nel valore di un tag spezzava la riga: la partita salvata non si
+    rileggeva piu'. I commenti delle mosse restano su righe loro."""
+    game = chess.pgn.read_game(io.StringIO('[Event "Girone { 3"]\n[Site "x}"]\n\n1. e4 { buona } e5 { anche } *'))
+    testo = board_utils.format_pgn_comments(str(game))
+    assert '[Event "Girone { 3"]' in testo.splitlines()
+    assert "{\nbuona\n}" in testo and "{\nanche\n}" in testo
+    riletta = chess.pgn.read_game(io.StringIO(testo))
+    assert riletta.headers["Event"] == "Girone { 3"
+    assert [m.uci() for m in riletta.mainline_moves()] == ["e2e4", "e7e5"]
+    assert riletta.variations[0].comment.strip() == "buona"
+
+
+def test_le_domande_del_terminale_rifiutano_i_caratteri_che_rompono_il_file(monkeypatch):
+    """R182 nel terminale: la domanda si ripete finche' il valore non ha
+    virgolette, barra rovesciata o graffe."""
+    risposte = iter(['Memorial "Rossi"', "Memorial Rossi"])
+    monkeypatch.setattr(pgn_handler, "dgt", lambda **_domanda: next(risposte))
+    detti = []
+    monkeypatch.setattr("builtins.print", lambda *a, **_k: detti.append(" ".join(map(str, a))))
+    assert pgn_handler._chiedi_il_tag(prompt="Evento: ", default="?") == "Memorial Rossi"
+    assert detti == ["Nel valore non possono stare le virgolette doppie, la barra rovesciata e le parentesi graffe."]
 
 
 def test_metti_l_apertura():
