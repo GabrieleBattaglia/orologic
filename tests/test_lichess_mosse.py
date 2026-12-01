@@ -887,6 +887,30 @@ def test_la_conferma_arrivata_dopo_la_fine_si_dice(monkeypatch, capsys):
     assert [msg["azione"] for msg in suonati] == ["claim-victory"]
 
 
+def test_dopo_un_ritiro_le_mosse_nuove_tengono_vivo_il_collegamento(monkeypatch):
+    """R216: un collegamento contava come vivo solo se portava piu' mosse
+    del massimo visto nella partita; dopo un ritiro le mosse nuove restavano
+    sotto, e collegamenti brevi di fila portavano all'errore a partita
+    viva. Ora conta ogni numero di mosse diverso dall'ultimo."""
+    import http.client
+    import json
+
+    def riga(mosse, stato="started"):
+        return json.dumps({"type": "gameState", "moves": " ".join(mosse), "wtime": 600000, "btime": 600000, "status": stato}) + "\n"
+
+    mosse = ["e2e4", "e7e5", "g1f3", "b8c6"]
+    risposte = [
+        (_FlussoTagliato([riga(mosse)], http.client.IncompleteRead(b"", 10)), None),
+        (_FlussoTagliato([riga(mosse[:2])], http.client.IncompleteRead(b"", 10)), None),
+        (_FlussoTagliato([riga([*mosse[:2], "f1c4"])], http.client.IncompleteRead(b"", 10)), None),
+        (_FlussoTagliato([riga([*mosse[:2], "f1c4", "g8f6"])], http.client.IncompleteRead(b"", 10)), None),
+        (_Flusso([riga([*mosse[:2], "f1c4", "g8f6"], "resign")]), None),
+    ]
+    messaggi = _messaggi_del_filo(monkeypatch, risposte, tentativi=3)
+    tipi = [messaggio["type"] for messaggio in messaggi]
+    assert "error" not in tipi and tipi[-1] == "eof"
+
+
 def test_due_righe_senza_mosse_nuove_non_azzerano_la_riconnessione(monkeypatch):
     """R177: due righe buone azzeravano il conto della riconnessione: un
     flusso che manda la partita e poi si chiude, senza che la partita si

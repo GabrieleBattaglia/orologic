@@ -1003,9 +1003,11 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
     try:
         falliti = 0
         finita = False
-        # Le mosse piu' lunghe viste finora, dai collegamenti di prima e da
-        # questo: un collegamento conta come vivo se la partita si muove
-        # (R177).
+        # Il numero di mosse visto per ultimo, dai collegamenti di prima e
+        # da questo: un collegamento conta come vivo se la partita si muove
+        # (R177), anche all'indietro, con un ritiro. Prima si teneva il
+        # massimo, e dopo un ritiro le mosse nuove restavano sotto e non
+        # contavano (R216).
         mosse_viste = None
         while not stop_event.is_set():
             risposta, errore = rete.apri(url, token=token, timeout=rete.TIMEOUT_STREAM)
@@ -1025,8 +1027,8 @@ def _play_worker(url, token, q, stop_event, tentativi=TENTATIVI_DI_FILA):
                                 msg = json.loads(line.decode("utf-8"))
                                 quante = _mosse_del_messaggio(msg)
                                 if quante is not None:
-                                    mosso = mosso or (mosse_viste is not None and quante > mosse_viste)
-                                    mosse_viste = quante if mosse_viste is None else max(mosse_viste, quante)
+                                    mosso = mosso or (mosse_viste is not None and quante != mosse_viste)
+                                    mosse_viste = quante
                                 finita = finita or _partita_finita(msg)
                                 q.put(msg)
                     errore = ""
