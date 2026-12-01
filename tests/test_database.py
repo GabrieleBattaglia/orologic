@@ -553,23 +553,32 @@ def _tutte_diverse(dizionario, prefisso="Mio"):
     return {chiave: _tutte_diverse(valore, f"{prefisso}{chiave}") if isinstance(valore, dict) else f"{prefisso}{chiave}" for chiave, valore in dizionario.items()}
 
 
-def test_tante_differenze_non_sono_un_dizionario_intero(database):
-    """R170, residuo di R149: il dizionario intero si riconosceva da due
-    terzi delle voci presenti, e anche le sole differenze di chi ha
-    personalizzato molto si sfoltivano, a ogni avvio: chi aveva scelto
-    qualche nome dell'inglese lo perdeva. Ora conta quante voci sono uguali
-    alla lingua trovata."""
+def test_il_dizionario_intero_di_una_versione_vecchia_si_sfoltisce(database):
+    """R220: un dizionario intero salvato fino alla 9.0.0 ha i nomi di
+    partenza di una versione vecchia, e solo 35 voci su 60 uguali a quelli
+    di oggi; dalla 9.5.164 non se ne sfoltiva piu' nessuna, e passando a
+    un'altra lingua i nomi dei pezzi restavano in italiano. Ora si sfoltisce
+    come prima: restano solo le voci diverse dai nomi di oggi (decisione di
+    Gabriele, 1 dicembre 2026)."""
     from orologic_modules import localizzazione
 
-    inglese = _nomi_inglesi()
-    scelte = _tutte_diverse(localizzazione.predefinito())
-    scelte["columns"]["b"] = inglese["columns"]["b"]
-    scelte["moves"]["check"] = inglese["moves"]["check"]
-    _scrivi(database, {"localization": scelte})
+    oggi = localizzazione.predefinito()
+    vecchio = json.loads(json.dumps(oggi))
+    cambiate = 0
+    for gruppo in vecchio.values():
+        if not isinstance(gruppo, dict):
+            continue
+        for chiave in list(gruppo)[: len(gruppo) * 2 // 5]:
+            if isinstance(gruppo[chiave], str):
+                gruppo[chiave] = gruppo[chiave] + " di allora"
+                cambiate += 1
+    assert cambiate
+    _scrivi(database, {"localization": vecchio})
     storage.avvisi_in_sospeso()
     localizzazione.carica(silenziosa=True)
-    assert storage.LoadDB()["localization"] == scelte
-    assert storage.avvisi_in_sospeso() == [] and _copie_dello_sfoltimento(database) == []
+    rimaste = storage.LoadDB()["localization"]
+    assert sum(len(gruppo) for gruppo in rimaste.values() if isinstance(gruppo, dict)) == cambiate
+    assert all(valore.endswith(" di allora") for gruppo in rimaste.values() if isinstance(gruppo, dict) for valore in gruppo.values())
 
 
 def test_le_scelte_salvate_dalla_finestra_dei_nomi_non_si_sfoltiscono(database):

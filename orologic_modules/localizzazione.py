@@ -207,17 +207,18 @@ def sfoltisci(scelte, sole_differenze=False):
     un'altra lingua. Prima se ne andava ogni voce uguale ai nomi di una
     lingua qualunque, e chi aveva scelto apposta le colonne dell'inglese per
     un dizionario italiano le perdeva (R110, R149). Le sole differenze,
-    salvate dopo, restano come sono: quelle segnate, sole_differenze, e un
-    dizionario che non ha due terzi delle voci di oggi uguali ai nomi della
-    sua lingua; prima bastava che le voci ci fossero, e chi aveva
-    personalizzato molto perdeva le scelte uguali a un'altra lingua (R170)."""
+    salvate dopo, restano come sono: quelle segnate, sole_differenze (R170).
+    Un dizionario intero si riconosce dalle voci che ha, e non piu' da
+    quante sono uguali ai nomi di oggi: quelli salvati fino alla 9.0.0 hanno
+    i nomi di partenza di versioni vecchie, ne avevano solo 35 uguali su 60,
+    e dalla 9.5.164 non se ne sfoltiva piu' nessuna, cosi' chi passava a
+    un'altra lingua si teneva i nomi dei pezzi in italiano (R220, Gabriele,
+    1 dicembre 2026). Il segno protegge le differenze salvate da Orologic."""
     oggi = _foglie(predefinito())
     soglia = QUOTA_DEL_DIZIONARIO_INTERO * len(oggi)
     if sole_differenze or not scelte or len(_foglie(scelte) & oggi) < soglia:
         return scelte
     lingua = max(_predefiniti_di_ogni_lingua(), key=lambda base: _uguali(scelte, base))
-    if _uguali(scelte, lingua) < soglia:
-        return scelte
     return _sfoltite(scelte, lingua)
 
 
