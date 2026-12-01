@@ -889,11 +889,18 @@ def leggi_eco(percorso):
     linee di Lichess chiedeva quasi due secondi. Solleva OSError e
     UnicodeDecodeError per un file che non si legge."""
     with open(percorso, encoding="utf-8") as file:
-        testo = re.sub(r"\{[^}]*\}", "", file.read())
+        testo = file.read()
     voci = {}
     tag, parole = {}, []
+    # I commenti si tolgono fuori dalle righe dei tag: prima si toglievano
+    # da tutto il testo, e una graffa nel nome di un'apertura faceva sparire
+    # le linee fino alla graffa dopo (R201).
+    dentro = False
     for riga in testo.splitlines():
         riga = riga.strip()
+        if (dentro or "{" in riga) and not (not dentro and _TAG_DI_ECO_PGN.match(riga)):
+            riga, dentro = _senza_commenti(riga, dentro)
+            riga = riga.strip()
         if riga.startswith("["):
             if parole:
                 _aggiungi_la_linea(voci, tag, parole)
@@ -906,6 +913,20 @@ def leggi_eco(percorso):
     if parole:
         _aggiungi_la_linea(voci, tag, parole)
     return voci
+
+
+def _senza_commenti(riga, dentro):
+    """La riga senza i commenti fra graffe, e se alla fine si e' ancora
+    dentro un commento; dentro dice se la riga comincia in un commento."""
+    pezzi = []
+    for carattere in riga:
+        if dentro:
+            dentro = carattere != "}"
+        elif carattere == "{":
+            dentro = True
+        else:
+            pezzi.append(carattere)
+    return "".join(pezzi), dentro
 
 
 def LoadEcoDatabaseWithFEN(filename="eco.pgn"):

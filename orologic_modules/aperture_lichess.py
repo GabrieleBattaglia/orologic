@@ -25,6 +25,7 @@ tace e si riprova all'avvio dopo; coi dati guasti una riga lo dice, resta
 il database di prima e si riprova fra 30 giorni.
 """
 
+import contextlib
 import dataclasses
 import datetime
 import hashlib
@@ -52,7 +53,8 @@ QUANTO_POSSONO_CALARE = 0.9
 # all'avvio, un po' di piu' per i file.
 ATTESA = 10
 COLONNE = ["eco", "name", "pgn"]
-CODICE_ECO = re.compile(r"^[A-E]\d\d$")
+# Solo cifre ASCII: \d accettava anche quelle arabo-indiche (R201).
+CODICE_ECO = re.compile(r"^[A-E][0-9][0-9]$")
 NUMERO_DI_MOSSA = re.compile(r"^\d+\.+")
 RISULTATI = frozenset({"*", "1-0", "0-1", "1/2-1/2"})
 CONVERTITO = re.compile(r"^Converted: (\S+)$")
@@ -129,6 +131,10 @@ def converti(testi):
                 raise DatiGuasti(_("{dove}: il codice ECO {codice} non e' valido").format(dove=dove, codice=eco))
             if not nome:
                 raise DatiGuasti(_("{dove}: manca il nome dell'apertura").format(dove=dove))
+            # Le graffe nel PGN aprono un commento: in un nome facevano
+            # sparire le linee alla rilettura (R201).
+            if "{" in nome or "}" in nome:
+                raise DatiGuasti(_("{dove}: il nome dell'apertura ha una parentesi graffa").format(dove=dove))
             try:
                 giocate, posizione = _gioca(mosse)
             except ValueError:
@@ -136,6 +142,8 @@ def converti(testi):
             if not giocate:
                 raise DatiGuasti(_("{dove}: mancano le mosse").format(dove=dove))
             apertura, variante, sottovariante = dividi_il_nome(nome)
+            if not apertura:
+                raise DatiGuasti(_("{dove}: manca il nome dell'apertura").format(dove=dove))
             voci.append({
                 "eco": eco, "opening": apertura, "variation": variante, "subvariation": sottovariante,
                 "moves": giocate, "fen": posizione, "ply": len(giocate),
@@ -406,6 +414,18 @@ def controlla(adesso=None):
         archivio_pgn.scrivi_il_file(destinazione, testo_di_eco_pgn(voci, impronte, adesso))
     except OSError as errore:
         print(_("Le aperture di Lichess non si sono salvate: {motivo}").format(motivo=errore))
+        return None
+    # Il file scritto si rilegge: le linee devono essere quelle convertite,
+    # o il file se ne va e resta il database di prima (R201).
+    try:
+        rilette = sum(len(voci_della_posizione) for voci_della_posizione in board_utils.leggi_eco(destinazione).values())
+    except (OSError, UnicodeDecodeError):
+        rilette = -1
+    if rilette != len(voci):
+        with contextlib.suppress(OSError):
+            os.remove(destinazione)
+        print(_riga_dei_dati_guasti(_("il file scritto ha {rilette} linee invece di {linee}").format(rilette=rilette, linee=len(voci))))
+        _segna(adesso)
         return None
     _segna(adesso)
     cambi = confronta(vecchio, per_posizione(voci))

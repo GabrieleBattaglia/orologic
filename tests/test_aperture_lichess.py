@@ -158,6 +158,10 @@ def test_la_conversione_da_le_voci_con_la_sottovariante():
         ("a.tsv", "eco\tname\tpgn\n", "a.tsv"),
         ("a.tsv", "eco\tname\tpgn\nA00\tAmar Opening\n", "a.tsv"),
         ("e.tsv", None, "e.tsv"),
+        # R201: graffe nei nomi, cifre che non sono ASCII, apertura vuota.
+        ("a.tsv", _tsv(("A00", "Gambetto {detto Vecchio}", "1. Nh3")), "graffa"),
+        ("b.tsv", _tsv(("B" + chr(0x0660) * 2, "King's Pawn Game", "1. e4")), "b.tsv"),
+        ("c.tsv", _tsv(("C20", ": Senza famiglia", "1. e4 e5")), "c.tsv"),
     ],
 )
 def test_i_dati_guasti_fermano_la_conversione(file, testo, nel_motivo):
@@ -191,6 +195,21 @@ def test_eco_pgn_si_scrive_e_si_rilegge(tmp_path):
     assert '[Variation "The \\"Paris\\" Gambit \\\\ bis"]' in testo
     assert '[SubVariation "English Attack"]' in testo
     assert "lichess-org/chess-openings" in testo.split("}")[0]
+
+
+def test_una_graffa_in_un_tag_di_eco_pgn_non_fa_sparire_le_linee(tmp_path):
+    """R201: leggi_eco toglieva i commenti da tutto il testo, righe dei tag
+    comprese, e una graffa in un nome faceva sparire le linee fino alla
+    graffa dopo."""
+    percorso = tmp_path / "eco.pgn"
+    percorso.write_text(
+        '{\nintestazione\n}\n\n[ECO "A00"]\n[Opening "Gambetto {aperta"]\n\n1. Nh3 *\n\n'
+        '[ECO "A00"]\n[Opening "Normale"]\n\n1. a3 { un commento } *\n\n'
+        '[ECO "A00"]\n[Opening "Chiusa}"]\n\n1. b3 *\n',
+        encoding="utf-8",
+    )
+    voci = [voce for voci in board_utils.leggi_eco(str(percorso)).values() for voce in voci]
+    assert sorted(voce["opening"] for voce in voci) == ["Chiusa}", "Gambetto {aperta", "Normale"]
 
 
 def test_il_vecchio_eco_pgn_si_legge_ancora(tmp_path):
