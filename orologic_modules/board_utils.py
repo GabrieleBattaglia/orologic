@@ -532,7 +532,12 @@ def testo_valutazione(score):
     matto usciva come +300.00, un numero che non dice niente."""
     bianco = score.white()
     if bianco.is_mate():
-        return testo_del_matto(bianco.mate())
+        # Il segno dal confronto e non da mate(), che vale zero sia per il
+        # matto gia' dato dal Bianco sia per quello dato dal Nero: prima
+        # tutti e due uscivano M0 (R196, Gabriele, 1 dicembre 2026). Il
+        # matto del Nero e' sotto lo zero anche in zero mosse.
+        mosse = abs(bianco.mate())
+        return ("-" if bianco.score(mate_score=100000) < 0 else "") + _("M{m}").format(m=mosse)
     return f"{bianco.score() / 100:+.2f}"
 
 

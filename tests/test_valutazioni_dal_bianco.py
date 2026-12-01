@@ -105,6 +105,22 @@ def test_r_dice_il_matto_come_gli_altri(monkeypatch):
     assert engine._comandi_valutazione("r", partita_col_nero_al_tratto()) == " CP: -M2 "
 
 
+def test_il_matto_gia_dato_ha_il_segno_di_chi_l_ha_dato():
+    """R196: sulla posizione gia' di matto mate() vale zero dai due lati, e
+    il matto del Bianco e quello del Nero uscivano tutti e due M0. Dal
+    lettore UCI arriva PovScore(Mate(0), chi ha il tratto), cioe' chi e'
+    mattato (decisione di Gabriele, 1 dicembre 2026)."""
+    # Ha il tratto il Bianco, ed e' mattato: il matto e' del Nero.
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Mate(0), chess.WHITE)) == "-M0"
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Mate(0), chess.BLACK)) == "M0"
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.MateGiven, chess.WHITE)) == "M0"
+    # I matti in piu' mosse e i centesimi non cambiano.
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Mate(3), chess.WHITE)) == "M3"
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Mate(-3), chess.WHITE)) == "-M3"
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Mate(2), chess.BLACK)) == "-M2"
+    assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Cp(-35), chess.WHITE)) == "-0.35"
+
+
 def test_le_probabilita_di_t_sono_dal_lato_del_bianco(monkeypatch):
     motore_che_risponde(monkeypatch, [linea(chess.engine.Cp(150))])
     bianco = chess.engine.PovScore(chess.engine.Cp(150), chess.BLACK).wdl().white()
