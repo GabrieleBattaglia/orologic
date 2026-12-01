@@ -393,6 +393,41 @@ def test_file_nuovi_con_le_stesse_aperture_non_aprono_la_finestra(ambiente, monk
     assert al.intestazione(str(ambiente.scaricato))[0] == _impronte(rimescolati)
 
 
+def _rigenera_eco():
+    import importlib.util
+    import pathlib
+
+    percorso = pathlib.Path(__file__).resolve().parent.parent / "strumenti" / "rigenera_eco.py"
+    specifica = importlib.util.spec_from_file_location("rigenera_eco", percorso)
+    modulo = importlib.util.module_from_spec(specifica)
+    specifica.loader.exec_module(modulo)
+    return modulo
+
+
+def test_lo_strumento_della_release_fa_i_controlli_del_mensile(tmp_path, monkeypatch, capsys):
+    """R202: rigenera_eco scriveva nel pacchetto anche con un calo forte
+    delle linee, senza rileggere il file, e usciva con zero."""
+    rigenera = _rigenera_eco()
+    monkeypatch.setattr(rigenera, "RADICE", str(tmp_path))
+    destinazione = tmp_path / "resources" / "eco.pgn"
+    _scrivi_eco(destinazione, FILE, datetime.datetime(2026, 11, 30))
+    prima = destinazione.read_bytes()
+    pochi = {**FILE, "b.tsv": _tsv(("B00", "King's Pawn Game", "1. e4")), "c.tsv": _tsv(("C20", "King's Pawn Game", "1. e4 e5"))}
+    monkeypatch.setattr(al, "scarica_da_lichess", lambda: (pochi, _impronte(pochi)))
+    assert rigenera.main([]) == 1
+    assert destinazione.read_bytes() == prima
+    assert "--forza" in capsys.readouterr().out
+    assert rigenera.main(["--forza"]) == 0
+    assert al.linee_dichiarate(str(destinazione)) == len(al.converti(pochi))
+
+
+def test_l_eco_pgn_del_pacchetto_dichiara_le_sue_linee():
+    """R185 e R202: l'eco.pgn del pacchetto dice quante linee ha, e le ha."""
+    percorso = board_utils.percorso_del_pacchetto()
+    linee = sum(len(voci) for voci in board_utils.leggi_eco(percorso).values())
+    assert al.linee_dichiarate(percorso) == linee > 3000
+
+
 def test_il_controllo_mensile_solo_nella_finestra(monkeypatch):
     chiamate = []
     monkeypatch.setattr(al, "controlla", lambda: chiamate.append("controlla") or ["Una riga"])
