@@ -25,7 +25,7 @@ import wx
 from GBUtils import Acusticator
 from GBwx import STILE_ADATTABILE, GuardiaInvio, adatta_finestra, pannello_scorrevole
 
-from . import aspetto, config
+from . import aspetto, board_utils, config
 from .config import _
 from .lettura_pgn import VIETATI_NEI_TAG
 
@@ -43,6 +43,15 @@ TAG_DELL_ELENCO = (
 # tiene da se'.
 TAG_DI_OROLOGIC = ("SetUp", "FEN", "Variant", "PlyCount", "ECO", "Opening", "Variation", "SubVariation", "NIC")
 RISULTATI = ("1-0", "0-1", "1/2-1/2", "*")
+# Le fini che chiudono da sole la partita, e la ragione del no per un
+# Result diverso (R192); le frasi si traducono quando servono.
+FINI_CHE_DECIDONO = {
+    "matto": lambda: _("La partita finisce col matto: il risultato e' {risultato}."),
+    "stallo": lambda: _("La partita finisce con lo stallo: il risultato e' {risultato}."),
+    "materiale": lambda: _("La partita finisce per materiale insufficiente: il risultato e' {risultato}."),
+    "75": lambda: _("La partita finisce con la regola delle 75 mosse: il risultato e' {risultato}."),
+    "quintupla": lambda: _("La partita finisce con la quintupla ripetizione: il risultato e' {risultato}."),
+}
 TAG_DELLE_DATE = ("Date", "EventDate", "UTCDate")
 TAG_DEGLI_ELO = ("WhiteElo", "BlackElo")
 TAG_DEI_NOMI = ("White", "Black")
@@ -260,6 +269,8 @@ class FinestraTag(wx.Dialog):
                     self._spunta(indice, False)
                 break
             valore, motivo = controlla(voce.tag, scritto)
+            if motivo is None and voce.tag == "Result":
+                motivo = self._contro_la_fine(valore)
             if motivo is None:
                 voce.valore = valore
                 if voce.tag == "Result":
@@ -269,6 +280,17 @@ class FinestraTag(wx.Dialog):
             testo = scritto
         self._rinfresca(indice)
         self.elenco.SetFocus()
+
+    def _contro_la_fine(self, risultato):
+        """La ragione del no per un Result che contraddice una fine che chiude
+        da sola la linea principale, o None. Prima la finestra lo accettava,
+        e al giro dopo Easyfish lo rimetteva in silenzio (R192, Gabriele, 1
+        dicembre 2026). La triplice e le 50 mosse non correggono un
+        risultato deciso, e non contano."""
+        fine = board_utils.fine_della_partita(self.game.end().board())
+        if fine is None or fine.motivo not in FINI_CHE_DECIDONO or risultato == fine.risultato:
+            return None
+        return FINI_CHE_DECIDONO[fine.motivo]().format(risultato=fine.risultato)
 
     def applica(self):
         """Dopo OK: i tag nella partita. (cambiata, risultato confermato)."""

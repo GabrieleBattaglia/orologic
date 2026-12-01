@@ -202,6 +202,26 @@ def test_invio_chiede_il_valore_e_lo_controlla(aperta):
     assert prova.dialogo.risultato_confermato
 
 
+def test_un_risultato_contro_il_matto_si_rifiuta(aperta):
+    """R192: la finestra accettava un Result che contraddice una fine che
+    chiude da sola, e al giro dopo Easyfish lo rimetteva in silenzio
+    (decisione di Gabriele, 1 dicembre 2026). La triplice non conta."""
+    apri, suoni = aperta
+    matto = chess.pgn.read_game(io.StringIO("1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# *"))
+    prova = apri(matto)
+    prova.risposte = ["1/2-1/2", "1-0"]
+    prova.dialogo.attiva(prova.indice("Result"))
+    assert suoni == ["no"]
+    assert prova.domande[-1] == ("Tag PGN", "La partita finisce col matto: il risultato e' 1-0. Result: ", "1/2-1/2")
+    assert prova.riga("Result") == ("Result: 1-0", True)
+    ripetuta = chess.pgn.read_game(io.StringIO("1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 *"))
+    prova = apri(ripetuta)
+    prova.risposte = ["1-0"]
+    prova.dialogo.attiva(prova.indice("Result"))
+    assert suoni == ["no"]
+    assert prova.riga("Result") == ("Result: 1-0", True)
+
+
 def _invio(dialogo):
     evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
     evento.SetKeyCode(wx.WXK_RETURN)
