@@ -242,10 +242,17 @@ def linee_dichiarate(percorso):
 
 
 def _data(testo):
+    """La data di testo, nell'ora locale e senza fuso, o None se non c'e' o
+    non si legge. Una data col fuso, +01:00 o Z, scritta a mano, faceva
+    sollevare TypeError a ogni confronto, fino a far cadere tutte le
+    funzioni delle aperture (R204)."""
     try:
-        return datetime.datetime.fromisoformat(testo) if testo else None
+        data = datetime.datetime.fromisoformat(testo) if testo else None
     except (TypeError, ValueError):
         return None
+    if data is not None and data.tzinfo is not None:
+        data = data.astimezone().replace(tzinfo=None)
+    return data
 
 
 @dataclasses.dataclass
@@ -359,7 +366,11 @@ def e_ora_di_controllare(adesso):
     fresche, e il primo controllo arriva un mese dopo."""
     ultimo = _data(storage.LoadDB().get(CHIAVE_DEL_CONTROLLO))
     _impronte, convertito = intestazione(board_utils.percorso_eco())
-    riferimenti = [data for data in (ultimo, convertito) if data is not None]
+    # Una data oltre domani viene da un orologio sbagliato, e bloccava il
+    # controllo fino a quel giorno: non conta. Il controllo che segue scrive
+    # le date giuste (R204).
+    domani = adesso + datetime.timedelta(days=1)
+    riferimenti = [data for data in (ultimo, convertito) if data is not None and data <= domani]
     return not riferimenti or adesso - max(riferimenti) >= datetime.timedelta(days=OGNI_QUANTI_GIORNI)
 
 

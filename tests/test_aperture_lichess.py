@@ -300,6 +300,22 @@ def test_prima_dei_trenta_giorni_non_si_controlla(ambiente):
     assert al.controlla(ADESSO) is None
 
 
+def test_le_date_col_fuso_o_nel_futuro_non_bloccano(ambiente):
+    """R204: una data col fuso faceva sollevare TypeError a ogni confronto,
+    e una data nel futuro bloccava il controllo fino a quel giorno."""
+    _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=60))
+    for strana in ("2026-11-01T10:00:00+01:00", "2026-11-01T10:00:00Z"):
+        ambiente.registro[al.CHIAVE_DEL_CONTROLLO] = strana
+        assert al.e_ora_di_controllare(ADESSO)
+    ambiente.registro[al.CHIAVE_DEL_CONTROLLO] = "2099-01-01T00:00:00"
+    assert al.e_ora_di_controllare(ADESSO)
+    # Lo scaricato con la data col fuso non fa cadere la scelta del file.
+    ambiente.scaricato.parent.mkdir(parents=True, exist_ok=True)
+    testo = (ambiente.pacchetto.read_text(encoding="utf-8")).replace("Converted: ", "Converted: 2026-12-30T10:00:00+01:00\nOld: ", 1)
+    ambiente.scaricato.write_text(testo, encoding="utf-8")
+    assert board_utils.percorso_eco() in (str(ambiente.scaricato), str(ambiente.pacchetto))
+
+
 def test_se_lichess_non_e_cambiato_non_si_scarica(ambiente, monkeypatch, capsys):
     _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=31))
     chieste = []
