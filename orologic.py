@@ -394,6 +394,9 @@ def Main():
 
     # Loop Principale
     while True:
+        # Il controllo delle aperture finito dopo l'avvio dice qui il suo
+        # esito, al ritorno al menu (R184).
+        aperture_lichess.mostra_l_esito()
         # Ricarico a ogni giro: le voci di menu possono aver salvato modifiche
         # e la copia in memoria sarebbe vecchia.
         db = storage.LoadDB()

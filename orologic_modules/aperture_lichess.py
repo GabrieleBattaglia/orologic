@@ -28,8 +28,10 @@ il database di prima e si riprova fra 30 giorni.
 import dataclasses
 import datetime
 import hashlib
+import io
 import os
 import re
+import threading
 
 import chess
 
@@ -383,17 +385,56 @@ def controlla(adesso=None):
     return righe_del_riepilogo(cambi, adesso) if cambi else None
 
 
-def controlla_ogni_trenta_giorni():
-    """All'avvio, solo nella finestra: il controllo, e se le aperture sono
-    cambiate il riepilogo in una finestra da leggere, con Chiudi ed Esc."""
-    if not strato.con_la_plancia():
-        return
+# I secondi che l'avvio aspetta il controllo: oltre, il menu arriva e il
+# riepilogo si apre al ritorno al menu principale (R184).
+ATTESA_ALL_AVVIO = 3
+# L'esito del controllo fatto nel filo: (righe del riepilogo o None, righe
+# da dire), finche' il nucleo non lo prende.
+_ESITO = {}
+_LUCCHETTO = threading.Lock()
+
+
+def _controlla_nel_filo():
+    """Il controllo, in un filo suo: quello che stampa resta da parte, per
+    il nucleo, che lo dice quando e' il suo momento."""
+    raccolte = io.StringIO()
+    righe = None
     try:
-        righe = controlla()
+        with strato.raccogli(raccolte):
+            righe = controlla()
     # Il controllo e' una cortesia dell'avvio: un suo difetto non deve
     # fermare Orologic, ma va detto.
     except Exception as errore:  # noqa: BLE001
-        print(_riga_dei_dati_guasti(errore))
+        print(_riga_dei_dati_guasti(errore), file=raccolte)
+    with _LUCCHETTO:
+        _ESITO["esito"] = (righe, [riga for riga in raccolte.getvalue().splitlines() if riga.strip()])
+
+
+def controlla_ogni_trenta_giorni(attesa=None):
+    """All'avvio, solo nella finestra: il controllo, e se le aperture sono
+    cambiate il riepilogo in una finestra da leggere, con Chiudi ed Esc.
+    Il controllo gira in un filo suo, e l'avvio lo aspetta al piu'
+    ATTESA_ALL_AVVIO secondi: prima girava nel nucleo, e con una rete lenta
+    l'avvio restava fermo e muto per piu' di un minuto, e a ogni avvio se
+    l'elenco di GitHub non arrivava (R184). Se non finisce in tempo, quello
+    che ha da dire arriva al ritorno al menu principale."""
+    if not strato.con_la_plancia():
         return
+    filo = threading.Thread(target=_controlla_nel_filo, name="aperture di Lichess", daemon=True)
+    filo.start()
+    filo.join(ATTESA_ALL_AVVIO if attesa is None else attesa)
+    mostra_l_esito()
+
+
+def mostra_l_esito():
+    """Nel nucleo: le righe del controllo e il riepilogo, se il controllo
+    e' finito e non sono ancora stati detti; altrimenti niente."""
+    with _LUCCHETTO:
+        esito = _ESITO.pop("esito", None)
+    if esito is None:
+        return
+    righe, dette = esito
+    for riga in dette:
+        print(riga)
     if righe:
         strato.leggi_in_una_finestra(_("Aperture aggiornate"), righe)

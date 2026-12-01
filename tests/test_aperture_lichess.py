@@ -368,6 +368,44 @@ def test_l_avvio_chiama_il_controllo_mensile():
     import orologic
 
     assert "aperture_lichess.controlla_ogni_trenta_giorni()" in inspect.getsource(orologic.Main)
+    # R184: e il menu principale dice l'esito arrivato dopo.
+    assert "aperture_lichess.mostra_l_esito()" in inspect.getsource(orologic.Main)
+
+
+def test_un_controllo_lento_non_ferma_l_avvio(monkeypatch):
+    """R184: il controllo girava nel nucleo, e con una rete lenta l'avvio
+    restava fermo e muto. Ora l'avvio aspetta al piu' l'attesa data, e
+    l'esito arriva al ritorno al menu."""
+    import threading
+    import time
+
+    via = threading.Event()
+
+    def lento():
+        via.wait(5)
+        print("Una riga del controllo.")
+        return ["Riepilogo"]
+
+    monkeypatch.setattr(al, "controlla", lento)
+    monkeypatch.setattr(strato, "con_la_plancia", lambda: True)
+    finestre = []
+    monkeypatch.setattr(strato, "leggi_in_una_finestra", lambda titolo, righe: finestre.append((titolo, list(righe))))
+    inizio = time.monotonic()
+    al.controlla_ogni_trenta_giorni(attesa=0.2)
+    assert time.monotonic() - inizio < 2
+    assert finestre == []
+    via.set()
+    limite = time.monotonic() + 5
+    while time.monotonic() < limite and "esito" not in al._ESITO:
+        time.sleep(0.02)
+    detti = []
+    monkeypatch.setattr("builtins.print", lambda *a, **_k: detti.append(" ".join(map(str, a))))
+    al.mostra_l_esito()
+    assert finestre == [("Aperture aggiornate", ["Riepilogo"])]
+    assert detti == ["Una riga del controllo."]
+    # Detto una volta sola.
+    al.mostra_l_esito()
+    assert len(finestre) == 1
 
 
 # La sottovariante dove Orologic dice e scrive l'apertura.
