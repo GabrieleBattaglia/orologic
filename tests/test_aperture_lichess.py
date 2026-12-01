@@ -327,6 +327,20 @@ def test_senza_rete_si_tace_e_si_riprova(ambiente, monkeypatch, capsys):
     assert capsys.readouterr().out == ""
 
 
+def test_un_file_diverso_dall_elenco_non_si_usa(ambiente, monkeypatch, capsys):
+    """R203: un file arrivato troncato, senza la lunghezza dichiarata, si
+    accettava; ora le impronte devono essere quelle dell'elenco di GitHub,
+    e altrimenti si tace e si riprova all'avvio dopo."""
+    _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=31))
+    troncati = {**CAMBIATI, "e.tsv": CAMBIATI["e.tsv"][:-10]}
+    monkeypatch.setattr(rete, "leggi_json", lambda _indirizzo, **_opzioni: (_elenco(CAMBIATI), None))
+    monkeypatch.setattr(GBUtils, "scarica", _scarica_da(troncati))
+    assert al.controlla(ADESSO) is None
+    assert not ambiente.scaricato.exists()
+    assert al.CHIAVE_DEL_CONTROLLO not in ambiente.registro
+    assert capsys.readouterr().out == ""
+
+
 def test_le_aperture_cambiate_si_scrivono_e_si_riassumono(ambiente, monkeypatch, capsys):
     _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=31))
     monkeypatch.setattr(rete, "leggi_json", lambda _indirizzo, **_opzioni: (_elenco(CAMBIATI), None))

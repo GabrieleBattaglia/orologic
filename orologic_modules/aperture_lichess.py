@@ -393,6 +393,12 @@ def controlla(adesso=None):
         if scaricati is None:
             return None
         testi, impronte = scaricati
+        # Un file arrivato troncato senza la lunghezza dichiarata passava:
+        # le impronte devono essere quelle dell'elenco. Se non lo sono si
+        # riprova all'avvio dopo, perche' la copia di GitHub dei file puo'
+        # essere un attimo indietro rispetto all'elenco (R203).
+        if impronte != impronte_remote:
+            return None
         voci = converti(testi)
         # Un file in uso che non si legge conta come vuoto, e il nuovo lo
         # sostituisce: prima il suo errore fermava tutto, a ogni avvio

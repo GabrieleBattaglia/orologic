@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.9</h3>
+<h4>9.9.26 (1 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Ogni file delle aperture scaricato da Lichess deve avere l'impronta che l'elenco di GitHub dichiara: un file arrivato troncato, senza che il server ne dicesse la lunghezza, prima si accettava e metteva un nome su una posizione che non è la sua. Se non torna, il controllo tace e riprova all'avvio dopo. R203.</li>
+</ul>
 <h4>9.9.25 (1 dicembre 2026)</h4>
 <ul>
   <li>* [Core] Lo strumento che a ogni release rigenera l'eco.pgn del pacchetto fa gli stessi controlli del controllo mensile: con un calo delle linee oltre il 10% non scrive niente, se non gli si dice --forza, e rilegge il file scritto. Prima un insieme di file molto più povero finiva nel pacchetto senza un avviso. L'eco.pgn del pacchetto dice nell'intestazione quante linee ha. R202.</li>
