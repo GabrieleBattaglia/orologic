@@ -1519,3 +1519,40 @@ def test_chiudendo_durante_classifica_l_avviso_non_copre_la_domanda(prova, tmp_p
     p.avvisi.clear()
     d._chiudi()
     assert p.domande and not any("Modifiche annullate" in avviso for avviso in avvisi_durante_la_domanda + p.avvisi)
+
+
+def test_se_la_finestra_resta_aperta_l_esito_si_dice_dopo(prova, tmp_path, monkeypatch):
+    """R226: il ramo dell'esito tenuto da parte e detto quando la chiusura
+    non va avanti e la finestra resta aperta non lo provava nessuno (R176)."""
+    import threading
+    import time
+
+    monkeypatch.setattr(archivio_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    file = tmp_path / "tre.pgn"
+    file.write_bytes(_da_classificare(3).encode("utf-8"))
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    d.ricerca.archivio.modificato = True
+    dentro = threading.Event()
+
+    def rilettura_lenta(_archivio, _cambi, _tolte, _avanzamento, fermato):
+        dentro.set()
+        while not fermato():
+            time.sleep(0.01)
+
+    monkeypatch.setattr(archivio_pgn, "riscritto", rilettura_lenta)
+
+    def resta_aperta(*_argomenti, **_opzioni):
+        # Come la domanda vera, fa girare gli eventi; poi la finestra resta.
+        pompa(lambda: not d.in_corso(), 3)
+        return False
+
+    monkeypatch.setattr(finestra_ricerca, "salva_all_uscita", resta_aperta)
+    d.albero.SelectItem(p.voce("Non classificate"))
+    d.classifica()
+    assert dentro.wait(10)
+    p.avvisi.clear()
+    d._chiudi()
+    assert not d.chiusura.is_set()
+    assert any("Modifiche annullate" in avviso for avviso in p.avvisi)

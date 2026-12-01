@@ -300,6 +300,58 @@ def test_prima_dei_trenta_giorni_non_si_controlla(ambiente):
     assert al.controlla(ADESSO) is None
 
 
+def test_i_rami_del_controllo_senza_prova(ambiente, monkeypatch, capsys):
+    """R226: tre rami del controllo non li percorreva nessuna prova:
+    l'elenco di GitHub senza uno dei cinque file, un file che non e' in
+    UTF-8, la scrittura che fallisce."""
+    _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=31))
+    # L'elenco senza c.tsv: dati guasti, controllo segnato, niente scritto.
+    senza = [voce for voce in _elenco(CAMBIATI) if voce["name"] != "c.tsv"]
+    monkeypatch.setattr(rete, "leggi_json", lambda _indirizzo, **_opzioni: (senza, None))
+    assert al.controlla(ADESSO) is None
+    assert "c.tsv" in capsys.readouterr().out
+    assert ambiente.registro.pop(al.CHIAVE_DEL_CONTROLLO) and not ambiente.scaricato.exists()
+    # b.tsv in latin-1: lo stesso.
+    latino = {**CAMBIATI, "b.tsv": CAMBIATI["b.tsv"] + "B01\tScandinavian Défense\t1. e4 d5\n"}
+    monkeypatch.setattr(rete, "leggi_json", lambda _indirizzo, **_opzioni: (_elenco(CAMBIATI), None))
+
+    def scarica_latina(sorgente, destinazione=None, **_opzioni):
+        nome = sorgente.rsplit("/", 1)[-1]
+        dati = latino[nome].encode("latin-1") if nome == "b.tsv" else CAMBIATI[nome].encode("utf-8")
+        return GBUtils.EsitoScaricamento(dati, len(dati), len(dati))
+
+    monkeypatch.setattr(GBUtils, "scarica", scarica_latina)
+    assert al.controlla(ADESSO) is None
+    assert "b.tsv" in capsys.readouterr().out
+    assert ambiente.registro.pop(al.CHIAVE_DEL_CONTROLLO) and not ambiente.scaricato.exists()
+    # La scrittura rifiutata: una riga, il controllo non segnato; quello
+    # dopo, con la scrittura che va, scrive e da' il riepilogo.
+    monkeypatch.setattr(GBUtils, "scarica", _scarica_da(CAMBIATI))
+
+    def rifiutata(_percorso, _testo):
+        raise PermissionError(13, "accesso negato")
+
+    vera = archivio_pgn.scrivi_il_file
+    monkeypatch.setattr(archivio_pgn, "scrivi_il_file", rifiutata)
+    assert al.controlla(ADESSO) is None
+    assert "non si sono salvate" in capsys.readouterr().out
+    assert al.CHIAVE_DEL_CONTROLLO not in ambiente.registro
+    monkeypatch.setattr(archivio_pgn, "scrivi_il_file", vera)
+    assert al.controlla(ADESSO)
+    assert ambiente.scaricato.exists()
+
+
+def test_le_prove_non_escono_in_rete_nemmeno_con_scarica():
+    """R226: la difesa delle prove copriva solo rete.apri_richiesta, e
+    scarica_da_lichess, che apre l'indirizzo dentro GBUtils, passava oltre.
+    Ora la rete e' chiusa alla radice."""
+    import socket
+
+    with pytest.raises(OSError):
+        socket.create_connection(("raw.githubusercontent.com", 443), timeout=1)
+    assert al.scarica_da_lichess() is None
+
+
 def test_la_scrittura_fallita_non_lascia_il_provvisorio(tmp_path, monkeypatch):
     """R205: col file occupato o il disco pieno os.replace falliva, e il
     file provvisorio .orologic restava accanto."""

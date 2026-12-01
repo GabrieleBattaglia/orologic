@@ -124,9 +124,11 @@ class _RinviiSenzaToken(urllib.request.HTTPRedirectHandler):
 
 
 def apri_richiesta(richiesta, dati=None, timeout=TIMEOUT):
-    """L'unico punto da cui Orologic apre un indirizzo: col contesto dei
-    certificati di GBUtils, e coi rinvii che non portano il token fuori da
-    Lichess (R137). Le prove lo sostituiscono, e la rete non si tocca."""
+    """Il punto da cui Orologic apre gli indirizzi di Lichess e di GitHub:
+    col contesto dei certificati di GBUtils, e coi rinvii che non portano il
+    token fuori da Lichess (R137). Dalla 9.8.0 non e' l'unico: i file delle
+    aperture di Lichess si scaricano con scarica di GBUtils, e le prove
+    chiudono la rete anche alla radice (R226)."""
     opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=contesto_ssl()), _RinviiSenzaToken())
     return opener.open(richiesta, data=dati, timeout=timeout)
 

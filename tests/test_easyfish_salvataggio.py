@@ -633,22 +633,48 @@ def test_il_salvataggio_d_emergenza_ricalcola_il_risultato(monkeypatch):
     assert salvate == ["0-1"]
 
 
+def _esplora(monkeypatch, game, tasti, risposte):
+    """L'esploratore vero, nel terminale, coi tasti e le risposte dati: i
+    prompt che passa a key."""
+    import contextlib
+    import io
+
+    from orologic_modules.easyfish import interaction
+
+    tasti, risposte, visti = list(tasti), list(risposte), []
+
+    def key(prompt="", **_opzioni):
+        visti.append(prompt.strip())
+        return tasti.pop(0)
+
+    monkeypatch.setattr(interaction, "key", key)
+    monkeypatch.setattr(interaction, "dgt", lambda *_argomenti, **_opzioni: risposte.pop(0))
+    with contextlib.redirect_stdout(io.StringIO()):
+        interaction.ExplorerMode(game, None)
+    assert not tasti and not risposte
+    return visti
+
+
 def test_l_esploratore_dice_il_risultato_della_partita_di_adesso(monkeypatch):
     """R173: il prompt dell'esploratore, in fondo alla linea, mostrava
     Result di prima del matto aggiunto o tagliato; ora si ricalcola a ogni
-    giro dell'esploratore."""
-    import chess
-
+    giro dell'esploratore. La prova di prima chiamava solo
+    segna_il_risultato e restava verde togliendo la correzione: ora passa
+    dall'esploratore vero, coi due casi (R226)."""
     from orologic_modules.easyfish import posizione
 
+    # Il matto aggiunto: e, poi i con Qh4, poi u per tagliarlo.
     game = _letta("1. f3 e5 2. g4 *")
-    game.end().add_main_variation(chess.Move.from_uci("d8h4"))
+    posizione.segna_il_risultato(game)
+    visti = _esplora(monkeypatch, game, ["e", "i", "u", "."], ["Qh4"])
+    assert visti[2].endswith("(Qh4#) 0-1"), visti
+    assert visti[3].endswith("(2. g4) *"), visti
+    # Il matto che la partita aveva gia', tagliato.
+    game = _letta("1. f3 e5 2. g4 Qh4# *")
     posizione.segna_il_risultato(game)
     assert game.headers["Result"] == "0-1"
-    fine = game.end()
-    fine.parent.variations.remove(fine)
-    posizione.segna_il_risultato(game)
-    assert game.headers["Result"] == "*"
+    visti = _esplora(monkeypatch, game, ["e", "u", "."], [])
+    assert visti[2].endswith("(2. g4) *"), visti
 
 
 def test_il_risultato_confermato_con_pt_resta(finestra, monkeypatch):

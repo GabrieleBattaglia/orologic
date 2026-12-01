@@ -322,17 +322,38 @@ def test_l_ultima_riga_della_coda_ha_il_suo_tempo(finestra, monkeypatch):
     assert len(finestra.al_braille_mandati) == mandati + 1
 
 
-def _nel_dialogo(finestra, quando, azione, dopo=1500):
+def _nel_dialogo(finestra, quando, azione, dopo=1500, prima=None, finche=None):
     """Un dialogo modale vero, sul desktop nascosto: azione dopo quando
-    millesimi, e la chiusura dopo altri dopo."""
+    millesimi, e la chiusura dopo altri dopo. Con prima, l'azione aspetta
+    anche che prima() sia vera; con finche, la chiusura aspetta che
+    finche() sia vera, al piu' cinque secondi. Le attese a tempo fisso
+    avevano margini di 150-250 millesimi, e su una macchina carica le prove
+    potevano fallire senza difetto (R226)."""
+    import time
+
     import wx
 
     dialogo = wx.Dialog(finestra, title="Prova")
+    limite = {}
+
+    def chiudi_quando_si_puo():
+        if finche() or time.monotonic() > limite["chiusura"]:
+            dialogo.EndModal(wx.ID_OK)
+        else:
+            wx.CallLater(20, chiudi_quando_si_puo)
 
     def dentro():
+        if prima is not None and not prima() and time.monotonic() < limite["azione"]:
+            wx.CallLater(20, dentro)
+            return
         azione()
-        wx.CallLater(dopo, dialogo.EndModal, wx.ID_OK)
+        if finche is None:
+            wx.CallLater(dopo, dialogo.EndModal, wx.ID_OK)
+        else:
+            limite["chiusura"] = time.monotonic() + 5
+            wx.CallLater(20, chiudi_quando_si_puo)
 
+    limite["azione"] = time.monotonic() + 5
     wx.CallLater(quando, dentro)
     try:
         dialogo.ShowModal()
@@ -358,7 +379,7 @@ def test_nel_dialogo_un_annuncio_prende_il_posto_di_quelli_in_fila(finestra, mon
             finestra.annuncia([f"Voce {numero}."])
         arrivi["fine"] = time.monotonic()
 
-    _nel_dialogo(finestra, 50, scorri, dopo=int(minimo * 1000) + 200)
+    _nel_dialogo(finestra, 50, scorri, finche=lambda: "Voce 12." in alla_barra())
     assert "Voce 12." in alla_barra()
     assert not any("nell'area" in testo for testo in alla_barra())
 
@@ -403,7 +424,7 @@ def test_il_primo_annuncio_del_dialogo_non_aspetta_il_blocco_saltato(finestra, m
         finestra.annuncia(["Dal dialogo."])
 
     # Il blocco di Seconda. scatta dopo il minimo, col dialogo aperto, e
-    # vede il dialogo nuovo; l'annuncio arriva subito dopo.
-    _nel_dialogo(finestra, int(minimo * 1000) + 150, annuncia, dopo=int(minimo * 1000) + 300)
+    # vede il dialogo nuovo; l'annuncio arriva quando il blocco e' saltato.
+    _nel_dialogo(finestra, 50, annuncia, prima=lambda: finestra._barra_da_liberare, finche=lambda: "Dal dialogo." in alla_barra())
     assert alla_barra() == ["Prima.", "Dal dialogo."]
     assert tempi["arrivo"] - tempi["annuncio"] < minimo / 2

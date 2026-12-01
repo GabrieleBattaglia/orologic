@@ -573,8 +573,10 @@ def test_il_motore_nato_dopo_l_uscita_si_chiude(monkeypatch):
             chiusi.append(True)
 
     lento = threading.Event()
+    partito = threading.Event()
 
     def avvia():
+        partito.set()
         lento.wait(5)
         engine.ENGINE = Nuovo()
         return True
@@ -585,6 +587,10 @@ def test_il_motore_nato_dopo_l_uscita_si_chiude(monkeypatch):
     esiti = []
     filo = threading.Thread(target=lambda: esiti.append(engine._riavviato()), daemon=True)
     filo.start()
+    # Il riavvio deve essere davvero partito prima dell'uscita: su una
+    # macchina carica l'uscita arrivava prima, il riavvio non partiva, e la
+    # prova falliva senza difetto (R226).
+    assert partito.wait(5)
     engine.chiudi_per_uscire(attesa=0.1)
     lento.set()
     filo.join(5)

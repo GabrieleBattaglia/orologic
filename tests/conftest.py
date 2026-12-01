@@ -262,24 +262,61 @@ def _suoni_muti(monkeypatch):
 @pytest.fixture(scope="session", autouse=True)
 def _niente_rete_fuori():
     """Le prove non escono dalla macchina: per tutta la sessione
-    rete.apri_richiesta, l'unico punto da cui Orologic apre un indirizzo,
-    rifiuta ogni indirizzo che non e' locale. Anche un filo rimasto vivo da
-    una prova caduta a meta' non arriva a lichess.org (R179). Le prove che
+    rete.apri_richiesta rifiuta ogni indirizzo che non e' locale, col
+    messaggio chiaro, e sotto la rete si chiude alla radice: socket.connect,
+    create_connection e getaddrinfo rifiutano tutto tranne questa macchina.
+    Dalla 9.8.0 le aperture di Lichess si scaricano con scarica di GBUtils,
+    che non passa da rete.py, e la difesa di R179 non le copriva (R226). La
+    radice non si rimette a fine sessione: un filo rimasto vivo da una prova
+    caduta a meta' non deve arrivare a lichess.org. Le prove che
     sostituiscono apri_richiesta la sostituiscono sopra questa."""
+    import socket
     import urllib.error
     import urllib.parse
 
     from orologic_modules import rete
 
     vera = rete.apri_richiesta
+    locali = ("127.0.0.1", "localhost", "::1")
 
     def solo_locale(richiesta, *argomenti, **opzioni):
         indirizzo = getattr(richiesta, "full_url", richiesta)
         host = (urllib.parse.urlsplit(str(indirizzo)).hostname or "").lower()
-        if host not in ("127.0.0.1", "localhost", "::1"):
+        if host not in locali:
             raise urllib.error.URLError(f"prova: la rete fuori dalla macchina non si tocca, {host}")
         return vera(richiesta, *argomenti, **opzioni)
 
+    def ospite(indirizzo):
+        return indirizzo[0] if isinstance(indirizzo, tuple) and indirizzo else indirizzo
+
+    def vietata(indirizzo):
+        return OSError(f"prova: la rete fuori dalla macchina non si tocca, {indirizzo!r}")
+
+    vera_connect, vera_connect_ex = socket.socket.connect, socket.socket.connect_ex
+    vera_create_connection, vera_getaddrinfo = socket.create_connection, socket.getaddrinfo
+
+    def connect(self, indirizzo):
+        if ospite(indirizzo) not in locali:
+            raise vietata(indirizzo)
+        return vera_connect(self, indirizzo)
+
+    def connect_ex(self, indirizzo):
+        if ospite(indirizzo) not in locali:
+            raise vietata(indirizzo)
+        return vera_connect_ex(self, indirizzo)
+
+    def create_connection(indirizzo, *argomenti, **opzioni):
+        if ospite(indirizzo) not in locali:
+            raise vietata(indirizzo)
+        return vera_create_connection(indirizzo, *argomenti, **opzioni)
+
+    def getaddrinfo(host, *argomenti, **opzioni):
+        if host is not None and host not in locali:
+            raise vietata(host)
+        return vera_getaddrinfo(host, *argomenti, **opzioni)
+
+    socket.socket.connect, socket.socket.connect_ex = connect, connect_ex
+    socket.create_connection, socket.getaddrinfo = create_connection, getaddrinfo
     rete.apri_richiesta = solo_locale
     try:
         yield

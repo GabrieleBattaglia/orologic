@@ -287,6 +287,22 @@ def test_modifica_con_annulla_non_cambia_niente(app, monkeypatch):
     assert dict(game.headers) == prima
 
 
+def test_modifica_con_ok_scrive_i_tag(app, monkeypatch):
+    """R226: il ramo OK di modifica non girava in nessuna prova. Qui la
+    finestra vera, con Invio sul risultato e OK."""
+    risposte = ["1-0"]
+
+    def ok(dialogo):
+        dialogo.attiva(next(i for i, voce in enumerate(dialogo.voci) if voce.tag == "Result"))
+        return wx.ID_OK
+
+    monkeypatch.setattr(finestra_tag.FinestraTag, "ShowModal", ok)
+    game = partita()
+    cambiata, confermato = finestra_tag.modifica(None, game, lambda *_argomenti: risposte.pop(0), lambda _righe: None)
+    assert (cambiata, confermato) == (True, True)
+    assert game.headers["Result"] == "1-0"
+
+
 def test_dal_nucleo_e_nel_terminale(finestra, monkeypatch):
     aperte = []
     monkeypatch.setattr(finestra_tag, "modifica", lambda _genitore, game, _chiedi, _annuncia: (aperte.append(game), (True, False))[1])
