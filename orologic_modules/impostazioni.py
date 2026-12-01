@@ -68,7 +68,8 @@ VOCI = (
     "scacchiera_attesa",
     "righe_area",
     "salvataggio",
-    "stile",
+    # Lo stile dei menu non c'e': i numeri li ha solo il terminale, che
+    # tiene la sua voce (Gabriele, 1 dicembre 2026).
     "colori",
     "volume",
     *annunci.VOCI,
@@ -153,8 +154,6 @@ class Impostazioni:
             return _("Quante righe conservo nell'area principale? {n}").format(n=finestra.righe_da_tenere())
         if voce == "salvataggio":
             return _("Salvataggio automatico: {stato}").format(stato=_("attivo") if db.get("autosave_enabled") else _("non attivo"))
-        if voce == "stile":
-            return _("Stile dei menu: {stato}").format(stato=_("numeri") if db.get("menu_numerati") else _("parole"))
         if voce == "colori":
             return _("Colori e dimensioni")
         if voce == "volume":
@@ -181,7 +180,6 @@ class Impostazioni:
             "scacchiera_attesa": self._attesa_della_scacchiera,
             "righe_area": self._righe_dell_area,
             "salvataggio": lambda d: self._interruttore("autosave_enabled", _("Salvataggio automatico"), (_("attivo"), _("non attivo")), d),
-            "stile": lambda d: self._interruttore("menu_numerati", _("Stile dei menu"), (_("numeri"), _("parole")), d),
             "colori": self._colori,
             "volume": self._volume,
             "lingua": self._scegli_la_lingua,

@@ -62,7 +62,8 @@ def test_le_righe_coi_testi_di_orologic(gestore):
     assert righe["nomi"] == "Nomi dei pezzi, delle colonne e delle mosse"
     assert righe["scacchiera_attesa"] == "Tempo di attesa dei comandi della scacchiera (ms): 700"
     assert righe["salvataggio"] == "Salvataggio automatico: non attivo"
-    assert righe["stile"] == "Stile dei menu: parole"
+    # Lo stile dei menu vale solo nel terminale.
+    assert "stile" not in righe
     assert righe["volume"] == "Volume dei suoni: 0%"
     assert righe["attivi"] == "Annunci: sì"
     assert righe["lingua"] == "Lingua: italiano"
@@ -97,14 +98,12 @@ def test_il_nome_si_scrive_e_si_toglie(gestore):
 
 
 def test_interruttori_volume_e_annunci(gestore):
-    gestore.risposte.extend([0, 0, 40, 2])
+    gestore.risposte.extend([0, 40, 2])
     gestore.cambia("salvataggio", None)
-    gestore.cambia("stile", None)
     gestore.cambia("volume", None)
     gestore.cambia("destinazione", None)
     db = storage.LoadDB()
     assert db["autosave_enabled"] is True
-    assert db["menu_numerati"] is True
     assert config.VOLUME == 0.4
     assert db["volume"] == 0.4
     assert gestore.finestra.annunci["destinazione"] == "braille"

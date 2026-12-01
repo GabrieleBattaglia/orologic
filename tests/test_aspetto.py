@@ -171,7 +171,7 @@ def _con_la_finestra_dei_colori(finestra, azioni):
 
 
 def test_la_voce_delle_impostazioni():
-    assert impostazioni.VOCI.index("colori") == impostazioni.VOCI.index("stile") + 1
+    assert impostazioni.VOCI.index("colori") == impostazioni.VOCI.index("salvataggio") + 1
 
 
 def test_colori_e_dimensioni_con_invio(db_pulito, finestra, monkeypatch):
