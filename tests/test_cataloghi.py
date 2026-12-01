@@ -130,3 +130,9 @@ def test_le_voci_nuove_tengono_il_registro_del_catalogo():
     francese = [testo for testo in tradotte("fr") if "Choisis " in testo or "choisis-en" in testo]
     portoghese = [testo for testo in tradotte("pt") if "Escolhe " in testo or "escolhe outro" in testo or "base de dados" in testo]
     assert francese == [] and portoghese == []
+    # R225: la prova guardava solo le cinque parole corrette allora, e nel
+    # francese restavano nove voci col tu. Ora guarda le spie del tu in
+    # tutto il catalogo francese; il portoghese resta com'e', per decisione
+    # di Gabriele del 1 dicembre 2026.
+    spie = re.compile(r"\b(?:tu|toi|ton|tes)\b|-toi\b|\bVeux-tu\b|\bpeux\b", re.IGNORECASE)
+    assert [testo for testo in tradotte("fr") if spie.search(testo)] == []
