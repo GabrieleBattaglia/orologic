@@ -572,6 +572,37 @@ def test_una_partita_960_dopo_le_prime_mosse_resta_960():
     assert not board.chess960 and board.castling_rights == chess.BB_A8 | chess.BB_H8
 
 
+def test_il_fen_copiato_di_una_partita_960_torna_con_gli_arrocchi():
+    """R187: .gf copiava il FEN coi diritti KQkq, e dopo un arrocco o una
+    mossa di torre .fg la prendeva per una partita normale e toglieva gli
+    arrocchi. Ora il FEN di una partita 960 e' nella forma Shredder; quello
+    delle partite normali non cambia."""
+    import chess
+
+    from orologic_modules.easyfish import easyfish_app, interaction
+
+    rimasti = 0
+    for numero in range(0, 960, 7):
+        partita = chess.Board.from_chess960_pos(numero)
+        for _mossa in range(12):
+            arrocchi = [m for m in partita.legal_moves if partita.is_castling(m)]
+            mosse = arrocchi or sorted(partita.legal_moves, key=lambda m: m.uci())
+            partita.push(mosse[0])
+            if partita.is_game_over():
+                break
+        board, _correzioni, errori = interaction.posizione_dal_fen(easyfish_app._fen_da_copiare(partita))
+        assert errori == [] and board.castling_rights == partita.castling_rights, partita.fen()
+        # Conta che si possa giocare lo stesso, arrocchi compresi: senza
+        # diritti, o con la partenza normale, il 960 non si distingue e non
+        # serve.
+        assert set(board.legal_moves) == set(partita.legal_moves), partita.fen()
+        rimasti += bool(partita.castling_rights) and partita.chess960_pos() != 518
+    assert rimasti
+    normale = chess.Board()
+    normale.push_san("e4")
+    assert easyfish_app._fen_da_copiare(normale) == normale.fen()
+
+
 def test_il_salvataggio_d_emergenza_ricalcola_il_risultato(monkeypatch):
     """R173: Result si ricalcolava solo in testa al ciclo: chiudendo come
     con Alt+F4 da dentro l'esploratore, dopo aver aggiunto il matto, il file

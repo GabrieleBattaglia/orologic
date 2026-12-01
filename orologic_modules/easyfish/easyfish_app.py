@@ -99,6 +99,14 @@ def CheckGameOver(board):
     board_utils.suona_la_fine()
 
 
+def _fen_da_copiare(board):
+    """Il FEN di .gf e .gb. Per una partita 960 nella forma Shredder, con le
+    lettere delle colonne delle torri, che .fg riconosce sempre: con KQkq,
+    dopo un arrocco o una mossa di torre, .fg la prendeva per una partita
+    normale e toglieva gli arrocchi (R187, Gabriele, 1 dicembre 2026)."""
+    return board.shredder_fen() if board.chess960 else board.fen()
+
+
 def _comandi_informativi(cmd, board, node, game, sharing_window):
     """Comandi del menu che si limitano a riferire qualcosa.
 
@@ -131,7 +139,7 @@ def _comandi_informativi(cmd, board, node, game, sharing_window):
         if sharing_window and sharing_window.is_active():
             sharing_window.nuove_impostazioni()
     elif cmd == ".gf":
-        ui.copia_negli_appunti(board.fen(), _("Partita in FEN. Copiata negli appunti"))
+        ui.copia_negli_appunti(_fen_da_copiare(board), _("Partita in FEN. Copiata negli appunti"))
     elif cmd == ".gb":
         # La stessa griglia di .s, girata dal lato di chi ha il tratto, poi il
         # tratto a parole e il FEN, per chi la vuole portare in un programma.
@@ -140,7 +148,7 @@ def _comandi_informativi(cmd, board, node, game, sharing_window):
         else:
             tratto = _("Tocca al Nero muovere.")
         ui.copia_negli_appunti(
-            f"{CustomBoard(board.fen())}\n{tratto}\n{board.fen()}\n",
+            f"{CustomBoard(board.fen())}\n{tratto}\n{_fen_da_copiare(board)}\n",
             _("Scacchiera copiata negli appunti, con il tratto e il FEN."),
         )
     elif cmd in [".csb", ".csn", ".cst"]:
