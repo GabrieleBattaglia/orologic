@@ -120,7 +120,9 @@ def controlla(tag, testo):
         return None, _("Il risultato si scrive 1-0, 0-1, 1/2-1/2 o con l'asterisco.")
     if tag in TAG_DELLE_DATE and not DATA.match(valore):
         return None, _("La data si scrive AAAA.MM.GG, coi punti di domanda per le parti che non si sanno.")
-    if tag in TAG_DEGLI_ELO and not config.e_un_numero(valore):
+    # Il punto di domanda, che la finestra stessa propone, e il trattino
+    # sono l'Elo sconosciuto, come per la ricerca PGN (R188).
+    if tag in TAG_DEGLI_ELO and valore not in ("?", "-") and not config.e_un_numero(valore):
         return None, _("L'Elo si scrive solo con le cifre.")
     if tag in TAG_DEI_NOMI:
         valore = config.maiuscole_nomi(valore)

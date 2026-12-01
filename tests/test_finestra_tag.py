@@ -72,6 +72,9 @@ def test_la_riga_dell_elenco():
         ("TimeControl", "", "?"),
         ("Date", "", "????.??.??"),
         ("Result", "", "*"),
+        # R188: l'Elo sconosciuto, che la finestra stessa propone.
+        ("WhiteElo", "?", "?"),
+        ("BlackElo", "-", "-"),
     ],
 )
 def test_i_valori_buoni(tag, testo, atteso):
