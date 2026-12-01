@@ -113,6 +113,19 @@ MINIMO_DEL_BRAILLE = 2.0
 MASSIMO_DEL_BRAILLE = 8
 
 
+def _numeri_in_fila(coda):
+    """I numeri dei testi ancora in fila nella Coda di GBsintesi, o None se
+    la Coda non li fa vedere: la Coda non ha un modo pubblico di dirli, e si
+    leggono dalla sua fila, dove il numero e' l'ultimo campo (R221)."""
+    fila = getattr(coda, "_fila", None)
+    if fila is None:
+        return None
+    try:
+        return {voce[-1] for voce in fila}
+    except (TypeError, IndexError):
+        return None
+
+
 def _dialoghi_aperti():
     """I dialoghi modali aperti, come la scacchiera: quando ne nasce uno, le
     righe vecchie della coda della barra coprirebbero quello che si legge
@@ -1424,13 +1437,20 @@ class Finestra(wx.Frame):
             # nuove, chieste dal dialogo, passano (R144).
             if self._dialogo_appena_aperto() or interrompi or self._barra_da_liberare:
                 self._svuota_la_coda_della_barra()
-            if dai_dialoghi is not None and dai_dialoghi == self._dialoghi_degli_annunci:
-                for numero in self._annunci_del_dialogo:
-                    self.coda_del_braille.togli(numero)
-                    with contextlib.suppress(ValueError):
-                        self.testi_della_barra.remove(numero)
-            self._annunci_del_dialogo = []
-            self._dialoghi_degli_annunci = dai_dialoghi
+            # La memoria degli annunci del dialogo la tocca solo il dialogo:
+            # prima ogni riga del nucleo la azzerava, e un annuncio di piu'
+            # righe restava in fila a due secondi l'una (R221).
+            if dai_dialoghi is not None:
+                if dai_dialoghi == self._dialoghi_degli_annunci:
+                    # Dall'ultimo al primo: togli del testo mostrato mostra
+                    # subito il seguente, e in avanti arrivavano alla barra,
+                    # a raffica, tutte le righe vecchie (R221).
+                    for numero in reversed(self._annunci_del_dialogo):
+                        self.coda_del_braille.togli(numero)
+                        with contextlib.suppress(ValueError):
+                            self.testi_della_barra.remove(numero)
+                self._annunci_del_dialogo = []
+                self._dialoghi_degli_annunci = dai_dialoghi
             for riga in righe:
                 # Il tetto: oltre, se ne va la riga piu' vecchia in fila, che
                 # resta nell'area, e la nuova entra. Prima se ne andavano le
@@ -1486,9 +1506,18 @@ class Finestra(wx.Frame):
         rimaste fuori (R127, R144)."""
         if not self:
             return
-        # Il testo mostrato non e' piu' in fila (R156).
-        while len(self.testi_della_barra) > self.coda_del_braille.in_fila:
-            self.testi_della_barra.popleft()
+        # Il testo mostrato non e' piu' in fila (R156). Si guardano i numeri
+        # ancora in fila: la riga delle altre, che non si conta, faceva
+        # restare in testa il numero di una riga gia' mostrata, e il conto
+        # finale sbagliava di uno (R221).
+        in_fila = _numeri_in_fila(self.coda_del_braille)
+        if in_fila is None:
+            while len(self.testi_della_barra) > self.coda_del_braille.in_fila:
+                self.testi_della_barra.popleft()
+        else:
+            rimasti = [numero for numero in self.testi_della_barra if numero in in_fila]
+            self.testi_della_barra.clear()
+            self.testi_della_barra.extend(rimasti)
         if self._dialogo_appena_aperto():
             self._svuota_la_coda_della_barra()
             # La Coda, finito questo giro, tiene il tempo del blocco
