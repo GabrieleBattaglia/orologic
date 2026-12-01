@@ -331,6 +331,30 @@ def test_la_casella_del_valore_non_si_conferma_con_l_invio_che_la_apre(app):
         dialogo.Destroy()
 
 
+def test_la_scelta_non_si_conferma_con_l_invio_che_la_apre(app):
+    """R223: la finestra delle scelte non aveva la difesa dall'Invio tenuto
+    giu': dalle impostazioni si confermava e si riapriva in giro, e sulla
+    promozione confermava la donna. Dopo un altro tasto l'Invio vale."""
+    dialogo = dialoghi.FinestraScelta(None, "Promozione", ["Donna", "Torre"])
+    chiusure = []
+    dialogo.EndModal = chiusure.append
+
+    def tasto(codice):
+        evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        evento.SetKeyCode(codice)
+        evento.SetEventObject(dialogo.lista)
+        dialogo._tasto(evento)
+
+    try:
+        tasto(wx.WXK_RETURN)
+        assert chiusure == []
+        tasto(wx.WXK_DOWN)
+        tasto(wx.WXK_RETURN)
+        assert chiusure == [wx.ID_OK]
+    finally:
+        dialogo.Destroy()
+
+
 def test_dopo_un_altro_tasto_l_invio_conferma_subito(app):
     """R193: la guardia contava solo il tempo, e chi apriva la casella,
     scriveva una cifra e Invio in fretta restava nella casella senza un

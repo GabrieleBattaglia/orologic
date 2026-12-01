@@ -237,12 +237,21 @@ class FinestraScelta(wx.Dialog):
         if voci:
             self.lista.SetSelection(max(0, min(scelta, len(voci) - 1)))
         self.lista.SetFocus()
+        # L'Invio tenuto giu' che ha aperto la scelta, dalle impostazioni o
+        # dalla promozione della scacchiera, la confermava subito, e dalle
+        # impostazioni la riapriva in giro finche' il tasto restava giu'
+        # (R223). Come la casella dei valori, dopo un altro tasto l'Invio
+        # vale subito (R193).
+        self._altro_tasto = False
+        self.guardia = GuardiaInvio()
 
     def _tasto(self, evento):
         if evento.GetEventObject() is self.lista and premuto_invio(evento):
-            if self.lista.GetSelection() != wx.NOT_FOUND:
+            if (self.guardia.vale(evento) or self._altro_tasto) and self.lista.GetSelection() != wx.NOT_FOUND:
                 self.EndModal(wx.ID_OK)
             return
+        if evento.GetKeyCode() not in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            self._altro_tasto = True
         evento.Skip()
 
     def GetSelection(self):

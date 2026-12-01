@@ -116,8 +116,8 @@ def test_la_grazia_dell_invio_e_quella_di_windows(prova, monkeypatch):
     testi = [(cartella / nome).read_text(encoding="utf-8") for nome in nomi]
     assert not any("GRAZIA_INVIO" in testo or "ultimo_invio" in testo for testo in testi)
     # Le cinque della 9.7.2, piu' la casella dei valori e la finestra dei tag
-    # della 9.9.0.
-    assert sum(testo.count("GuardiaInvio()") for testo in testi) == 7
+    # della 9.9.0, e la finestra delle scelte della 9.9.43 (R223).
+    assert sum(testo.count("GuardiaInvio()") for testo in testi) == 8
 
 
 def test_disponibili_e_prompt_all_apertura(prova):
