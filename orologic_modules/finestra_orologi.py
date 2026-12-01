@@ -268,7 +268,7 @@ class FinestraOrologi(wx.Dialog):
         self.allarme["secondi"].nome(_("Secondi dell'allarme"))
         # I bip di fine tempo, accesi per i nuovi orologi (Gabriele, 1
         # dicembre 2026).
-        self.bip = wx.CheckBox(editor, label=_("Bip negli ultimi secondi e al cambio di fase"))
+        self.bip = wx.CheckBox(editor, label=_("Bip negli ultimi secondi"))
         sizer.Add(self.bip, 0, wx.ALL, 5)
         riga = wx.BoxSizer(wx.HORIZONTAL)
         self.pulsante_salva = wx.Button(editor, label=_("&Salva"))

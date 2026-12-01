@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-01 12:29+0100\n"
+"POT-Creation-Date: 2026-12-01 12:49+0100\n"
 "PO-Revision-Date: 2025-07-18 22:56+0200\n"
 "Last-Translator: Marcos Antonio Schllosser <escoladexadrez@gmail.com>\n"
 "Language: pt\n"
@@ -1000,48 +1000,48 @@ msgstr "as brancas dão mate em {m}"
 msgid "il Nero dà matto in {m}"
 msgstr "as pretas dão mate em {m}"
 
-#: orologic_modules/board_utils.py:731
+#: orologic_modules/board_utils.py:726
 #, python-brace-format
 msgid "{giocatore} entra in fase {numero}, ha ora {tempo}"
 msgstr "{giocatore} entra na fase {numero}, agora tem {tempo}"
 
-#: orologic_modules/board_utils.py:950
+#: orologic_modules/board_utils.py:945
 #, python-brace-format
 msgid "File {filename} non trovato."
 msgstr "Arquivo {filename} não encontrado."
 
-#: orologic_modules/board_utils.py:956
+#: orologic_modules/board_utils.py:951
 #, python-brace-format
 msgid "Errore durante la lettura di {filename}: {error}"
 msgstr "Erro ao ler {filename}: {error}"
 
-#: orologic_modules/board_utils.py:964
+#: orologic_modules/board_utils.py:959
 #, python-brace-format
 msgid "Caricate {num_entries} linee di apertura ECO."
 msgstr "Carregadas {num_entries} linhas de abertura ECO."
 
-#: orologic_modules/board_utils.py:1179
+#: orologic_modules/board_utils.py:1174
 msgid "Il testo e' vuoto o non contiene dati."
 msgstr "O texto está vazio ou não contém dados."
 
-#: orologic_modules/board_utils.py:1195
+#: orologic_modules/board_utils.py:1190
 msgid "Impossibile trovare un PGN o una partita nel testo."
 msgstr "Não foi possível encontrar um PGN ou partida no texto."
 
-#: orologic_modules/board_utils.py:1204
+#: orologic_modules/board_utils.py:1199
 msgid "Il testo non contiene un PGN valido."
 msgstr "O texto não contém um PGN válido."
 
-#: orologic_modules/board_utils.py:1211
+#: orologic_modules/board_utils.py:1206
 #, python-brace-format
 msgid "Partita {idx}: "
 msgstr "Partida {idx}: "
 
-#: orologic_modules/board_utils.py:1216
+#: orologic_modules/board_utils.py:1211
 msgid "Il PGN e' corrotto o contiene mosse non valide:\n"
 msgstr "O PGN está corrompido ou contém lances inválidos:\n"
 
-#: orologic_modules/board_utils.py:1239
+#: orologic_modules/board_utils.py:1234
 msgid ""
 "Il PGN presentava lievi imperfezioni di layout ed e' stato corretto e "
 "aggiornato automaticamente."
@@ -1049,16 +1049,16 @@ msgstr ""
 "O PGN apresentava pequenas imperfeições de layout e foi corrigido e "
 "atualizado automaticamente."
 
-#: orologic_modules/board_utils.py:1242
+#: orologic_modules/board_utils.py:1237
 msgid "Il PGN e' perfettamente valido."
 msgstr "O PGN é perfeitamente válido."
 
-#: orologic_modules/board_utils.py:1255
+#: orologic_modules/board_utils.py:1250
 #, python-brace-format
 msgid "Errore imprevisto durante l'analisi del PGN: {error}"
 msgstr "Erro inesperado durante a análise do PGN: {error}"
 
-#: orologic_modules/board_utils.py:1335 orologic_modules/controlli.py:289
+#: orologic_modules/board_utils.py:1330 orologic_modules/controlli.py:289
 #: orologic_modules/cruscotto.py:69 orologic_modules/cruscotto.py:225
 #: orologic_modules/easyfish/constants.py:26
 #: orologic_modules/easyfish/easyfish_app.py:681
@@ -1077,7 +1077,7 @@ msgstr "Erro inesperado durante a análise do PGN: {error}"
 msgid "Bianco"
 msgstr "Brancas"
 
-#: orologic_modules/board_utils.py:1335 orologic_modules/controlli.py:289
+#: orologic_modules/board_utils.py:1330 orologic_modules/controlli.py:289
 #: orologic_modules/cruscotto.py:70 orologic_modules/cruscotto.py:226
 #: orologic_modules/easyfish/constants.py:28
 #: orologic_modules/easyfish/easyfish_app.py:681
@@ -1096,16 +1096,16 @@ msgstr "Brancas"
 msgid "Nero"
 msgstr "Pretas"
 
-#: orologic_modules/board_utils.py:1337
+#: orologic_modules/board_utils.py:1332
 #, python-brace-format
 msgid "Statistiche del tempo: {colore}"
 msgstr "Estatísticas do tempo: {colore}"
 
-#: orologic_modules/board_utils.py:1347
+#: orologic_modules/board_utils.py:1342
 msgid "Mosse dalla piu' lenta alla piu' rapida:"
 msgstr "Lances do mais lento ao mais rápido:"
 
-#: orologic_modules/board_utils.py:1354
+#: orologic_modules/board_utils.py:1349
 msgid ""
 "\n"
 "Suddivisione della partita in 4 fasi:"
@@ -1113,11 +1113,11 @@ msgstr ""
 "\n"
 "Divisão da partida em 4 fases:"
 
-#: orologic_modules/board_utils.py:1358
+#: orologic_modules/board_utils.py:1353
 msgid "nessuna mossa."
 msgstr "nenhum lance."
 
-#: orologic_modules/board_utils.py:1368
+#: orologic_modules/board_utils.py:1363
 #, no-python-format, python-brace-format
 msgid ""
 "Q{num} da mossa {start_num} a mossa {end_num}: {time_str}, pari al "
@@ -1126,16 +1126,16 @@ msgstr ""
 "Q{num} do lance {start_num} ao lance {end_num}: {time_str}, igual a "
 "{perc:.1f}"
 
-#: orologic_modules/board_utils.py:1376
+#: orologic_modules/board_utils.py:1371
 msgid "del tempo;"
 msgstr "do tempo;"
 
-#: orologic_modules/board_utils.py:1383
+#: orologic_modules/board_utils.py:1378
 #, python-brace-format
 msgid "La mossa piu' lenta e' la {move}, {time};"
 msgstr "O lance mais lento é {move}, {time};"
 
-#: orologic_modules/board_utils.py:1389
+#: orologic_modules/board_utils.py:1384
 #, python-brace-format
 msgid "la piu' veloce e' la {move}, {time}."
 msgstr "o mais rápido é {move}, {time}."
@@ -1415,12 +1415,12 @@ msgid "  nessun allarme"
 msgstr "  sem alarme"
 
 #: orologic_modules/clock.py:340
-msgid "  bip negli ultimi secondi e al cambio di fase"
-msgstr "  bipes nos últimos segundos e na mudança de fase"
+msgid "  bip negli ultimi secondi"
+msgstr "  bipes nos últimos segundos"
 
 #: orologic_modules/clock.py:342
-msgid "  senza bip negli ultimi secondi e al cambio di fase"
-msgstr "  sem bipes nos últimos segundos nem na mudança de fase"
+msgid "  senza bip negli ultimi secondi"
+msgstr "  sem bipes nos últimos segundos"
 
 #: orologic_modules/clock.py:353
 #, python-brace-format
@@ -4351,8 +4351,8 @@ msgid "Secondi dell'allarme"
 msgstr "Segundos do alarme"
 
 #: orologic_modules/finestra_orologi.py:271
-msgid "Bip negli ultimi secondi e al cambio di fase"
-msgstr "Bipes nos últimos segundos e na mudança de fase"
+msgid "Bip negli ultimi secondi"
+msgstr "Bipes nos últimos segundos"
 
 #: orologic_modules/finestra_orologi.py:274
 msgid "&Salva"
@@ -10309,12 +10309,12 @@ msgstr "O prompt padrão está de volta."
 msgid "Modello del prompt salvato."
 msgstr "Modelo do prompt salvo."
 
-#: orologic_modules/orologio.py:208
+#: orologic_modules/orologio.py:222
 #, python-brace-format
 msgid "Allarme {n}, {chi} e' sceso a {quanto}"
 msgstr "Alarme {n}, {chi} caiu para {quanto}"
 
-#: orologic_modules/orologio.py:250
+#: orologic_modules/orologio.py:264
 #, python-brace-format
 msgid "Bandierina caduta: tempo scaduto per {chi}."
 msgstr "Bandeira caída: O tempo acabou para {chi}."
@@ -16938,4 +16938,7 @@ msgstr "Ninguém."
 
 #~ msgid "Matto in {moves}:"
 #~ msgstr "Mate em {moves}:"
+
+#~ msgid "  bip negli ultimi secondi e al cambio di fase"
+#~ msgstr "  bipes nos últimos segundos e na mudança de fase"
 

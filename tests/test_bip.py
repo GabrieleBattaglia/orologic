@@ -2,10 +2,10 @@
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
 
 """I bip degli ultimi secondi, chiesti da Gabriele il 1 dicembre 2026 sul
-modello degli orologi DGT: uno corto a dieci secondi, uno corto per
-ciascuno degli ultimi cinque, uno lungo alla bandierina, il corto anche al
-cambio di fase. Li accende e li spegne la casella dell'orologio, accesa di
-serie. I suoni non si sentono: si registrano."""
+modello degli orologi DGT: il preset dei dieci secondi, uno corto per
+ciascuno degli ultimi cinque, uno lungo alla bandierina; al cambio di fase
+niente, ha il suo suono. Li accende e li spegne la casella dell'orologio,
+accesa di serie. I suoni non si sentono: si registrano."""
 
 import time
 import types
@@ -97,17 +97,11 @@ def test_il_conta_in_su_non_bippa_oltre_il_tempo(suonati, veloce):
     assert [nome for nome, _lato in suonati] == ["corto"] * 3
 
 
-def test_il_cambio_di_fase(suonati):
+def test_il_cambio_di_fase_non_bippa(suonati):
     stato = _partita(60, mosse=1, fasi=2)
     stato.switch_turn()
-    assert suonati == [("corto", -0.75)]
     stato.switch_turn()
-    assert suonati == [("corto", -0.75), ("corto", 0.75)]
-
-
-def test_il_cambio_di_fase_senza_bip(suonati):
-    stato = _partita(60, mosse=1, fasi=2, bip=False)
-    stato.switch_turn()
+    assert stato.white_phase == stato.black_phase == 1
     assert suonati == []
 
 

@@ -103,9 +103,10 @@ def _suona_allarme(numero, bianco):
 
 # I bip di fine tempo, come gli orologi DGT: a dieci secondi il preset
 # Mancano_10_secondi della collezione, due impulsi brevi; uno corto per
-# ciascuno degli ultimi cinque, uno lungo alla bandierina. Il corto suona
-# anche al cambio di fase. Corti e lunghi hanno la nota, l'onda e
-# l'inviluppo del preset, e le durate scelte da Gabriele il 1 dicembre
+# ciascuno degli ultimi cinque, uno lungo alla bandierina. Al cambio di
+# fase niente bip: ha gia' il suo suono, e i dieci secondi suonano prima
+# che il tempo di ogni fase finisca. Corti e lunghi hanno la nota, l'onda
+# e l'inviluppo del preset, e le durate scelte da Gabriele il 1 dicembre
 # 2026.
 SOGLIA_DIECI = 10
 SOGLIE_BIP = (SOGLIA_DIECI, 5, 4, 3, 2, 1)

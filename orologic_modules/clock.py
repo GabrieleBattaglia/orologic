@@ -48,7 +48,7 @@ class ClockConfig:
     def __init__(self, name, same_time, phases, alarms, note, beeps=True):
         self.name = name
         self.same_time = same_time
-        # I bip di fine tempo e del cambio di fase: dal terminale, che
+        # I bip di fine tempo: dal terminale, che
         # riceve solo correzioni, accesi sempre; li decide la finestra.
         self.beeps = beeps
         self.phases = phases
@@ -337,9 +337,9 @@ def descrivi_orologio(numero, orologio):
     else:
         righe.append(_("  nessun allarme"))
     righe.append(
-        _("  bip negli ultimi secondi e al cambio di fase")
+        _("  bip negli ultimi secondi")
         if orologio.get("beeps", True)
-        else _("  senza bip negli ultimi secondi e al cambio di fase")
+        else _("  senza bip negli ultimi secondi")
     )
     try:
         creato = datetime.datetime.fromisoformat(orologio.get("created") or "")
