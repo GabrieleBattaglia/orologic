@@ -4,8 +4,9 @@ Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
 Nasce il 21 novembre 2026 per la 9.0.0, sul modello di setup_maker.py di
 Ciechino (issue 73, Piano della GUI.txt, T5c). Compila Orologic.iss col
 compilatore di Inno Setup 6, passandogli la versione di
-orologic_modules/version.py, e scrive Orologic-Setup-<versione>.exe nella
-cartella del progetto, accanto a Orologic.zip. Si lancia dopo PyInstaller e
+orologic_modules/version.py, e scrive Orologic-Setup.exe nella cartella del
+progetto, accanto a Orologic.zip: dalla 9.10.4 il nome non ha la versione,
+perche' il link a releases/latest/download degli annunci resti valido. Si lancia dopo PyInstaller e
 zip_maker.py, con dist ripulita (prontuario, fase 7.0 e 7.5). Il compilatore
 si cerca nella variabile OROLOGIC_ISCC, poi sulla path, poi nelle cartelle
 dove Inno Setup si installa.
@@ -51,7 +52,7 @@ def main():
     if esito.returncode:
         print(f"Installatore non creato: ISCC ha finito con il codice {esito.returncode}.")
         return esito.returncode
-    print(f"Installatore creato: Orologic-Setup-{VERSION}.exe")
+    print(f"Installatore creato: Orologic-Setup.exe, versione {VERSION}")
     return 0
 
 

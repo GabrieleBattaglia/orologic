@@ -36,7 +36,7 @@ def test_la_partita_contro_il_motore_interrotta_si_salva(monkeypatch, guasto):
     monkeypatch.setattr(gioca, "enter_escape", lambda _domanda: True)
     monkeypatch.setattr(gioca.chess960_utils, "verifica_motore_chess960", lambda *_argomenti: None)
 
-    def interrotta(partita, _motore, carriera=False, al_via=None):
+    def interrotta(partita, _motore, sharing_window=None, carriera=False, al_via=None):
         partita.add_line([chess.Move.from_uci(mossa) for mossa in ("e2e4", "e7e5")])
         raise guasto
 
@@ -85,7 +85,7 @@ def _gioca_a_meta(monkeypatch, guasto=KeyboardInterrupt):
     monkeypatch.setattr(gioca.chess960_utils, "verifica_motore_chess960", lambda *_argomenti: None)
     monkeypatch.setattr(engine, "ENGINE_NAME", "Finto 1")
 
-    def interrotta(partita, _motore, carriera=False, al_via=None):
+    def interrotta(partita, _motore, sharing_window=None, carriera=False, al_via=None):
         stato = game_mode.EasyfishGameState()
         stato.human_color = chess.BLACK
         if al_via is not None:

@@ -14,6 +14,7 @@ from .. import engine as orologic_engine
 
 # DRY: Uso le utility di Orologic
 from ..board_utils import (
+    CopyPgnGame,
     CustomBoard,
     DescribeMove,
     accoda_commento,
@@ -380,6 +381,41 @@ def _apri_partita(game):
     return posizione.scacchiera_del_nodo(game, nodo), nodo
 
 
+def _gioca_dalla_posizione(board, sharing_window):
+    """.g: la partita libera contro il motore dalla posizione di adesso, con
+    il gioco libero del menu gioca (issue 82, Gabriele, 2 dicembre 2026).
+    Restituisce la partita giocata, None se non e' cominciata. Dopo, il
+    motore torna alla forza della configurazione, per le analisi."""
+    from .. import gioca
+
+    try:
+        return gioca.libero_da(board, sharing_window=sharing_window)
+    finally:
+        orologic_engine.forza_della_configurazione()
+
+
+def _analisi_automatica(game):
+    """.o: l'analisi automatica OAA della partita aperta, la stessa di fine
+    partita (issue 82). Lavora su una copia: la partita aperta resta com'e',
+    e quella commentata va nella cartella pgn, da riaprire con .pa."""
+    if not any(True for _mossa in game.mainline_moves()):
+        print(_("La partita non ha mosse da analizzare."))
+        return
+    if not orologic_engine.ENGINE:
+        print(_("Motore non caricato in Orologic."))
+        return
+    from .. import chess960_utils
+
+    chess960_utils.verifica_motore_chess960(
+        orologic_engine.ENGINE, game.headers.get("Variant", "") == "Chess960"
+    )
+    orologic_engine.cache_analysis.clear()
+    # Nella finestra le domande e l'avanzamento vanno nella console, come a
+    # fine partita: il cruscotto torna al giro dopo del ciclo.
+    strato.fine_del_gioco()
+    orologic_engine.AnalisiAutomatica(CopyPgnGame(game), ritorno=_("Ritorno a Easyfish."))
+
+
 def _nel_terminale(board):
     """La scacchiera stampata, nel terminale: nella finestra c'e' il
     cruscotto, che la mostra gia'."""
@@ -739,6 +775,26 @@ def _esegui(partita=None):
                 board = posizione.scacchiera_del_nodo(game, node)
                 if mod_in_exp:
                     is_modified = True
+
+            elif cmd == ".g":
+                giocata = _gioca_dalla_posizione(board, sharing_window)
+                # Il motore vivo, anche se per la partita si e' riavviato.
+                engine = orologic_engine.MOTORE
+                if giocata is None:
+                    continue
+                # La partita giocata e' gia' salvata; quella di prima, se
+                # cambiata, si salva qui, come con .pa e .pg.
+                if is_modified and not SaveGameToFile(game):
+                    print(_("La partita di prima non si e' salvata: resta aperta. Quella giocata e' nella cartella pgn."))
+                    continue
+                game = giocata
+                board, node = _apri_partita(game)
+                is_modified = False
+                print(_("La partita giocata e' aperta in Easyfish, per analizzarla o rileggerla."))
+                _nel_terminale(board)
+
+            elif cmd == ".o":
+                _analisi_automatica(game)
 
             elif cmd == ".na":
                 if not strato.con_la_plancia():

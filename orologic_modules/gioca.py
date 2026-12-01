@@ -8,7 +8,8 @@ Fino alla 8.41.5 il gioco contro il motore stava in Easyfish, con .g, .ea e
 scegli tu, anche da Fischer Random, che non entra nelle statistiche.
 Carriera: dalla posizione iniziale, contro un motore che ha l'Elo deciso dal
 modello, con il tuo Elo calcolato come fa la FIDE, statistiche, record e
-sonificazione della serie.
+sonificazione della serie. Dalla 9.10.4 .g di Easyfish c'e' di nuovo, e
+gioca la partita libera dalla posizione che c'e' in Easyfish (issue 82).
 
 La partita la gioca easyfish/game_mode, come prima; qui si preparano le
 intestazioni del PGN e, a partita finita, si fa quello che fa l'arbitraggio:
@@ -164,10 +165,12 @@ class _Emergenza:
             self.salvata = True
 
 
-def _dopo_la_partita(partita, stato, emergenza=None):
+def _dopo_la_partita(partita, stato, emergenza=None, analisi=True):
     """Quello che fa l'arbitraggio a fine partita: i tempi, il PGN salvato e
     negli appunti, l'analisi automatica o quella in Easyfish. emergenza, se
-    c'e', sa che il PGN e' salvato."""
+    c'e', sa che il PGN e' salvato. analisi falso salta le due domande
+    dell'analisi: la partita giocata con .g torna in Easyfish, che ha .o
+    (issue 82)."""
     from . import game_flow
 
     mosse = len(stato.move_history)
@@ -208,7 +211,7 @@ def _dopo_la_partita(partita, stato, emergenza=None):
         print(_("PGN copiato negli appunti."))
     except (pyperclip.PyperclipException, OSError) as e:
         print(_("Errore durante la copia del PGN negli appunti: {error}").format(error=e))
-    if mosse < MOSSE_PER_L_ANALISI:
+    if mosse < MOSSE_PER_L_ANALISI or not analisi:
         return
     # Due domande distinte, come chiede la issue 69: prima Easyfish, e solo a
     # chi risponde no l'analisi automatica (Gabriele, collaudo del 23 novembre
@@ -259,14 +262,42 @@ def libero():
         partita.setup(scacchiera)
         chess960_utils.setup_pgn_headers_chess960(partita, scacchiera, fen)
         chess960_utils.verifica_motore_chess960(motore, True)
+    _gioca_libero(partita, motore, nome)
+
+
+def libero_da(scacchiera, sharing_window=None):
+    """La partita libera dalla posizione di scacchiera, per .g di Easyfish
+    (issue 82): fino alla 8.41.5 si giocava da li', e col menu gioca la
+    strada si era persa. La partita comincia dalla posizione, col FEN nel
+    PGN, e senza le mosse che l'hanno preparata. Restituisce la partita
+    giocata, gia' salvata, o None se non e' cominciata."""
+    motore = _motore_pronto()
+    if motore is None:
+        return None
+    nome = nome_utente()
+    partita = chess.pgn.Game()
+    # setup scrive FEN, SetUp e, per il 960, Variant.
+    partita.setup(scacchiera)
+    chess960_utils.verifica_motore_chess960(motore, scacchiera.chess960)
+    if _gioca_libero(partita, motore, nome, sharing_window, analisi=False):
+        return partita
+    return None
+
+
+def _gioca_libero(partita, motore, nome, sharing_window=None, analisi=True):
+    """La partita libera gia' preparata, dalle intestazioni al dopo partita.
+    Vero se si e' giocata."""
     _intestazioni(partita, nome, carriera=False)
     emergenza = _Emergenza(partita, lambda stato: _colori(partita, stato, nome))
     with strato.salvataggio_d_emergenza(emergenza):
-        _nodo, stato = game_mode.StartEngineGame(partita, motore, carriera=False, al_via=emergenza.al_via)
+        _nodo, stato = game_mode.StartEngineGame(
+            partita, motore, sharing_window=sharing_window, carriera=False, al_via=emergenza.al_via
+        )
         if stato is None:
-            return
+            return False
         _colori(partita, stato, nome)
-        _dopo_la_partita(partita, stato, emergenza)
+        _dopo_la_partita(partita, stato, emergenza, analisi=analisi)
+    return True
 
 
 def _gioca_in_carriera():

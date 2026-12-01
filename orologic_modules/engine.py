@@ -2240,10 +2240,12 @@ def _classifica_mossa(
     return classification, centipawn_loss, eval_after_move
 
 
-def AnalisiAutomatica(pgn_game):
+def AnalisiAutomatica(pgn_game, ritorno=None):
     """
     Esegue un'analisi automatica completa della partita, aggiungendo commenti
-    sugli errori e varianti migliori direttamente nel PGN.
+    sugli errori e varianti migliori direttamente nel PGN. ritorno e' la
+    frase finale, se non si torna al menu principale: .o di Easyfish torna
+    a Easyfish (issue 82).
     """
     # Fase 1: Controllo motore e raccolta parametri
     if ENGINE is None:
@@ -2576,7 +2578,7 @@ def AnalisiAutomatica(pgn_game):
     if percorso_txt and strato.con_la_plancia() and ui.enter_escape(_("Vuoi leggere l'analisi in una finestra? (INVIO per si', ESC per no): ")):
         with open(percorso_txt, encoding="utf-8") as file:
             strato.leggi_in_una_finestra(_("Analisi Automatica della Partita"), file.read().rstrip("\n").split("\n"))
-    print(_("Ritorno al menu principale."))
+    print(ritorno or _("Ritorno al menu principale."))
     Acusticator(
         [
             "c5",
