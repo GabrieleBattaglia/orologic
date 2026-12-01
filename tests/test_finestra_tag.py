@@ -364,6 +364,16 @@ def test_il_salvataggio_di_easyfish_scrive_l_apertura(monkeypatch):
     assert salvate[1]["ECO"] == "A00"
 
 
+def test_ok_senza_toccare_niente_non_cambia_i_tag_vuoti():
+    """R191: un tag facoltativo col valore vuoto, come [WhiteElo ""], che
+    due archivi di Gabriele hanno a migliaia, diventava il punto di domanda,
+    e OK senza toccare niente segnava la partita come cambiata."""
+    game = chess.pgn.read_game(io.StringIO('[White "A"]\n[Black "B"]\n[WhiteElo ""]\n[BlackElo ""]\n[Mio ""]\n\n1. e4 *'))
+    prima = dict(game.headers)
+    assert not finestra_tag.applica(game.headers, finestra_tag.voci_della_partita(game.headers))
+    assert dict(game.headers) == prima
+
+
 def test_una_graffa_in_un_tag_non_rompe_il_file():
     """R182: format_pgn_comments passava anche sulle intestazioni, e una
     graffa nel valore di un tag spezzava la riga: la partita salvata non si

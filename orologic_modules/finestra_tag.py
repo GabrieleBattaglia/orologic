@@ -135,7 +135,12 @@ def applica(intestazioni, voci):
     prima = dict(intestazioni)
     for voce in voci:
         if voce.inserita:
-            intestazioni[voce.tag] = voce.valore or predefinito(voce.tag)
+            # Un tag facoltativo col valore vuoto resta vuoto: prima diventava
+            # il punto di domanda, e OK senza toccare niente segnava la
+            # partita come cambiata (R191). Un valore scritto nella casella
+            # non e' mai vuoto: controlla da' lo sconosciuto.
+            obbligatorio = voce.tag in TAG_OBBLIGATORI
+            intestazioni[voce.tag] = voce.valore or predefinito(voce.tag) if obbligatorio else voce.valore
         elif voce.tag in intestazioni:
             del intestazioni[voce.tag]
     return dict(intestazioni) != prima
