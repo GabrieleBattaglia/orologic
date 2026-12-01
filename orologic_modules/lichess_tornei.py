@@ -643,6 +643,19 @@ def _scheda(dall_elenco, token, db, username=None):
     un'iscrizione, un'attesa o un ritiro, che la cambiano."""
     id_torneo = dall_elenco["id"]
     da_leggere = True
+
+    def per_l_attesa(torneo):
+        """Il torneo riletto come lo rilegge l'attesa, con la seconda
+        richiesta per i punti di chi sta oltre la prima pagina: prima la
+        prima riga non li aveva, e alla prima rilettura la voce ripeteva
+        l'annuncio senza cambi (R212). Senza rete, quello di prima."""
+        nuovo = _aggiorna(id_torneo, token, username) or torneo
+        # Rientrato, la pausa e' finita anche se Lichess la dice ancora
+        # (R177).
+        if isinstance(nuovo.get("me"), dict) and isinstance(torneo.get("me"), dict) and torneo["me"].get("withdraw") is False:
+            nuovo["me"]["withdraw"] = False
+        return nuovo
+
     while True:
         if da_leggere:
             torneo, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo), token=token)
@@ -676,7 +689,7 @@ def _scheda(dall_elenco, token, db, username=None):
             if iscriviti(torneo, token):
                 Acusticator.play("orologic_torneo_iscrizione", volume=config.VOLUME)
                 print(_("Sei iscritto al torneo."))
-                attesa(torneo, token, username, db)
+                attesa(per_l_attesa(torneo), token, username, db)
             da_leggere = True
         elif scelta == "attesa":
             # Chi e' gia' iscritto rientra con la sola richiesta di
@@ -689,7 +702,7 @@ def _scheda(dall_elenco, token, db, username=None):
                 # per trenta secondi (R177).
                 if isinstance(torneo.get("me"), dict):
                     torneo["me"]["withdraw"] = False
-                attesa(torneo, token, username, db)
+                attesa(per_l_attesa(torneo), token, username, db)
             else:
                 Acusticator([400.0, 0.2, 0, config.VOLUME], kind=1)
                 print(_("Rientro non riuscito. {motivo}").format(motivo=spiega_errore(errore)))

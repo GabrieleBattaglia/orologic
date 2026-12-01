@@ -75,6 +75,35 @@ def test_l_attesa_dice_posto_punti_e_pausa_anche_fuori_dalla_prima_pagina(monkey
     assert lichess_tornei.riga_attesa(_in_corso(25, terza_pagina, in_pausa=True), "prova").startswith("In pausa")
 
 
+def test_dalla_scheda_l_attesa_parte_coi_punti(monkeypatch):
+    """R212: la scheda passava all'attesa il torneo letto senza la seconda
+    richiesta, e oltre il decimo posto la prima riga non aveva i punti; alla
+    prima rilettura la voce ripeteva l'annuncio senza cambi."""
+    from orologic_modules import rete
+
+    prima_pagina = [{"name": f"Altro{numero}", "rank": numero, "score": 30 - numero} for numero in range(1, 11)]
+    terza_pagina = [{"name": "Prova", "rank": 25, "score": 7}]
+
+    def leggi_json(indirizzo, token=None):
+        if indirizzo.endswith("?page=3"):
+            return _in_corso(25, terza_pagina, pagina=3), None
+        return _in_corso(25, prima_pagina, in_pausa=True), None
+
+    monkeypatch.setattr(rete, "leggi_json", leggi_json)
+    scelte = iter(["attesa", "."])
+    monkeypatch.setattr(lichess_tornei, "menu", lambda *_argomenti, **_opzioni: next(scelte))
+    monkeypatch.setattr(lichess_tornei, "_rinnova", lambda *_argomenti: (True, None))
+    monkeypatch.setattr(lichess_tornei, "righe_scheda", lambda *_argomenti, **_opzioni: [])
+    monkeypatch.setattr(lichess_tornei, "perche_non_si_gioca", lambda *_argomenti: None)
+    ricevuti = []
+    monkeypatch.setattr(lichess_tornei, "attesa", lambda torneo, *_resto: ricevuti.append(torneo))
+    lichess_tornei._scheda({"id": "t1"}, "token", {}, "prova")
+    assert len(ricevuti) == 1
+    assert lichess_tornei.stato_dell_attesa(ricevuti[0], "prova")[3] == 7
+    # Rientrato, la pausa e' finita anche se Lichess la dice ancora (R177).
+    assert not lichess_tornei.riga_attesa(ricevuti[0], "prova").startswith("In pausa")
+
+
 def test_l_attesa_si_riscrive_senza_annunciarsi_quando_cambiano_solo_i_secondi(monkeypatch):
     """R77, con R139: l'attesa del torneo riscrive la sua riga ogni secondo;
     quando cambiano solo i secondi la riscrive nel rinfresco, che nella
