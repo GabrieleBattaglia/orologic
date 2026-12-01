@@ -191,12 +191,17 @@ def _scarica(indirizzo, righe, avanzamento=None, fermato=None):
     return esito.dati
 
 
-def carica(tipo, sorgente, avanzamento=None, fermato=None):
+def carica(tipo, sorgente, avanzamento=None, fermato=None, lettura_fermata=None):
     """L'archivio da un file, da un indirizzo o da un testo, come
     pgn_search.tipo_di_sorgente; restituisce (Archivio o None, righe). Le
     righe dell'avanzamento vanno ad avanzamento, al piu' ogni tre secondi;
     fermato(), vero, ferma lo scaricamento o la lettura e tiene quello che
-    e' arrivato. Gira in un filo: non tocca la finestra."""
+    e' arrivato. Gira in un filo: non tocca la finestra.
+    Uno scaricamento fermato lascia fermato() vero, e la lettura che viene
+    dopo si fermava prima della prima partita: Esc buttava via tutto quello
+    che era arrivato (R183). Ora, dopo uno scaricamento fermato, la lettura
+    si ferma con lettura_fermata(), che chi chiama da' nuova, cioe' con un
+    secondo Esc; senza, la lettura va fino in fondo."""
     pulita = pgn_search.pulita
     righe = []
     percorso = None
@@ -214,6 +219,10 @@ def carica(tipo, sorgente, avanzamento=None, fermato=None):
         righe.append(pulita(_("Rilevato URL: {url}").format(url=sorgente)))
         try:
             dati = _scarica(sorgente, righe, avanzamento, fermato)
+            # Il controllo e' sul segnale e non sul motivo: scarica di GBUtils
+            # non lo dice quando Esc arriva con tutti i byte gia' presenti.
+            if fermato is not None and fermato():
+                fermato = lettura_fermata() if lettura_fermata is not None else None
         # Gli archivi PGN arrivano da fuori e possono essere malformati
         # in modi imprevedibili.
         except Exception as e:  # noqa: BLE001

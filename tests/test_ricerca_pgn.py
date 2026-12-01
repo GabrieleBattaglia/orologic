@@ -239,6 +239,54 @@ def test_lo_scaricamento_fermato(monkeypatch):
     assert righe[1] == "Scaricamento interrotto dall'utente. Elaborazione delle partite caricate finora..."
 
 
+def test_esc_durante_lo_scaricamento_tiene_le_partite_arrivate(monkeypatch):
+    """R183: Esc durante lo scaricamento lasciava acceso il segnale, e la
+    lettura si fermava prima della prima partita: delle partite arrivate non
+    restava niente. Ora la lettura riparte con un segnale nuovo, che un
+    secondo Esc o la chiusura accendono."""
+    import threading
+
+    partite = [f'[Event "P{n}"]\n[Result "*"]\n\n1. e4 *\n\n' for n in range(40)]
+    esc = threading.Event()
+
+    class Lenta:
+        """Una partita per lettura; dopo la decima arriva Esc."""
+
+        def __init__(self):
+            self.lette = 0
+            self.headers = {}
+
+        def read(self, _quanti=-1):
+            if self.lette >= len(partite):
+                return b""
+            self.lette += 1
+            if self.lette == 10:
+                esc.set()
+            return partite[self.lette - 1].encode("utf-8")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_errore):
+            return False
+
+    monkeypatch.setattr(pgn_search, "_apri_indirizzo", lambda _indirizzo: Lenta())
+    seconda = threading.Event()
+    caricato, righe = archivio_pgn.carica("url", "https://lichess.org/x.pgn", fermato=esc.is_set, lettura_fermata=lambda: seconda.is_set)
+    assert "Scaricamento interrotto dall'utente. Elaborazione delle partite caricate finora..." in righe
+    assert caricato is not None and 10 <= len(caricato) < 40
+    assert "Lettura fermata: tengo le partite lette finora." not in righe
+    # Il secondo Esc ferma la lettura e tiene quelle lette.
+    esc.clear()
+    seconda.set()
+    caricato, righe = archivio_pgn.carica("url", "https://lichess.org/x.pgn", fermato=esc.is_set, lettura_fermata=lambda: seconda.is_set)
+    assert caricato is None or "Lettura fermata: tengo le partite lette finora." in righe
+    # Senza un segnale per la lettura, si legge tutto quello che e' arrivato.
+    esc.clear()
+    caricato, _righe = archivio_pgn.carica("url", "https://lichess.org/x.pgn", fermato=esc.is_set)
+    assert caricato is not None and len(caricato) >= 10
+
+
 def test_l_albero_un_ramo_alla_volta():
     a = archivio()
     tutte = list(range(4))

@@ -544,7 +544,21 @@ class FinestraRicerca(wx.Dialog):
         file o Dagli appunti sparivano in silenzio (R25)."""
         if not salva_all_uscita(self, self.ricerca, self._chiedi_conferma, self._avvisa, scarta=False):
             return
-        self._lavora(_("Analisi del PGN in corso..."), lambda avanzamento, fermato: archivio_pgn.carica(tipo, sorgente, avanzamento, fermato), self._caricato)
+        self._lavora(
+            _("Analisi del PGN in corso..."),
+            lambda avanzamento, fermato: archivio_pgn.carica(tipo, sorgente, avanzamento, fermato, self._lettura_fermata),
+            self._caricato,
+        )
+
+    def _lettura_fermata(self):
+        """Dopo Esc durante lo scaricamento, nel filo: le partite arrivate si
+        leggono, e un secondo Esc ferma la lettura tenendo quelle lette; la
+        chiusura della finestra la ferma sempre (R183, Gabriele, 1 dicembre
+        2026). Prima la lettura vedeva ancora il primo Esc e si fermava
+        prima della prima partita."""
+        seconda = threading.Event()
+        self._fermato = seconda
+        return lambda: seconda.is_set() or self.chiusura.is_set()
 
     def _avanzamento(self, testo):
         if not self or not self.in_corso():
