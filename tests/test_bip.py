@@ -3,7 +3,7 @@
 
 """I bip degli ultimi secondi, chiesti da Gabriele il 1 dicembre 2026 sul
 modello degli orologi DGT: il preset dei dieci secondi, uno corto per
-ciascuno degli ultimi cinque, uno lungo alla bandierina; al cambio di fase
+ciascuno degli ultimi tre, uno lungo alla bandierina; al cambio di fase
 niente, ha il suo suono. Li accende e li spegne la casella dell'orologio,
 accesa di serie. I suoni non si sentono: si registrano."""
 
@@ -62,12 +62,15 @@ def _gira(stato, secondi):
 
 def test_le_soglie_si_passano_una_volta():
     assert orologio._soglia_passata(10.05, 9.95) == 10
-    assert orologio._soglia_passata(5.0001, 5.0) == 5
+    assert orologio._soglia_passata(3.0001, 3.0) == 3
     assert orologio._soglia_passata(9.9, 9.8) is None
     assert orologio._soglia_passata(7, 6) is None
+    # Il quinto e il quarto secondo non suonano piu'.
+    assert orologio._soglia_passata(5.0001, 5.0) is None
+    assert orologio._soglia_passata(4.0001, 4.0) is None
     assert orologio._soglia_passata(1.02, 0.98) == 1
     # Due soglie in un passo: suona la piu' bassa.
-    assert orologio._soglia_passata(5.5, 3.5) == 4
+    assert orologio._soglia_passata(3.5, 1.5) == 2
     # Il residuo che sale non passa niente.
     assert orologio._soglia_passata(0.05, 30) is None
 
@@ -77,7 +80,7 @@ def test_la_sequenza_fino_alla_bandierina(suonati, veloce):
     _gira(stato, 0.4)
     assert stato.flag_fallen
     nomi = [nome for nome, _lato in suonati]
-    assert nomi == ["dieci"] + ["corto"] * 5 + ["lungo", "bandierina"]
+    assert nomi == ["dieci"] + ["corto"] * 3 +["lungo", "bandierina"]
     # Dal lato del Bianco, come gli allarmi.
     assert {lato for nome, lato in suonati if nome != "bandierina"} == {-0.75}
 
