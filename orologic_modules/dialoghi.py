@@ -298,13 +298,24 @@ class FinestraValore(wx.Dialog):
         self.campo.SetFocus()
         if tipo == "testo":
             self.campo.SelectAll()
+        # Un tasto diverso da Invio dopo l'apertura: chi scrive non sta
+        # tenendo giu' l'Invio di prima (R193).
+        self._altro_tasto = False
+        self.Bind(wx.EVT_CHAR_HOOK, self._tasto)
         # L'Invio che ha aperto la casella, per esempio dall'elenco della
         # finestra dei tag, non la conferma, come nelle altre finestre (R88).
         self.guardia = GuardiaInvio()
 
+    def _tasto(self, evento):
+        if evento.GetKeyCode() not in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            self._altro_tasto = True
+        evento.Skip()
+
     def _invio(self, _evento):
-        # L'Invio del campo non e' un tasto: conta solo il tempo.
-        if self.guardia.vale():
+        # L'Invio del campo non e' un tasto: conta solo il tempo. Ma dopo un
+        # altro tasto vale subito: chi apriva la casella, scriveva una cifra e
+        # Invio in fretta restava nella casella senza un segnale (R193).
+        if self.guardia.vale() or self._altro_tasto:
             self.EndModal(wx.ID_OK)
 
     @property

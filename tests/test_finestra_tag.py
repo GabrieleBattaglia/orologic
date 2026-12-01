@@ -323,6 +323,23 @@ def test_la_casella_del_valore_non_si_conferma_con_l_invio_che_la_apre(app):
         dialogo.Destroy()
 
 
+def test_dopo_un_altro_tasto_l_invio_conferma_subito(app):
+    """R193: la guardia contava solo il tempo, e chi apriva la casella,
+    scriveva una cifra e Invio in fretta restava nella casella senza un
+    segnale. Dopo un tasto diverso da Invio, l'Invio vale subito."""
+    dialogo = dialoghi.FinestraValore(None, "Impostazioni", "Secondi: ", "5")
+    chiusure = []
+    dialogo.EndModal = chiusure.append
+    try:
+        tasto = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        tasto.SetKeyCode(ord("3"))
+        dialogo._tasto(tasto)
+        dialogo.campo.ProcessWindowEvent(wx.CommandEvent(wx.wxEVT_TEXT_ENTER, dialogo.campo.GetId()))
+        assert chiusure == [wx.ID_OK]
+    finally:
+        dialogo.Destroy()
+
+
 # La partita nuova e il salvataggio.
 
 
