@@ -839,3 +839,26 @@ def test_il_lavoro_fallito_rimette_i_file_dei_parametri(tmp_path):
     fermato = pgn_extract.Esito(None, True, pgn_extract.Riassunto(), str(tmp_path / "resoconto.txt"))
     righe, _riuscito = finestra_archivi.FinestraArchivi._dopo_il_lavoro(finta, fermato, None, str(tmp_path / "d.pgn"), None, [], False, (), {}, str(tmp_path))
     assert righe[0] == f"Fermato: i file che pgn-extract aveva gia' scritto restano nella cartella {tmp_path}."
+
+
+def test_il_lavoro_caduto_dopo_la_partenza_rimette_i_file(tmp_path):
+    """R207: con pgn-extract partito e poi caduto, per esempio col disco
+    pieno mentre scrive il resoconto, i file di -d e di -n restavano
+    azzerati, e la riga diceva che pgn-extract non era partito. Se non e'
+    partito davvero, i file sono com'erano e la riga resta quella."""
+    import types
+
+    doppi = tmp_path / "doppi.pgn"
+    doppi.write_text("", encoding="utf-8")
+    copia = tmp_path / "doppi copia.pgn"
+    copia.write_text("le partite di prima", encoding="utf-8")
+    finta = types.SimpleNamespace(_rimetti_i_file_dei_parametri=finestra_archivi.FinestraArchivi._rimetti_i_file_dei_parametri)
+    caduto = pgn_extract.Esito(None, False, pgn_extract.Riassunto(), str(tmp_path / "resoconto.txt"), OSError(28, "No space left on device"))
+    righe, riuscito = finestra_archivi.FinestraArchivi._dopo_il_lavoro(finta, caduto, None, str(tmp_path / "d.pgn"), None, [], False, (), {str(doppi): (True, str(copia))})
+    assert not riuscito and doppi.read_text(encoding="utf-8") == "le partite di prima"
+    assert righe[0].startswith("pgn-extract si e' interrotto:")
+    assert any("torna com'era" in riga for riga in righe)
+    # Non partito: il file e' gia' com'era, e niente righe in piu'.
+    righe, _riuscito = finestra_archivi.FinestraArchivi._dopo_il_lavoro(finta, caduto, None, str(tmp_path / "d.pgn"), None, [], False, (), {str(doppi): (True, str(copia))})
+    assert righe[0].startswith("pgn-extract non e' partito:")
+    assert not any("torna com'era" in riga for riga in righe)

@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.9</h3>
+<h4>9.9.30 (1 dicembre 2026)</h4>
+<ul>
+  <li>* [Finestra] In PGN gestione archivi, se pgn-extract parte e poi il lavoro cade, per esempio col disco pieno, i file di -d e di -n tornano com'erano dalla copia di sicurezza, e la riga dice che pgn-extract si è interrotto: prima restavano azzerati, e la riga diceva che pgn-extract non era partito. I file che pgn-extract non ha toccato non hanno più la loro riga. R207.</li>
+</ul>
 <h4>9.9.29 (1 dicembre 2026)</h4>
 <ul>
   <li>* [Finestra] In PGN gestione archivi gli elenchi di -f e di -c si leggono interi, una volta sola finché il file non cambia: prima si leggevano solo le prime mille righe, e un sorgente elencato dopo non si riconosceva quando era anche il file di -d, di -n o la destinazione, che pgn-extract avrebbe azzerato. Un PGN grande scelto per sbaglio come elenco non ferma la finestra. R206.</li>

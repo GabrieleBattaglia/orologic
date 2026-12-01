@@ -41,6 +41,7 @@ novembre 2026): -S davanti e i file sorgente in fondo.
 """
 
 import contextlib
+import filecmp
 import os
 import shutil
 import threading
@@ -248,6 +249,20 @@ def prepara_pe(genitore, chiedi_conferma, avvisa):
 
 
 # La finestra.
+
+
+def _come_prima(percorso, esisteva, copia):
+    """Vero se il file di un parametro e' com'era prima del lavoro: uguale
+    alla sua copia di sicurezza, vuoto se era vuoto, assente se non c'era
+    (R207)."""
+    if not os.path.exists(percorso):
+        return not esisteva
+    if copia:
+        try:
+            return filecmp.cmp(copia, percorso, shallow=False)
+        except OSError:
+            return False
+    return esisteva and os.path.getsize(percorso) == 0
 
 
 class FinestraArchivi(wx.Dialog):
@@ -999,7 +1014,16 @@ class FinestraArchivi(wx.Dialog):
         righe = []
         riuscito = False
         if esito.errore:
-            righe.append(_("pgn-extract non e' partito: {motivo}").format(motivo=esito.errore))
+            # Anche a pgn-extract partito e poi caduto, per esempio col disco
+            # pieno mentre scrive il resoconto: i file di -d e di -n restavano
+            # azzerati, e la riga diceva che non era partito (R207). Si
+            # rimettono quelli cambiati, e la riga dice cosa e' successo.
+            rimessi = self._rimetti_i_file_dei_parametri(da_rimettere or {}, provvisori)
+            if rimessi:
+                righe.append(_("pgn-extract si e' interrotto: {motivo}").format(motivo=esito.errore))
+                righe.extend(rimessi)
+            else:
+                righe.append(_("pgn-extract non e' partito: {motivo}").format(motivo=esito.errore))
         elif esito.fermato:
             # Con -# ed -E i file gia' scritti restano, e la riga lo dice:
             # prima diceva che la destinazione non era cambiata (R176).
@@ -1063,6 +1087,10 @@ class FinestraArchivi(wx.Dialog):
         righe = []
         for percorso, (esisteva, copia) in prima.items():
             if os.path.normcase(os.path.abspath(percorso)) in coi_provvisori:
+                continue
+            # Un file che pgn-extract non ha toccato resta, senza una riga:
+            # serve dopo un lavoro che non si sa se fosse partito (R207).
+            if _come_prima(percorso, esisteva, copia):
                 continue
             try:
                 if copia:
