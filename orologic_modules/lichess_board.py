@@ -1174,25 +1174,68 @@ def invia_e_riferisci(q, game_id, token, azione, uci=None, testo=None, riuscita=
     e il fallimento, con il motivo di Lichess, sempre. Prima l'esito si
     ignorava, e le conferme arrivavano prima dell'invio: chi credeva di
     aver mosso aspettava, col suo orologio che correva (R18). Col messaggio
-    va l'azione, che sceglie il suono della conferma (issue 76)."""
+    va l'azione, che sceglie il suono della conferma (issue 76). Gli invii in
+    volo si contano, perche' la fine della partita li aspetti (R214)."""
 
     def filo():
-        motivo = []
-        if send_action(game_id, token, azione, uci, testo, motivo=motivo):
-            if riuscita:
-                q.put({"type": "esito_invio", "testo": riuscita, "riuscito": True, "azione": azione})
-            return
-        # Arrivata e rifiutata, con la risposta di Lichess: si dice solo
-        # il suo motivo. Prima la frase del non arrivato veniva prima, e le
-        # due si contraddicevano (R162).
-        # Rifiutata vuol dire arrivata: i codici 4xx, tranne il 429 del
-        # limite di frequenza. Col 429 e coi 5xx la mossa non e' arrivata, e
-        # la frase lo dice: prima ogni codice valeva un rifiuto (R177).
-        rifiutata = any(_e_un_rifiuto(getattr(parte, "codice", None)) for parte in motivo)
-        parti = [parte for parte in motivo if parte] if rifiutata else [fallita, *[parte for parte in motivo if parte]]
-        q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False, "azione": azione})
+        try:
+            _invia(q, game_id, token, azione, uci, testo, riuscita, fallita)
+        finally:
+            with _IN_VOLO_LUCCHETTO:
+                _IN_VOLO[id(q)] = _IN_VOLO.get(id(q), 1) - 1
 
+    with _IN_VOLO_LUCCHETTO:
+        _IN_VOLO[id(q)] = _IN_VOLO.get(id(q), 0) + 1
     threading.Thread(target=filo, daemon=True, name="invio a Lichess").start()
+
+
+# Gli invii a Lichess in volo, per coda della partita (R214).
+_IN_VOLO = {}
+_IN_VOLO_LUCCHETTO = threading.Lock()
+# I secondi che la fine della partita aspetta gli invii in volo.
+ATTESA_DEGLI_INVII = 3.0
+
+
+def esiti_rimasti(q, attesa=ATTESA_DEGLI_INVII):
+    """A partita finita: aspetta per poco gli invii ancora in volo, e dice e
+    suona gli esiti rimasti in coda. Quando il flusso portava la fine della
+    partita prima della risposta a un invio, come succede col reclamo della
+    vittoria o con l'annullamento, la conferma e il suo suono si perdevano
+    (R214)."""
+    limite = time.monotonic() + attesa
+    while time.monotonic() < limite:
+        with _IN_VOLO_LUCCHETTO:
+            if _IN_VOLO.get(id(q), 0) <= 0:
+                break
+        time.sleep(0.05)
+    with _IN_VOLO_LUCCHETTO:
+        _IN_VOLO.pop(id(q), None)
+    while True:
+        try:
+            msg = q.get_nowait()
+        except queue.Empty:
+            return
+        if isinstance(msg, dict) and msg.get("type") == "esito_invio":
+            sys.stdout.write(msg["testo"] + "\n")
+            suona_l_esito(msg)
+
+
+def _invia(q, game_id, token, azione, uci, testo, riuscita, fallita):
+    """Il lavoro del filo di invia_e_riferisci."""
+    motivo = []
+    if send_action(game_id, token, azione, uci, testo, motivo=motivo):
+        if riuscita:
+            q.put({"type": "esito_invio", "testo": riuscita, "riuscito": True, "azione": azione})
+        return
+    # Arrivata e rifiutata, con la risposta di Lichess: si dice solo il suo
+    # motivo. Prima la frase del non arrivato veniva prima, e le due si
+    # contraddicevano (R162).
+    # Rifiutata vuol dire arrivata: i codici 4xx, tranne il 429 del limite
+    # di frequenza. Col 429 e coi 5xx la mossa non e' arrivata, e la frase
+    # lo dice: prima ogni codice valeva un rifiuto (R177).
+    rifiutata = any(_e_un_rifiuto(getattr(parte, "codice", None)) for parte in motivo)
+    parti = [parte for parte in motivo if parte] if rifiutata else [fallita, *[parte for parte in motivo if parte]]
+    q.put({"type": "esito_invio", "testo": " ".join(parti).strip(), "riuscito": False, "azione": azione})
 
 
 def async_play_loop(q, game_state):
@@ -1800,6 +1843,9 @@ def _gioca_partita(game_id, token, username, aperta=None):
         user_input = async_play_loop(q, game_state)
 
         if user_input is None:
+            # Le conferme degli invii che hanno chiuso la partita, arrivate
+            # dopo la fine (R214).
+            esiti_rimasti(q)
             # Una partita in una variante che la scacchiera non sa giocare:
             # niente da salvare, e il flusso si chiude (R20).
             if getattr(game_state, "variante_non_giocabile", False):

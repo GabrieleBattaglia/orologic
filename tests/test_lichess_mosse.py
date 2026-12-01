@@ -845,6 +845,31 @@ def test_la_ricostruzione_fuori_dalla_cartella_pgn_non_la_dice_li(monkeypatch, t
     assert "La partita e' stata salvata (ricostruzione locale)." in uscita
 
 
+def test_la_conferma_arrivata_dopo_la_fine_si_dice(monkeypatch, capsys):
+    """R214: quando il flusso portava la fine della partita prima della
+    risposta a un reclamo o a un annullamento, la conferma e il suo suono si
+    perdevano. Ora la fine aspetta per poco gli invii in volo, e dice gli
+    esiti rimasti."""
+    import queue
+    import threading
+
+    via = threading.Event()
+
+    def lenta(*_argomenti, **_opzioni):
+        via.wait(2)
+        return True
+
+    monkeypatch.setattr(lichess_board, "send_action", lenta)
+    suonati = []
+    monkeypatch.setattr(lichess_board, "suona_l_esito", suonati.append)
+    q = queue.Queue()
+    lichess_board.invia_e_riferisci(q, "abcd1234", "token", "claim-victory", riuscita="Vittoria reclamata con successo!")
+    threading.Timer(0.3, via.set).start()
+    lichess_board.esiti_rimasti(q, attesa=2)
+    assert "Vittoria reclamata con successo!" in capsys.readouterr().out
+    assert [msg["azione"] for msg in suonati] == ["claim-victory"]
+
+
 def test_due_righe_senza_mosse_nuove_non_azzerano_la_riconnessione(monkeypatch):
     """R177: due righe buone azzeravano il conto della riconnessione: un
     flusso che manda la partita e poi si chiude, senza che la partita si
