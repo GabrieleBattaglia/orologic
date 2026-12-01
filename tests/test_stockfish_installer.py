@@ -178,6 +178,9 @@ def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rim
     assert _leggi(lc0) == "un altro motore"
     assert _leggi(os.path.join(cartella, "lc0", "pesi.pb.gz")) == "i suoi pesi"
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
+    # R209: il vecchio Stockfish non configurato, nella cartella dove il
+    # nuovo mette il suo, se ne va; restava per sempre, come file dell'utente.
+    assert not os.path.exists(os.path.join(cartella, "stockfish", "stockfish-vecchio.exe"))
 
 
 def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypatch, capsys):

@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.9</h3>
+<h4>9.9.32 (1 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Aggiornando Stockfish da un'installazione di prima, il vecchio Stockfish se ne va anche quando non è il motore configurato, per esempio perché è configurato un altro motore: restava per sempre accanto al nuovo, e a ogni aggiornamento si leggeva che nella cartella c'erano file che non sono di Stockfish. Gli altri motori, i pesi e i file dell'utente restano. R209.</li>
+</ul>
 <h4>9.9.31 (1 dicembre 2026)</h4>
 <ul>
   <li>* [Core] In Easyfish un FEN di una partita normale coi diritti d'arrocco rimasti e i due Re spostati sulla stessa colonna, come Kf1 e Kf8, resta una partita normale e perde i diritti che non ha più: prima diventava una partita 960, con arrocchi che il gioco normale non permette. Una partita 960 con le torri negli angoli si riconosce dal FEN con le lettere delle colonne, che Orologic scrive dalla 9.9.9. R208.</li>

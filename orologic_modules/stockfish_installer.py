@@ -207,13 +207,19 @@ def DownloadAndInstallEngine():
     # motore fosse, e un lc0 configurato nella cartella engine si
     # cancellava, coi suoi pesi rimasti (R168).
     di_prima = leggi_l_elenco(vecchio)
+    cartella_di_stockfish = os.path.normcase(os.path.normpath(cartella_relativa))
 
     def del_programma(relativo):
         if relativo == ELENCO:
             return True
         if di_prima is not None:
             return relativo in di_prima
-        return configurato is not None and os.path.normcase(relativo) == os.path.normcase(configurato) and _e_di_stockfish(configurato)
+        if configurato is not None and os.path.normcase(relativo) == os.path.normcase(configurato) and _e_di_stockfish(configurato):
+            return True
+        # Senza l'elenco anche gli Stockfish non configurati, nella cartella
+        # dove l'archivio nuovo mette il suo: restavano per sempre accanto al
+        # nuovo, presentati come file che non sono di Stockfish (R209).
+        return _e_di_stockfish(relativo) and os.path.normcase(os.path.normpath(os.path.dirname(relativo) or ".")) == cartella_di_stockfish
 
     riportati, rimasti = storage.riporta_i_file_dell_utente(vecchio, destinazione, del_programma)
     if riportati:
