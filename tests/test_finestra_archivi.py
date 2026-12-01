@@ -796,11 +796,28 @@ def test_l_elenco_di_f_si_legge_a_pezzi_e_nella_codepage(tmp_path):
     grande = tmp_path / "grande.pgn"
     grande.write_text("".join(f"[Event \"{numero}\"]\n" for numero in range(300000)), encoding="utf-8")
     inizio = time.monotonic()
-    elencati = pgn_extract._elencati(str(grande))
-    assert len(elencati) == pgn_extract.RIGHE_DI_UN_ELENCO and time.monotonic() - inizio < 1
+    pgn_extract._elencati(str(grande))
+    # Letto una volta per data e dimensione: le volte dopo non costa (R206).
+    for _volta in range(20):
+        pgn_extract._elencati(str(grande))
+    assert time.monotonic() - inizio < 3
     elenco = tmp_path / "elenco.txt"
     elenco.write_bytes("café.pgn\r\n".encode("mbcs"))
     assert [os.path.basename(nome) for nome in pgn_extract._elencati(str(elenco))] == ["café.pgn"]
+
+
+def test_l_elenco_lungo_si_confronta_tutto(tmp_path):
+    """R206: dell'elenco si leggevano solo le prime mille righe, e un
+    sorgente elencato dopo non si riconosceva come file di -d."""
+    elenco = tmp_path / "elenco.txt"
+    elenco.write_text("".join(f"settimana{numero}.pgn\n" for numero in range(1500)), encoding="utf-8")
+    elencati = pgn_extract._elencati(str(elenco))
+    assert len(elencati) == 1500
+    assert os.path.basename(elencati[-1]) == "settimana1499.pgn"
+    # Cambiato il file, si rilegge.
+    elenco.write_text("uno.pgn\n", encoding="utf-8")
+    os.utime(elenco, (1, 1))
+    assert [os.path.basename(nome) for nome in pgn_extract._elencati(str(elenco))] == ["uno.pgn"]
 
 
 def test_il_lavoro_fallito_rimette_i_file_dei_parametri(tmp_path):

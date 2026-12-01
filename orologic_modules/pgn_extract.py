@@ -33,7 +33,6 @@ import filecmp
 import hashlib
 import html
 import http.client
-import itertools
 import json
 import os
 import re
@@ -715,25 +714,48 @@ def _stessa_cartella(prima, seconda):
     return os.path.normcase(os.path.abspath(prima)) == os.path.normcase(os.path.abspath(seconda))
 
 
-# Quante righe di un elenco di -f o di -c si leggono: si rileggeva per intero
-# a ogni aggiornamento della finestra, e un PGN grande scelto per sbaglio
-# come elenco la fermava da 5 a 50 secondi a ogni tasto (R176).
-RIGHE_DI_UN_ELENCO = 1000
+# Quanti byte di un elenco di -f o di -c si leggono al piu': un PGN
+# grande scelto per sbaglio come elenco fermava la finestra da 5 a 50
+# secondi a ogni tasto (R176). Prima si leggevano le prime mille righe, e i
+# file elencati dopo non si confrontavano coi file che pgn-extract scrive
+# (R206): ora l'elenco si legge intero fino a questo tetto, una volta per
+# data e dimensione, e si tiene.
+BYTE_DI_UN_ELENCO = 2_000_000
+# Gli elenchi gia' letti: {(percorso, data, dimensione): righe}.
+_elenchi_letti = {}
 # La codifica degli elenchi: quella in cui li legge pgn-extract, la codepage
 # di Windows. Prima si leggevano in UTF-8 (R176).
 CODIFICA_DEGLI_ELENCHI = "mbcs" if sys.platform == "win32" else "utf-8"
 
 
+def _righe_dell_elenco(percorso):
+    """Le righe di un elenco, nella codifica di pgn-extract (R176), lette
+    una volta per data e dimensione del file (R206); [] se non si legge."""
+    try:
+        stato = os.stat(percorso)
+    except OSError:
+        return []
+    chiave = (os.path.normcase(os.path.abspath(percorso)), stato.st_mtime, stato.st_size)
+    if chiave not in _elenchi_letti:
+        # In byte e decodificato in un colpo: la lettura a caratteri nella
+        # codepage era lenta, quasi cinque secondi per un PGN di 5 MB.
+        try:
+            with open(percorso, "rb") as file:
+                testo = file.read(BYTE_DI_UN_ELENCO).decode(CODIFICA_DEGLI_ELENCHI, errors="replace")
+        except OSError:
+            return []
+        if len(_elenchi_letti) > 16:
+            _elenchi_letti.clear()
+        _elenchi_letti[chiave] = [riga.strip() for riga in testo.splitlines()]
+    return _elenchi_letti[chiave]
+
+
 def _elencati(percorso, cartella=None):
     """I file di un elenco di -f o di -c, uno per riga, coi percorsi
     relativi presi dalla cartella dove pgn-extract lavora, o da quella
-    dell'elenco; un elenco che non si legge non ne da' (R161). Le prime
-    RIGHE_DI_UN_ELENCO righe, nella codifica di pgn-extract (R176)."""
-    try:
-        with open(percorso, encoding=CODIFICA_DEGLI_ELENCHI, errors="replace") as file:
-            righe = [riga.strip() for riga in itertools.islice(file, RIGHE_DI_UN_ELENCO)]
-    except OSError:
-        return []
+    dell'elenco; un elenco che non si legge non ne da' (R161). L'elenco si
+    legge intero, fino a BYTE_DI_UN_ELENCO (R206)."""
+    righe = _righe_dell_elenco(percorso)
     base = cartella or os.path.dirname(os.path.abspath(percorso))
     return [os.path.normpath(os.path.join(base, riga)) for riga in righe if riga]
 
