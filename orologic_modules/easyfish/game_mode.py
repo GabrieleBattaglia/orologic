@@ -51,6 +51,9 @@ class EasyfishGameState:
         self.dalla_posizione_iniziale = False
         self.ritiri = 0
         self.a_punteggio = False
+        # Vero se la partita e' nata in carriera, anche se poi non conta piu':
+        # la sua forza non e' quella di una partita libera (R210).
+        self.nata_in_carriera = False
         # I limiti dell'Elo del motore, letti dalle sue opzioni: il motore che
         # segue l'utente non deve uscirne.
         self.elo_minimo = 1320
@@ -730,6 +733,7 @@ def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=Fa
     # Setup GameState
     game_state = EasyfishGameState()
     game_state.a_punteggio = carriera
+    game_state.nata_in_carriera = carriera
     game_state.modalita = engine_mode
     game_state.ignore_clock = ignore_clock
     board = game_node.board()
@@ -1125,7 +1129,11 @@ def StartEngineGame(game_node, engine_instance, sharing_window=None, carriera=Fa
     if not game_state.a_punteggio:
         # La prossima partita libera, anche dopo aver chiuso Orologic,
         # riparte da qui. Le partite libere non entrano nelle statistiche.
-        punteggio_motore.ricorda_forza(forza_finale)
+        # Una partita di carriera che non conta piu', per un motore rinato
+        # senza l'Elo, giocava alla forza della configurazione, che prendeva
+        # il posto di quella scelta per le partite libere (R210).
+        if not game_state.nata_in_carriera:
+            punteggio_motore.ricorda_forza(forza_finale)
         return current_node, game_state
     esito_elo = _aggiorna_punteggio(res, game_state)
     elo_utente = variazione = elo_motore = None

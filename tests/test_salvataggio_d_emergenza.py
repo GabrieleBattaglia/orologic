@@ -145,6 +145,58 @@ def test_alt_f4_al_prompt_della_partita_contro_il_motore_sale(monkeypatch):
     assert len(visti) == 1 and visti[0].human_color == chess.WHITE
 
 
+def _partita_abbandonata(monkeypatch, carriera, declassa):
+    """Una partita contro un motore finto, abbandonata alla prima mossa;
+    declassa toglie a_punteggio come fa _riavviato col motore rinato senza
+    l'Elo. Restituisce le forze ricordate per le partite libere e lo stato
+    di engine.PARTITA_IN_CORSO durante e dopo la partita."""
+    import chess.pgn
+
+    from orologic_modules import engine
+    from orologic_modules.easyfish import punteggio_motore
+
+    class Motore:
+        def __init__(self):
+            self.id = {"name": "Finto"}
+
+        def configure(self, _opzioni):
+            pass
+
+    durante = []
+
+    def prompt(game_state, *_argomenti, **_opzioni):
+        durante.append(engine.PARTITA_IN_CORSO.get("stato") is game_state)
+        if declassa:
+            game_state.a_punteggio = False
+        return "."
+
+    ricordate = []
+    monkeypatch.setattr(game_mode, "menu", lambda *_argomenti, **_opzioni: "3")
+    monkeypatch.setattr(game_mode, "dgt", lambda *_argomenti, **_opzioni: 2.0)
+    monkeypatch.setattr(game_mode, "enter_escape", lambda *_argomenti: True)
+    monkeypatch.setattr(game_mode, "_prepara_la_forza", lambda *_argomenti: None)
+    monkeypatch.setattr(game_mode.orologio, "avvia", lambda _stato: None)
+    monkeypatch.setattr(game_mode, "_attendi_mossa", prompt)
+    monkeypatch.setattr(game_mode, "_aggiorna_punteggio", lambda *_argomenti: None)
+    monkeypatch.setattr(game_mode.statistiche_motore, "registra", lambda *_argomenti, **_opzioni: None)
+    monkeypatch.setattr(punteggio_motore, "ricorda_forza", ricordate.append)
+    game_mode.StartEngineGame(chess.pgn.Game(), Motore(), carriera=carriera)
+    return ricordate, durante, engine.PARTITA_IN_CORSO.get("stato")
+
+
+def test_la_partita_di_carriera_declassata_non_cambia_la_forza_libera(monkeypatch):
+    """R210: una partita nata in carriera, declassata dal motore rinato
+    senza l'Elo, salvava a fine partita la forza della configurazione come
+    forza dell'ultima partita libera. Le partite libere la ricordano come
+    prima. E StartEngineGame si registra per il riavvio durante la partita,
+    e si toglie dopo (R174, R226)."""
+    ricordate, durante, dopo = _partita_abbandonata(monkeypatch, carriera=True, declassa=True)
+    assert ricordate == []
+    assert durante == [True] and dopo is None
+    ricordate, _durante, _dopo = _partita_abbandonata(monkeypatch, carriera=False, declassa=False)
+    assert len(ricordate) == 1
+
+
 def test_easyfish_non_salva_due_volte_la_stessa_partita(monkeypatch):
     """R157: il salvataggio d'emergenza di Easyfish poteva scrivere due
     volte, se il nucleo tornava in testa al ciclo dopo il primo."""
