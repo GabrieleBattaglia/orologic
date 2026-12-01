@@ -379,8 +379,6 @@ def AddingPGNTAGS(game):
 
     game.headers["Event"] = event
     game.headers["Site"] = site
-    if "Date" not in game.headers or game.headers["Date"] == "????.??.??":
-        game.headers["Date"] = datetime.datetime.now().strftime("%Y.%m.%d")
     game.headers["Round"] = round_number
     game.headers["White"] = white_player
     game.headers["Black"] = black_player
@@ -415,10 +413,10 @@ def salva_la_partita(game, percorso=None, suona=True):
     ricostruzione locale salvata prima (R107); se non si riscrive, la
     partita va in un file nuovo. suona falso: senza il suono d'errore, che
     dice chi chiama (R177)."""
-    # Aggiorna data salvataggio solo se assente
-    if "Date" not in game.headers or game.headers["Date"] == "????.??.??":
-        game.headers["Date"] = datetime.datetime.now().strftime("%Y.%m.%d")
-
+    # La data sconosciuta resta sconosciuta: prima diventava quella di oggi,
+    # anche tolta di proposito nella finestra Tag o arrivata cosi' da un file
+    # (R190, Gabriele, 1 dicembre 2026). Le partite nuove la data di oggi
+    # l'hanno da InitNewPGN.
     exporter = chess.pgn.StringExporter(headers=True, variations=True, comments=True)
     game.accept(exporter)
     pgn_str = str(exporter)

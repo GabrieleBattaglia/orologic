@@ -2,6 +2,7 @@
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
 
 import contextlib
+import datetime
 import http.client
 import json
 import os
@@ -227,6 +228,9 @@ def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
         return name_str
 
     game.headers["Event"] = "Lichess Game"
+    # La data la metteva il salvataggio al posto di quella sconosciuta, che
+    # dalla 9.9.10 resta com'e' (R190): la partita e' di oggi.
+    game.headers["Date"] = datetime.datetime.now().strftime("%Y.%m.%d")
     if hasattr(game_state, "game_id") and game_state.game_id:
         game.headers["Site"] = f"https://lichess.org/{game_state.game_id}"
     else:

@@ -364,6 +364,19 @@ def test_le_domande_del_terminale_rifiutano_i_caratteri_che_rompono_il_file(monk
     assert detti == ["Nel valore non possono stare le virgolette doppie, la barra rovesciata e le parentesi graffe."]
 
 
+def test_la_data_sconosciuta_resta_sconosciuta(monkeypatch):
+    """R190: il salvataggio metteva la data di oggi al posto di quella
+    sconosciuta, anche tolta di proposito nella finestra Tag (decisione di
+    Gabriele, 1 dicembre 2026)."""
+    from orologic_modules import game_flow
+
+    scritti = []
+    monkeypatch.setattr(game_flow, "salva_pgn_partita", lambda testo, _nome, **_opzioni: scritti.append(testo) or "file.pgn")
+    game = chess.pgn.read_game(io.StringIO('[Date "????.??.??"]\n\n1. e4 *'))
+    assert pgn_handler.salva_la_partita(game) == "file.pgn"
+    assert '[Date "????.??.??"]' in scritti[0]
+
+
 def test_metti_l_apertura():
     game = chess.pgn.read_game(io.StringIO("1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 *"))
     assert board_utils.metti_l_apertura(game, DB)
