@@ -67,18 +67,11 @@ def _apri_documento(nome_file, descrizione):
     if not os.path.exists(percorso):
         print(_("{cosa} non trovato in {dove}").format(cosa=descrizione, dove=percorso))
         return
-    try:
-        if sys.platform == "win32":
-            os.startfile(percorso)
-        else:
-            import subprocess
-
-            apri = "open" if sys.platform == "darwin" else "xdg-open"
-            subprocess.run([apri, percorso], check=False)
-    except OSError as e:
+    motivo = config.apri_col_programma(percorso)
+    if motivo is not None:
         print(
             _("Non riesco ad aprire {cosa}: {motivo}").format(
-                cosa=descrizione, motivo=e
+                cosa=descrizione, motivo=motivo
             )
         )
 

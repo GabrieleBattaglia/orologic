@@ -289,6 +289,23 @@ def maiuscole_nomi(testo):
     return pulito.title() if pulito.islower() else pulito
 
 
+def apri_col_programma(percorso):
+    """Apre un file col programma che il sistema gli associa: il browser per
+    le pagine HTML, come il manuale e il report del PGN. Restituisce None, o
+    il motivo per cui non si e' aperto."""
+    try:
+        if sys.platform == "win32":
+            os.startfile(percorso)
+        else:
+            import subprocess
+
+            apri = "open" if sys.platform == "darwin" else "xdg-open"
+            subprocess.run([apri, percorso], check=False)
+    except OSError as e:
+        return str(e)
+    return None
+
+
 def sanitize_filename(filename):
     """Ripulisce un nome di file da tutto cio' che Windows rifiuta.
 

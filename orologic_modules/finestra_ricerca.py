@@ -31,8 +31,10 @@ Invio su un ramo lo apre o lo chiude, su una foglia mostra la partita, coi
 pulsanti Passa a Easyfish, Analisi automatica, Analisi manuale e Chiudi.
 Dopo l'albero, con Tab: Inizio, Partite del ramo (il tasto 0 del terminale),
 Salva il PGN (il tasto s), Percorso, che legge la linea fino alla voce,
-Classifica, che scrive il codice ECO alle non classificate, e Ripara gli
-errori. Alt+1 porta all'archivio, Alt+2 all'albero, Alt+3 ai pulsanti,
+Classifica, che scrive il codice ECO alle non classificate, Ripara gli
+errori, e Crea report del PGN, acceso con almeno cento partite: l'indice e
+le statistiche dell'archivio in una pagina HTML, in txt, da aprire nel
+browser con Invio (9.11.0, rapporto_pgn). Alt+1 porta all'archivio, Alt+2 all'albero, Alt+3 ai pulsanti,
 Alt+4 al primo filtro.
 
 Lo stato resta in archivio_pgn.Ricerca: dopo Easyfish o l'analisi la
@@ -49,7 +51,7 @@ import wx
 from GBUtils import Acusticator
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
-from . import archivio_pgn, aspetto, config, dialoghi, pgn_search
+from . import archivio_pgn, aspetto, config, dialoghi, pgn_search, rapporto_pgn
 from .config import _
 
 # I filtri degli anni, elenchi con gli anni dell'archivio, e quanto si
@@ -372,6 +374,7 @@ class FinestraRicerca(wx.Dialog):
         self.pulsante_percorso.Bind(wx.EVT_BUTTON, lambda _evento: self.percorso())
         self.pulsante_classifica.Bind(wx.EVT_BUTTON, lambda _evento: self.classifica())
         self.pulsante_ripara.Bind(wx.EVT_BUTTON, lambda _evento: self.ripara())
+        self.pulsante_report.Bind(wx.EVT_BUTTON, lambda _evento: self.report())
         self.albero.Bind(wx.EVT_TREE_ITEM_EXPANDING, lambda evento: self._popola(evento.GetItem()))
         self.albero.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda evento: self.attiva(evento.GetItem()))
         self._mostra()
@@ -412,9 +415,10 @@ class FinestraRicerca(wx.Dialog):
         self.pulsante_percorso = wx.Button(pagina, label=_("&Percorso"))
         self.pulsante_classifica = wx.Button(pagina, label=_("C&lassifica"))
         self.pulsante_ripara = wx.Button(pagina, label=_("Ripara gli &errori"))
-        for pulsante in (self.pulsante_inizio, self.pulsante_partite, self.pulsante_salva, self.pulsante_percorso, self.pulsante_classifica):
+        self.pulsante_report = wx.Button(pagina, label=_("Crea rep&ort del PGN"))
+        for pulsante in (self.pulsante_inizio, self.pulsante_partite, self.pulsante_salva, self.pulsante_percorso, self.pulsante_classifica, self.pulsante_ripara):
             riga.Add(pulsante, 0, wx.RIGHT, 5)
-        riga.Add(self.pulsante_ripara, 0)
+        riga.Add(self.pulsante_report, 0)
         sizer.Add(riga, 0, wx.ALL, 5)
         pagina.SetSizer(sizer)
 
@@ -547,7 +551,7 @@ class FinestraRicerca(wx.Dialog):
         self._lavora(
             _("Analisi del PGN in corso..."),
             lambda avanzamento, fermato: archivio_pgn.carica(tipo, sorgente, avanzamento, fermato, self._lettura_fermata),
-            self._caricato,
+            lambda risultato: self._caricato(risultato, (tipo, sorgente)),
         )
 
     def _lettura_fermata(self):
@@ -566,7 +570,7 @@ class FinestraRicerca(wx.Dialog):
         self.riepilogo.ChangeValue(testo)
         self._annuncia([testo])
 
-    def _caricato(self, risultato):
+    def _caricato(self, risultato, sorgente=None):
         archivio, righe = risultato
         if archivio is None:
             self._mostra()
@@ -576,6 +580,7 @@ class FinestraRicerca(wx.Dialog):
             self._cerca_i_doppioni()
             return
         self.ricerca.archivio = archivio
+        self.ricerca.sorgente = sorgente
         self.ricerca.righe = righe
         self.ricerca.filtri = {}
         self.ricerca.posizione = None
@@ -659,14 +664,20 @@ class FinestraRicerca(wx.Dialog):
 
     def _mostra(self):
         """L'area dell'archivio, i filtri e l'albero dallo stato."""
+        self._mostra_il_riepilogo()
+        self.metti_i_filtri(self.ricerca.filtri)
+        self.ricostruisci(self.ricerca.posizione)
+
+    def _mostra_il_riepilogo(self):
+        """L'area dell'archivio, e Crea report del PGN acceso con almeno
+        cento partite."""
         archivio = self.ricerca.archivio
         righe = list(self.ricerca.righe)
         if archivio is not None:
             righe += archivio_pgn.righe_dell_archivio(archivio)
         self.riepilogo.ChangeValue("\n".join(righe) if righe else _("Nessun archivio caricato."))
         self.riepilogo.SetInsertionPoint(0)
-        self.metti_i_filtri(self.ricerca.filtri)
-        self.ricostruisci(self.ricerca.posizione)
+        self.pulsante_report.Enable(archivio is not None and len(archivio) >= rapporto_pgn.MINIMO_DI_PARTITE)
 
     def metti_i_filtri(self, filtri):
         for chiave, campo in self.campi.items():
@@ -1137,6 +1148,44 @@ class FinestraRicerca(wx.Dialog):
         self.albero.SetFocus()
         self._avvisa(self, "\n".join(righe))
         self._cerca_i_doppioni()
+
+    def report(self):
+        """Crea report del PGN: l'indice e le statistiche di tutto
+        l'archivio, nel filo; alla fine dove sta, e la domanda per aprirlo
+        nel browser, con Invio per si' (Gabriele, 2 dicembre 2026)."""
+        archivio = self.ricerca.archivio
+        if self.in_corso() or archivio is None or len(archivio) < rapporto_pgn.MINIMO_DI_PARTITE:
+            suona("no")
+            return
+        tipo, sorgente = self.ricerca.sorgente or ("testo", "")
+        nome = rapporto_pgn.nome_della_sorgente(tipo, sorgente)
+        totale = len(archivio)
+
+        def lavoro(avanzamento, fermato):
+            esito = rapporto_pgn.scrivi(
+                archivio, nome, avanzamento=lambda n: avanzamento(_("Report del PGN: {n} partite su {m}...").format(n=n, m=totale)), fermato=fermato,
+            )
+            return esito if esito is not None else (None, None)
+
+        self._lavora(_("Report del PGN in corso..."), lavoro, self._report_fatto)
+
+    def _report_fatto(self, risultato):
+        percorso, motivo = risultato
+        self._mostra_il_riepilogo()
+        self.pulsante_report.SetFocus()
+        self._cerca_i_doppioni()
+        if percorso is None:
+            suona("no")
+            if motivo is None:
+                self._annuncia([_("Report fermato.")])
+            else:
+                self._avvisa(self, "\n".join(motivo) if isinstance(motivo, list) else motivo)
+            return
+        if not self._chiedi_conferma(self, _("Report salvato in {percorso}\nVuoi aprirlo nel browser?").format(percorso=percorso), si=True):
+            return
+        motivo = config.apri_col_programma(percorso)
+        if motivo is not None:
+            self._avvisa(self, _("Non riesco ad aprire il report: {motivo}").format(motivo=motivo))
 
     def vai_alla_sezione(self, numero):
         """Alt+1 l'archivio, Alt+2 l'albero, Alt+3 i pulsanti, Alt+4 il primo

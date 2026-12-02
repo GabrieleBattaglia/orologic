@@ -571,6 +571,7 @@ class Prova:
     def __init__(self, monkeypatch, ricerca, file=None, appunti=""):
         self.suoni = []
         self.domande = []
+        self.predefiniti = []
         self.avvisi = []
         self.detti = []
         self.partite = []
@@ -596,8 +597,9 @@ class Prova:
         self.dialogo = finestra_ricerca.FinestraRicerca(None, ricerca, self._conferma, lambda _g, testo: self.avvisi.append(testo), self.detti.extend)
         self.dialogo.Show()
 
-    def _conferma(self, _genitore, testo):
+    def _conferma(self, _genitore, testo, si=False):
         self.domande.append(testo)
+        self.predefiniti.append(si)
         return self.risposte_in_fila.pop(0) if self.risposte_in_fila else self.risposta
 
     def _partita(self, _genitore, testo, _chiedi_conferma, _avvisa):
@@ -1556,3 +1558,40 @@ def test_se_la_finestra_resta_aperta_l_esito_si_dice_dopo(prova, tmp_path, monke
     d._chiudi()
     assert not d.chiusura.is_set()
     assert any("Modifiche annullate" in avviso for avviso in p.avvisi)
+
+
+def test_crea_report_del_pgn(prova, tmp_path, monkeypatch):
+    # Il report della 9.11.0: acceso con almeno cento partite, scritto in
+    # txt, e aperto nel browser solo con il si', che e' la risposta di Invio.
+    from orologic_modules import rapporto_pgn
+
+    aperti = []
+    monkeypatch.setattr(finestra_ricerca.config, "apri_col_programma", aperti.append)
+    monkeypatch.setattr(rapporto_pgn.config, "percorso_salvataggio", lambda nome: str(tmp_path / nome))
+    piccolo = tmp_path / "piccolo.pgn"
+    piccolo.write_text(ARCHIVIO, encoding="utf-8")
+    p = prova(archivio_pgn.Ricerca(), str(piccolo))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    assert not d.pulsante_report.IsEnabled()
+    d.report()
+    assert p.suoni == ["no"] and p.domande == []
+    grande = tmp_path / "Grande.pgn"
+    grande.write_text("\n\n".join(f'[Event "Prova"]\n[White "G{i}"]\n[Black "H{i}"]\n[Result "1-0"]\n\n1. e4 e5 1-0' for i in range(100)) + "\n", encoding="utf-8")
+    d.carica("file", str(grande))
+    assert pompa(lambda: d.ricerca.archivio is not None and len(d.ricerca.archivio) == 100 and not d.in_corso())
+    assert d.pulsante_report.IsEnabled() and d.ricerca.sorgente == ("file", str(grande))
+    p.risposta = False
+    d.report()
+    assert pompa(lambda: not d.in_corso() and p.domande)
+    cartella = tmp_path / "txt"
+    report = [nome for nome in os.listdir(cartella) if nome.endswith(".html")]
+    assert len(report) == 1 and report[0].startswith("GRANDE Indice e statistiche - ")
+    assert (cartella / "GRANDE PGNIndex.json").exists()
+    percorso = str(cartella / report[0])
+    assert p.domande == [f"Report salvato in {percorso}\nVuoi aprirlo nel browser?"] and p.predefiniti == [True]
+    assert aperti == [] and "Report del PGN in corso..." in p.detti
+    p.risposta = True
+    d.report()
+    assert pompa(lambda: not d.in_corso() and len(p.domande) == 2)
+    assert len(aperti) == 1 and aperti[0].endswith(".html") and os.path.dirname(aperti[0]) == str(cartella)

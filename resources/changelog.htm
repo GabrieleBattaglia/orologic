@@ -18,6 +18,13 @@ li { margin-bottom: 0.3em; }
 <body>
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
+<h3>Versione 9.11</h3>
+<h4>9.11.0 (2 dicembre 2026)</h4>
+<ul>
+  <li>+ [Finestra] Nella ricerca PGN il pulsante Crea report del PGN, acceso quando l'archivio aperto ha almeno cento partite: è PGNIndex di Gabriele portato dentro Orologic. Scrive nella cartella <code>txt</code> una pagina HTML con l'indice e le statistiche dell'archivio, e un file JSON coi numeri principali, che il report dopo confronta coi suoi; la pulizia li tratta come gli altri file. Alla fine dice dove ha salvato la pagina e chiede se aprirla nel browser: Invio risponde sì.</li>
+  <li>+ [Finestra] Rispetto a PGNIndex 3.0 il report lavora sulle partite già caricate, in pochi secondi anche per decine di migliaia, e vale anche per gli appunti e gli indirizzi; ha le statistiche Elo, con le fasce, i risultati per differenza di Elo e i giocatori col miglior Elo, e quelle di finale, cioè matto, stallo e promozione; conta le partite con varianti e le annotate; lascia fuori da conteggi e classifiche i giocatori e gli eventi ignoti, come il punto interrogativo o Bianco e Nero.</li>
+  <li>* [Finestra] Le correzioni a PGNIndex: le date col solo anno, come <code>1985.??.??</code>, contano, mentre prima finivano fra le partite senza data; i comandi <code>[%clk]</code> e <code>[%eval]</code> non sono più commenti, e le partite di Lichess con gli orologi non risultano tutte commentate; i nomi si raggruppano senza guardare le maiuscole e tengono la grafia più frequente, mentre prima diventavano come Mcdonald; i nomi con <code>&amp;</code> o <code>&lt;</code> non rovinano la pagina; le mosse della partita più lunga e della più corta non perdono l'ultima; vittorie, patte e sconfitte si contano sulle partite concluse.</li>
+</ul>
 <h3>Versione 9.10</h3>
 <h4>9.10.4 (2 dicembre 2026)</h4>
 <ul>

@@ -402,6 +402,8 @@ def _scheda(letta, inizio, fine, fuori):
     info = estrai_info([game.headers])[0]
     info["Mosse"] = (len(mosse) + 1) // 2
     info["Matto"] = scacchiera is not None and scacchiera.is_checkmate()
+    # Per le statistiche di finale del report del PGN (9.11.0).
+    info["Stallo"] = scacchiera is not None and scacchiera.is_stalemate()
     info["Promozione"] = any(numero >> 12 for numero in mosse)
     return scheda, info
 

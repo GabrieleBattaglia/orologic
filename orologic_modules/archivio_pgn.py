@@ -992,6 +992,9 @@ class Ricerca:
     def __init__(self, indirizzo=None):
         self.indirizzo = indirizzo
         self.archivio = None
+        # (tipo, sorgente) dell'archivio caricato, per il nome del report
+        # del PGN.
+        self.sorgente = None
         self.righe = []
         self.filtri = {}
         self.posizione = None

@@ -2230,10 +2230,12 @@ class Finestra(wx.Frame):
             if self.fornitore is not None:
                 wx.CallAfter(self.apri_la_scacchiera)
 
-    def chiedi_conferma(self, genitore, testo):
+    def chiedi_conferma(self, genitore, testo, si=False):
         """Una domanda con Si' e No, come quella del terminale; le prove la
-        sostituiscono."""
-        return wx.MessageBox(testo, "Orologic", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, genitore) == wx.YES
+        sostituiscono. Invio risponde No, o Si' con si vero, come la domanda
+        del report del PGN, che si apre col solito Invio."""
+        predefinito = wx.YES_DEFAULT if si else wx.NO_DEFAULT
+        return wx.MessageBox(testo, "Orologic", wx.YES_NO | predefinito | wx.ICON_QUESTION, genitore) == wx.YES
 
     def scegli(self, genitore, titolo, voci, scelta):
         """La scelta da una lista; le prove la sostituiscono."""
