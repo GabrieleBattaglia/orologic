@@ -965,3 +965,65 @@ def test_l_osservazione_usa_le_frasi_della_fine_della_partita():
     sorgente = inspect.getsource(lichess_board)
     assert sorgente.count('"mate": _("Scacco matto")') == 1
     assert sorgente.count('_("Il Bianco vince")') == 1
+
+
+def test_l_osservazione_si_riprende_dopo_il_silenzio(monkeypatch):
+    """Issue 83: lo stream degli spettatori non manda righe di presenza, e
+    trenta secondi senza mosse chiudevano la visione con timed out. Ora ci
+    si ricollega: Lichess rimanda la descrizione e tutte le mosse dalla
+    prima, che si saltano; le nuove arrivano come le altre."""
+    import json
+    import queue
+    import threading
+
+    dopo_e4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+    dopo_e5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    dopo_nf3 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    descrizione = {"id": "abcd1234", "variant": {"key": "standard"}, "players": {"white": {"user": {"name": "A"}}, "black": {"user": {"name": "B"}}}}
+    partenza = {"fen": chess.STARTING_FEN, "wc": 600, "bc": 600}
+    e4 = {"fen": dopo_e4, "lm": "e2e4", "wc": 600, "bc": 600}
+    e5 = {"fen": dopo_e5, "lm": "e7e5", "wc": 600, "bc": 590}
+    nf3 = {"fen": dopo_nf3, "lm": "g1f3", "wc": 580, "bc": 590}
+    fine = {**descrizione, "fen": dopo_nf3, "status": {"name": "resign"}, "winner": "white"}
+
+    def righe(*messaggi):
+        return [json.dumps(m) + "\n" for m in messaggi]
+
+    risposte = [
+        _FlussoTagliato(righe(descrizione, partenza, e4), TimeoutError("The read operation timed out")),
+        _FlussoTagliato(righe(descrizione, partenza, e4, e5), TimeoutError("The read operation timed out")),
+        _Flusso(righe(descrizione, partenza, e4, e5, nf3, fine)),
+    ]
+    monkeypatch.setattr(lichess_board.rete, "apri", lambda *_a, **_k: (risposte.pop(0), None))
+    coda = queue.Queue()
+    lichess_board._spectate_worker("url", None, coda, threading.Event())
+    messaggi = []
+    while not coda.empty():
+        messaggi.append(coda.get())
+    tipi = [m["tipo"] for m in messaggi]
+    assert risposte == [] and "errore" not in tipi and tipi[-1] == "fine"
+    assert [m["uci"] for m in messaggi if m["tipo"] == "mossa"] == ["e2e4", "e7e5", "g1f3"]
+    assert tipi.count("giocatori") == 1 and tipi.count("variante") == 1 and tipi.count("inizio") == 1
+    assert "posizione" not in tipi and [m["stato"] for m in messaggi if m["tipo"] == "esito"] == ["resign"]
+    # Una partita cambiata durante la ripresa, con un ritiro: la scacchiera
+    # torna alla posizione di Lichess.
+    ritirata = {"fen": dopo_e4, "lm": "e2e4", "wc": 600, "bc": 600}
+    risposte = [
+        _FlussoTagliato(righe(descrizione, partenza, e4, e5), TimeoutError("timed out")),
+        _Flusso(righe(descrizione, partenza, e4, {**ritirata, "fen": chess.STARTING_FEN})),
+    ]
+    coda = queue.Queue()
+    lichess_board._spectate_worker("url", None, coda, threading.Event())
+    messaggi = []
+    while not coda.empty():
+        messaggi.append(coda.get())
+    assert {"tipo": "posizione", "fen": chess.STARTING_FEN} in messaggi
+    # Una rete caduta davvero: la ripresa non riesce e l'errore arriva.
+    risposte = [_FlussoTagliato(righe(descrizione, partenza), TimeoutError("timed out"))]
+    monkeypatch.setattr(lichess_board.rete, "apri", lambda *_a, **_k: (risposte.pop(0), None) if risposte else (None, "Connessione non riuscita"))
+    coda = queue.Queue()
+    lichess_board._spectate_worker("url", None, coda, threading.Event())
+    messaggi = []
+    while not coda.empty():
+        messaggi.append(coda.get())
+    assert messaggi[-2:] == [{"tipo": "errore", "motivo": "Connessione non riuscita"}, {"tipo": "fine"}]

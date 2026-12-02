@@ -17,9 +17,11 @@ from .config import _
 # Attesa massima per una richiesta normale. Oltre questa soglia si rinuncia e
 # si avvisa l'utente, invece di lasciare il programma muto a tempo indefinito.
 TIMEOUT = 15.0
-# Gli stream restano aperti a lungo e Lichess invia righe di presenza ogni
-# pochi secondi: il timeout qui vale per la singola lettura, non per la durata
-# complessiva, e serve ad accorgersi che la connessione e' caduta in silenzio.
+# Gli stream restano aperti a lungo: il timeout qui vale per la singola
+# lettura, non per la durata complessiva, e serve ad accorgersi che la
+# connessione e' caduta in silenzio. Non tutti mandano righe di presenza: lo
+# stream degli spettatori scrive solo a ogni mossa, e chi lo legge deve
+# ricollegarsi dopo il silenzio (issue 83).
 TIMEOUT_STREAM = 30.0
 
 INTESTAZIONE_AGENTE = "Orologic"

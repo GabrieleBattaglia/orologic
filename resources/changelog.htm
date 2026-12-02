@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.11</h3>
+<h4>9.11.1 (2 dicembre 2026)</h4>
+<ul>
+  <li>* [Orolichess] Guardando una partita su Lichess, trenta secondi senza mosse chiudevano la visione con l'errore timed out, e una partita a cadenza lenta non si vedeva mai fino in fondo: issue 83, segnalata da Claudio. Lo stream degli spettatori di Lichess manda una riga solo a ogni mossa, senza righe di presenza; ora il silenzio non è un errore, e Orologic si ricollega da solo, senza ripetere le mosse già dette. Se nel frattempo la partita è cambiata, per esempio con un ritiro, la scacchiera torna alla posizione di Lichess.</li>
+</ul>
 <h4>9.11.0 (2 dicembre 2026)</h4>
 <ul>
   <li>+ [Finestra] Nella ricerca PGN il pulsante Crea report del PGN, acceso quando l'archivio aperto ha almeno cento partite: è PGNIndex di Gabriele portato dentro Orologic. Scrive nella cartella <code>txt</code> una pagina HTML con l'indice e le statistiche dell'archivio, e un file JSON coi numeri principali, che il report dopo confronta coi suoi; la pulizia li tratta come gli altri file. Alla fine dice dove ha salvato la pagina e chiede se aprirla nel browser: Invio risponde sì.</li>

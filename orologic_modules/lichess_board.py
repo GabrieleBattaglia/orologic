@@ -372,85 +372,120 @@ def handle_exploration_command(user_input, game_state):
     return ui.esplora_scacchiera(user_input, game_state)
 
 
-def _spectate_worker(url, token, q, stop_event):
-    risposta, errore = rete.apri(url, token=token, timeout=rete.TIMEOUT_STREAM)
-    if errore:
-        q.put({"tipo": "errore", "motivo": errore})
-        q.put({"tipo": "fine"})
-        return
+def _messaggi_della_riga(d, q, partenza_data, ripresa=False):
+    """I messaggi di una riga dello stream degli spettatori; restituisce se
+    la partenza e' gia' data. Alla ripresa i giocatori, la variante e il
+    tempo iniziale della descrizione che Lichess rimanda non si ridicono."""
+    if "players" in d and not ripresa:
+        giocatori = d.get("players") or {}
+        w = giocatori.get("white") or {}
+        b = giocatori.get("black") or {}
+        q.put(
+            {
+                "tipo": "giocatori",
+                "bianco": w.get("user", {}).get("name", "Anonimo"),
+                "elo_bianco": w.get("rating", "?"),
+                "nero": b.get("user", {}).get("name", "Anonimo"),
+                "elo_nero": b.get("rating", "?"),
+            }
+        )
+    variant = d.get("variant", {}).get("key")
+    if variant and not ripresa:
+        q.put({"tipo": "variante", "chiave": variant, "nome": d.get("variant", {}).get("name")})
     # La partenza e' quella della prima riga: il flusso chiude col riepilogo
     # della partita, col FEN finale e nessuna mossa, che era preso per la
     # partenza, e il PGN di ripiego usciva con quel FEN e zero mosse (R139).
+    if not partenza_data and "initialFen" in d:
+        partenza_data = True
+        q.put({"tipo": "inizio", "fen": d["initialFen"]})
+    elif not partenza_data and "fen" in d and "lm" not in d:
+        partenza_data = True
+        q.put({"tipo": "inizio", "fen": d["fen"]})
+    if "clock" in d and isinstance(d["clock"], dict) and not ripresa:
+        limit = d["clock"].get("limit")
+        if limit is not None:
+            q.put({"tipo": "tempo_iniziale", "secondi": limit})
+    wc = d.get("wc")
+    bc = d.get("bc")
+    if wc is not None or bc is not None:
+        q.put({"tipo": "orologi", "bianco": wc, "nero": bc})
+    if "lm" in d:
+        q.put(
+            {
+                "tipo": "mossa",
+                "uci": d["lm"],
+                "fen": d.get("fen"),
+                "bianco": d.get("wc"),
+                "nero": d.get("bc"),
+            }
+        )
+    if "status" in d and isinstance(d["status"], dict):
+        q.put(
+            {
+                "tipo": "esito",
+                "stato": d["status"].get("name", "unknown"),
+                "vincitore": d.get("winner"),
+            }
+        )
+    return partenza_data
+
+
+def _spectate_worker(url, token, q, stop_event):
+    """Lo stream di una partita guardata, nel filo. Lichess vi scrive una
+    riga a ogni mossa e nessuna riga di presenza, e la lettura ha il tempo
+    massimo degli stream: con trenta secondi senza mosse scadeva, e la
+    visione si chiudeva con l'errore timed out, cosi' che una partita a
+    cadenza lenta non si vedeva mai fino in fondo (issue 83, Claudio, 2
+    dicembre 2026). Ora il silenzio non e' un errore: ci si ricollega
+    subito. Lichess rimanda la descrizione della partita e poi tutte le
+    mosse dalla prima, provato il 2 dicembre 2026 su una partita di Lichess
+    TV: dalla descrizione si tengono solo gli orologi, e le mosse gia' viste
+    si saltano; quelle giocate durante la ripresa arrivano dopo, come le
+    altre. Se dopo l'ultima saltata la posizione non e' quella vista, la
+    partita e' cambiata, per esempio con un ritiro, e la scacchiera torna
+    alla posizione di Lichess. Una rete caduta davvero non lascia ricollegare, e
+    l'errore arriva come prima."""
     partenza_data = False
-    try:
-        with risposta as resp:
-            for line in resp:
-                if stop_event.is_set():
-                    break
-                if line.strip():
+    ultima_fen = None
+    mosse_viste = 0
+    ripresa = False
+    while not stop_event.is_set():
+        risposta, errore = rete.apri(url, token=token, timeout=rete.TIMEOUT_STREAM)
+        if errore:
+            q.put({"tipo": "errore", "motivo": errore})
+            break
+        da_saltare = mosse_viste if ripresa else 0
+        try:
+            with risposta as resp:
+                for line in resp:
+                    if stop_event.is_set():
+                        break
+                    if not line.strip():
+                        continue
                     d = json.loads(line.decode("utf-8"))
-                    if "players" in d:
-                        giocatori = d.get("players") or {}
-                        w = giocatori.get("white") or {}
-                        b = giocatori.get("black") or {}
-                        w_name = w.get("user", {}).get("name", "Anonimo")
-                        w_rat = w.get("rating", "?")
-                        b_name = b.get("user", {}).get("name", "Anonimo")
-                        b_rat = b.get("rating", "?")
-                        q.put(
-                            {
-                                "tipo": "giocatori",
-                                "bianco": w_name,
-                                "elo_bianco": w_rat,
-                                "nero": b_name,
-                                "elo_nero": b_rat,
-                            }
-                        )
-
-                    variant = d.get("variant", {}).get("key")
-                    if variant:
-                        q.put({"tipo": "variante", "chiave": variant, "nome": d.get("variant", {}).get("name")})
-
-                    if not partenza_data and "initialFen" in d:
-                        partenza_data = True
-                        q.put({"tipo": "inizio", "fen": d["initialFen"]})
-                    elif not partenza_data and "fen" in d and "lm" not in d:
-                        partenza_data = True
-                        q.put({"tipo": "inizio", "fen": d["fen"]})
-
-                    if "clock" in d and isinstance(d["clock"], dict):
-                        limit = d["clock"].get("limit")
-                        if limit is not None:
-                            q.put({"tipo": "tempo_iniziale", "secondi": limit})
-
-                    wc = d.get("wc")
-                    bc = d.get("bc")
-                    if wc is not None or bc is not None:
-                        q.put({"tipo": "orologi", "bianco": wc, "nero": bc})
-
+                    fen = d.get("fen")
+                    if "lm" in d and da_saltare:
+                        da_saltare -= 1
+                        if not da_saltare and fen and ultima_fen and fen.split(" ")[0] != ultima_fen.split(" ")[0]:
+                            q.put({"tipo": "posizione", "fen": fen})
+                            ultima_fen = fen
+                        continue
+                    partenza_data = _messaggi_della_riga(d, q, partenza_data, ripresa)
+                    # La posizione di riferimento e' quella dell'ultima
+                    # mossa: la riga della partenza, rimandata a ogni
+                    # ripresa, non conta.
                     if "lm" in d:
-                        q.put(
-                            {
-                                "tipo": "mossa",
-                                "uci": d["lm"],
-                                "fen": d.get("fen"),
-                                "bianco": d.get("wc"),
-                                "nero": d.get("bc"),
-                            }
-                        )
-
-                    if "status" in d and isinstance(d["status"], dict):
-                        q.put(
-                            {
-                                "tipo": "esito",
-                                "stato": d["status"].get("name", "unknown"),
-                                "vincitore": d.get("winner"),
-                            }
-                        )
-    # Come sopra: la partita online continua anche se un dato
-    # secondario non si legge.
-    except Exception as e:  # noqa: BLE001
-        q.put({"tipo": "errore", "motivo": e})
+                        mosse_viste += 1
+                        ultima_fen = fen
+        except TimeoutError:
+            # Trenta secondi senza mosse: si riprende in silenzio.
+            ripresa = True
+            continue
+        # Come sopra: la partita online continua anche se un dato
+        # secondario non si legge.
+        except Exception as e:  # noqa: BLE001
+            q.put({"tipo": "errore", "motivo": e})
+        break
     q.put({"tipo": "fine"})
 
 
@@ -624,6 +659,16 @@ def async_spectator_loop(q, game_state):
                         adsr=[0, 0, 100, 5],
                     )
                     refresh_line()
+            elif tipo == "posizione":
+                # Una mossa passata durante la ripresa dello stream (issue
+                # 83): la scacchiera torna alla posizione di Lichess.
+                try:
+                    game_state.board.set_fen(msg["fen"])
+                except ValueError:
+                    continue
+                ui.pulisci_riga()
+                sys.stdout.write(_("Collegamento ripreso: la scacchiera torna alla posizione di Lichess.") + "\n")
+                refresh_line()
             elif tipo == "variante":
                 variant_name = msg["chiave"]
                 game_state.variant = variant_name
