@@ -18,6 +18,12 @@ li { margin-bottom: 0.3em; }
 <body>
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
+<h3>Versione 9.13</h3>
+<h4>9.13.0 (3 dicembre 2026)</h4>
+<ul>
+  <li>+ [Orolichess] Nel menu di Orolichess, solo nella finestra, la voce Broadcast in locale: issue 84, seconda parte. Scarica dal database pubblico di Lichess le dirette ufficiali, tornei veri a tavolino da gennaio 2020, più di un milione di partite in 83 file mensili, circa 800 MB, e le tiene in un catalogo locale; ogni volta controlla su Lichess i mesi nuovi o cambiati e scarica solo quelli, controllandone l'impronta. Senza login: il token non serve e non viene mandato.</li>
+  <li>+ [Orolichess] Dal catalogo estrae un file PGN con le partite standard in cui tutti e due i giocatori hanno almeno la soglia Elo scelta, 2300 di serie, togliendo le partite lampo dichiarate, con la regola FIDE, e i commenti con valutazioni e orologi, se si vuole; prima dice quante partite saranno e quanto peserà il file. Il file va nella cartella <code>pgn</code>, uno per ricetta, come Broadcast 2300 2020-2026.pgn, e si apre subito nella ricerca PGN. La finestra dice anche le partite del catalogo per anno e per soglia Elo.</li>
+</ul>
 <h3>Versione 9.12</h3>
 <h4>9.12.0 (3 dicembre 2026)</h4>
 <ul>

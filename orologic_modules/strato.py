@@ -106,6 +106,10 @@ class FacciaTerminale:
         """Consulta database c'e' solo nella finestra."""
         return None
 
+    def broadcast(self, stato):
+        """Il Broadcast in locale c'e' solo nella finestra."""
+        return None
+
     def interrompi_la_scelta_con(self, evento):
         """Il terminale non ha la plancia: menu legge i tasti da se'."""
         return None
@@ -350,6 +354,13 @@ def consulta_database(stato):
     riceve (azione, valore): la partita per l'analisi o per Easyfish, o il
     file raccolto per la ricerca PGN; o None. Nel terminale non c'e'."""
     return _faccia.consulta_database(stato)
+
+
+def broadcast(stato):
+    """Nella finestra, Broadcast in locale del menu Lichess, con lo stato di
+    broadcast.py; il nucleo aspetta che si chiuda, e riceve il percorso del
+    file estratto per la ricerca PGN, o None. Nel terminale non c'e'."""
+    return _faccia.broadcast(stato)
 
 
 def con_la_plancia():

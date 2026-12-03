@@ -2320,6 +2320,7 @@ def run():
         # Maestri anche senza login, Tutto Lichess col token.
         if strato.con_la_plancia():
             MENU_CHOICES["consulta"] = _("Consulta database")
+            MENU_CHOICES["broadcast"] = _("Broadcast in locale")
 
         if is_logged:
             MENU_CHOICES["messaggi"] = _("Casella Postale (Apri Lichess Inbox)")
@@ -2414,6 +2415,11 @@ def run():
             from . import explorer
 
             explorer.run(token)
+        elif scelta == "broadcast":
+            # Il database del Broadcast e' anonimo: il token non serve.
+            from . import broadcast
+
+            broadcast.run()
         elif scelta == "messaggi":
             print(_("Apertura della casella postale nel browser..."))
             try:

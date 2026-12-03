@@ -1,0 +1,524 @@
+# Orologic: il Broadcast di Lichess in locale.
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+
+"""Broadcast in locale, issue 84, parte B (Gabriele, 3 dicembre 2026): le
+dirette ufficiali di Lichess, tornei veri a tavolino da gennaio 2020, dal
+database pubblico, https://database.lichess.org/broadcast/, licenza CC
+BY-SA 4.0. Voce del menu Lichess, solo nella finestra.
+
+Il catalogo locale sta nella cartella broadcast dei dati di Orologic: i
+file mensili, tenuti compressi come arrivano, e stato.json col mese,
+l'impronta SHA256, i byte e i conteggi fatti allo scaricamento. I file non
+sono cumulativi: list.txt dice i mesi, sha256sums.txt le impronte, e si
+scaricano solo i mesi che mancano o che sono cambiati. Ogni mese va in un
+file provvisorio, e prende il suo nome solo con l'impronta giusta. Qui il
+token non va mai: database.lichess.org e' anonimo.
+
+L'estrazione legge i mesi del periodo in flusso, senza python-chess, e
+tiene le partite standard coi due giocatori almeno alla soglia Elo; toglie
+le lampo dichiarate, con la regola FIDE, e i commenti, se si vuole. Il file
+va nella cartella pgn, uno per ricetta, e si apre nella ricerca PGN.
+
+Qui c'e' tutto quello che non e' finestra; la finestra e'
+finestra_broadcast.py.
+"""
+
+import codecs
+import dataclasses
+import hashlib
+import json
+import os
+import re
+
+from compression import zstd
+from GBUtils import scarica
+
+from . import rete, strato
+from .config import _, percorso_salvataggio
+
+BASE = "https://database.lichess.org/broadcast/"
+ELENCO = BASE + "list.txt"
+IMPRONTE = BASE + "sha256sums.txt"
+NOME_DEL_MESE = re.compile(r"lichess_db_broadcast_(\d{4}-\d{2})\.pgn\.zst$")
+FILE_DELLO_STATO = "stato.json"
+PRIMO_ANNO = 2020
+SOGLIA_PREIMPOSTATA = 2300
+SOGLIE = tuple(range(2000, 2800, 100))
+# Le soglie dei contatori, come la tabella della issue 84.
+SOGLIE_DEI_CONTATORI = (2200, 2300, 2400, 2500, 2600)
+BLOCCO = 1 << 20
+SEPARATORE = "\n\n[Event "
+_INTESTAZIONE = re.compile(r'^\[(\w+) "(.*)"\]\s*$', re.MULTILINE)
+_COMMENTO = re.compile(r"\s*\{[^}]*\}")
+# Dopo un commento tolto il Nero resta col suo numero: 1. d4 1... Nf6.
+_NUMERO_RIPETUTO = re.compile(r"\b(\d+)\. (\S+) \1\.\.\. ")
+_MINUTI = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:m|min|mins|minute|minutes|minuti|')\b", re.IGNORECASE)
+_SECONDI = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:s|sec|secs|second|seconds|secondi|\")\b", re.IGNORECASE)
+_NUMERICO = re.compile(r"^(\d+(?:\.\d+)?)(?:\s*\+\s*(\d+(?:\.\d+)?))?$")
+
+
+def cartella():
+    """Il catalogo locale; le prove la sostituiscono."""
+    return percorso_salvataggio("broadcast")
+
+
+def cartella_dei_pgn():
+    """Dove va il file estratto; le prove la sostituiscono."""
+    return percorso_salvataggio("pgn")
+
+
+# Le cadenze.
+
+
+def minuti_della_cadenza(tempo):
+    """I minuti della regola FIDE, tempo base piu' 60 volte l'incremento,
+    dal tag TimeControl; None se non si legge. Il tag si scrive in molti
+    modi: 5400+30 in secondi, 90+30 in minuti, a fasi come
+    40/5400+30:1800+30, di cui conta la prima, e a parole, come 3 mins +2
+    secs increment. Un numero sotto 150 si legge come minuti."""
+    testo = (tempo or "").strip()
+    if not testo or testo in ("-", "?"):
+        return None
+    prima = testo.split(":")[0].strip()
+    if "/" in prima:
+        prima = prima.split("/", 1)[1].strip()
+    numerico = _NUMERICO.match(prima)
+    if numerico:
+        base = float(numerico.group(1))
+        incremento = float(numerico.group(2) or 0)
+        secondi = base * 60 if base < 150 else base
+        return secondi / 60 + incremento
+    minuti = _MINUTI.search(testo)
+    if not minuti:
+        return None
+    base = float(minuti.group(1).replace(",", "."))
+    dopo = testo[minuti.end():]
+    secondi = _SECONDI.search(dopo)
+    incremento = float(secondi.group(1).replace(",", ".")) if secondi else 0.0
+    return base + incremento
+
+
+def cadenza(tempo):
+    """lampo fino a 10 minuti, rapida sotto i 60, classica da 60; None se il
+    tag manca o non si legge."""
+    minuti = minuti_della_cadenza(tempo)
+    if minuti is None or minuti <= 0:
+        return None
+    if minuti <= 10:
+        return "lampo"
+    if minuti < 60:
+        return "rapida"
+    return "classica"
+
+
+# Le partite in flusso.
+
+
+def testi_del_mese(percorso, fermato=None):
+    """Il testo di un mese compresso, a pezzi. I file sono fatti di piu'
+    frame in fila: a ogni fine di frame serve un decompressore nuovo, coi
+    byte rimasti."""
+    lettore = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    decompressore = zstd.ZstdDecompressor()
+    with open(percorso, "rb") as file:
+        while True:
+            if fermato is not None and fermato():
+                return
+            compressi = file.read(BLOCCO)
+            if not compressi:
+                break
+            while compressi:
+                pezzo = decompressore.decompress(compressi)
+                if pezzo:
+                    yield lettore.decode(pezzo)
+                if decompressore.eof:
+                    compressi = decompressore.unused_data
+                    decompressore = zstd.ZstdDecompressor()
+                else:
+                    compressi = b""
+    resto = lettore.decode(b"", final=True)
+    if resto:
+        yield resto
+
+
+def partite_del_mese(percorso, fermato=None):
+    """Le partite di un mese, una alla volta, come testo."""
+    # sospeso e' sempre l'inizio di una partita, col suo [Event.
+    sospeso = ""
+    for pezzo in testi_del_mese(percorso, fermato):
+        parti = (sospeso + pezzo).split(SEPARATORE)
+        if len(parti) == 1:
+            sospeso = parti[0]
+            continue
+        if parti[0].strip():
+            yield parti[0].strip()
+        for parte in parti[1:-1]:
+            yield "[Event " + parte.strip()
+        sospeso = "[Event " + parti[-1]
+    if sospeso.strip():
+        yield sospeso.strip()
+
+
+def intestazioni(partita):
+    fine = partita.find("\n\n")
+    return dict(_INTESTAZIONE.findall(partita if fine < 0 else partita[:fine]))
+
+
+def elo(valore):
+    try:
+        numero = int(valore)
+    except (TypeError, ValueError):
+        return None
+    return numero if numero > 0 else None
+
+
+def senza_commenti(partita):
+    """La partita senza i commenti delle mosse: valutazioni e orologi."""
+    fine = partita.find("\n\n")
+    if fine < 0:
+        return partita
+    mosse = _COMMENTO.sub("", partita[fine + 2:])
+    mosse = _NUMERO_RIPETUTO.sub(r"\1. \2 ", mosse)
+    return partita[:fine + 2] + mosse.strip() + "\n"
+
+
+def standard(campi):
+    return campi.get("Variant", "Standard").lower() in ("standard", "")
+
+
+# I conteggi.
+
+
+def conta(percorso, fermato=None):
+    """I conteggi di un mese, per la stima e i contatori: le partite, e per
+    le standard coi due Elo, per centinaia dell'Elo minore, partite, lampo
+    dichiarate, byte coi commenti e byte senza, lampo escluse."""
+    totale = 0
+    fasce = {}
+    for partita in partite_del_mese(percorso, fermato):
+        totale += 1
+        campi = intestazioni(partita)
+        bianco, nero = elo(campi.get("WhiteElo")), elo(campi.get("BlackElo"))
+        if bianco is None or nero is None or not standard(campi):
+            continue
+        voce = fasce.setdefault(str(min(bianco, nero) // 100 * 100), [0, 0, 0, 0])
+        voce[0] += 1
+        if cadenza(campi.get("TimeControl")) == "lampo":
+            voce[1] += 1
+            continue
+        voce[2] += len(partita.encode("utf-8")) + 1
+        voce[3] += len(senza_commenti(partita).encode("utf-8")) + 1
+    return {"partite": totale, "fasce": fasce}
+
+
+# Il catalogo.
+
+
+def carica_lo_stato(dove=None):
+    percorso = os.path.join(dove or cartella(), FILE_DELLO_STATO)
+    try:
+        with open(percorso, encoding="utf-8") as file:
+            stato = json.load(file)
+    except (OSError, ValueError):
+        return {"mesi": {}}
+    if not isinstance(stato, dict) or not isinstance(stato.get("mesi"), dict):
+        return {"mesi": {}}
+    return stato
+
+
+def salva_lo_stato(stato, dove=None):
+    dove = dove or cartella()
+    os.makedirs(dove, exist_ok=True)
+    provvisorio = os.path.join(dove, FILE_DELLO_STATO + ".nuovo")
+    with open(provvisorio, "w", encoding="utf-8") as file:
+        json.dump(stato, file, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(provvisorio, os.path.join(dove, FILE_DELLO_STATO))
+
+
+def mesi_presenti(stato, dove=None):
+    """I mesi dello stato col loro file su disco, in ordine."""
+    dove = dove or cartella()
+    return sorted(mese for mese, voce in stato["mesi"].items() if os.path.isfile(os.path.join(dove, voce.get("file", ""))))
+
+
+def leggi_l_elenco(leggi=rete.leggi):
+    """(mesi, errore): per mese, (indirizzo, impronta) da list.txt e
+    sha256sums.txt, senza token."""
+    elenco, errore = leggi(ELENCO)
+    if errore:
+        return None, str(errore)
+    impronte_testo, errore = leggi(IMPRONTE)
+    if errore:
+        return None, str(errore)
+    impronte = {}
+    for riga in impronte_testo.splitlines():
+        parti = riga.split()
+        if len(parti) == 2 and re.fullmatch(r"[0-9a-fA-F]{64}", parti[0]):
+            impronte[parti[1].lstrip("*")] = parti[0].lower()
+    mesi = {}
+    for riga in elenco.splitlines():
+        indirizzo = riga.strip()
+        trovato = NOME_DEL_MESE.search(indirizzo)
+        if not trovato or not indirizzo.startswith(BASE):
+            continue
+        nome = indirizzo.rsplit("/", 1)[1]
+        if nome in impronte:
+            mesi[trovato.group(1)] = (indirizzo, impronte[nome])
+    if not mesi:
+        return None, _("L'elenco del Broadcast su Lichess e' vuoto o non si capisce.")
+    return mesi, None
+
+
+def da_scaricare(mesi, stato, dove=None):
+    """I mesi dell'elenco che mancano o che hanno un'impronta diversa, dal
+    piu' vecchio."""
+    presenti = set(mesi_presenti(stato, dove))
+    return sorted(mese for mese, (_indirizzo, impronta) in mesi.items()
+                  if mese not in presenti or stato["mesi"][mese].get("sha256") != impronta)
+
+
+def byte_dichiarati(indirizzo):
+    """I byte del file secondo il server, con una richiesta HEAD; None se
+    non si sa."""
+    risposta, errore = rete.apri(indirizzo, metodo="HEAD")
+    if errore:
+        return None
+    with risposta:
+        try:
+            return int(risposta.headers.get("Content-Length"))
+        except (TypeError, ValueError):
+            return None
+
+
+def impronta(percorso):
+    calcolo = hashlib.sha256()
+    with open(percorso, "rb") as file:
+        for blocco in iter(lambda: file.read(BLOCCO), b""):
+            calcolo.update(blocco)
+    return calcolo.hexdigest()
+
+
+def scarica_il_mese(mese, indirizzo, impronta_attesa, dove=None, avanzamento=None, fermato=None):
+    """Un mese nel catalogo: nel file provvisorio, l'impronta, i conteggi e
+    solo allora il nome vero. Restituisce (voce dello stato, errore); con
+    fermato, (None, None)."""
+    dove = dove or cartella()
+    os.makedirs(dove, exist_ok=True)
+    nome = indirizzo.rsplit("/", 1)[1]
+    provvisorio = os.path.join(dove, nome + ".parziale")
+    esito = scarica(indirizzo, provvisorio, avanzamento=avanzamento, fermata=fermato, timeout=30,
+                    intestazioni={"User-Agent": rete.INTESTAZIONE_AGENTE}, intervallo=1.0)
+    if not esito:
+        _togli(provvisorio)
+        if esito.motivo == "fermato":
+            return None, None
+        if esito.motivo == "file":
+            return None, _("Il mese {mese} non si scrive sul disco.").format(mese=mese)
+        return None, _("Il mese {mese} non e' arrivato intero: riprova piu' tardi.").format(mese=mese)
+    if impronta(provvisorio) != impronta_attesa:
+        _togli(provvisorio)
+        return None, _("Il mese {mese} e' arrivato rovinato: l'impronta non corrisponde.").format(mese=mese)
+    conteggi = conta(provvisorio, fermato)
+    if fermato is not None and fermato():
+        _togli(provvisorio)
+        return None, None
+    os.replace(provvisorio, os.path.join(dove, nome))
+    return {"file": nome, "sha256": impronta_attesa, "byte": esito.arrivati, **conteggi}, None
+
+
+def _togli(percorso):
+    try:
+        os.remove(percorso)
+    except OSError:
+        pass
+
+
+def aggiorna(mesi, elenco, dove=None, avanzamento=None, fermato=None):
+    """I mesi scelti, uno alla volta; lo stato si salva dopo ognuno, e una
+    fermata tiene quelli completi. avanzamento(mese, numero, totale,
+    arrivati, dichiarati). Restituisce (mesi scaricati, errore)."""
+    dove = dove or cartella()
+    stato = carica_lo_stato(dove)
+    fatti = 0
+    for numero, mese in enumerate(mesi, 1):
+        if fermato is not None and fermato():
+            break
+        indirizzo, attesa = elenco[mese]
+        voce, errore = scarica_il_mese(
+            mese, indirizzo, attesa, dove,
+            None if avanzamento is None else (lambda arrivati, dichiarati, mese=mese, numero=numero: avanzamento(mese, numero, len(mesi), arrivati, dichiarati)),
+            fermato)
+        if errore:
+            return fatti, errore
+        if voce is None:
+            break
+        vecchia = stato["mesi"].get(mese)
+        if vecchia and vecchia.get("file") != voce["file"]:
+            _togli(os.path.join(dove, vecchia["file"]))
+        stato["mesi"][mese] = voce
+        salva_lo_stato(stato, dove)
+        fatti += 1
+    return fatti, None
+
+
+# La ricetta.
+
+
+@dataclasses.dataclass
+class Ricetta:
+    """L'estrazione: soglia Elo per tutti e due, senza le lampo dichiarate,
+    gli anni, senza i commenti. Anni None, tutto il catalogo."""
+
+    soglia: int = SOGLIA_PREIMPOSTATA
+    togli_lampo: bool = True
+    dall_anno: int = None
+    all_anno: int = None
+    togli_commenti: bool = True
+
+    def anni(self, stato):
+        """Gli anni dell'estrazione, dentro quelli del catalogo."""
+        presenti = sorted({int(mese[:4]) for mese in stato["mesi"]})
+        if not presenti:
+            return None, None
+        return max(self.dall_anno or presenti[0], presenti[0]), min(self.all_anno or presenti[-1], presenti[-1])
+
+    def mesi(self, stato, dove=None):
+        da, a = self.anni(stato)
+        if da is None:
+            return []
+        return [mese for mese in mesi_presenti(stato, dove) if da <= int(mese[:4]) <= a]
+
+    def passa(self, campi):
+        """Vero se la partita, dalle sue intestazioni, entra."""
+        bianco, nero = elo(campi.get("WhiteElo")), elo(campi.get("BlackElo"))
+        if bianco is None or nero is None or min(bianco, nero) < self.soglia or not standard(campi):
+            return False
+        return not (self.togli_lampo and cadenza(campi.get("TimeControl")) == "lampo")
+
+
+def stima(ricetta, stato, dove=None):
+    """(partite, byte) dell'estrazione, dai conteggi dello scaricamento.
+    Coi commenti e le lampo i byte delle lampo non ci sono: la stima e' per
+    difetto."""
+    partite = byte = 0
+    for mese in ricetta.mesi(stato, dove):
+        for fascia, (n, lampo, con, senza) in stato["mesi"][mese].get("fasce", {}).items():
+            if int(fascia) < ricetta.soglia // 100 * 100:
+                continue
+            partite += n - (lampo if ricetta.togli_lampo else 0)
+            byte += senza if ricetta.togli_commenti else con
+    return partite, byte
+
+
+def nome_del_file(ricetta, stato):
+    """Broadcast 2300 2020-2026.pgn, e con lampo o commenti lo dice."""
+    da, a = ricetta.anni(stato)
+    periodo = str(da) if da == a else f"{da}-{a}"
+    nome = f"Broadcast {ricetta.soglia} {periodo}"
+    if not ricetta.togli_lampo:
+        nome += _(" con lampo")
+    if not ricetta.togli_commenti:
+        nome += _(" con commenti")
+    return nome + ".pgn"
+
+
+def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None):
+    """Il file della ricetta nella cartella pgn: (percorso, partite,
+    fermato). Una fermata tiene le partite scritte fino a li'."""
+    dove = dove or cartella()
+    stato = carica_lo_stato(dove)
+    mesi = ricetta.mesi(stato, dove)
+    if not mesi:
+        return None, 0, False
+    destinazione = destinazione or cartella_dei_pgn()
+    os.makedirs(destinazione, exist_ok=True)
+    percorso = os.path.join(destinazione, nome_del_file(ricetta, stato))
+    provvisorio = percorso + ".parziale"
+    scritte = 0
+    interrotta = False
+    with open(provvisorio, "w", encoding="utf-8", newline="\n") as file:
+        for numero, mese in enumerate(mesi, 1):
+            if avanzamento is not None:
+                avanzamento(mese, numero, len(mesi), scritte)
+            for partita in partite_del_mese(os.path.join(dove, stato["mesi"][mese]["file"]), fermato):
+                if not ricetta.passa(intestazioni(partita)):
+                    continue
+                testo = senza_commenti(partita) if ricetta.togli_commenti else partita.strip() + "\n"
+                file.write(testo + "\n")
+                scritte += 1
+            if fermato is not None and fermato():
+                interrotta = True
+                break
+    if not scritte:
+        _togli(provvisorio)
+        return None, 0, interrotta
+    os.replace(provvisorio, percorso)
+    return percorso, scritte, interrotta
+
+
+# I contatori e le parole.
+
+
+def contatori(stato):
+    """Partite del catalogo per anno, e per soglia sul piu' debole dei
+    due, lampo comprese."""
+    per_anno = {}
+    per_soglia = dict.fromkeys(SOGLIE_DEI_CONTATORI, 0)
+    for mese, voce in stato["mesi"].items():
+        anno = mese[:4]
+        per_anno[anno] = per_anno.get(anno, 0) + int(voce.get("partite") or 0)
+        for fascia, (n, *_resto) in voce.get("fasce", {}).items():
+            for soglia in SOGLIE_DEI_CONTATORI:
+                if int(fascia) >= soglia:
+                    per_soglia[soglia] += n
+    return dict(sorted(per_anno.items())), per_soglia
+
+
+def mesi_detti(n):
+    return _("1 mese") if n == 1 else _("{n} mesi").format(n=n)
+
+
+def mb(byte):
+    return _("{n} MB").format(n=max(1, round(byte / 1_000_000))) if byte else _("0 MB")
+
+
+def righe_del_catalogo(stato, dove=None):
+    """Il catalogo in parole, per la finestra."""
+    mesi = mesi_presenti(stato, dove)
+    if not mesi:
+        return [_("Il catalogo locale e' vuoto: scarica i mesi da Lichess.")]
+    partite = sum(int(stato["mesi"][m].get("partite") or 0) for m in mesi)
+    byte = sum(int(stato["mesi"][m].get("byte") or 0) for m in mesi)
+    righe = [_("Catalogo locale: {mesi}, da {da} a {a}, {partite} partite, {mb} compressi.").format(
+        mesi=mesi_detti(len(mesi)), da=mesi[0], a=mesi[-1], partite=partite, mb=mb(byte))]
+    per_anno, per_soglia = contatori(stato)
+    righe.append(_("Partite per anno: {elenco}.").format(elenco=", ".join(f"{anno} {n}" for anno, n in per_anno.items())))
+    righe.append(_("Coi due giocatori almeno a: {elenco}.").format(elenco=", ".join(f"{soglia} {n}" for soglia, n in per_soglia.items())))
+    return righe
+
+
+# Il giro del nucleo.
+
+
+@dataclasses.dataclass
+class Stato:
+    """Quello che resta fra un'apertura e l'altra della finestra: la
+    ricetta e l'elenco di Lichess, letto una volta per sessione."""
+
+    ricetta: Ricetta = dataclasses.field(default_factory=Ricetta)
+    elenco: dict = None
+    errore_dell_elenco: str = None
+    byte_da_scaricare: dict = dataclasses.field(default_factory=dict)
+
+
+def run():
+    """La voce Broadcast in locale del menu Lichess, solo nella finestra: il
+    file estratto va alla ricerca PGN, e al ritorno la finestra si riapre."""
+    from . import pgn_search
+
+    stato = Stato()
+    while True:
+        uscita = strato.broadcast(stato)
+        if uscita is None:
+            return
+        pgn_search.run(indirizzo=uscita)

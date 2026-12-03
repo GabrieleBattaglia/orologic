@@ -227,6 +227,12 @@ class ApriConsulta(ApriImpostazioni):
         self.uscita = None
 
 
+class ApriBroadcast(ApriConsulta):
+    """Nella fila del testo, Broadcast in locale del menu Lichess: la
+    finestra apre la sua, con lo stato di broadcast.py, e scrive in uscita
+    il file estratto; il nucleo aspetta che si chiuda."""
+
+
 class ApriLettura(ApriImpostazioni):
     """Nella fila del testo, le righe da leggere in una finestra, col loro
     titolo: le analisi e gli aiuti di Easyfish, che nel cruscotto non ci
@@ -501,6 +507,13 @@ class FacciaFinestra:
         """La voce Consulta database del menu Lichess: la finestra apre
         quella dell'explorer, e il nucleo aspetta che si chiuda."""
         richiesta = ApriConsulta(stato)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.uscita
+
+    def broadcast(self, stato):
+        """La voce Broadcast in locale del menu Lichess: la finestra apre la
+        sua, e il nucleo aspetta che si chiuda."""
+        richiesta = ApriBroadcast(stato)
         self._apri_e_aspetta(richiesta)
         return richiesta.uscita
 
@@ -869,6 +882,7 @@ class Finestra(wx.Frame):
         self.dialogo_archivi = None
         self.dialogo_aperture = None
         self.dialogo_consulta = None
+        self.dialogo_broadcast = None
         # La scacchiera interattiva: aperta, o da riaprire quando il nucleo
         # torna al prompt delle mosse dopo una domanda; e i caratteri scritti
         # nella riga del prompt, perche' lo spazio la apra solo a riga vuota.
@@ -1217,6 +1231,9 @@ class Finestra(wx.Frame):
                 continue
             if isinstance(testo, ApriAperture):
                 wx.CallAfter(self._aperture_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriBroadcast):
+                wx.CallAfter(self._broadcast_dal_nucleo, testo)
                 continue
             if isinstance(testo, ApriConsulta):
                 wx.CallAfter(self._consulta_dal_nucleo, testo)
@@ -2146,6 +2163,30 @@ class Finestra(wx.Frame):
         try:
             if self:
                 richiesta.uscita = self.consulta_database(richiesta.stato)
+        finally:
+            richiesta.chiuse.set()
+
+    def broadcast(self, stato):
+        """Broadcast in locale, dalla voce del menu Lichess (issue 84, parte
+        B): restituisce il file estratto per la ricerca PGN, o None."""
+        if self.dialogo_broadcast is not None:
+            return None
+        from . import finestra_broadcast
+
+        with finestra_broadcast.FinestraBroadcast(self, stato, self.chiedi_conferma, self.avvisa, self.annuncia) as dialogo:
+            self.dialogo_broadcast = dialogo
+            try:
+                dialogo.ShowModal()
+            finally:
+                self.dialogo_broadcast = None
+            uscita = dialogo.uscita
+        self._rimetti_il_fuoco()
+        return uscita
+
+    def _broadcast_dal_nucleo(self, richiesta):
+        try:
+            if self:
+                richiesta.uscita = self.broadcast(richiesta.stato)
         finally:
             richiesta.chiuse.set()
 

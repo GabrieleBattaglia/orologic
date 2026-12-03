@@ -93,6 +93,10 @@ a = Analysis(
         'pywintypes',
         'win32com',
         'win32com.client',
+        # I mesi del Broadcast di Lichess, compressi con zstd (issue 84):
+        # nella libreria di Python dalla 3.14, col suo modulo in C.
+        'compression.zstd',
+        '_zstd',
     ],
     hookspath=[],
     hooksconfig={},

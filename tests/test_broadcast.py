@@ -1,0 +1,421 @@
+# Orologic, prove del Broadcast in locale.
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+
+"""Broadcast in locale, issue 84, parte B: le cadenze dal tag TimeControl
+con la regola FIDE, i file zstd a piu' frame letti in flusso, i commenti
+tolti, i conteggi, l'elenco e le impronte, lo scaricamento nel file
+provvisorio, la ricetta con la stima e l'estrazione, la finestra e il giro
+del nucleo. Su file fatti al volo: la rete vera e il catalogo vero non si
+toccano."""
+
+import hashlib
+import json
+import os
+
+import pytest
+from compression import zstd
+from conftest import pompa
+
+from orologic_modules import broadcast, finestra_broadcast
+
+
+def _partita(bianco, nero, elo_bianco=2400, elo_nero=2350, tempo=None, variante="Standard", commenti=True):
+    righe = [f'[Event "Torneo {bianco}"]', f'[White "{bianco}"]', f'[Black "{nero}"]', '[Result "1-0"]']
+    if elo_bianco:
+        righe.append(f'[WhiteElo "{elo_bianco}"]')
+    if elo_nero:
+        righe.append(f'[BlackElo "{elo_nero}"]')
+    if tempo:
+        righe.append(f'[TimeControl "{tempo}"]')
+    righe.append(f'[Variant "{variante}"]')
+    if commenti:
+        mosse = "1. e4 { [%eval 0.3] [%clk 1:30:00] } 1... e5 { [%clk 1:30:00] } 2. Nf3 1-0"
+    else:
+        mosse = "1. e4 e5 2. Nf3 1-0"
+    return "\n".join(righe) + "\n\n" + mosse + "\n"
+
+
+PARTITE = [
+    _partita("Classico", "Uno", tempo="90+30"),
+    _partita("Lampo", "Due", tempo="180+2"),
+    _partita("Debole", "Tre", elo_nero=2100),
+    _partita("SenzaElo", "Quattro", elo_nero=None),
+    _partita("Scacchi960", "Cinque", variante="Chess960"),
+    _partita("Rapido", "Sei", elo_bianco=2700, elo_nero=2650, tempo="600+5"),
+]
+
+
+def _mese(cartella, mese, partite=PARTITE):
+    """Un mese compresso in due frame, come quelli di Lichess."""
+    testo = "\n".join(partite).encode("utf-8")
+    meta = len(testo) // 2
+    dati = zstd.compress(testo[:meta]) + zstd.compress(testo[meta:])
+    nome = f"lichess_db_broadcast_{mese}.pgn.zst"
+    percorso = os.path.join(cartella, nome)
+    with open(percorso, "wb") as file:
+        file.write(dati)
+    return percorso, nome, hashlib.sha256(dati).hexdigest()
+
+
+@pytest.fixture
+def catalogo(tmp_path, monkeypatch):
+    """Un catalogo di due mesi, 2024-05 e 2025-01, con lo stato."""
+    dove = str(tmp_path / "broadcast")
+    os.makedirs(dove)
+    monkeypatch.setattr(broadcast, "cartella", lambda: dove)
+    monkeypatch.setattr(broadcast, "cartella_dei_pgn", lambda: str(tmp_path / "pgn"))
+    stato = {"mesi": {}}
+    for mese in ("2024-05", "2025-01"):
+        percorso, nome, impronta = _mese(dove, mese)
+        stato["mesi"][mese] = {"file": nome, "sha256": impronta, "byte": os.path.getsize(percorso), **broadcast.conta(percorso)}
+    broadcast.salva_lo_stato(stato, dove)
+    return dove
+
+
+# Le cadenze.
+
+
+@pytest.mark.parametrize(("tempo", "attesa"), [
+    ("600+5", "rapida"),
+    ("180+2", "lampo"),
+    ("300", "lampo"),
+    ("90+30", "classica"),
+    ("5400+30", "classica"),
+    ("40/5400+30:1800+30", "classica"),
+    ("3 mins +2 secs increment", "lampo"),
+    ("15 min + 10 sec", "rapida"),
+    ("25+5", "rapida"),
+    ("10", "lampo"),
+    ("G/90", "classica"),
+    ("-", None),
+    ("?", None),
+    ("", None),
+    (None, None),
+    ("rapid", None),
+])
+def test_cadenza_con_la_regola_fide(tempo, attesa):
+    assert broadcast.cadenza(tempo) == attesa
+
+
+def test_minuti_della_cadenza():
+    assert broadcast.minuti_della_cadenza("600+5") == 15
+    assert broadcast.minuti_della_cadenza("90+30") == 120
+    assert broadcast.minuti_della_cadenza("3 mins +2 secs increment") == 5
+
+
+# Il flusso.
+
+
+def test_partite_del_mese_a_piu_frame_e_a_pezzi_piccoli(tmp_path, monkeypatch):
+    percorso, _nome, _impronta = _mese(str(tmp_path), "2024-05")
+    monkeypatch.setattr(broadcast, "BLOCCO", 7)
+    partite = list(broadcast.partite_del_mese(percorso))
+    assert [broadcast.intestazioni(p)["White"] for p in partite] == ["Classico", "Lampo", "Debole", "SenzaElo", "Scacchi960", "Rapido"]
+    assert all(p.startswith('[Event "Torneo ') and p.endswith("1-0") for p in partite)
+    # La fermata non legge oltre.
+    assert list(broadcast.partite_del_mese(percorso, fermato=lambda: True)) == []
+
+
+def test_intestazioni_elo_e_senza_commenti():
+    partita = PARTITE[0].strip()
+    campi = broadcast.intestazioni(partita)
+    assert campi["WhiteElo"] == "2400" and campi["TimeControl"] == "90+30"
+    assert broadcast.elo("2400") == 2400 and broadcast.elo("?") is None and broadcast.elo("0") is None
+    pulita = broadcast.senza_commenti(partita)
+    assert pulita.endswith("\n\n1. e4 e5 2. Nf3 1-0\n")
+    assert "{" not in pulita and pulita.startswith('[Event "Torneo Classico"]')
+
+
+def test_conta(tmp_path):
+    percorso, _nome, _impronta = _mese(str(tmp_path), "2024-05")
+    conteggi = broadcast.conta(percorso)
+    assert conteggi["partite"] == 6
+    fasce = conteggi["fasce"]
+    # Fuori: la partita senza Elo e quella di Chess960.
+    assert sorted(fasce) == ["2100", "2300", "2600"]
+    n, lampo, con, senza = fasce["2300"]
+    assert (n, lampo) == (2, 1)
+    assert con > senza > 0
+    assert fasce["2600"][:2] == [1, 0]
+
+
+# Il catalogo.
+
+
+def test_leggi_l_elenco_senza_token():
+    chiesti = []
+    impronta = "a" * 64
+
+    def leggi(indirizzo, **opzioni):
+        chiesti.append((indirizzo, opzioni))
+        if indirizzo.endswith("list.txt"):
+            return (f"{broadcast.BASE}lichess_db_broadcast_2025-01.pgn.zst\n{broadcast.BASE}lichess_db_broadcast_2024-12.pgn.zst\n"
+                    "https://altro.example/lichess_db_broadcast_2024-11.pgn.zst\n"), None
+        return f"{impronta}  lichess_db_broadcast_2025-01.pgn.zst\nrovinata lichess_db_broadcast_2024-12.pgn.zst\n", None
+
+    mesi, errore = broadcast.leggi_l_elenco(leggi)
+    assert errore is None
+    assert mesi == {"2025-01": (f"{broadcast.BASE}lichess_db_broadcast_2025-01.pgn.zst", impronta)}
+    assert [indirizzo for indirizzo, _o in chiesti] == [broadcast.ELENCO, broadcast.IMPRONTE]
+    assert all(not opzioni for _i, opzioni in chiesti)
+    assert broadcast.leggi_l_elenco(lambda _i: (None, "Server non raggiungibile."))[1] == "Server non raggiungibile."
+    assert broadcast.leggi_l_elenco(lambda _i: ("", None))[0] is None
+
+
+def test_da_scaricare(catalogo):
+    stato = broadcast.carica_lo_stato()
+    impronta = stato["mesi"]["2024-05"]["sha256"]
+    elenco = {"2024-05": ("x", impronta), "2025-01": ("y", "cambiata"), "2025-02": ("z", "nuova")}
+    assert broadcast.da_scaricare(elenco, stato) == ["2025-01", "2025-02"]
+    os.remove(os.path.join(catalogo, stato["mesi"]["2024-05"]["file"]))
+    assert broadcast.da_scaricare(elenco, stato) == ["2024-05", "2025-01", "2025-02"]
+
+
+def test_lo_stato_rovinato_e_vuoto(tmp_path):
+    with open(tmp_path / broadcast.FILE_DELLO_STATO, "w", encoding="utf-8") as file:
+        file.write("{rotto")
+    assert broadcast.carica_lo_stato(str(tmp_path)) == {"mesi": {}}
+    assert broadcast.carica_lo_stato(str(tmp_path / "manca")) == {"mesi": {}}
+
+
+class _Esito:
+    def __init__(self, motivo=None, arrivati=0):
+        self.motivo = motivo
+        self.arrivati = arrivati
+
+    def __bool__(self):
+        return self.motivo is None
+
+
+def _scarica_finto(dati, motivo=None):
+    chiamate = []
+
+    def scarica(indirizzo, destinazione, **opzioni):
+        chiamate.append((indirizzo, destinazione, opzioni))
+        with open(destinazione, "wb") as file:
+            file.write(dati)
+        return _Esito(motivo, len(dati))
+
+    return scarica, chiamate
+
+
+def test_scarica_il_mese_controlla_l_impronta(tmp_path, monkeypatch):
+    sorgente, nome, impronta = _mese(str(tmp_path), "2025-03")
+    with open(sorgente, "rb") as file:
+        dati = file.read()
+    os.remove(sorgente)
+    dove = str(tmp_path / "catalogo")
+    scarica, chiamate = _scarica_finto(dati)
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    voce, errore = broadcast.scarica_il_mese("2025-03", broadcast.BASE + nome, "b" * 64, dove)
+    assert voce is None and "impronta" in errore
+    assert os.listdir(dove) == []
+    voce, errore = broadcast.scarica_il_mese("2025-03", broadcast.BASE + nome, impronta, dove)
+    assert errore is None
+    assert voce["file"] == nome and voce["sha256"] == impronta and voce["partite"] == 6 and voce["byte"] == len(dati)
+    assert os.listdir(dove) == [nome]
+    # Nel provvisorio, e senza token.
+    assert chiamate[0][1].endswith(".parziale")
+    assert "Authorization" not in chiamate[0][2]["intestazioni"]
+    scarica, _chiamate = _scarica_finto(b"", motivo="fermato")
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    assert broadcast.scarica_il_mese("2025-04", broadcast.BASE + "x.pgn.zst", impronta, dove) == (None, None)
+    scarica, _chiamate = _scarica_finto(b"", motivo="rete")
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    assert "non e' arrivato intero" in broadcast.scarica_il_mese("2025-04", broadcast.BASE + "x.pgn.zst", impronta, dove)[1]
+    assert os.listdir(dove) == [nome]
+
+
+def test_aggiorna_salva_dopo_ogni_mese(catalogo, tmp_path, monkeypatch):
+    sorgente, nome, impronta = _mese(str(tmp_path), "2025-02")
+    with open(sorgente, "rb") as file:
+        dati = file.read()
+    scarica, _chiamate = _scarica_finto(dati)
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    elenco = {"2025-02": (broadcast.BASE + nome, impronta), "2025-03": (broadcast.BASE + "altro.pgn.zst", "c" * 64)}
+    fatti, errore = broadcast.aggiorna(["2025-02", "2025-03"], elenco)
+    assert fatti == 1 and "impronta" in errore
+    assert broadcast.mesi_presenti(broadcast.carica_lo_stato()) == ["2024-05", "2025-01", "2025-02"]
+    assert broadcast.aggiorna(["2025-03"], elenco, fermato=lambda: True) == (0, None)
+
+
+# La ricetta.
+
+
+def test_ricetta_passa():
+    ricetta = broadcast.Ricetta()
+    campi = [broadcast.intestazioni(p) for p in PARTITE]
+    assert [ricetta.passa(c) for c in campi] == [True, False, False, False, False, True]
+    assert [broadcast.Ricetta(togli_lampo=False).passa(c) for c in campi] == [True, True, False, False, False, True]
+    assert [broadcast.Ricetta(soglia=2600).passa(c) for c in campi] == [False, False, False, False, False, True]
+
+
+def test_stima_ed_estrazione(catalogo, tmp_path):
+    stato = broadcast.carica_lo_stato()
+    ricetta = broadcast.Ricetta()
+    assert broadcast.stima(ricetta, stato)[0] == 4
+    assert broadcast.stima(broadcast.Ricetta(togli_lampo=False), stato)[0] == 6
+    assert broadcast.stima(broadcast.Ricetta(dall_anno=2025), stato)[0] == 2
+    assert broadcast.nome_del_file(ricetta, stato) == "Broadcast 2300 2024-2025.pgn"
+    assert broadcast.nome_del_file(broadcast.Ricetta(dall_anno=2025, togli_lampo=False, togli_commenti=False), stato) == "Broadcast 2300 2025 con lampo con commenti.pgn"
+    passi = []
+    percorso, scritte, fermata = broadcast.estrai(ricetta, avanzamento=lambda *a: passi.append(a))
+    assert (scritte, fermata) == (4, False)
+    assert percorso == str(tmp_path / "pgn" / "Broadcast 2300 2024-2025.pgn")
+    with open(percorso, encoding="utf-8") as file:
+        testo = file.read()
+    assert testo.count("[Event ") == 4 and "{" not in testo
+    stima_byte = broadcast.stima(ricetta, stato)[1]
+    assert abs(len(testo.encode("utf-8")) - stima_byte) <= 4
+    assert passi[0] == ("2024-05", 1, 2, 0) and passi[1] == ("2025-01", 2, 2, 2)
+    # Coi commenti restano.
+    percorso, _scritte, _fermata = broadcast.estrai(broadcast.Ricetta(togli_commenti=False))
+    with open(percorso, encoding="utf-8") as file:
+        assert "[%clk" in file.read()
+    # Fermata dopo il primo mese: le partite scritte restano.
+    percorso, scritte, fermata = broadcast.estrai(broadcast.Ricetta(soglia=2600), fermato=lambda: True)
+    assert percorso is None and scritte == 0 and fermata
+    assert broadcast.estrai(broadcast.Ricetta(dall_anno=2030)) == (None, 0, False)
+
+
+def test_contatori_e_righe(catalogo):
+    stato = broadcast.carica_lo_stato()
+    per_anno, per_soglia = broadcast.contatori(stato)
+    assert per_anno == {"2024": 6, "2025": 6}
+    assert per_soglia == {2200: 6, 2300: 6, 2400: 2, 2500: 2, 2600: 2}
+    righe = broadcast.righe_del_catalogo(stato)
+    assert righe[0].startswith("Catalogo locale: 2 mesi, da 2024-05 a 2025-01, 12 partite, ")
+    assert righe[1] == "Partite per anno: 2024 6, 2025 6."
+    assert righe[2] == "Coi due giocatori almeno a: 2200 6, 2300 6, 2400 2, 2500 2, 2600 2."
+    assert broadcast.righe_del_catalogo({"mesi": {}}) == ["Il catalogo locale e' vuoto: scarica i mesi da Lichess."]
+    assert broadcast.mesi_detti(1) == "1 mese" and broadcast.mb(0) == "0 MB" and broadcast.mb(1_600_000) == "2 MB"
+
+
+# La finestra.
+
+
+class Prova:
+    def __init__(self, monkeypatch, stato=None):
+        self.suoni = []
+        self.detti = []
+        self.avvisi = []
+        self.domande = []
+        self.risposta = True
+        monkeypatch.setattr(finestra_broadcast, "suona", self.suoni.append)
+        self.stato = stato or broadcast.Stato(elenco={}, byte_da_scaricare={})
+        self.dialogo = finestra_broadcast.FinestraBroadcast(None, self.stato, self._conferma, lambda _g, t: self.avvisi.append(t), self.detti.extend)
+        self.dialogo.Show()
+
+    def _conferma(self, _genitore, testo, si=False):
+        self.domande.append((testo, si))
+        return self.risposta
+
+    def chiudi(self):
+        if self.dialogo:
+            self.dialogo.Destroy()
+        pompa(lambda: False, 0.05)
+
+
+@pytest.fixture
+def aperta(app, monkeypatch, catalogo):
+    aperte = []
+
+    def apri(**opzioni):
+        prova = Prova(monkeypatch, **opzioni)
+        aperte.append(prova)
+        return prova
+
+    yield apri
+    for prova in reversed(aperte):
+        prova.chiudi()
+
+
+def test_la_finestra_dice_il_catalogo_e_la_stima(aperta):
+    prova = aperta()
+    dialogo = prova.dialogo
+    righe = dialogo.catalogo.GetValue().split("\n")
+    assert righe[0].startswith("Catalogo locale: 2 mesi")
+    assert righe[3] == "Il catalogo e' aggiornato."
+    assert righe[-1].endswith("licenza CC BY-SA 4.0.")
+    assert not dialogo.pulsante_scarica.IsEnabled()
+    assert dialogo.soglia.GetStringSelection() == "2300"
+    assert dialogo.togli_lampo.GetValue() and dialogo.togli_commenti.GetValue()
+    assert dialogo.stima.GetValue().startswith("Circa 4 partite, ")
+    assert dialogo.stima.GetValue().endswith("nel file Broadcast 2300 2024-2025.pgn")
+    dialogo.togli_lampo.SetValue(False)
+    dialogo._ricetta_cambiata()
+    assert dialogo.stima.GetValue().startswith("Circa 6 partite, ")
+    assert "con lampo" in dialogo.stima.GetValue()
+
+
+def test_estrai_esce_col_file(aperta):
+    prova = aperta()
+    dialogo = prova.dialogo
+    dialogo.estrai()
+    assert pompa(lambda: dialogo.uscita is not None)
+    assert os.path.basename(dialogo.uscita) == "Broadcast 2300 2024-2025.pgn"
+    assert prova.detti[-1] == "Ho scritto 4 partite nel file Broadcast 2300 2024-2025.pgn, nella cartella pgn."
+
+
+def test_estrai_con_gli_anni_rovesciati_dice_di_no(aperta):
+    prova = aperta()
+    dialogo = prova.dialogo
+    dialogo.dall_anno.SetStringSelection("2025")
+    dialogo.all_anno.SetStringSelection("2024")
+    dialogo._ricetta_cambiata()
+    assert dialogo.stima.GetValue() == "Il periodo finisce prima di cominciare."
+    dialogo.estrai()
+    assert prova.suoni == ["no"] and dialogo.uscita is None
+
+
+def test_il_controllo_e_lo_scaricamento(aperta, monkeypatch, tmp_path):
+    sorgente, nome, impronta = _mese(str(tmp_path), "2025-02")
+    with open(sorgente, "rb") as file:
+        dati = file.read()
+    elenco = {"2024-05": ("a", broadcast.carica_lo_stato()["mesi"]["2024-05"]["sha256"]),
+              "2025-01": ("b", broadcast.carica_lo_stato()["mesi"]["2025-01"]["sha256"]),
+              "2025-02": (broadcast.BASE + nome, impronta)}
+    monkeypatch.setattr(broadcast, "leggi_l_elenco", lambda: (elenco, None))
+    monkeypatch.setattr(broadcast, "byte_dichiarati", lambda _indirizzo: 23_000_000)
+    scarica, _chiamate = _scarica_finto(dati)
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    prova = aperta(stato=broadcast.Stato())
+    dialogo = prova.dialogo
+    assert pompa(lambda: prova.stato.elenco is not None)
+    pompa(dialogo.pulsante_scarica.IsEnabled)
+    assert "Mesi nuovi o cambiati su Lichess: 1 mese, 23 MB." in dialogo.catalogo.GetValue()
+    assert prova.detti[-1].startswith("Mesi nuovi o cambiati su Lichess: 1 mese")
+    dialogo.scarica()
+    assert pompa(lambda: "Scaricati" in " ".join(prova.detti))
+    assert prova.detti[-1] == "Scaricati 1 su 1 mese."
+    assert dialogo.catalogo.GetValue().startswith("Catalogo locale: 3 mesi")
+    assert "Il catalogo e' aggiornato." in dialogo.catalogo.GetValue()
+    assert not dialogo.pulsante_scarica.IsEnabled()
+
+
+def test_senza_rete_si_lavora_coi_mesi_che_ci_sono(aperta, monkeypatch):
+    monkeypatch.setattr(broadcast, "leggi_l_elenco", lambda: (None, "Server non raggiungibile."))
+    prova = aperta(stato=broadcast.Stato())
+    assert pompa(lambda: prova.stato.errore_dell_elenco is not None)
+    pompa(lambda: "Lichess non risponde" in prova.dialogo.catalogo.GetValue())
+    assert "Lichess non risponde, lavoro con i mesi che ci sono: Server non raggiungibile." in prova.dialogo.catalogo.GetValue()
+
+
+def test_run_passa_il_file_alla_ricerca(monkeypatch):
+    from orologic_modules import pgn_search, strato
+
+    uscite = iter(["C:\\pgn\\Broadcast 2300 2020-2026.pgn", None])
+    stati = []
+    monkeypatch.setattr(strato, "broadcast", lambda stato: stati.append(stato) or next(uscite))
+    aperti = []
+    monkeypatch.setattr(pgn_search, "run", lambda indirizzo=None: aperti.append(indirizzo))
+    broadcast.run()
+    assert aperti == ["C:\\pgn\\Broadcast 2300 2020-2026.pgn"]
+    assert len(stati) == 2 and stati[0] is stati[1]
+    assert strato.faccia().broadcast(None) is None
+
+
+def test_lo_stato_si_scrive_in_json(tmp_path):
+    broadcast.salva_lo_stato({"mesi": {"2020-01": {"file": "x"}}}, str(tmp_path))
+    with open(tmp_path / broadcast.FILE_DELLO_STATO, encoding="utf-8") as file:
+        assert json.load(file) == {"mesi": {"2020-01": {"file": "x"}}}
