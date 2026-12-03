@@ -52,7 +52,7 @@ margin: 1em 0;
 </style>
 </head>
 <body>
-<h1>Guida Utente di Orologic (Versione 9.11.0 - mercoledì 2 dicembre 2026)</h1>
+<h1>Guida Utente di Orologic (Versione 9.12.0 - giovedì 3 dicembre 2026)</h1>
 
 <div class="note">
     <p><strong>Nota sulla lingua:</strong> Benché il codice del programma sia localizzabile, questa guida verrà rilasciata soltanto in italiano. Incoraggio gli utenti ad utilizzare i numerosi strumenti online gratuiti, per tradurla automaticamente nella propria lingua madre.</p>
@@ -201,6 +201,8 @@ margin: 1em 0;
 <li><a href="#cap-2-2-4">2.2.4. Storia Elo e Sonificazione (storia)</a>
 </li>
 <li><a href="#cap-2-2-5">2.2.5. Statistiche Elo di Fine Partita e Variazione della Media</a>
+</li>
+<li><a href="#cap-2-2-6">2.2.6. Consulta database (consulta)</a>
 </li>
 </ul>
 </li>
@@ -994,6 +996,14 @@ margin: 1em 0;
     <li><strong>Frequenza dell'Elo:</strong> Indica quante volte nel tuo storico hai già raggiunto esattamente quel preciso punteggio Elo (es. <code>L'elo inserito, 1520, compare altre 3 volte in questa lista</code>), per darti la percezione di quante volte hai navigato in quella specifica fascia di forza.</li>
     <li><strong>Impatto sulla Media Storica:</strong> Calcola la media dei tuoi punteggi Elo storici prima della partita e dopo la partita, mostrando la variazione esatta (prima, dopo e la differenza). Questo ti permette di capire quanto la partita giocata stia spostando l'asticella della tua stabilità complessiva di rendimento a lungo termine.</li>
 </ul>
+
+<h4 id="cap-2-2-6">2.2.6. Consulta database (consulta)</h4>
+<p>Dalla versione 9.12.0 il menu di Orolichess ha la voce Consulta database, solo nella finestra. Interroga in linea l'explorer delle aperture di Lichess, posizione per posizione, e non scarica niente: le fonti sono due. Tutto Lichess sono tutte le partite classificate giocate su Lichess, più di otto miliardi, da filtrare per cadenza, fascia Elo e periodo; serve il login a Lichess, e senza la finestra lo dice e consulta solo i Maestri. I Maestri sono le partite a tavolino dei giocatori da 2200 FIDE in su, dal 1952, quasi tre milioni; non serve il login.</p>
+<p>La finestra si apre massimizzata e ha due schede, come la ricerca PGN. Nella scheda Partite, in cima, il riepilogo: la fonte coi filtri, la posizione della voce scelta con le sue partite e il nome dell'apertura, e i contatori, cioè quante posizioni hai consultato, quante partite hai aperto e quante ne hai raccolte. Sotto, l'albero delle mosse. Ogni voce è una mossa: la mossa descritta, la mossa, le partite, la percentuale fra le mosse dello stesso punto, le statistiche di Bianco, patta e Nero e l'Elo medio. Un ramo chiede le sue mosse a Lichess quando lo apri, e intanto dice Consultazione in corso; le risposte restano in memoria finché Orologic è aperto, e tornando su un ramo non si chiede di nuovo. Se Lichess non risponde, la voce dice perché, e Invio su di lei riprova.</p>
+<p>Sotto ogni posizione c'è il ramo Partite d'esempio: le migliori e le più recenti, con bianco, nero, Elo, risultato, cadenza e mese, e le recenti lo dicono. Invio su una partita la scarica e la mostra, da leggere, coi pulsanti Passa a Easyfish, Analisi automatica e Analisi manuale; finita l'analisi o Easyfish, la finestra si riapre allo stesso punto. L'explorer ha dati fino alla venticinquesima mossa: la voce che arriva lì lo dice, e per andare avanti si apre una partita d'esempio.</p>
+<p>Dopo l'albero i pulsanti Inizio, che torna alla prima voce, Percorso, che dice la linea fino alla voce scelta con l'apertura, Scarica le partite del ramo e Chiudi; Esc chiude. Scarica le partite del ramo raccoglie fino a cento partite che passano dalla posizione scelta: l'explorer ne dà poche per posizione, e la domanda si ripete a fette, per le mosse successive, per anno e per mese, con una richiesta ogni due secondi, quindi da mezzo minuto a qualche minuto. Prima di partire chiede conferma. Esc ferma la raccolta e tiene le partite già raccolte; coi Maestri, che si scaricano una alla volta, un secondo Esc ferma anche lo scaricamento. Le partite vanno in un file della cartella <code>pgn</code>, col nome che dice fonte, linea, data e ora, e Orologic chiede se aprirlo nella ricerca PGN: Invio risponde sì.</p>
+<p>Nella scheda Filtri la fonte; per Tutto Lichess le sei cadenze e le nove fasce Elo, come caselle, e il periodo dal mese al mese, scritto come 2024-03; per i Maestri il periodo in anni. I filtri dell'altra fonte sono spenti. Applica i filtri riparte dalla radice; Azzera i filtri torna ai preimpostati: blitz, rapid e classica, fasce 2200 e 2500. Gli ultimi filtri usati si ricordano.</p>
+<p>Tre cose da sapere sui numeri. La fascia Elo è la media dei due giocatori, non il più debole. Nelle partite di Lichess ci sono anche quelle fra BOT, e un filtro per toglierle non c'è. L'explorer ragiona per posizione: due ordini di mosse che arrivano alla stessa posizione hanno gli stessi numeri.</p>
 
 <h3 id="cap-2-3">2.3. Analizza una Partita (analizza)</h3>
 <p>Questa potente modalità ti permette di rivedere una partita, aggiungere commenti e ottenere analisi da un motore scacchistico.</p>

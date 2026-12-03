@@ -216,6 +216,17 @@ class ApriAperture(ApriImpostazioni):
         self.uscita = None
 
 
+class ApriConsulta(ApriImpostazioni):
+    """Nella fila del testo, Consulta database del menu Lichess: la finestra
+    apre la sua, con lo stato di explorer.py, e scrive in uscita la partita
+    o il file scelto; il nucleo aspetta che si chiuda."""
+
+    def __init__(self, stato):
+        super().__init__()
+        self.stato = stato
+        self.uscita = None
+
+
 class ApriLettura(ApriImpostazioni):
     """Nella fila del testo, le righe da leggere in una finestra, col loro
     titolo: le analisi e gli aiuti di Easyfish, che nel cruscotto non ci
@@ -483,6 +494,13 @@ class FacciaFinestra:
         """La voce aperture del menu principale: la finestra apre l'albero
         delle aperture, e il nucleo aspetta che si chiuda."""
         richiesta = ApriAperture(stato)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.uscita
+
+    def consulta_database(self, stato):
+        """La voce Consulta database del menu Lichess: la finestra apre
+        quella dell'explorer, e il nucleo aspetta che si chiuda."""
+        richiesta = ApriConsulta(stato)
         self._apri_e_aspetta(richiesta)
         return richiesta.uscita
 
@@ -850,6 +868,7 @@ class Finestra(wx.Frame):
         self.dialogo_ricerca = None
         self.dialogo_archivi = None
         self.dialogo_aperture = None
+        self.dialogo_consulta = None
         # La scacchiera interattiva: aperta, o da riaprire quando il nucleo
         # torna al prompt delle mosse dopo una domanda; e i caratteri scritti
         # nella riga del prompt, perche' lo spazio la apra solo a riga vuota.
@@ -1198,6 +1217,9 @@ class Finestra(wx.Frame):
                 continue
             if isinstance(testo, ApriAperture):
                 wx.CallAfter(self._aperture_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriConsulta):
+                wx.CallAfter(self._consulta_dal_nucleo, testo)
                 continue
             if isinstance(testo, ApriLettura):
                 wx.CallAfter(self._lettura_dal_nucleo, testo)
@@ -2099,6 +2121,31 @@ class Finestra(wx.Frame):
         try:
             if self:
                 richiesta.uscita = self.albero_aperture(richiesta.stato)
+        finally:
+            richiesta.chiuse.set()
+
+    def consulta_database(self, stato):
+        """Consulta database, dalla voce del menu Lichess (issue 84):
+        restituisce la partita scelta per l'analisi o per Easyfish, o il
+        file raccolto per la ricerca PGN, o None."""
+        if self.dialogo_consulta is not None:
+            return None
+        from . import finestra_consulta
+
+        with finestra_consulta.FinestraConsulta(self, stato, self.chiedi_conferma, self.avvisa, self.annuncia) as dialogo:
+            self.dialogo_consulta = dialogo
+            try:
+                dialogo.ShowModal()
+            finally:
+                self.dialogo_consulta = None
+            uscita = dialogo.uscita
+        self._rimetti_il_fuoco()
+        return uscita
+
+    def _consulta_dal_nucleo(self, richiesta):
+        try:
+            if self:
+                richiesta.uscita = self.consulta_database(richiesta.stato)
         finally:
             richiesta.chiuse.set()
 

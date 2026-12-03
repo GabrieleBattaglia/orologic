@@ -18,6 +18,13 @@ li { margin-bottom: 0.3em; }
 <body>
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
+<h3>Versione 9.12</h3>
+<h4>9.12.0 (3 dicembre 2026)</h4>
+<ul>
+  <li>+ [Orolichess] Nel menu di Orolichess, solo nella finestra, la voce Consulta database: issue 84, idea di Gabriele. Interroga in linea l'explorer delle aperture di Lichess, cioè tutte le partite classificate di Lichess, più di otto miliardi, coi filtri di cadenza, fascia Elo e periodo, oppure il database dei maestri, quasi tre milioni di partite a tavolino dal 1952. Tutto Lichess vuole il login; i Maestri no. La finestra è una sorella della ricerca PGN: un albero delle mosse, che si riempie quando arriva la risposta di Lichess, con partite, percentuale, statistiche ed Elo medio di ogni mossa, e sotto ogni posizione le partite d'esempio, da aprire e passare a Easyfish o all'analisi. I filtri preimpostati sono blitz, rapid e classica, fasce 2200 e 2500, e gli ultimi usati si ricordano.</li>
+  <li>+ [Orolichess] In Consulta database il pulsante Scarica le partite del ramo: raccoglie fino a cento partite della posizione scelta, ripetendo la domanda a Lichess a fette, con una richiesta ogni due secondi, le scrive in un file nella cartella <code>pgn</code> e lo apre nella ricerca PGN, dove ci sono filtri, report e analisi.</li>
+  <li>* [Finestra] La ricerca PGN aperta con un percorso, come fa ora Consulta database, carica il file: prima trattava tutto quello che riceveva così come un indirizzo di rete.</li>
+</ul>
 <h3>Versione 9.11</h3>
 <h4>9.11.1 (2 dicembre 2026)</h4>
 <ul>

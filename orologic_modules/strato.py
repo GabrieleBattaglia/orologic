@@ -102,6 +102,10 @@ class FacciaTerminale:
         """L'albero delle aperture c'e' solo nella finestra."""
         return None
 
+    def consulta_database(self, stato):
+        """Consulta database c'e' solo nella finestra."""
+        return None
+
     def interrompi_la_scelta_con(self, evento):
         """Il terminale non ha la plancia: menu legge i tasti da se'."""
         return None
@@ -338,6 +342,14 @@ def albero_aperture(stato):
     passare all'analisi o a Easyfish, come (azione, partita), o None. Nel
     terminale non c'e'."""
     return _faccia.albero_aperture(stato)
+
+
+def consulta_database(stato):
+    """Nella finestra, Consulta database del menu Lichess, l'explorer di
+    Lichess, con lo stato di explorer.py; il nucleo aspetta che si chiuda, e
+    riceve (azione, valore): la partita per l'analisi o per Easyfish, o il
+    file raccolto per la ricerca PGN; o None. Nel terminale non c'e'."""
+    return _faccia.consulta_database(stato)
 
 
 def con_la_plancia():

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 15:39+0100\n"
+"POT-Creation-Date: 2026-12-03 22:07+0100\n"
 "PO-Revision-Date: 2026-04-12 16:04+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -253,7 +253,7 @@ msgstr ""
 "reprendre ? (ENTRÉE pour oui, ESC pour non) : "
 
 #: orologic.py:400 orologic_modules/lichess_app.py:510
-#: orologic_modules/lichess_app.py:2340
+#: orologic_modules/lichess_app.py:2344
 msgid ""
 "\n"
 "Scegli un'azione: "
@@ -622,7 +622,7 @@ msgid "Errore nel download: {e}"
 msgstr "Erreur de téléchargement : {e}"
 
 #: orologic_modules/archivio_pgn.py:237
-#: orologic_modules/finestra_ricerca.py:506 orologic_modules/pgn_search.py:108
+#: orologic_modules/finestra_ricerca.py:511 orologic_modules/pgn_search.py:108
 msgid "Gli appunti sono vuoti."
 msgstr "Le presse-papiers est vide."
 
@@ -673,8 +673,8 @@ msgstr "variante"
 msgid "{ramo} ({n} partite), {statistiche}"
 msgstr "{ramo} ({n} parties), {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:429 orologic_modules/pgn_search.py:869
-#: orologic_modules/pgn_search.py:1161
+#: orologic_modules/archivio_pgn.py:429 orologic_modules/explorer.py:426
+#: orologic_modules/pgn_search.py:869 orologic_modules/pgn_search.py:1161
 msgid "(radice)"
 msgstr "(racine)"
 
@@ -1073,7 +1073,7 @@ msgstr "Erreur inattendue lors de l'analyse du PGN : {error}"
 #: orologic_modules/easyfish/interaction.py:587 orologic_modules/engine.py:1849
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1028
 #: orologic_modules/lichess_app.py:1655 orologic_modules/lichess_app.py:2218
-#: orologic_modules/lichess_app.py:2353 orologic_modules/lichess_board.py:24
+#: orologic_modules/lichess_app.py:2357 orologic_modules/lichess_board.py:24
 #: orologic_modules/lichess_board.py:840 orologic_modules/lichess_board.py:1451
 #: orologic_modules/memoboard_app.py:999 orologic_modules/modello_prompt.py:497
 #: orologic_modules/orologio.py:70 orologic_modules/rapporto_pgn.py:573
@@ -1092,7 +1092,7 @@ msgstr "Blancs"
 #: orologic_modules/easyfish/interaction.py:587 orologic_modules/engine.py:1850
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1029
 #: orologic_modules/lichess_app.py:1655 orologic_modules/lichess_app.py:2218
-#: orologic_modules/lichess_app.py:2353 orologic_modules/lichess_board.py:25
+#: orologic_modules/lichess_app.py:2357 orologic_modules/lichess_board.py:25
 #: orologic_modules/lichess_board.py:841 orologic_modules/lichess_board.py:1451
 #: orologic_modules/memoboard_app.py:999 orologic_modules/modello_prompt.py:497
 #: orologic_modules/orologio.py:70 orologic_modules/rapporto_pgn.py:573
@@ -2216,12 +2216,13 @@ msgstr ""
 
 #: orologic_modules/dialoghi.py:136 orologic_modules/dialoghi.py:378
 #: orologic_modules/finestra_aperture.py:63
+#: orologic_modules/finestra_consulta.py:167
 #: orologic_modules/finestra_disegni.py:166
 #: orologic_modules/finestra_navigatore.py:146
 #: orologic_modules/finestra_orologi.py:201
 #: orologic_modules/finestra_pulizia.py:115
-#: orologic_modules/finestra_ricerca.py:252
-#: orologic_modules/finestra_ricerca.py:357
+#: orologic_modules/finestra_ricerca.py:255
+#: orologic_modules/finestra_ricerca.py:360
 #: orologic_modules/finestra_scacchiera.py:290
 #: orologic_modules/finestra_scacchiera.py:317
 msgid "Chiudi"
@@ -2245,7 +2246,7 @@ msgstr "Confirmer"
 #: orologic_modules/dialoghi.py:499 orologic_modules/dialoghi.py:972
 #: orologic_modules/finestra_archivi.py:167
 #: orologic_modules/finestra_editor.py:108 orologic_modules/lichess_app.py:2187
-#: orologic_modules/lichess_app.py:2222 orologic_modules/lichess_app.py:2362
+#: orologic_modules/lichess_app.py:2222 orologic_modules/lichess_app.py:2366
 #: orologic_modules/lichess_profiler.py:597
 msgid "Annulla"
 msgstr "Annuler"
@@ -2334,7 +2335,7 @@ msgstr "Fond du panneau de commande"
 msgid "Sfondo area"
 msgstr "Fond de la zone"
 
-#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:745
+#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:763
 msgid "Plancia"
 msgstr "Panneau de commande"
 
@@ -3454,46 +3455,214 @@ msgstr "Entrez le move overhead en millisecondes (min : 0, max : 500) : "
 msgid "Configurazione del motore salvata."
 msgstr "Configuration du moteur enregistrée."
 
-#: orologic_modules/finestra.py:740
+#: orologic_modules/explorer.py:122
+msgid "Scegli almeno una cadenza."
+msgstr "Choisissez au moins une cadence."
+
+#: orologic_modules/explorer.py:124
+msgid "Scegli almeno una fascia Elo."
+msgstr "Choisissez au moins une tranche Elo."
+
+#: orologic_modules/explorer.py:128
+#, python-brace-format
+msgid "Il mese si scrive con anno e mese, come 2024-03: {valore} non va."
+msgstr ""
+"Le mois s'écrit avec l'année et le mois, comme 2024-03 : {valore} ne "
+"convient pas."
+
+#: orologic_modules/explorer.py:130 orologic_modules/explorer.py:136
+msgid "Il periodo finisce prima di cominciare."
+msgstr "La période se termine avant de commencer."
+
+#: orologic_modules/explorer.py:134
+#, python-brace-format
+msgid "L'anno si scrive con quattro cifre, come 2020: {valore} non va."
+msgstr ""
+"L'année s'écrit avec quatre chiffres, comme 2020 : {valore} ne convient "
+"pas."
+
+#: orologic_modules/explorer.py:141
+msgid "Tutto Lichess"
+msgstr "Tout Lichess"
+
+#: orologic_modules/explorer.py:141
+msgid "Maestri"
+msgstr "Maîtres"
+
+#: orologic_modules/explorer.py:146
+msgid "UltraBullet"
+msgstr "UltraBullet"
+
+#: orologic_modules/explorer.py:147 orologic_modules/lichess_tornei.py:66
+msgid "Bullet"
+msgstr "Bullet"
+
+#: orologic_modules/explorer.py:148 orologic_modules/lichess_tornei.py:67
+msgid "Blitz"
+msgstr "Blitz"
+
+#: orologic_modules/explorer.py:149
+msgid "Rapid"
+msgstr "Rapide"
+
+#: orologic_modules/explorer.py:150
+msgid "Classica"
+msgstr "Classique"
+
+#: orologic_modules/explorer.py:151
+msgid "Per corrispondenza"
+msgstr "Par correspondance"
+
+#: orologic_modules/explorer.py:159
+#, python-brace-format
+msgid "da {da} a {a}"
+msgstr "de {da} à {a}"
+
+#: orologic_modules/explorer.py:160
+#, python-brace-format
+msgid "da {da} in su"
+msgstr "de {da} et plus"
+
+#: orologic_modules/explorer.py:167
+#, python-brace-format
+msgid "cadenze {elenco}"
+msgstr "cadences {elenco}"
+
+#: orologic_modules/explorer.py:168
+#, python-brace-format
+msgid "fasce Elo {elenco}"
+msgstr "tranches Elo {elenco}"
+
+#: orologic_modules/explorer.py:173
+#, python-brace-format
+msgid "periodo da {da} a {a}"
+msgstr "période de {da} à {a}"
+
+#: orologic_modules/explorer.py:175
+#, python-brace-format
+msgid "periodo da {da}"
+msgstr "période à partir de {da}"
+
+#: orologic_modules/explorer.py:177
+#, python-brace-format
+msgid "periodo fino a {a}"
+msgstr "période jusqu'à {a}"
+
+#: orologic_modules/explorer.py:179
+msgid "tutto il periodo"
+msgstr "toute la période"
+
+#: orologic_modules/explorer.py:266
+msgid ""
+"Per Tutto Lichess serve il login a Lichess: senza, si consultano solo i "
+"Maestri."
+msgstr ""
+"Tout Lichess demande la connexion à Lichess : sans elle, on ne consulte "
+"que les Maîtres."
+
+#: orologic_modules/explorer.py:274 orologic_modules/rete.py:291
+msgid "La risposta del server non e' comprensibile."
+msgstr "La réponse du serveur n'est pas compréhensible."
+
+#: orologic_modules/explorer.py:283
+msgid "La partita non ha un identificativo valido."
+msgstr "La partie n'a pas d'identifiant valide."
+
+#: orologic_modules/explorer.py:295 orologic_modules/finestra_consulta.py:472
+#: orologic_modules/rete.py:287
+msgid "Il server ha risposto senza dati."
+msgstr "Le serveur a répondu sans données."
+
+#: orologic_modules/explorer.py:386 orologic_modules/pgn_search.py:468
+msgid "B:0% P:0% N:0%"
+msgstr "B:0% P:0% N:0%"
+
+#: orologic_modules/explorer.py:387 orologic_modules/pgn_search.py:472
+#, python-brace-format
+msgid "B:{pw:.0f}% P:{pd:.0f}% N:{pb:.0f}%"
+msgstr "B:{pw:.0f}% P:{pd:.0f}% N:{pb:.0f}%"
+
+#: orologic_modules/explorer.py:404
+#, python-brace-format
+msgid "{descrizione} ({mossa}): {partite}, {pct:.1f}%, {statistiche}"
+msgstr "{descrizione} ({mossa}) : {partite}, {pct:.1f}%, {statistiche}"
+
+#: orologic_modules/explorer.py:408
+#, python-brace-format
+msgid ", Elo medio {elo}"
+msgstr ", Elo moyen {elo}"
+
+#: orologic_modules/explorer.py:410
+msgid ""
+". Qui finiscono i dati dell'explorer: per andare avanti apri una partita "
+"d'esempio"
+msgstr ""
+". Ici s'arrêtent les données de l'explorateur : pour continuer, ouvrez "
+"une partie d'exemple"
+
+#: orologic_modules/explorer.py:455
+#, python-brace-format
+msgid "{partita}, recente"
+msgstr "{partita}, récente"
+
+#: orologic_modules/explorer.py:491
+msgid "posizione iniziale"
+msgstr "position initiale"
+
+#: orologic_modules/explorer.py:494
+#, python-brace-format
+msgid "Consulta database, {fonte}, {linea}, {quando}"
+msgstr "Consultation de la base, {fonte}, {linea}, {quando}"
+
+#: orologic_modules/explorer.py:540
+#, python-brace-format
+msgid ""
+"Finora: {p} posizioni consultate, {a} partite aperte, {r} partite "
+"raccolte."
+msgstr ""
+"Jusqu'ici : {p} positions consultées, {a} parties ouvertes, {r} parties "
+"recueillies."
+
+#: orologic_modules/finestra.py:758
 #, python-brace-format
 msgid "Orologic {versione}"
 msgstr "Orologic {versione}"
 
-#: orologic_modules/finestra.py:748
+#: orologic_modules/finestra.py:766
 msgid "Console"
 msgstr "Console"
 
-#: orologic_modules/finestra.py:1108
+#: orologic_modules/finestra.py:1127
 msgid "Copia"
 msgstr "Copier"
 
-#: orologic_modules/finestra.py:1109
+#: orologic_modules/finestra.py:1128
 msgid "Seleziona tutto"
 msgstr "Tout sélectionner"
 
-#: orologic_modules/finestra.py:1532
+#: orologic_modules/finestra.py:1554
 msgid "Un'altra riga nell'area."
 msgstr "Une autre ligne dans la zone."
 
-#: orologic_modules/finestra.py:1532
+#: orologic_modules/finestra.py:1554
 #, python-brace-format
 msgid "Altre {n} righe nell'area."
 msgstr "{n} autres lignes dans la zone."
 
-#: orologic_modules/finestra.py:1722
+#: orologic_modules/finestra.py:1744
 msgid "Spazio: per accedere alla scacchiera interattiva"
 msgstr "Espace : pour accéder à l'échiquier interactif"
 
-#: orologic_modules/finestra.py:2306
+#: orologic_modules/finestra.py:2353
 msgid "Orologic si e' fermato per un errore."
 msgstr "Orologic s'est arrêté à cause d'une erreur."
 
-#: orologic_modules/finestra.py:2308
+#: orologic_modules/finestra.py:2355
 #, python-brace-format
 msgid "Il testo resta nel registro degli errori: {file}"
 msgstr "Le texte reste dans le journal des erreurs : {file}"
 
-#: orologic_modules/finestra.py:2315
+#: orologic_modules/finestra.py:2362
 msgid "Errore di Orologic"
 msgstr "Erreur d'Orologic"
 
@@ -3508,12 +3677,12 @@ msgid "Linea"
 msgstr "Ligne"
 
 #: orologic_modules/finestra_aperture.py:61
-#: orologic_modules/finestra_ricerca.py:247
+#: orologic_modules/finestra_ricerca.py:250
 msgid "Analisi &manuale"
 msgstr "Analyse &manuelle"
 
 #: orologic_modules/finestra_aperture.py:62
-#: orologic_modules/finestra_ricerca.py:247
+#: orologic_modules/finestra_ricerca.py:250
 msgid "Passa a &Easyfish"
 msgstr "Passer à &Easyfish"
 
@@ -3614,7 +3783,7 @@ msgid "Se&leziona il file"
 msgstr "Sé&lectionner le fichier"
 
 #: orologic_modules/finestra_archivi.py:312
-#: orologic_modules/finestra_ricerca.py:398
+#: orologic_modules/finestra_ricerca.py:403
 msgid "Dagli &appunti"
 msgstr "Depuis le &presse-papiers"
 
@@ -4003,6 +4172,204 @@ msgstr "Le guide n'a pas de section pour {voce}."
 #: orologic_modules/finestra_archivi.py:1203
 msgid "Guida di pgn-extract"
 msgstr "Guide de pgn-extract"
+
+#: orologic_modules/finestra_consulta.py:99
+#: orologic_modules/lichess_app.py:2322
+msgid "Consulta database"
+msgstr "Consulter la base"
+
+#: orologic_modules/finestra_consulta.py:122
+#: orologic_modules/finestra_ricerca.py:355
+#: orologic_modules/rapporto_pgn.py:541 orologic_modules/rapporto_pgn.py:548
+#: orologic_modules/rapporto_pgn.py:557 orologic_modules/rapporto_pgn.py:573
+msgid "Partite"
+msgstr "Parties"
+
+#: orologic_modules/finestra_consulta.py:123
+#: orologic_modules/finestra_ricerca.py:356 orologic_modules/pgn_search.py:593
+msgid "Filtri"
+msgstr "Filtres"
+
+#: orologic_modules/finestra_consulta.py:155
+#: orologic_modules/finestra_consulta.py:157
+msgid "Riepilogo"
+msgstr "Résumé"
+
+#: orologic_modules/finestra_consulta.py:159
+#: orologic_modules/finestra_consulta.py:161
+msgid "Mosse"
+msgstr "Coups"
+
+#: orologic_modules/finestra_consulta.py:164
+#: orologic_modules/finestra_ricerca.py:417
+msgid "&Inizio"
+msgstr "&Début"
+
+#: orologic_modules/finestra_consulta.py:165
+#: orologic_modules/finestra_ricerca.py:420
+msgid "&Percorso"
+msgstr "&Chemin"
+
+#: orologic_modules/finestra_consulta.py:166
+msgid "&Scarica le partite del ramo"
+msgstr "&Télécharger les parties de la branche"
+
+#: orologic_modules/finestra_consulta.py:176
+msgid ""
+"Senza login a Lichess si consultano solo i Maestri: per Tutto Lichess fai"
+" il login dal menu Lichess."
+msgstr ""
+"Sans connexion à Lichess, on ne consulte que les Maîtres : pour Tout "
+"Lichess, connectez-vous depuis le menu Lichess."
+
+#: orologic_modules/finestra_consulta.py:178
+#: orologic_modules/finestra_consulta.py:181
+msgid "Fonte"
+msgstr "Source"
+
+#: orologic_modules/finestra_consulta.py:183
+msgid "Cadenze, per Tutto Lichess"
+msgstr "Cadences, pour Tout Lichess"
+
+#: orologic_modules/finestra_consulta.py:190
+msgid "Fasce Elo, media dei due giocatori, per Tutto Lichess"
+msgstr "Tranches Elo, moyenne des deux joueurs, pour Tout Lichess"
+
+#: orologic_modules/finestra_consulta.py:199
+msgid ""
+"Dal mese, per Tutto Lichess, anno e mese come 2024-03, vuoto per "
+"dall'inizio"
+msgstr ""
+"Du mois, pour Tout Lichess, année et mois comme 2024-03, vide pour depuis"
+" le début"
+
+#: orologic_modules/finestra_consulta.py:200
+msgid "Al mese, per Tutto Lichess, vuoto per fino a oggi"
+msgstr "Au mois, pour Tout Lichess, vide pour jusqu'à aujourd'hui"
+
+#: orologic_modules/finestra_consulta.py:201
+msgid "Dall'anno, per i Maestri, vuoto per dal 1952"
+msgstr "De l'année, pour les Maîtres, vide pour depuis 1952"
+
+#: orologic_modules/finestra_consulta.py:202
+msgid "All'anno, per i Maestri, vuoto per fino a oggi"
+msgstr "À l'année, pour les Maîtres, vide pour jusqu'à aujourd'hui"
+
+#: orologic_modules/finestra_consulta.py:210
+msgid "&Applica i filtri"
+msgstr "&Appliquer les filtres"
+
+#: orologic_modules/finestra_consulta.py:211
+#: orologic_modules/finestra_ricerca.py:462
+msgid "A&zzera i filtri"
+msgstr "&Réinitialiser les filtres"
+
+#: orologic_modules/finestra_consulta.py:259
+#, python-brace-format
+msgid "Filtri applicati: {filtri}"
+msgstr "Filtres appliqués : {filtri}"
+
+#: orologic_modules/finestra_consulta.py:298
+msgid "Consultazione in corso..."
+msgstr "Consultation en cours..."
+
+#: orologic_modules/finestra_consulta.py:310
+msgid "Consultazione fermata."
+msgstr "Consultation arrêtée."
+
+#: orologic_modules/finestra_consulta.py:312
+msgid "Invio per riprovare."
+msgstr "Entrée pour réessayer."
+
+#: orologic_modules/finestra_consulta.py:347
+#, python-brace-format
+msgid "Partite d'esempio: {n}"
+msgstr "Parties d'exemple : {n}"
+
+#: orologic_modules/finestra_consulta.py:351
+msgid "Nessuna partita con questi filtri."
+msgstr "Aucune partie avec ces filtres."
+
+#: orologic_modules/finestra_consulta.py:397
+msgid "Senza login a Lichess si consultano solo i Maestri."
+msgstr "Sans connexion à Lichess, on ne consulte que les Maîtres."
+
+#: orologic_modules/finestra_consulta.py:403
+#, python-brace-format
+msgid "Posizione: {linea}"
+msgstr "Position : {linea}"
+
+#: orologic_modules/finestra_consulta.py:447
+msgid ""
+"Qui finiscono i dati dell'explorer: per andare avanti apri una partita "
+"d'esempio."
+msgstr ""
+"Ici s'arrêtent les données de l'explorateur : pour continuer, ouvrez une "
+"partie d'exemple."
+
+#: orologic_modules/finestra_consulta.py:462
+msgid "Scarico la partita..."
+msgstr "Téléchargement de la partie..."
+
+#: orologic_modules/finestra_consulta.py:483
+msgid "La partita scaricata non si legge."
+msgstr "La partie téléchargée est illisible."
+
+#: orologic_modules/finestra_consulta.py:516
+#, python-brace-format
+msgid ""
+"Raccolgo fino a {n} partite che passano da questa posizione, una "
+"richiesta ogni {s} secondi: ci vuole da mezzo minuto a qualche minuto, ed"
+" Esc ferma tenendo quelle raccolte. Procedo?"
+msgstr ""
+"Je recueille jusqu'à {n} parties qui passent par cette position, une "
+"requête toutes les {s} secondes : cela prend d'une demi-minute à quelques"
+" minutes, et Échap arrête en gardant celles recueillies. Je continue ?"
+
+#: orologic_modules/finestra_consulta.py:541
+msgid "Raccolta delle partite in corso..."
+msgstr "Collecte des parties en cours..."
+
+#: orologic_modules/finestra_consulta.py:556
+msgid "Nessuna partita raccolta."
+msgstr "Aucune partie recueillie."
+
+#: orologic_modules/finestra_consulta.py:558
+#, python-brace-format
+msgid "Ho scritto {partite} nel file {nome}, nella cartella pgn."
+msgstr "J'ai écrit {partite} dans le fichier {nome}, dans le dossier pgn."
+
+#: orologic_modules/finestra_consulta.py:561
+#, python-brace-format
+msgid "La raccolta si e' interrotta: {motivo}"
+msgstr "La collecte s'est interrompue : {motivo}"
+
+#: orologic_modules/finestra_consulta.py:562
+msgid "Lo apro nella ricerca PGN?"
+msgstr "Je l'ouvre dans la recherche PGN ?"
+
+#: orologic_modules/finestra_consulta.py:597
+msgid "Fermo la raccolta: tengo le partite raccolte."
+msgstr "J'arrête la collecte : je garde les parties recueillies."
+
+#: orologic_modules/finestra_consulta.py:600
+msgid "Fermo lo scaricamento: tengo le partite scaricate."
+msgstr "J'arrête le téléchargement : je garde les parties téléchargées."
+
+#: orologic_modules/finestra_consulta.py:633
+#, python-brace-format
+msgid "Raccolte {n} partite con {r} richieste."
+msgstr "{n} parties recueillies avec {r} requêtes."
+
+#: orologic_modules/finestra_consulta.py:650
+#, python-brace-format
+msgid "Scaricate {n} partite su {t}."
+msgstr "{n} parties téléchargées sur {t}."
+
+#: orologic_modules/finestra_consulta.py:653
+#, python-brace-format
+msgid "Scarico {n} partite da Lichess..."
+msgstr "Téléchargement de {n} parties depuis Lichess..."
 
 #: orologic_modules/finestra_disegni.py:78
 msgid "Posizione iniziale"
@@ -4676,16 +5043,16 @@ msgid "Non specificato (*)"
 msgstr "Non spécifié (*)"
 
 #: orologic_modules/finestra_ricerca.py:147
-#: orologic_modules/finestra_ricerca.py:323 orologic_modules/pgn_search.py:48
+#: orologic_modules/finestra_ricerca.py:326 orologic_modules/pgn_search.py:48
 msgid "Ricerca PGN"
 msgstr "Recherche PGN"
 
 #: orologic_modules/finestra_ricerca.py:159
-#: orologic_modules/finestra_ricerca.py:414
+#: orologic_modules/finestra_ricerca.py:419
 msgid "&Salva il PGN"
 msgstr "&Enregistrer le PGN"
 
-#: orologic_modules/finestra_ricerca.py:189
+#: orologic_modules/finestra_ricerca.py:191
 #, python-brace-format
 msgid ""
 "Hai modificato l'archivio. Salvo le modifiche nel file {percorso}? Se "
@@ -4694,7 +5061,7 @@ msgstr ""
 "Vous avez modifié l'archive. J'enregistre les modifications dans le "
 "fichier {percorso} ? Si vous répondez non, elles sont perdues."
 
-#: orologic_modules/finestra_ricerca.py:194
+#: orologic_modules/finestra_ricerca.py:196
 msgid ""
 "Prima di salvare faccio una copia di sicurezza del file, nella cartella "
 "pgn di Orologic?"
@@ -4702,33 +5069,33 @@ msgstr ""
 "Avant d'enregistrer, je fais une copie de sauvegarde du fichier, dans le "
 "dossier pgn d'Orologic ?"
 
-#: orologic_modules/finestra_ricerca.py:200
-#: orologic_modules/finestra_ricerca.py:1035
+#: orologic_modules/finestra_ricerca.py:202
+#: orologic_modules/finestra_ricerca.py:1040
 #: orologic_modules/pgn_search.py:1362 orologic_modules/pgn_search.py:1376
 #, python-brace-format
 msgid "Errore nel salvataggio: {e}"
 msgstr "Erreur d'enregistrement : {e}"
 
-#: orologic_modules/finestra_ricerca.py:200
+#: orologic_modules/finestra_ricerca.py:202
 msgid "Le modifiche restano: puoi riprovare."
 msgstr "Les modifications sont conservées : vous pouvez réessayer."
 
-#: orologic_modules/finestra_ricerca.py:232
-#: orologic_modules/finestra_ricerca.py:239
-#: orologic_modules/finestra_ricerca.py:241 orologic_modules/pgn_search.py:1387
+#: orologic_modules/finestra_ricerca.py:234
+#: orologic_modules/finestra_ricerca.py:241
+#: orologic_modules/finestra_ricerca.py:244 orologic_modules/pgn_search.py:1387
 msgid "Partita selezionata"
 msgstr "Partie sélectionnée"
 
-#: orologic_modules/finestra_ricerca.py:247
+#: orologic_modules/finestra_ricerca.py:250
 msgid "Analisi &automatica"
 msgstr "Analyse &automatique"
 
-#: orologic_modules/finestra_ricerca.py:280
+#: orologic_modules/finestra_ricerca.py:283
 #, python-brace-format
 msgid "La partita corretta non e' valida: {motivo}"
 msgstr "La partie corrigée n'est pas valide : {motivo}"
 
-#: orologic_modules/finestra_ricerca.py:281
+#: orologic_modules/finestra_ricerca.py:284
 msgid ""
 "Torno alla partita per correggerla? Se rispondi no, le correzioni si "
 "perdono."
@@ -4736,118 +5103,96 @@ msgstr ""
 "Je reviens à la partie pour la corriger ? Si vous répondez non, les "
 "corrections sont perdues."
 
-#: orologic_modules/finestra_ricerca.py:285
+#: orologic_modules/finestra_ricerca.py:288
 msgid "La partita e' cambiata. La salvo nell'archivio?"
 msgstr "La partie a changé. Je l'enregistre dans l'archive ?"
 
-#: orologic_modules/finestra_ricerca.py:352
-#: orologic_modules/rapporto_pgn.py:541 orologic_modules/rapporto_pgn.py:548
-#: orologic_modules/rapporto_pgn.py:557 orologic_modules/rapporto_pgn.py:573
-msgid "Partite"
-msgstr "Parties"
-
-#: orologic_modules/finestra_ricerca.py:353 orologic_modules/pgn_search.py:593
-msgid "Filtri"
-msgstr "Filtres"
-
-#: orologic_modules/finestra_ricerca.py:397
+#: orologic_modules/finestra_ricerca.py:402
 msgid "Apri &file"
 msgstr "Ouvrir un &fichier"
 
-#: orologic_modules/finestra_ricerca.py:402
-#: orologic_modules/finestra_ricerca.py:404
+#: orologic_modules/finestra_ricerca.py:407
+#: orologic_modules/finestra_ricerca.py:409
 msgid "Archivio"
 msgstr "Archive"
 
-#: orologic_modules/finestra_ricerca.py:406
-#: orologic_modules/finestra_ricerca.py:409
-#: orologic_modules/finestra_ricerca.py:678
-#: orologic_modules/finestra_ricerca.py:791
+#: orologic_modules/finestra_ricerca.py:411
+#: orologic_modules/finestra_ricerca.py:414
+#: orologic_modules/finestra_ricerca.py:683
+#: orologic_modules/finestra_ricerca.py:796
 msgid "Nessun archivio caricato."
 msgstr "Aucune archive chargée."
 
-#: orologic_modules/finestra_ricerca.py:412
-msgid "&Inizio"
-msgstr "&Début"
-
-#: orologic_modules/finestra_ricerca.py:413
-#: orologic_modules/finestra_ricerca.py:999
+#: orologic_modules/finestra_ricerca.py:418
+#: orologic_modules/finestra_ricerca.py:1004
 msgid "Partite del &ramo"
 msgstr "Parties de la &branche"
 
-#: orologic_modules/finestra_ricerca.py:415
-msgid "&Percorso"
-msgstr "&Chemin"
-
-#: orologic_modules/finestra_ricerca.py:416
+#: orologic_modules/finestra_ricerca.py:421
 msgid "C&lassifica"
 msgstr "C&lasser"
 
-#: orologic_modules/finestra_ricerca.py:417
+#: orologic_modules/finestra_ricerca.py:422
 msgid "Ripara gli &errori"
 msgstr "Rép&arer les erreurs"
 
-#: orologic_modules/finestra_ricerca.py:418
+#: orologic_modules/finestra_ricerca.py:423
 msgid "Crea rep&ort del PGN"
 msgstr "Créer le rapp&ort du PGN"
 
-#: orologic_modules/finestra_ricerca.py:456
+#: orologic_modules/finestra_ricerca.py:461
 msgid "Appli&ca i filtri"
 msgstr "Appli&quer les filtres"
 
-#: orologic_modules/finestra_ricerca.py:457
-msgid "A&zzera i filtri"
-msgstr "&Réinitialiser les filtres"
-
-#: orologic_modules/finestra_ricerca.py:502 orologic_modules/pgn_search.py:104
+#: orologic_modules/finestra_ricerca.py:507 orologic_modules/pgn_search.py:104
 msgid "Impossibile accedere agli appunti."
 msgstr "Impossible d'accéder au presse-papiers."
 
-#: orologic_modules/finestra_ricerca.py:552 orologic_modules/pgn_search.py:198
+#: orologic_modules/finestra_ricerca.py:557 orologic_modules/pgn_search.py:198
 msgid "Analisi del PGN in corso..."
 msgstr "Analyse du PGN en cours..."
 
-#: orologic_modules/finestra_ricerca.py:782 orologic_modules/pgn_search.py:645
+#: orologic_modules/finestra_ricerca.py:787 orologic_modules/pgn_search.py:645
 msgid "Tutti i filtri sono stati rimossi (azzerati)."
 msgstr "Tous les filtres ont été supprimés (réinitialisés)."
 
 #: orologic_modules/easyfish/pgn_handler.py:189
-#: orologic_modules/finestra_ricerca.py:798 orologic_modules/pgn_search.py:595
+#: orologic_modules/finestra_ricerca.py:803 orologic_modules/pgn_search.py:595
 #, python-brace-format
 msgid "Partite corrispondenti: {n} di {tot} ({pct:.2f}%)"
 msgstr "Parties correspondantes : {n} sur {tot} ({pct:.2f}%)"
 
-#: orologic_modules/finestra_ricerca.py:833
+#: orologic_modules/finestra_ricerca.py:838
 msgid "Senza mosse"
 msgstr "Sans coups"
 
-#: orologic_modules/finestra_ricerca.py:833
+#: orologic_modules/finestra_ricerca.py:838
 msgid "Da una posizione di studio"
 msgstr "Depuis une position d'étude"
 
-#: orologic_modules/finestra_ricerca.py:838
+#: orologic_modules/finestra_ricerca.py:843
 msgid "Senza codice ECO"
 msgstr "Sans code ECO"
 
-#: orologic_modules/finestra_ricerca.py:864
+#: orologic_modules/finestra_ricerca.py:869
 #, python-brace-format
 msgid "Partite da {primo} a {ultimo}"
 msgstr "Parties {primo} à {ultimo}"
 
-#: orologic_modules/finestra_ricerca.py:894
+#: orologic_modules/finestra_ricerca.py:899
 msgid "Non classificate"
 msgstr "Non classées"
 
-#: orologic_modules/finestra_ricerca.py:967
+#: orologic_modules/finestra_ricerca.py:972
 msgid "Partita salvata nell'archivio."
 msgstr "Partie enregistrée dans l'archive."
 
-#: orologic_modules/finestra_ricerca.py:1002
+#: orologic_modules/finestra_ricerca.py:1007
 #, python-brace-format
 msgid "{titolo}, le prime {n} di {totale}"
 msgstr "{titolo}, les {n} premières sur {totale}"
 
-#: orologic_modules/finestra_ricerca.py:1021
+#: orologic_modules/finestra_ricerca.py:1026
 #: orologic_modules/pgn_search.py:1325
 msgid ""
 "\n"
@@ -4858,95 +5203,95 @@ msgstr ""
 "Attention : il n'y a aucun filtre actif. Le fichier enregistré serait une"
 " copie de l'archive originale."
 
-#: orologic_modules/finestra_ricerca.py:1023
+#: orologic_modules/finestra_ricerca.py:1028
 msgid "Salvo lo stesso?"
 msgstr "J'enregistre quand même ?"
 
-#: orologic_modules/finestra_ricerca.py:1037
+#: orologic_modules/finestra_ricerca.py:1042
 #: orologic_modules/pgn_search.py:1372
 #, python-brace-format
 msgid "Salvate {n} partite in: {path}"
 msgstr "{n} parties enregistrées dans : {path}"
 
-#: orologic_modules/finestra_ricerca.py:1058
+#: orologic_modules/finestra_ricerca.py:1063
 msgid "Nessuna partita da classificare."
 msgstr "Aucune partie à classer."
 
-#: orologic_modules/finestra_ricerca.py:1064
+#: orologic_modules/finestra_ricerca.py:1069
 #, python-brace-format
 msgid "Classificazione: {pct}%"
 msgstr "Classement : {pct}%"
 
-#: orologic_modules/finestra_ricerca.py:1068
+#: orologic_modules/finestra_ricerca.py:1073
 #, python-brace-format
 msgid "Classificata una partita su {m}."
 msgstr "Une partie classée sur {m}."
 
-#: orologic_modules/finestra_ricerca.py:1070
+#: orologic_modules/finestra_ricerca.py:1075
 #, python-brace-format
 msgid "Classificate {n} partite su {m}."
 msgstr "{n} parties classées sur {m}."
 
-#: orologic_modules/finestra_ricerca.py:1073
+#: orologic_modules/finestra_ricerca.py:1078
 msgid "Classificazione fermata: una partita non e' stata guardata."
 msgstr "Classification arrêtée : une partie n'a pas été examinée."
 
-#: orologic_modules/finestra_ricerca.py:1078
+#: orologic_modules/finestra_ricerca.py:1083
 #, python-brace-format
 msgid "Classificazione fermata: {n} partite non sono state guardate."
 msgstr "Classification arrêtée : {n} parties n'ont pas été examinées."
 
-#: orologic_modules/finestra_ricerca.py:1080
+#: orologic_modules/finestra_ricerca.py:1085
 msgid ""
 "Le altre restano senza codice ECO: le loro mosse non si trovano in "
 "eco.pgn."
 msgstr "Les autres restent sans code ECO : leurs coups ne sont pas dans eco.pgn."
 
-#: orologic_modules/finestra_ricerca.py:1082
+#: orologic_modules/finestra_ricerca.py:1087
 msgid "Le partite senza mosse o da una posizione di studio non si classificano."
 msgstr "Les parties sans coups ou depuis une position d'étude ne se classent pas."
 
-#: orologic_modules/finestra_ricerca.py:1089
-#: orologic_modules/finestra_ricerca.py:1131
+#: orologic_modules/finestra_ricerca.py:1094
+#: orologic_modules/finestra_ricerca.py:1136
 #, python-brace-format
 msgid "Rilettura delle partite cambiate: {pct}%"
 msgstr "Relecture des parties modifiées : {pct}%"
 
-#: orologic_modules/finestra_ricerca.py:1093
+#: orologic_modules/finestra_ricerca.py:1098
 msgid "Classificazione delle aperture in corso..."
 msgstr "Classement des ouvertures en cours..."
 
-#: orologic_modules/finestra_ricerca.py:1110
+#: orologic_modules/finestra_ricerca.py:1115
 msgid "La ricerca dei doppioni non e' finita: riprova fra poco."
 msgstr "La recherche des doublons n'est pas finie : réessaie dans un instant."
 
-#: orologic_modules/finestra_ricerca.py:1117
+#: orologic_modules/finestra_ricerca.py:1122
 #, python-brace-format
 msgid "Tolgo dall'archivio {n} partite doppie?"
 msgstr "J'enlève de l'archive {n} parties en double ?"
 
-#: orologic_modules/finestra_ricerca.py:1135
+#: orologic_modules/finestra_ricerca.py:1140
 msgid "Niente da riparare."
 msgstr "Rien à réparer."
 
-#: orologic_modules/finestra_ricerca.py:1137
+#: orologic_modules/finestra_ricerca.py:1142
 msgid "Riparazione in corso..."
 msgstr "Réparation en cours..."
 
-#: orologic_modules/finestra_ricerca.py:1166
+#: orologic_modules/finestra_ricerca.py:1171
 #, python-brace-format
 msgid "Report del PGN: {n} partite su {m}..."
 msgstr "Rapport du PGN : {n} parties sur {m}..."
 
-#: orologic_modules/finestra_ricerca.py:1170
+#: orologic_modules/finestra_ricerca.py:1175
 msgid "Report del PGN in corso..."
 msgstr "Rapport du PGN en cours..."
 
-#: orologic_modules/finestra_ricerca.py:1180
+#: orologic_modules/finestra_ricerca.py:1185
 msgid "Report fermato."
 msgstr "Rapport interrompu."
 
-#: orologic_modules/finestra_ricerca.py:1184
+#: orologic_modules/finestra_ricerca.py:1189
 #, python-brace-format
 msgid ""
 "Report salvato in {percorso}\n"
@@ -4955,7 +5300,7 @@ msgstr ""
 "Rapport enregistré dans {percorso}\n"
 "Voulez-vous l'ouvrir dans le navigateur ?"
 
-#: orologic_modules/finestra_ricerca.py:1188
+#: orologic_modules/finestra_ricerca.py:1193
 #, python-brace-format
 msgid "Non riesco ad aprire il report: {motivo}"
 msgstr "Impossible d'ouvrir le rapport : {motivo}"
@@ -6236,7 +6581,7 @@ msgstr ""
 
 #: orologic_modules/lichess_app.py:347 orologic_modules/lichess_app.py:460
 #: orologic_modules/lichess_app.py:523 orologic_modules/lichess_app.py:1283
-#: orologic_modules/lichess_app.py:2396 orologic_modules/lichess_board.py:1854
+#: orologic_modules/lichess_app.py:2400 orologic_modules/lichess_board.py:1854
 #: orologic_modules/lichess_stats.py:187 orologic_modules/lichess_stats.py:197
 #: orologic_modules/lichess_stats.py:207 orologic_modules/lichess_stats.py:222
 #: orologic_modules/lichess_stats.py:444
@@ -7000,7 +7345,7 @@ msgid "Canali TV non recuperati. {motivo}"
 msgstr "Chaînes TV non récupérées. {motivo}"
 
 #: orologic_modules/lichess_app.py:1337 orologic_modules/lichess_app.py:1523
-#: orologic_modules/lichess_app.py:2217 orologic_modules/lichess_app.py:2352
+#: orologic_modules/lichess_app.py:2217 orologic_modules/lichess_app.py:2356
 #: orologic_modules/lichess_board.py:1390
 #: orologic_modules/lichess_board.py:1395
 #: orologic_modules/lichess_board.py:1761 orologic_modules/lichess_eventi.py:75
@@ -7284,7 +7629,7 @@ msgstr ""
 "Défi retiré avant que Lichess ne le confirme : s'il était déjà parti, il "
 "expire tout seul en 20 secondes."
 
-#: orologic_modules/lichess_app.py:1857 orologic_modules/lichess_app.py:2551
+#: orologic_modules/lichess_app.py:1857 orologic_modules/lichess_app.py:2559
 msgid "Sfida annullata."
 msgstr "Défi annulé."
 
@@ -7477,7 +7822,7 @@ msgstr "Vous n'avez aucune partie active."
 msgid "Contro {o} (Sei il {c})"
 msgstr "Contre {o} (Vous avez les {c})"
 
-#: orologic_modules/lichess_app.py:2228 orologic_modules/lichess_app.py:2368
+#: orologic_modules/lichess_app.py:2228 orologic_modules/lichess_app.py:2372
 msgid ""
 "\n"
 "Scegli la partita da riprendere: "
@@ -7489,7 +7834,7 @@ msgstr ""
 msgid "Connessione a Lichess in corso..."
 msgstr "Connexion à Lichess..."
 
-#: orologic_modules/lichess_app.py:2252 orologic_modules/lichess_app.py:2328
+#: orologic_modules/lichess_app.py:2252 orologic_modules/lichess_app.py:2332
 msgid "Utente"
 msgstr "Utilisateur"
 
@@ -7552,41 +7897,41 @@ msgstr "Jouer une partie"
 msgid "Tornei arena"
 msgstr "Tournois arena"
 
-#: orologic_modules/lichess_app.py:2321
+#: orologic_modules/lichess_app.py:2325
 msgid "Casella Postale (Apri Lichess Inbox)"
 msgstr "Boîte aux lettres (Ouvrir la boîte de réception Lichess)"
 
-#: orologic_modules/lichess_app.py:2325
+#: orologic_modules/lichess_app.py:2329
 msgid "Ritorna a Orologic (Esci)"
 msgstr "Retour à Orologic (Quitter)"
 
-#: orologic_modules/lichess_app.py:2332
+#: orologic_modules/lichess_app.py:2336
 #, python-brace-format
 msgid "Orolichess, connesso come: {username}{rating}"
 msgstr "Orolichess, connecté en tant que : {username}{rating}"
 
-#: orologic_modules/lichess_app.py:2337
+#: orologic_modules/lichess_app.py:2341
 msgid "Orolichess, non connesso: scegli Login per iniziare"
 msgstr "Orolichess, non connecté : choisissez Connexion pour commencer"
 
-#: orologic_modules/lichess_app.py:2346
+#: orologic_modules/lichess_app.py:2350
 msgid "Uscita da Orolichess in corso. Ritorno a orologic..."
 msgstr "Sortie d'Orolichess en cours. Retour à Orologic..."
 
-#: orologic_modules/lichess_app.py:2357
+#: orologic_modules/lichess_app.py:2361
 msgid "Tocca a TE!"
 msgstr "C'est à VOUS !"
 
-#: orologic_modules/lichess_app.py:2357
+#: orologic_modules/lichess_app.py:2361
 msgid "In attesa dell'avversario"
 msgstr "En attente de l'adversaire"
 
-#: orologic_modules/lichess_app.py:2359
+#: orologic_modules/lichess_app.py:2363
 #, python-brace-format
 msgid "Contro {o} (Sei il {c}) - {t}"
 msgstr "Contre {o} (Vous avez les {c}) - {t}"
 
-#: orologic_modules/lichess_app.py:2395
+#: orologic_modules/lichess_app.py:2399
 msgid ""
 "\n"
 "Devi prima effettuare il login per vedere la storia Elo."
@@ -7594,16 +7939,16 @@ msgstr ""
 "\n"
 "Vous devez d'abord vous connecter pour voir l'historique Elo."
 
-#: orologic_modules/lichess_app.py:2410
+#: orologic_modules/lichess_app.py:2418
 msgid "Apertura della casella postale nel browser..."
 msgstr "Ouverture de votre boîte mail dans votre navigateur..."
 
-#: orologic_modules/lichess_app.py:2416
+#: orologic_modules/lichess_app.py:2424
 #, python-brace-format
 msgid "Impossibile aprire il browser: {e}"
 msgstr "Impossible d'ouvrir le navigateur : {e}"
 
-#: orologic_modules/lichess_app.py:2444
+#: orologic_modules/lichess_app.py:2452
 msgid ""
 "\r"
 "Vuoi rispondere ora? INVIO per le sfide in attesa, ESC per restare nel "
@@ -7613,21 +7958,21 @@ msgstr ""
 "Voulez-vous répondre maintenant ? ENTRÉE pour les défis en attente, ESC "
 "pour rester dans le menu\r"
 
-#: orologic_modules/lichess_app.py:2491
+#: orologic_modules/lichess_app.py:2499
 msgid "Controllo le sfide in attesa..."
 msgstr "Je vérifie les défis en attente..."
 
-#: orologic_modules/lichess_app.py:2502
+#: orologic_modules/lichess_app.py:2510
 msgid "Non hai sfide in attesa."
 msgstr "Vous n'avez aucun défi en attente."
 
-#: orologic_modules/lichess_app.py:2514
+#: orologic_modules/lichess_app.py:2522
 #: orologic_modules/lichess_profiler.py:673
 #: orologic_modules/lichess_stats.py:225 orologic_modules/lichess_stats.py:305
 msgid "Torna indietro"
 msgstr "Retour"
 
-#: orologic_modules/lichess_app.py:2516
+#: orologic_modules/lichess_app.py:2524
 msgid ""
 "\n"
 "Scegli una sfida: "
@@ -7635,7 +7980,7 @@ msgstr ""
 "\n"
 "Choisissez un défi : "
 
-#: orologic_modules/lichess_app.py:2524
+#: orologic_modules/lichess_app.py:2532
 msgid ""
 "\r"
 "INVIO accetta, r la rifiuta, ESC torna all'elenco\r"
@@ -7643,23 +7988,23 @@ msgstr ""
 "\r"
 "ENTRÉE accepte, r le refuse, ESC revient à la liste\r"
 
-#: orologic_modules/lichess_app.py:2530 orologic_modules/lichess_app.py:2544
+#: orologic_modules/lichess_app.py:2538 orologic_modules/lichess_app.py:2552
 msgid "Rifiuto la sfida..."
 msgstr "Je refuse le défi..."
 
-#: orologic_modules/lichess_app.py:2534
+#: orologic_modules/lichess_app.py:2542
 msgid "Accetto la sfida..."
 msgstr "J'accepte le défi..."
 
-#: orologic_modules/lichess_app.py:2537
+#: orologic_modules/lichess_app.py:2545
 msgid "Sfida accettata!"
 msgstr "Défi accepté!"
 
-#: orologic_modules/lichess_app.py:2541
+#: orologic_modules/lichess_app.py:2549
 msgid "Impossibile accettare la sfida (potrebbe essere stata annullata)."
 msgstr "Impossible d'accepter le défi (peut avoir été annulé)."
 
-#: orologic_modules/lichess_app.py:2548
+#: orologic_modules/lichess_app.py:2556
 msgid ""
 "\r"
 "Vuoi annullare questa sfida? INVIO la annulla, ESC la lascia\r"
@@ -7987,7 +8332,7 @@ msgstr "Vous dites : {testo}"
 msgid "Il messaggio non e' arrivato a Lichess."
 msgstr "Le message n'est pas arrivé à Lichess."
 
-#: orologic_modules/lichess_board.py:1289 orologic_modules/rete.py:224
+#: orologic_modules/lichess_board.py:1289 orologic_modules/rete.py:227
 #, python-brace-format
 msgid "Lichess sta limitando le richieste: riprova fra {n} secondi."
 msgstr "Lichess limite les requêtes. Veuillez réessayer dans {n} secondes."
@@ -8919,14 +9264,6 @@ msgid ""
 msgstr ""
 "Voulez-vous aussi la chaîne DEA, le graphique en caractères ? (ENTRÉE "
 "pour oui, ESC pour non) : "
-
-#: orologic_modules/lichess_tornei.py:66
-msgid "Bullet"
-msgstr "Bullet"
-
-#: orologic_modules/lichess_tornei.py:67
-msgid "Blitz"
-msgstr "Blitz"
 
 #: orologic_modules/lichess_tornei.py:68
 msgid "Rapido"
@@ -10632,18 +10969,18 @@ msgid "Il sito di pgn-extract ha risposto con l'errore {codice}."
 msgstr "Le site de pgn-extract a répondu avec l'erreur {codice}."
 
 #: orologic_modules/pgn_extract.py:1428 orologic_modules/rete.py:191
-#: orologic_modules/rete.py:245 orologic_modules/rete.py:263
+#: orologic_modules/rete.py:251 orologic_modules/rete.py:269
 #, python-brace-format
 msgid "Nessuna risposta entro {n} secondi."
 msgstr "Aucune réponse dans les {n} secondes."
 
 #: orologic_modules/pgn_extract.py:1432 orologic_modules/rete.py:198
-#: orologic_modules/rete.py:249
+#: orologic_modules/rete.py:255
 #, python-brace-format
 msgid "Connessione non riuscita: {motivo}"
 msgstr "Échec de la connexion : {motivo}"
 
-#: orologic_modules/pgn_extract.py:1451 orologic_modules/rete.py:265
+#: orologic_modules/pgn_extract.py:1451 orologic_modules/rete.py:271
 #, python-brace-format
 msgid "Lettura interrotta: {motivo}"
 msgstr "Lecture interrompue : {motivo}"
@@ -10741,15 +11078,6 @@ msgstr "+0% =0% -0%"
 #, python-brace-format
 msgid "+{pw:.0f}% ={pd:.0f}% -{pl:.0f}%"
 msgstr "+{pw:.0f}% ={pd:.0f}% -{pl:.0f}%"
-
-#: orologic_modules/pgn_search.py:468
-msgid "B:0% P:0% N:0%"
-msgstr "B:0% P:0% N:0%"
-
-#: orologic_modules/pgn_search.py:472
-#, python-brace-format
-msgid "B:{pw:.0f}% P:{pd:.0f}% N:{pb:.0f}%"
-msgstr "B:{pw:.0f}% P:{pd:.0f}% N:{pb:.0f}%"
 
 #: orologic_modules/pgn_search.py:491
 msgid "Archivio PGN Caricato"
@@ -11683,7 +12011,7 @@ msgstr "Lichess a rejeté la demande : {motivo}"
 msgid "Non trovato: l'indirizzo richiesto non esiste su Lichess."
 msgstr "Introuvable : L'adresse demandée n'existe pas sur Lichess."
 
-#: orologic_modules/rete.py:184 orologic_modules/rete.py:330
+#: orologic_modules/rete.py:184 orologic_modules/rete.py:336
 #, python-brace-format
 msgid "Lichess ha risposto con l'errore {c}."
 msgstr "Lichess a répondu avec l'erreur {c}."
@@ -11696,14 +12024,6 @@ msgstr "Serveur inaccessible : vérifiez votre connexion Internet."
 #, python-brace-format
 msgid "Il certificato del server non e' stato accettato: {motivo}"
 msgstr "Le certificat du serveur n'a pas été accepté : {motivo}"
-
-#: orologic_modules/rete.py:281
-msgid "Il server ha risposto senza dati."
-msgstr "Le serveur a répondu sans données."
-
-#: orologic_modules/rete.py:285
-msgid "La risposta del server non e' comprensibile."
-msgstr "La réponse du serveur n'est pas compréhensible."
 
 #: orologic_modules/scacchiera.py:128
 #, python-brace-format

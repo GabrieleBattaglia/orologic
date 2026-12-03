@@ -163,12 +163,14 @@ def scegli_dove_salvare(genitore):
         return dialogo.GetPath()
 
 
-def mostra_la_partita(genitore, testo, chiedi_conferma, avvisa):
+def mostra_la_partita(genitore, testo, chiedi_conferma, avvisa, modificabile=True):
     """La partita nel suo PGN, da correggere a mano, coi suoi pulsanti:
     (azione, testo nuovo o None). azione e' easyfish, automatica, manuale,
     o None per Chiudi; il testo nuovo c'e' se e' cambiato, e' una partita
-    valida e si e' scelto di salvarlo. Le prove la sostituiscono."""
-    with VistaDellaPartita(genitore, testo, chiedi_conferma, avvisa) as dialogo:
+    valida e si e' scelto di salvarlo. Non modificabile, da Consulta
+    database, dove l'archivio non c'e', si legge soltanto. Le prove la
+    sostituiscono."""
+    with VistaDellaPartita(genitore, testo, chiedi_conferma, avvisa, modificabile) as dialogo:
         dialogo.ShowModal()
         return dialogo.azione, dialogo.nuovo
 
@@ -228,7 +230,7 @@ class VistaDellaPartita(wx.Dialog):
     torna a correggere, o si lascia (Gabriele, collaudo del 23 novembre
     2026)."""
 
-    def __init__(self, genitore, testo, chiedi_conferma, avvisa):
+    def __init__(self, genitore, testo, chiedi_conferma, avvisa, modificabile=True):
         super().__init__(genitore, title=_("Partita selezionata"), style=STILE_ADATTABILE)
         self.azione = None
         self.nuovo = None
@@ -237,7 +239,8 @@ class VistaDellaPartita(wx.Dialog):
         pannello = pannello_scorrevole(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(pannello, label=_("Partita selezionata")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
-        self.testo = wx.TextCtrl(pannello, value=testo, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        stile = wx.TE_MULTILINE | wx.TE_RICH2 | (0 if modificabile else wx.TE_READONLY)
+        self.testo = wx.TextCtrl(pannello, value=testo, style=stile)
         self.testo.SetName(_("Partita selezionata"))
         # Il testo come lo da' il controllo, per sapere se e' cambiato.
         self.originale = self.testo.GetValue()
@@ -384,8 +387,10 @@ class FinestraRicerca(wx.Dialog):
         else:
             self.riepilogo.SetFocus()
             if ricerca.indirizzo:
+                # Un indirizzo dal profilatore, o un file dalla raccolta di
+                # Consulta database (issue 84): prima era sempre un indirizzo.
                 indirizzo, ricerca.indirizzo = ricerca.indirizzo, None
-                wx.CallAfter(self._carica_se_aperta, "url", indirizzo)
+                wx.CallAfter(self._carica_se_aperta, pgn_search.tipo_di_sorgente(indirizzo), indirizzo)
             else:
                 wx.CallAfter(self._all_ingresso)
 

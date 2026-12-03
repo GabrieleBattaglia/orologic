@@ -206,6 +206,7 @@ def apri(
     timeout=TIMEOUT,
     accetta=None,
     dati_json=None,
+    testo=None,
 ):
     """Apre una connessione e restituisce la coppia (risposta, errore).
 
@@ -213,7 +214,9 @@ def apri(
     stream e per le letture a blocchi. Se errore non e' None, la risposta e'
     None e il messaggio e' gia' pronto da mostrare all'utente.
     I dati si passano come dizionario da codificare in forma classica, oppure
-    con dati_json quando il servizio pretende un corpo JSON.
+    con dati_json quando il servizio pretende un corpo JSON, o con testo
+    quando vuole un testo semplice, come gli identificativi separati da
+    virgole dell'esportazione in blocco di Lichess (issue 84).
     """
     # Il freno del 429 e' di Lichess: prima fermava per un minuto anche le
     # richieste a GitHub, con la frase di Lichess (R137).
@@ -230,6 +233,9 @@ def apri(
         if dati_json is not None:
             corpo = json.dumps(dati_json).encode("utf-8")
             richiesta.add_header("Content-Type", "application/json")
+        elif testo is not None:
+            corpo = testo.encode("utf-8")
+            richiesta.add_header("Content-Type", "text/plain; charset=utf-8")
         else:
             corpo = urllib.parse.urlencode(dati).encode("utf-8") if dati else None
         # Il contesto di GBUtils verifica con l'archivio di sistema e con
@@ -249,10 +255,10 @@ def apri(
         return None, _("Connessione non riuscita: {motivo}").format(motivo=e)
 
 
-def leggi(url, token=None, metodo="GET", dati=None, timeout=TIMEOUT, accetta=None):
+def leggi(url, token=None, metodo="GET", dati=None, timeout=TIMEOUT, accetta=None, testo=None):
     """Scarica una risorsa e ne restituisce il testo, con (testo, errore)."""
     risposta, errore = apri(
-        url, token=token, metodo=metodo, dati=dati, timeout=timeout, accetta=accetta
+        url, token=token, metodo=metodo, dati=dati, timeout=timeout, accetta=accetta, testo=testo
     )
     if errore:
         return None, errore
