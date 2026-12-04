@@ -81,7 +81,6 @@ from GBUtils import Acusticator, sorgente_dei_tasti, sorgente_delle_scelte
 from . import (
     annunci,
     aspetto,
-    componente_nvda,
     config,
     cruscotto,
     dialoghi,
@@ -778,7 +777,8 @@ class Finestra(wx.Frame):
         self.area.Bind(wx.EVT_WINDOW_DESTROY, self._area_distrutta)
         self.area.SetName(_("Console"))
         # Il segno della console per il componente di NVDA per Orologic.
-        componente_nvda.segna(self.area, componente_nvda.CONSOLE)
+        self.componente = config.componente_nvda()
+        self.componente.segna(self.area, config.AREA_CONSOLE)
         # Lo spazio orizzontale: la plancia a sinistra, l'area piu' larga.
         dimensionatore = wx.BoxSizer(wx.HORIZONTAL)
         dimensionatore.Add(self.plancia, 1, wx.EXPAND)
@@ -956,7 +956,7 @@ class Finestra(wx.Frame):
         # E il ripasso del braille si ferma: un timer acceso che scatta su
         # una finestra distrutta la fa cadere.
         self.ripasso_del_braille.Stop()
-        componente_nvda.togli_il_segno(self.area)
+        self.componente.togli_il_segno(self.area)
 
     def _sostituisci(self, inizio, fine, testo):
         """Il testo dell'area da inizio a fine prende il posto: col documento
@@ -980,8 +980,8 @@ class Finestra(wx.Frame):
         resta sulla pagina che si legge. Senza, se la riga sotto il cursore
         non e' piu' quella di prima, e il fuoco e' sull'area, la riga va alla
         barra, e il ripasso la rimanda finche' non si preme un tasto."""
-        componente_nvda.avvisa(self.area)
-        if componente_nvda.attivo(self.area):
+        self.componente.avvisa(self.area)
+        if self.componente.attivo(self.area):
             self._braille_letto()
             return
         if self._riga_sotto_il_cursore() == prima or wx.Window.FindFocus() is not self.area:
@@ -1005,7 +1005,7 @@ class Finestra(wx.Frame):
             or not self.braille_indietro
             or wx.Window.FindFocus() is not self.area
             or self.dialogo_scacchiera is not None
-            or componente_nvda.attivo(self.area)
+            or self.componente.attivo(self.area)
         ):
             self._braille_letto()
             return

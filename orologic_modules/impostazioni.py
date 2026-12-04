@@ -40,7 +40,6 @@ from . import (
     annunci,
     aspetto,
     avvio,
-    componente_nvda,
     config,
     dialoghi,
     engine,
@@ -406,7 +405,7 @@ class Impostazioni:
         dice piu' il simbolo della casa e la barra segue il testo che
         cambia."""
         try:
-            componente_nvda.installa()
+            config.componente_nvda().installa()
         # Senza NVDA installato Windows non sa aprire il pacchetto.
         except OSError as errore:
             self.finestra.avvisa(dialogo, _("Non sono riuscito ad aprire il componente per NVDA: {errore}").format(errore=errore))

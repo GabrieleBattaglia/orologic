@@ -7,7 +7,7 @@ import os
 import re
 import sys
 
-from GBUtils import polipo
+from GBUtils import ComponenteNVDA, polipo
 
 # I percorsi stanno in percorsi.py, nella radice del progetto: e' quella la
 # cartella a cui si riferiscono, e le funzioni di GBUtils rispondono la
@@ -78,6 +78,18 @@ def format_date_italian(dt=None, include_time=True, include_day_name=True):
 # verrebbe salvata altrove.
 CARTELLA_LOCALES = resource_path("locales")
 CARTELLA_SETTINGS = percorso_salvataggio("settings")
+# Il componente di NVDA per Orologic, nella cartella nvda_addon (dalla
+# 9.1.0). Dalla 9.13.2, issue 85, il dialogo col componente e'
+# ComponenteNVDA di GBUtils, comune con SoundClay: le aree restano segnate
+# con Orologic.area, e il componente gia' installato non cambia.
+AREA_SCACCHIERA = 1
+AREA_CONSOLE = 2
+
+
+def componente_nvda():
+    """Il ComponenteNVDA di Orologic, con la cartella calcolata ora."""
+    return ComponenteNVDA("Orologic", resource_path("nvda_addon"))
+
 
 # Inizializzazione localizzazione base
 # Solo nel terminale polipo chiede la lingua in console: nella finestra il

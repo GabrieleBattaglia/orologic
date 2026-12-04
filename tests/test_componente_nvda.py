@@ -5,12 +5,15 @@
 segni sulle aree, il segno di presenza del componente col suo processo, il
 pacchetto .nvda-addon, la voce delle impostazioni che lo apre, la barra
 lasciata al componente quando c'e', e la riga del cruscotto riscritta solo
-nel pezzo che cambia, senza muovere il cursore."""
+nel pezzo che cambia, senza muovere il cursore. Dalla 9.13.2, issue 85,
+il dialogo e' ComponenteNVDA di GBUtils: qui si prova che Orologic lo usa
+coi segni di prima, Orologic.area e Orologic.nvda."""
 
 import ctypes
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import zipfile
 from ctypes import wintypes
@@ -18,9 +21,10 @@ from ctypes import wintypes
 import pytest
 import wx
 from conftest import pompa
+from GBUtils import ComponenteNVDA
 
 from orologic_modules import (
-    componente_nvda,
+    config,
     cruscotto,
     finestra_scacchiera,
     impostazioni,
@@ -34,6 +38,9 @@ _user32.GetPropW.argtypes = (wintypes.HWND, wintypes.LPCWSTR)
 _user32.GetPropW.restype = wintypes.HANDLE
 _user32.SetPropW.argtypes = (wintypes.HWND, wintypes.LPCWSTR, wintypes.HANDLE)
 _user32.SetPropW.restype = wintypes.BOOL
+# I segni di sempre: il componente di NVDA gia' installato li cerca.
+PROPRIETA = "Orologic.area"
+PRESENZA = "Orologic.nvda"
 
 
 def _segno(controllo, nome):
@@ -70,22 +77,24 @@ def test_il_pezzo_che_cambia():
 
 
 def test_segni_presenza_e_processo_di_nvda(area):
+    componente_nvda = config.componente_nvda()
     assert not componente_nvda.attivo(area)
-    componente_nvda.segna(area, componente_nvda.CONSOLE)
-    assert _segno(area, componente_nvda.PROPRIETA) == componente_nvda.CONSOLE
+    componente_nvda.segna(area, config.AREA_CONSOLE)
+    assert _segno(area, PROPRIETA) == config.AREA_CONSOLE
     # Il segno del componente, col processo di NVDA: qui uno vivo, questo.
-    _user32.SetPropW(area.GetHandle(), componente_nvda.PRESENZA, os.getpid())
+    _user32.SetPropW(area.GetHandle(), PRESENZA, os.getpid())
     assert componente_nvda.attivo(area)
     # Un NVDA caduto lascia il segno, ma il suo processo non c'e' piu'.
-    _user32.SetPropW(area.GetHandle(), componente_nvda.PRESENZA, _processo_finito())
+    _user32.SetPropW(area.GetHandle(), PRESENZA, _processo_finito())
     assert not componente_nvda.attivo(area)
     componente_nvda.avvisa(area)
     componente_nvda.togli_il_segno(area)
-    assert _segno(area, componente_nvda.PROPRIETA) is None
-    assert _segno(area, componente_nvda.PRESENZA) is None
+    assert _segno(area, PROPRIETA) is None
+    assert _segno(area, PRESENZA) is None
 
 
 def test_il_pacchetto_del_componente(tmp_path):
+    componente_nvda = config.componente_nvda()
     pacchetto = componente_nvda.crea_il_pacchetto(str(tmp_path))
     versione = componente_nvda.versione()
     assert versione == "1.0.1"
@@ -97,7 +106,7 @@ def test_il_pacchetto_del_componente(tmp_path):
     assert sorted(nomi) == ["COPYING.txt", "globalPlugins/orologic.py", "manifest.ini"]
     assert "name = orologic" in manifesto
     # I segni del componente sono quelli di Orologic.
-    for segno in (componente_nvda.PROPRIETA, componente_nvda.PRESENZA):
+    for segno in (PROPRIETA, PRESENZA):
         assert f'"{segno}"' in codice
     compile(codice, "globalPlugins/orologic.py", "exec")
 
@@ -107,37 +116,37 @@ def test_la_voce_delle_impostazioni(finestra, monkeypatch):
     assert dict(gestore.righe())["componente_nvda"] == "Installa il componente per NVDA"
     assert impostazioni.VOCI[-4:] == ("componente_nvda", "caffe", "pub_entra", "pub_aiuto")
     aperti = []
-    monkeypatch.setattr(componente_nvda, "installa", lambda: aperti.append("aperto"))
+    monkeypatch.setattr(ComponenteNVDA, "installa", lambda _componente: aperti.append("aperto"))
     gestore.cambia("componente_nvda", None)
     assert aperti == ["aperto"]
     avvisi = []
     monkeypatch.setattr(finestra, "avvisa", lambda _genitore, testo: avvisi.append(testo))
 
-    def senza_nvda():
+    def senza_nvda(_componente):
         raise OSError("nessuna applicazione associata")
 
-    monkeypatch.setattr(componente_nvda, "installa", senza_nvda)
+    monkeypatch.setattr(ComponenteNVDA, "installa", senza_nvda)
     gestore.cambia("componente_nvda", None)
     assert avvisi == ["Non sono riuscito ad aprire il componente per NVDA: nessuna applicazione associata"]
 
 
 def test_installa_apre_il_pacchetto(monkeypatch, tmp_path):
     aperti = []
-    monkeypatch.setattr(componente_nvda.tempfile, "gettempdir", lambda: str(tmp_path))
-    monkeypatch.setattr(componente_nvda.os, "startfile", aperti.append, raising=False)
-    pacchetto = componente_nvda.installa()
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(os, "startfile", aperti.append, raising=False)
+    pacchetto = config.componente_nvda().installa()
     assert aperti == [pacchetto]
     assert os.path.dirname(pacchetto) == os.path.join(str(tmp_path), "Orologic")
     assert zipfile.is_zipfile(pacchetto)
 
 
 def test_le_aree_segnate(finestra, monkeypatch):
-    assert _segno(finestra.area, componente_nvda.PROPRIETA) == componente_nvda.CONSOLE
+    assert _segno(finestra.area, PROPRIETA) == config.AREA_CONSOLE
     monkeypatch.setattr(finestra_scacchiera, "suona", lambda _preset: None)
     finestra.fornitore = lambda: {"board": None, "mio": None}
     try:
         dialogo = finestra_scacchiera.FinestraScacchiera(finestra)
-        assert _segno(dialogo.area, componente_nvda.PROPRIETA) == componente_nvda.SCACCHIERA
+        assert _segno(dialogo.area, PROPRIETA) == config.AREA_SCACCHIERA
         dialogo.Destroy()
     finally:
         finestra.fornitore = None
@@ -145,8 +154,8 @@ def test_le_aree_segnate(finestra, monkeypatch):
 
 def test_col_componente_la_barra_e_sua(finestra, monkeypatch):
     avvisate = []
-    monkeypatch.setattr(componente_nvda, "avvisa", avvisate.append)
-    monkeypatch.setattr(componente_nvda, "attivo", lambda _area: True)
+    monkeypatch.setattr(ComponenteNVDA, "avvisa", lambda _componente, area: avvisate.append(area))
+    monkeypatch.setattr(ComponenteNVDA, "attivo", lambda _componente, _area: True)
     passo = threading.Event()
     fine = threading.Event()
 

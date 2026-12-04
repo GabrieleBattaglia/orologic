@@ -31,7 +31,6 @@ from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
 from . import (
     aspetto,
-    componente_nvda,
     config,
     dialoghi,
     localizzazione,
@@ -375,7 +374,8 @@ class FinestraScacchiera(wx.Dialog):
         self.area.SetName(_("Scacchiera"))
         # Il segno della scacchiera per il componente di NVDA per Orologic,
         # che dopo le frecce non fa dire a NVDA il simbolo della casa.
-        componente_nvda.segna(self.area, componente_nvda.SCACCHIERA)
+        self.componente = config.componente_nvda()
+        self.componente.segna(self.area, config.AREA_SCACCHIERA)
         self.area.Bind(wx.EVT_WINDOW_DESTROY, self._area_distrutta)
         sizer.Add(self.area, 1, wx.EXPAND | wx.ALL, 5)
         pannello.SetSizer(sizer)
@@ -453,7 +453,7 @@ class FinestraScacchiera(wx.Dialog):
     def _area_distrutta(self, evento):
         """L'area si chiude: i segni per il componente di NVDA se ne vanno."""
         evento.Skip()
-        componente_nvda.togli_il_segno(self.area)
+        self.componente.togli_il_segno(self.area)
 
     def Destroy(self):
         self._ferma()
@@ -487,7 +487,7 @@ class FinestraScacchiera(wx.Dialog):
         if self.area.GetInsertionPoint() != posizione:
             self.area.SetInsertionPoint(posizione)
         if cambiato:
-            componente_nvda.avvisa(self.area)
+            self.componente.avvisa(self.area)
 
     # Gli annunci.
 

@@ -181,13 +181,13 @@ def test_le_quadre_e_le_tonde_senza_riscrivere_tutto(finestra, aperta, monkeypat
     delle traverse, con Replace: niente ChangeValue, il cursore resta sulla
     casa, e NVDA riceve valueChange (Gabriele, 25 novembre 2026: le quadre
     arrivavano alla barra solo dopo un tasto)."""
-    from orologic_modules import componente_nvda
+    from GBUtils import ComponenteNVDA
 
     dialogo = aperta["apri"]()
     riscritture = []
     monkeypatch.setattr(dialogo.area, "ChangeValue", riscritture.append)
     avvisate = []
-    monkeypatch.setattr(componente_nvda, "avvisa", avvisate.append)
+    monkeypatch.setattr(ComponenteNVDA, "avvisa", lambda _componente, area: avvisate.append(area))
     _scrivi(dialogo, "g1")
     posizione = dialogo.area.GetInsertionPoint()
     _tasto(dialogo, wx.WXK_SPACE)
