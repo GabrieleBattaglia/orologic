@@ -125,8 +125,8 @@ def _partita_iniziata(partita):
     avversario = (partita.get("opponent") or {}).get("username", _("Anonimo"))
     _scrivi(
         _(
-            "Una tua partita di torneo e' cominciata, contro {u}: la trovi in "
-            "Riprendi partita in corso, nel menu Gioca una partita."
+            "Una tua partita di torneo e' cominciata, contro {u}: la trovi nel "
+            "menu gioca di Orolichess, alla voce riprendi."
         ).format(u=avversario)
     )
 

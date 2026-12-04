@@ -656,19 +656,19 @@ def show_player_menu(username, secrets):
         is_following = profile.get("following", False) if profile else False
 
         choices = {
-            "profilo": _("Leggi profilo dettagliato"),
-            "messaggio": _("Invia un messaggio"),
-            "sfida": _("Sfida a una partita"),
-            "scarica": _("Cerca e scarica partite"),
-            "ricerca_pgn": _("Copia URL partite e vai a Ricerca PGN"),
-            "storia": _("Storia Elo e Sonificazione"),
-            "segnala": _("Segnala giocatore agli admin"),
+            "profilo": _("Tutti i suoi dati"),
+            "messaggio": _("Scrivigli su Lichess"),
+            "sfida": _("Invitalo a giocare"),
+            "scarica": _("Le sue partite sul tuo computer"),
+            "ricerca_pgn": _("L'indirizzo delle sue partite negli appunti, poi la ricerca nei file PGN"),
+            "storia": _("L'andamento del suo Elo, anche in suoni"),
+            "segnala": _("Avvisa i moderatori di Lichess"),
         }
 
         if is_following:
-            choices["smetti"] = _("Smetti di seguire")
+            choices["smetti"] = _("Toglilo dalle persone che segui")
         else:
-            choices["segui"] = _("Segui giocatore")
+            choices["segui"] = _("Mettilo fra le persone che segui")
 
         choices["."] = _("Torna indietro")
 

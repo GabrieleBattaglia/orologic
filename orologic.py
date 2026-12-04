@@ -183,18 +183,18 @@ def _voci_impostazioni(db):
     salvataggio = _("attivo") if db.get("autosave_enabled") else _("non attivo")
     stile = _("numeri") if db.get("menu_numerati") else _("parole")
     return {
-        "analisi": _("Analisi: tempo, linee e soglie di giudizio"),
-        "motore": _("Motore scacchistico: {nome}").format(nome=engine.ENGINE_NAME),
-        "nomi": _("Nomi dei pezzi, delle colonne e delle mosse"),
+        "analisi": _("Tempo, linee e soglie di giudizio"),
+        "motore": _("In uso, {nome}").format(nome=engine.ENGINE_NAME),
+        "nomi": _("Come si chiamano pezzi, colonne e mosse"),
         "giocatore": _("Il mio nome: {nome}").format(
             nome=db.get("nome_utente") or _("non ancora scritto")
         ),
-        "prompt": _("Prompt di gioco: {modello}").format(
+        "prompt": _("In partita, {modello}").format(
             modello=modello_prompt.modello()
         ),
-        "salvataggio": _("Salvataggio automatico: {stato}").format(stato=salvataggio),
-        "stile": _("Stile dei menu: {stato}").format(stato=stile),
-        "volume": _("Volume dei suoni: {vol}%").format(
+        "salvataggio": _("Automatico, {stato}").format(stato=salvataggio),
+        "stile": _("Menu a {stato}").format(stato=stile),
+        "volume": _("Suoni al {vol}%").format(
             vol=round(config.VOLUME * 100)
         ),
         ".": _("Torna al menu principale"),

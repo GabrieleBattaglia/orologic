@@ -38,12 +38,12 @@ MAX_LEADERBOARD_ENTRIES = 10  # Numero massimo di posizioni in classifica
 MINIMO_PER_I_QUARTI = 20
 
 mnu = {
-    "cavalli": _("Esercizio con i salti di cavallo"),
+    "cavalli": _("Esercizio coi salti dei pezzi a L"),
     "alfieri": _("Esercizio con le diagonali"),
     "colori": _("Questa casa è bianca o nera?"),
-    "mista": _("Affronta la sfida mista da 100 domande!"),
-    "classifiche": _("Mostra la classifica"),
-    ".": _("per tornare ad Orologic"),
+    "mista": _("Cento domande di tutti gli esercizi"),
+    "classifiche": _("I tuoi risultati migliori"),
+    ".": _("Torna al menu principale di Orologic"),
 }
 
 
@@ -756,10 +756,10 @@ def show_leaderboard(all_scores):
         "mista": "mixed",
     }
     menu_options = {
-        "cavalli": _("Classifica Esercizio Cavalli"),
-        "alfieri": _("Classifica Esercizio Alfieri"),
-        "colori": _("Classifica Esercizio Colori"),
-        "mista": _("Classifica Sfida Mista"),
+        "cavalli": _("L'esercizio dei salti"),
+        "alfieri": _("L'esercizio delle diagonali"),
+        "colori": _("L'esercizio delle case bianche e nere"),
+        "mista": _("La sfida delle cento domande"),
     }
 
     selected_menu = menu(

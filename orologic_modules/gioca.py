@@ -335,10 +335,10 @@ def _limiti_del_motore():
 def _scegli_il_modello(db):
     attuale = punteggio_motore.modello()
     voci = {
-        "uguale": _("Uguale: il motore ha il tuo stesso Elo"),
-        "delta": _("Delta assoluto: il tuo Elo piu' o meno un valore fisso"),
-        "casuale": _("Delta casuale: il tuo Elo piu' un valore a caso fra due limiti"),
-        "inseguimento": _("Inseguimento: il motore ti insegue, a passi che dipendono da distanza e risultato"),
+        "uguale": _("Il motore ha il tuo stesso Elo"),
+        "delta": _("Il tuo Elo più o meno un valore fisso"),
+        "casuale": _("Il tuo Elo più un valore a caso fra due limiti"),
+        "inseguimento": _("Il motore ti insegue, a passi che dipendono da distanza e risultato"),
         ".": _("Lascia il modello com'e'"),
     }
     print(_("Modello attuale: {m}.").format(m=punteggio_motore.descrivi_modello(attuale)))
@@ -459,14 +459,14 @@ def _inizializza():
 def menu_carriera(db):
     while True:
         voci = {
-            "gioca": _("Gioca una partita di carriera"),
-            "statistiche": _("Statistiche"),
+            "gioca": _("Una partita che conta per il tuo Elo"),
+            "statistiche": _("Partite, risultati e andamento della carriera"),
             "modello": _("Modello del motore: {m}").format(
                 m=punteggio_motore.descrivi_modello(punteggio_motore.modello())
             ),
-            "record": _("Record"),
-            "sonifica": _("Sonifica la serie del tuo Elo"),
-            "inizializza": _("Inizializza la carriera"),
+            "record": _("I tuoi primati"),
+            "sonifica": _("La serie del tuo Elo, in suoni"),
+            "inizializza": _("Ricomincia da capo, cancellando la carriera"),
             ".": _("Torna al menu gioca"),
         }
         scelta = menu(
@@ -498,8 +498,8 @@ def menu_gioca():
         db = storage.LoadDB()
         scelta = menu(
             {
-                "carriera": _("Carriera: il tuo Elo contro il motore"),
-                "libero": _("Libero: la partita con la forza che scegli tu"),
+                "carriera": _("Il tuo Elo contro il motore"),
+                "libero": _("La partita con la forza che scegli tu"),
                 ".": _("Torna al menu principale"),
             },
             show=True,

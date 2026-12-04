@@ -229,10 +229,9 @@ def spiega_errore(errore):
     token non basta per iscriversi: lo si dice, e si dice come rimediare."""
     if errore == _("Il tuo token non ha i permessi necessari per questa operazione."):
         return _(
-            "Il tuo token non ha il permesso di iscriverti ai tornei. Creane uno "
-            "nuovo su lichess.org/account/oauth/token, spuntando anche "
-            "Create, update, and join tournaments (tournament:write), e rifai "
-            "il login di Orolichess con il token nuovo."
+            "Il tuo token non ha il permesso di iscriverti ai tornei. Fai logout "
+            "e poi login in Orolichess: la pagina di Lichess si apre coi permessi "
+            "giusti gia' spuntati, compreso quello dei tornei, tournament:write."
         )
     return errore
 
@@ -285,7 +284,7 @@ def ritirati(torneo, token):
         print(
             _(
                 "Sei in pausa nel torneo: punti e serie restano. Per rientrare, "
-                "scegli Rientra nell'attesa nella scheda del torneo."
+                "scegli la voce attesa nella scheda del torneo."
             )
         )
     else:
@@ -622,18 +621,18 @@ def voci_scheda(torneo, dall_elenco=None, connesso=False):
     if connesso and not torneo.get("isFinished") and giocabile(dall_elenco or torneo):
         io = torneo.get("me")
         if not io:
-            voci["iscriviti"] = _("Iscriviti ed entra nell'attesa")
+            voci["iscriviti"] = _("Entra nel torneo e aspetta l'abbinamento")
         elif in_pausa(torneo):
-            voci["attesa"] = _("Rientra nell'attesa del torneo")
+            voci["attesa"] = _("Rientra e aspetta l'abbinamento")
         else:
-            voci["attesa"] = _("Entra nell'attesa del torneo")
+            voci["attesa"] = _("Aspetta il prossimo abbinamento")
             voci["ritirati"] = (
                 _("Mettiti in pausa nel torneo")
                 if torneo.get("isStarted")
-                else _("Ritira l'iscrizione")
+                else _("Togli l'iscrizione")
             )
-    voci["classifica"] = _("Classifica")
-    voci["link"] = _("Copia il link del torneo negli appunti")
+    voci["classifica"] = _("I punteggi dei giocatori, dal primo")
+    voci["link"] = _("L'indirizzo del torneo negli appunti")
     voci["."] = _("Torna all'elenco")
     return voci
 
@@ -712,6 +711,17 @@ def _scheda(dall_elenco, token, db, username=None):
             da_leggere = True
 
 
+def _cadenze_del_menu():
+    """Le cadenze nel menu dei tornei: la chiave dice gia' il nome, la voce
+    dice i minuti (Gabriele, 4 dicembre 2026)."""
+    return {
+        "bullet": _("Meno di 3 minuti"),
+        "blitz": _("Da 3 a 8 minuti"),
+        "rapid": _("Da 8 a 25 minuti"),
+        "classical": _("Da 25 minuti in su"),
+    }
+
+
 def menu_tornei(db, token=None, username=None):
     """Voce Tornei di Orolichess: cadenza, elenco, scheda e classifica; con il
     token anche iscrizione, ritiro e gioco."""
@@ -719,8 +729,8 @@ def menu_tornei(db, token=None, username=None):
     if errore:
         print(_("Elenco dei tornei non scaricato. {motivo}").format(motivo=errore))
         return
-    voci = dict(_nomi_delle_cadenze())
-    voci["tutte"] = _("Tutte le cadenze")
+    voci = _cadenze_del_menu()
+    voci["tutte"] = _("Senza filtro di cadenza")
     voci["."] = _("Torna al menu di Orolichess")
     while True:
         scelta = menu(

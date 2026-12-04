@@ -273,8 +273,8 @@ VOCE_APERTURE = _("Esplora mossa per mossa l'albero di eco.pgn")
 # principale si accorcia di due voci.
 MENU_OROLOGI = {
     "crea": _("Nuovo orologio"),
-    "vedi": _("Vedi orologi"),
-    "elimina": _("Elimina orologio"),
+    "vedi": _("I tuoi orologi"),
+    "elimina": _("Togli uno dei tuoi orologi"),
     ".": _("Torna al menu principale"),
 }
 

@@ -159,3 +159,20 @@ def test_dopo_l_abbinamento_la_partita_si_aspetta_prima_di_ripubblicare(monkeypa
     richieste, _lette = _ricerca_finta(monkeypatch, [(vecchie, None), (vecchie, None), (con_la_nuova, None)])
     assert lichess_app.seek_game("token", PARAMETRI_DELLA_RICERCA) == "nuova"
     assert len(richieste) == 1
+
+
+def test_la_pagina_del_token_gia_compilata():
+    """Il login apre la creazione del token coi permessi di Orologic gia'
+    spuntati e la descrizione scritta (Gabriele, 4 dicembre 2026)."""
+    indirizzo = lichess_app.indirizzo_del_token()
+    assert indirizzo.startswith("https://lichess.org/account/oauth/token/create?")
+    assert indirizzo.endswith("&description=Orologic")
+    for permesso in ("challenge:read", "challenge:write", "board:play", "puzzle:read", "puzzle:write",
+                     "follow:read", "follow:write", "msg:write", "tournament:write"):
+        assert f"scopes%5B%5D={permesso}&" in indirizzo
+
+
+def test_la_voce_delle_sfide_non_ripete_la_chiave():
+    voce = lichess_app.voce_delle_sfide([{"challenger": {"name": "Mario"}}], [])
+    assert not voce.startswith("Sfide")
+    assert "Mario" in voce

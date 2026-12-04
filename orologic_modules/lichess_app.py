@@ -129,27 +129,59 @@ def format_ratings(perfs):
     return ""
 
 
+# I permessi che Orologic usa, uno per ogni cosa che fa su Lichess: sfide,
+# partite, problemi, amici, messaggi e tornei. La pagina di creazione del
+# token li riceve gia' spuntati, con la descrizione Orologic (Gabriele, 4
+# dicembre 2026): prima si apriva l'elenco dei token, e le caselle si
+# cercavano a mano fra una ventina.
+PERMESSI_DEL_TOKEN = (
+    "challenge:read",
+    "challenge:write",
+    "board:play",
+    "puzzle:read",
+    "puzzle:write",
+    "follow:read",
+    "follow:write",
+    "msg:write",
+    "tournament:write",
+)
+
+
+def indirizzo_del_token():
+    """La pagina di Lichess che crea il token, gia' compilata."""
+    permessi = "&".join(f"scopes%5B%5D={permesso}" for permesso in PERMESSI_DEL_TOKEN)
+    return f"https://lichess.org/account/oauth/token/create?{permessi}&description=Orologic"
+
+
 def menu_login(db):
     """Gestisce il login e il salvataggio del token di Lichess."""
     print(_("Login a Lichess"))
-    print(_("Per collegare Orologic a Lichess e' necessario un 'Personal API Token'."))
+    print(_("Per collegare Orologic a Lichess serve un token personale, che si crea sul sito di Lichess."))
     print(
         _(
-            "Assicurati di concedere i permessi necessari: leggere il profilo, "
-            "giocare, puzzle e, per i tornei, tournament:write."
+            "Si apre la pagina di Lichess col modulo gia' pronto: i permessi sono "
+            "spuntati e la descrizione e' Orologic. Premi il pulsante in fondo "
+            "alla pagina per creare il token."
+        )
+    )
+    print(
+        _(
+            "Attenzione: Lichess mostra il token una volta sola. Copialo subito, "
+            "prima di lasciare la pagina, e incollalo qui."
         )
     )
 
+    indirizzo = indirizzo_del_token()
     key(_("Premi un tasto per aprire il browser e generare il token su Lichess..."))
     try:
-        webbrowser.open("https://lichess.org/account/oauth/token")
+        webbrowser.open(indirizzo)
     # Le risposte di Lichess possono cambiare forma: si rinuncia a
     # questo dato e si prosegue.
     except Exception:  # noqa: BLE001
         print(
             _(
-                "Impossibile aprire il browser automaticamente. Vai manualmente su: https://lichess.org/account/oauth/token"
-            )
+                "Impossibile aprire il browser automaticamente. Vai manualmente su: {indirizzo}"
+            ).format(indirizzo=indirizzo)
         )
 
     # Il token si digita mascherato: e' una credenziale e non deve restare
@@ -498,8 +530,8 @@ def menu_amici(db):
         print(_("          GESTIONE AMICI").strip())
 
         scelte_amici = {
-            "vedi": _("Vedi persone che segui"),
-            "cerca": _("Cerca e segui nuovo giocatore"),
+            "vedi": _("Le persone che segui"),
+            "cerca": _("Trova un giocatore e aggiungilo"),
             ".": _("Torna al menu Lichess"),
         }
 
@@ -826,8 +858,8 @@ def menu_puzzle(db):
         print(_("             PUZZLE LICHESS").strip())
 
         scelte_puzzle = {
-            "giorno": _("Puzzle del Giorno"),
-            "nuovo": _("Risolvi un nuovo puzzle"),
+            "giorno": _("Il problema di oggi, uguale per tutti"),
+            "nuovo": _("Un problema scelto da Lichess per te"),
             ".": _("Torna al menu Lichess"),
         }
 
@@ -1234,10 +1266,10 @@ def menu_guarda(db):
     while True:
         print(_("          GUARDA PARTITA").strip())
         scelte = {
-            "id": _("Inserisci ID o URL Partita"),
-            "giocatore": _("Inserisci Nome Utente Lichess"),
-            "amico": _("Scegli un Amico"),
-            "tv": _("Lichess TV (Migliori in corso)"),
+            "id": _("Scrivi il codice o l'indirizzo della partita"),
+            "giocatore": _("Scrivi il suo nome utente su Lichess"),
+            "amico": _("Fra le persone che segui"),
+            "tv": _("Le partite migliori in corso adesso"),
             ".": _("Torna al menu Lichess"),
         }
 
@@ -1544,7 +1576,7 @@ def _elenca_nomi(nomi):
 
 
 def voce_delle_sfide(ricevute, inviate):
-    """La voce del menu principale: Sfide: 1 ricevuta da Mario, 2 inviate a
+    """La voce sfide del menu principale: 1 ricevuta da Mario, 2 inviate a
     Cris e Luca. Issue 72."""
     parti = []
     for elenco, ricevuta in ((ricevute, True), (inviate, False)):
@@ -1568,7 +1600,7 @@ def voce_delle_sfide(ricevute, inviate):
             parti.append(_("{n} inviate a {u}").format(n=n, u=nomi))
         else:
             parti.append(_("{n} inviate").format(n=n))
-    return _("Sfide: {elenco}").format(elenco=", ".join(parti))
+    return ", ".join(parti)
 
 
 def perche_non_si_gioca(sfida):
@@ -2119,11 +2151,11 @@ def menu_gioca(db):
         print(_("          GIOCA PARTITA").strip())
 
         scelte = {
-            "cerca": _("Cerca avversario casuale (Seek)"),
+            "cerca": _("Un avversario a caso, con la cadenza che scegli"),
             "bot": _("Gioca contro il computer"),
-            "amico": _("Sfida un amico"),
+            "amico": _("Manda una sfida a un giocatore che conosci"),
             "accetta": _("Sfide in attesa, ricevute e inviate"),
-            "riprendi": _("Riprendi partita in corso"),
+            "riprendi": _("Torna alla partita in corso"),
             ".": _("Torna al menu Lichess"),
         }
 
@@ -2277,16 +2309,16 @@ def run():
         active_games = []
         ricevute, inviate = [], []
         if is_logged:
-            MENU_CHOICES["logout"] = _("Logout (Rimuovi token)")
+            MENU_CHOICES["logout"] = _("Esci da Lichess e togli il token")
             active_games = get_active_games(token)
             if active_games:
                 if len(active_games) == 1:
                     MENU_CHOICES["riprendi"] = _(
-                        "Riprendi partita in sospeso (1 attiva)"
+                        "La partita in sospeso, 1 attiva"
                     )
                 else:
                     MENU_CHOICES["riprendi"] = _(
-                        "Riprendi partita in sospeso ({n} attive)"
+                        "Le partite in sospeso, {n} attive"
                     ).format(n=len(active_games))
 
             # Le sfide in attesa, ricevute e inviate.
@@ -2297,37 +2329,37 @@ def run():
             except Exception:  # noqa: BLE001
                 ricevute, inviate = [], []
         else:
-            MENU_CHOICES["login"] = _("Login (Imposta API Token)")
+            MENU_CHOICES["login"] = _("Entra su Lichess col tuo token")
 
-        testo_puzzle = _("Risolvi puzzle")
+        testo_puzzle = _("Problemi tattici da risolvere")
         if puzzle_games is not None:
             testo_puzzle += _(" (Partite: {p})").format(p=puzzle_games)
 
         MENU_CHOICES.update(
             {
-                "profilo": _("Profilo Lichess"),
-                "statistiche": _("Statistiche utente"),
-                "storia": _("Storia Elo e Sonificazione"),
-                "amici": _("Gestione Amici"),
+                "profilo": _("I tuoi dati su Lichess"),
+                "statistiche": _("I tuoi punteggi e le partite, cadenza per cadenza"),
+                "storia": _("L'andamento del tuo Elo, anche in suoni"),
+                "amici": _("Le persone che segui, e come trovarne di nuove"),
                 "puzzle": testo_puzzle,
-                "cerca": _("Cerca e Profila Giocatore"),
-                "guarda": _("Guarda una partita"),
-                "gioca": _("Gioca una partita"),
-                "tornei": _("Tornei arena"),
+                "cerca": _("Trova un giocatore e leggi il suo profilo"),
+                "guarda": _("Segui dal vivo la partita di altri, anche in TV"),
+                "gioca": _("Contro un avversario a caso, un amico o il computer"),
+                "tornei": _("Le arene di Lichess, per iscriverti e giocare"),
             }
         )
         # L'explorer delle aperture, solo nella finestra (issue 84): i
         # Maestri anche senza login, Tutto Lichess col token.
         if strato.con_la_plancia():
-            MENU_CHOICES["consulta"] = _("Consulta database")
-            MENU_CHOICES["broadcast"] = _("Broadcast in locale")
+            MENU_CHOICES["consulta"] = _("Le mosse e le partite dei Maestri e di tutto Lichess")
+            MENU_CHOICES["broadcast"] = _("I tornei veri trasmessi da Lichess, scaricati sul tuo computer")
 
         if is_logged:
-            MENU_CHOICES["messaggi"] = _("Casella Postale (Apri Lichess Inbox)")
+            MENU_CHOICES["messaggi"] = _("La tua posta su Lichess")
             if ricevute or inviate:
                 MENU_CHOICES["sfide"] = voce_delle_sfide(ricevute, inviate)
 
-        MENU_CHOICES["."] = _("Ritorna a Orologic (Esci)")
+        MENU_CHOICES["."] = _("Torna al menu principale di Orologic")
 
         if is_logged:
             username = secrets.get("lichess_username", _("Utente"))
