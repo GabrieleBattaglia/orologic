@@ -233,8 +233,11 @@ def test_aggiorna_salva_dopo_ogni_mese(catalogo, tmp_path, monkeypatch):
     scarica, _chiamate = _scarica_finto(dati)
     monkeypatch.setattr(broadcast, "scarica", scarica)
     elenco = {"2025-02": (broadcast.BASE + nome, impronta), "2025-03": (broadcast.BASE + "altro.pgn.zst", "c" * 64)}
-    fatti, errore = broadcast.aggiorna(["2025-02", "2025-03"], elenco)
+    passi = []
+    fatti, errore = broadcast.aggiorna(["2025-02", "2025-03"], elenco, avanzamento=lambda *a: passi.append(a))
     assert fatti == 1 and "impronta" in errore
+    # All'inizio di ogni mese, anche se scende in un attimo.
+    assert passi == [("2025-02", 1, 2, 0, None), ("2025-03", 2, 2, 0, None)]
     assert broadcast.mesi_presenti(broadcast.carica_lo_stato()) == ["2024-05", "2025-01", "2025-02"]
     assert broadcast.aggiorna(["2025-03"], elenco, fermato=lambda: True) == (0, None)
 
@@ -297,11 +300,13 @@ def test_contatori_e_righe(catalogo):
 class Prova:
     def __init__(self, monkeypatch, stato=None):
         self.suoni = []
+        self.bip = []
         self.detti = []
         self.avvisi = []
         self.domande = []
         self.risposta = True
         monkeypatch.setattr(finestra_broadcast, "suona", self.suoni.append)
+        monkeypatch.setattr(finestra_broadcast, "bip", self.bip.append)
         self.stato = stato or broadcast.Stato(elenco={}, byte_da_scaricare={})
         self.dialogo = finestra_broadcast.FinestraBroadcast(None, self.stato, self._conferma, lambda _g, t: self.avvisi.append(t), self.detti.extend)
         self.dialogo.Show()
@@ -391,6 +396,38 @@ def test_il_controllo_e_lo_scaricamento(aperta, monkeypatch, tmp_path):
     assert dialogo.catalogo.GetValue().startswith("Catalogo locale: 3 mesi")
     assert "Il catalogo e' aggiornato." in dialogo.catalogo.GetValue()
     assert not dialogo.pulsante_scarica.IsEnabled()
+
+
+def test_frazione_e_nota_della_barra():
+    assert finestra_broadcast.frazione_fatta([10, 30], 1, 0.0) == 0.0
+    assert finestra_broadcast.frazione_fatta([10, 30], 1, 1.0) == 0.25
+    assert finestra_broadcast.frazione_fatta([10, 30], 2, 0.5) == 0.625
+    # Un peso che manca: ogni mese vale uno.
+    assert finestra_broadcast.frazione_fatta([10, 0], 2, 0.0) == 0.5
+    assert finestra_broadcast.frazione_fatta([], 1, 0.0) == 0.0
+    assert round(finestra_broadcast.frequenza_della_barra(0.0), 2) == 130.81
+    assert round(finestra_broadcast.frequenza_della_barra(1.0)) == 4186
+    assert round(finestra_broadcast.frequenza_della_barra(0.2), 2) == 261.63
+    assert finestra_broadcast.frequenza_della_barra(2.0) == finestra_broadcast.frequenza_della_barra(1.0)
+
+
+def test_la_barra_suona_e_annuncia(aperta):
+    prova = aperta()
+    dialogo = prova.dialogo
+    dialogo._fermata = object()
+    dialogo._avvia_la_barra()
+    assert dialogo._barra.IsRunning()
+    dialogo._progresso = (0.4, "Mese 2024-05, 1 di 2, 40%")
+    dialogo._tic()
+    assert prova.bip == [0.4] and "Mese 2024-05, 1 di 2, 40%" not in prova.detti
+    # Passati venti secondi, anche l'annuncio.
+    dialogo._annunciato -= finestra_broadcast.ANNUNCIO_OGNI
+    dialogo._tic()
+    assert prova.bip == [0.4, 0.4] and prova.detti[-1] == "Mese 2024-05, 1 di 2, 40%"
+    dialogo._ferma_la_barra()
+    assert not dialogo._barra.IsRunning() and dialogo._fermata is None
+    dialogo._tic()
+    assert prova.bip == [0.4, 0.4]
 
 
 def test_senza_rete_si_lavora_coi_mesi_che_ci_sono(aperta, monkeypatch):

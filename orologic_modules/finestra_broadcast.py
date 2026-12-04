@@ -22,12 +22,40 @@ import threading
 import time
 
 import wx
+from GBUtils import Acusticator
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
-from . import aspetto, broadcast, finestra_ricerca, rapporto_pgn
+from . import aspetto, broadcast, config, finestra_ricerca, rapporto_pgn
 from .config import _
 
-AVANZAMENTO_OGNI = 3.0
+# La barra audio dello scaricamento e dell'estrazione, come quella di NVDA
+# (Gabriele, 4 dicembre 2026): un bip ogni tre secondi, che col lavoro fatto
+# sale da C3 a C8, cinque ottave; e ogni venti secondi un annuncio.
+BIP_OGNI = 3.0
+ANNUNCIO_OGNI = 20.0
+DO_3 = 130.8128
+OTTAVE = 5
+DURATA_DEL_BIP = 0.05
+
+
+def frequenza_della_barra(frazione):
+    """La nota della barra per il lavoro fatto, da 0 a 1."""
+    return DO_3 * 2 ** (OTTAVE * min(1.0, max(0.0, frazione)))
+
+
+def bip(frazione):
+    """Il bip della barra; le prove lo sostituiscono."""
+    Acusticator([frequenza_della_barra(frazione), DURATA_DEL_BIP, 0, config.VOLUME], kind=1)
+
+
+def frazione_fatta(pesi, numero, dentro):
+    """Il lavoro fatto, da 0 a 1: pesi sono quelli dei mesi, in byte, numero
+    il mese in corso contato da 1, dentro la parte gia' fatta del mese. Se
+    un peso manca, ogni mese vale uno."""
+    if not pesi or not all(pesi):
+        pesi = [1] * max(len(pesi), numero, 1)
+    fatto = sum(pesi[:numero - 1]) + pesi[numero - 1] * min(1.0, max(0.0, dentro))
+    return fatto / sum(pesi)
 
 
 def zstd_errore():
@@ -55,6 +83,12 @@ class FinestraBroadcast(wx.Dialog):
         self.uscita = None
         self._chiusa = False
         self._fermata = None
+        # Il filo scrive qui il lavoro fatto e la frase dell'annuncio; il
+        # timer della barra li legge.
+        self._progresso = (0.0, "")
+        self._annunciato = 0.0
+        self._barra = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, lambda _evento: self._tic(), self._barra)
         self._controllo_in_corso = False
         self._catalogo = broadcast.carica_lo_stato()
         self._coda = queue.Queue()
@@ -218,15 +252,12 @@ class FinestraBroadcast(wx.Dialog):
             suona("no")
             return
         fermata = self._fermata = threading.Event()
-        ultimo = [0.0]
+        pesi = [stato.byte_da_scaricare.get(mese) or 0 for mese in mesi]
 
         def avanzamento(mese, numero, totale, arrivati, dichiarati):
-            adesso = time.monotonic()
-            if adesso - ultimo[0] < AVANZAMENTO_OGNI:
-                return
-            ultimo[0] = adesso
-            pct = f", {arrivati * 100 // dichiarati}%" if dichiarati else ""
-            wx.CallAfter(self._avanzamento, _("Mese {mese}, {n} di {t}{pct}").format(mese=mese, n=numero, t=totale, pct=pct))
+            frazione = frazione_fatta(pesi, numero, arrivati / dichiarati if dichiarati else 0.0)
+            self._progresso = (frazione, _("Mese {mese}, {n} di {t}{pct}").format(
+                mese=mese, n=numero, t=totale, pct=f", {int(frazione * 100)}%"))
 
         def lavoro():
             try:
@@ -236,10 +267,11 @@ class FinestraBroadcast(wx.Dialog):
                 return 0, str(guasto)
 
         self._annuncia([_("Scaricamento di {mesi} in corso: Esc lo ferma tenendo i mesi completi.").format(mesi=broadcast.mesi_detti(len(mesi)))])
+        self._avvia_la_barra()
         self._in_coda(lavoro, lambda risultato: self._scaricati(risultato, len(mesi)))
 
     def _scaricati(self, risultato, chiesti):
-        self._fermata = None
+        self._ferma_la_barra()
         fatti, errore = risultato
         self._catalogo = broadcast.carica_lo_stato()
         self._mostra()
@@ -259,14 +291,12 @@ class FinestraBroadcast(wx.Dialog):
             self._annuncia([self.testo_della_stima()])
             return
         fermata = self._fermata = threading.Event()
-        ultimo = [0.0]
+        catalogo = self._catalogo
+        pesi = [catalogo["mesi"][mese].get("byte") or 0 for mese in ricetta.mesi(catalogo)]
 
         def avanzamento(mese, numero, totale, scritte):
-            adesso = time.monotonic()
-            if adesso - ultimo[0] < AVANZAMENTO_OGNI:
-                return
-            ultimo[0] = adesso
-            wx.CallAfter(self._avanzamento, _("Mese {mese}, {n} di {t}: {partite} partite scritte").format(mese=mese, n=numero, t=totale, partite=scritte))
+            self._progresso = (frazione_fatta(pesi, numero, 0.0), _("Mese {mese}, {n} di {t}: {partite} partite scritte").format(
+                mese=mese, n=numero, t=totale, partite=scritte))
 
         def lavoro():
             try:
@@ -276,10 +306,11 @@ class FinestraBroadcast(wx.Dialog):
                 return None, 0, str(errore)
 
         self._annuncia([_("Estrazione in corso: Esc la ferma tenendo le partite scritte.")])
+        self._avvia_la_barra()
         self._in_coda(lavoro, self._estratte)
 
     def _estratte(self, risultato):
-        self._fermata = None
+        self._ferma_la_barra()
         percorso, scritte, fermata = risultato
         if isinstance(fermata, str):
             suona("no")
@@ -298,10 +329,29 @@ class FinestraBroadcast(wx.Dialog):
         self.uscita = percorso
         self.chiudi(wx.ID_OK)
 
-    def _avanzamento(self, testo):
+    # La barra audio e gli annunci.
+
+    def _avvia_la_barra(self):
+        self._progresso = (0.0, "")
+        self._annunciato = time.monotonic()
+        self._barra.Start(int(BIP_OGNI * 1000))
+
+    def _ferma_la_barra(self):
+        self._barra.Stop()
+        self._fermata = None
+
+    def _tic(self):
+        """Ogni tre secondi il bip; ogni venti l'annuncio, se il filo ha gia'
+        detto a che punto e'."""
         if not self or self._chiusa or self._fermata is None:
+            self._barra.Stop()
             return
-        self._annuncia([testo])
+        frazione, testo = self._progresso
+        bip(frazione)
+        adesso = time.monotonic()
+        if testo and adesso - self._annunciato >= ANNUNCIO_OGNI:
+            self._annunciato = adesso
+            self._annuncia([testo])
 
     # Il filo, la tastiera e la chiusura.
 
@@ -333,6 +383,7 @@ class FinestraBroadcast(wx.Dialog):
         if self._chiusa:
             return
         self._chiusa = True
+        self._barra.Stop()
         if self._fermata is not None:
             self._fermata.set()
         self._coda.put(None)

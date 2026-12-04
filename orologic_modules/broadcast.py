@@ -307,7 +307,7 @@ def scarica_il_mese(mese, indirizzo, impronta_attesa, dove=None, avanzamento=Non
     nome = indirizzo.rsplit("/", 1)[1]
     provvisorio = os.path.join(dove, nome + ".parziale")
     esito = scarica(indirizzo, provvisorio, avanzamento=avanzamento, fermata=fermato, timeout=30,
-                    intestazioni={"User-Agent": rete.INTESTAZIONE_AGENTE}, intervallo=1.0)
+                    intestazioni={"User-Agent": rete.INTESTAZIONE_AGENTE}, intervallo=0.25)
     if not esito:
         _togli(provvisorio)
         if esito.motivo == "fermato":
@@ -336,13 +336,18 @@ def _togli(percorso):
 def aggiorna(mesi, elenco, dove=None, avanzamento=None, fermato=None):
     """I mesi scelti, uno alla volta; lo stato si salva dopo ognuno, e una
     fermata tiene quelli completi. avanzamento(mese, numero, totale,
-    arrivati, dichiarati). Restituisce (mesi scaricati, errore)."""
+    arrivati, dichiarati), anche all'inizio di ogni mese, con 0 e None: un
+    mese scende spesso in meno di un secondo, e senza questa chiamata la
+    finestra non saprebbe niente (Gabriele, 4 dicembre 2026). Restituisce
+    (mesi scaricati, errore)."""
     dove = dove or cartella()
     stato = carica_lo_stato(dove)
     fatti = 0
     for numero, mese in enumerate(mesi, 1):
         if fermato is not None and fermato():
             break
+        if avanzamento is not None:
+            avanzamento(mese, numero, len(mesi), 0, None)
         indirizzo, attesa = elenco[mese]
         voce, errore = scarica_il_mese(
             mese, indirizzo, attesa, dove,
