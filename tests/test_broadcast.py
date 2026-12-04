@@ -281,6 +281,39 @@ def test_stima_ed_estrazione(catalogo, tmp_path):
     assert broadcast.estrai(broadcast.Ricetta(dall_anno=2030)) == (None, 0, False)
 
 
+def test_il_file_gia_estratto_si_riusa(catalogo, tmp_path):
+    ricetta = broadcast.Ricetta()
+    assert broadcast.gia_estratto(ricetta, broadcast.carica_lo_stato()) is None
+    percorso, scritte, _fermata = broadcast.estrai(ricetta)
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.gia_estratto(ricetta, stato) == (percorso, scritte)
+    # Un'altra ricetta ha il suo file e il suo ricordo.
+    assert broadcast.gia_estratto(broadcast.Ricetta(soglia=2600), stato) is None
+    # Un file toccato a mano non vale piu'.
+    with open(percorso, "a", encoding="utf-8") as file:
+        file.write("\n")
+    assert broadcast.gia_estratto(ricetta, stato) is None
+    broadcast.estrai(ricetta)
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.gia_estratto(ricetta, stato) is not None
+    # Un mese del periodo cambiato su Lichess, e riscaricato: si rifa'.
+    stato["mesi"]["2025-01"]["sha256"] = "d" * 64
+    assert broadcast.gia_estratto(ricetta, stato) is None
+    # Un mese fuori dal periodo non conta.
+    assert broadcast.gia_estratto(broadcast.Ricetta(all_anno=2024), stato) is None
+    broadcast.estrai(broadcast.Ricetta(all_anno=2024))
+    stato = broadcast.carica_lo_stato()
+    stato["mesi"]["2025-01"]["sha256"] = "d" * 64
+    assert broadcast.gia_estratto(broadcast.Ricetta(all_anno=2024), stato) is not None
+    # Un'estrazione fermata a meta' non si riusa.
+    broadcast.estrai(ricetta, fermato=lambda: True)
+    assert broadcast.gia_estratto(ricetta, broadcast.carica_lo_stato()) is None
+    # Un file sparito, nemmeno.
+    broadcast.estrai(ricetta)
+    os.remove(percorso)
+    assert broadcast.gia_estratto(ricetta, broadcast.carica_lo_stato()) is None
+
+
 def test_contatori_e_righe(catalogo):
     stato = broadcast.carica_lo_stato()
     per_anno, per_soglia = broadcast.contatori(stato)
@@ -360,6 +393,13 @@ def test_estrai_esce_col_file(aperta):
     assert pompa(lambda: dialogo.uscita is not None)
     assert os.path.basename(dialogo.uscita) == "Broadcast 2300 2024-2025.pgn"
     assert prova.detti[-1] == "Ho scritto 4 partite nel file Broadcast 2300 2024-2025.pgn, nella cartella pgn."
+    # Riaperta, la stessa ricetta non riparte: il file c'e' gia'.
+    seconda = aperta()
+    dialogo = seconda.dialogo
+    assert dialogo.stima.GetValue().startswith("Gia' estratto: 4 partite, ")
+    dialogo.estrai()
+    assert os.path.basename(dialogo.uscita) == "Broadcast 2300 2024-2025.pgn"
+    assert seconda.detti[-1] == "Il file Broadcast 2300 2024-2025.pgn e' gia' pronto, con 4 partite: lo apro nella ricerca PGN."
 
 
 def test_estrai_con_gli_anni_rovesciati_dice_di_no(aperta):
@@ -409,6 +449,20 @@ def test_frazione_e_nota_della_barra():
     assert round(finestra_broadcast.frequenza_della_barra(1.0)) == 4186
     assert round(finestra_broadcast.frequenza_della_barra(0.2), 2) == 261.63
     assert finestra_broadcast.frequenza_della_barra(2.0) == finestra_broadcast.frequenza_della_barra(1.0)
+
+
+def test_il_bip_segue_il_volume_delle_impostazioni(monkeypatch):
+    from orologic_modules import config
+
+    suonati = []
+    monkeypatch.setattr(finestra_broadcast, "Acusticator", lambda score, **opzioni: suonati.append((score, opzioni)))
+    monkeypatch.setattr(config, "VOLUME", 0.3)
+    finestra_broadcast.bip(0.0)
+    monkeypatch.setattr(config, "VOLUME", 0.7)
+    finestra_broadcast.bip(1.0)
+    assert [score[3] for score, _opzioni in suonati] == [0.3, 0.7]
+    assert suonati[0][1] == {"kind": 1, "adsr": finestra_broadcast.INVILUPPO_DEL_BIP}
+    assert round(suonati[1][0][0]) == 4186
 
 
 def test_la_barra_suona_e_annuncia(aperta):

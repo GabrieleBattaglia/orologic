@@ -35,7 +35,12 @@ BIP_OGNI = 3.0
 ANNUNCIO_OGNI = 20.0
 DO_3 = 130.8128
 OTTAVE = 5
-DURATA_DEL_BIP = 0.05
+DURATA_DEL_BIP = 0.06
+# Ingresso e uscita morbidi (Gabriele, 4 dicembre 2026): con l'inviluppo
+# predefinito di Acusticator, che sale e scende in pochi microsecondi, il
+# bip schioccava. In percentuali della durata: attacco, decadimento,
+# livello di sostegno e rilascio.
+INVILUPPO_DEL_BIP = [20, 10, 80, 40]
 
 
 def frequenza_della_barra(frazione):
@@ -44,8 +49,9 @@ def frequenza_della_barra(frazione):
 
 
 def bip(frazione):
-    """Il bip della barra; le prove lo sostituiscono."""
-    Acusticator([frequenza_della_barra(frazione), DURATA_DEL_BIP, 0, config.VOLUME], kind=1)
+    """Il bip della barra, col volume delle impostazioni letto ora; le
+    prove lo sostituiscono."""
+    Acusticator([frequenza_della_barra(frazione), DURATA_DEL_BIP, 0, config.VOLUME], kind=1, adsr=INVILUPPO_DEL_BIP)
 
 
 def frazione_fatta(pesi, numero, dentro):
@@ -181,6 +187,11 @@ class FinestraBroadcast(wx.Dialog):
             return _("Il periodo finisce prima di cominciare.")
         if not ricetta.mesi(self._catalogo):
             return _("Nel catalogo non ci sono mesi di questo periodo.")
+        pronto = broadcast.gia_estratto(ricetta, self._catalogo)
+        if pronto:
+            percorso, partite = pronto
+            return _("Gia' estratto: {partite} partite, {mb}, nel file {nome}").format(
+                partite=partite, mb=broadcast.mb(os.path.getsize(percorso)), nome=os.path.basename(percorso))
         partite, byte = broadcast.stima(ricetta, self._catalogo)
         return _("Circa {partite} partite, {mb}, nel file {nome}").format(
             partite=partite, mb=broadcast.mb(byte), nome=broadcast.nome_del_file(ricetta, self._catalogo))
@@ -290,6 +301,15 @@ class FinestraBroadcast(wx.Dialog):
             suona("no")
             self._annuncia([self.testo_della_stima()])
             return
+        # La stessa ricetta sullo stesso catalogo: il file c'e' gia'.
+        pronto = broadcast.gia_estratto(ricetta, self._catalogo)
+        if pronto:
+            percorso, partite = pronto
+            self._annuncia([_("Il file {nome} e' gia' pronto, con {partite}: lo apro nella ricerca PGN.").format(
+                nome=os.path.basename(percorso), partite=rapporto_pgn.partite_dette(partite))])
+            self.uscita = percorso
+            self.chiudi(wx.ID_OK)
+            return
         fermata = self._fermata = threading.Event()
         catalogo = self._catalogo
         pesi = [catalogo["mesi"][mese].get("byte") or 0 for mese in ricetta.mesi(catalogo)]
@@ -311,6 +331,7 @@ class FinestraBroadcast(wx.Dialog):
 
     def _estratte(self, risultato):
         self._ferma_la_barra()
+        self._catalogo = broadcast.carica_lo_stato()
         percorso, scritte, fermata = risultato
         if isinstance(fermata, str):
             suona("no")

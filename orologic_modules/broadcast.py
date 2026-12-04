@@ -427,6 +427,49 @@ def nome_del_file(ricetta, stato):
     return nome + ".pgn"
 
 
+# I file gia' estratti (Gabriele, 4 dicembre 2026): la stessa ricetta sullo
+# stesso catalogo non riparte da capo, ma riapre il file della cartella pgn.
+# Lo stato ricorda, per nome, la firma dei mesi da cui il file e' nato, cioe'
+# le loro impronte, e il suo peso: un mese nuovo o cambiato nel periodo, un
+# file toccato a mano o un'estrazione fermata a meta' la fanno rifare.
+
+
+def firma_della_ricetta(ricetta, stato, dove=None):
+    """L'impronta dei mesi che la ricetta legge."""
+    mesi = ricetta.mesi(stato, dove)
+    testo = "\n".join(f"{mese} {stato['mesi'][mese].get('sha256', '')}" for mese in mesi)
+    return hashlib.sha256(testo.encode("utf-8")).hexdigest()
+
+
+def gia_estratto(ricetta, stato, dove=None, destinazione=None):
+    """(percorso, partite) del file della ricetta, se c'e' ed e' nato dal
+    catalogo com'e' adesso; altrimenti None."""
+    nome = nome_del_file(ricetta, stato)
+    voce = stato.get("estratti", {}).get(nome)
+    if not isinstance(voce, dict) or not ricetta.mesi(stato, dove):
+        return None
+    percorso = os.path.join(destinazione or cartella_dei_pgn(), nome)
+    try:
+        byte = os.path.getsize(percorso)
+    except OSError:
+        return None
+    if voce.get("firma") != firma_della_ricetta(ricetta, stato, dove) or voce.get("byte") != byte:
+        return None
+    return percorso, voce.get("partite", 0)
+
+
+def _ricorda_l_estratto(dove, nome, voce):
+    """Scrive, o con voce None toglie, il ricordo di un file estratto."""
+    stato = carica_lo_stato(dove)
+    estratti = stato.setdefault("estratti", {})
+    if voce is None:
+        if estratti.pop(nome, None) is None:
+            return
+    else:
+        estratti[nome] = voce
+    salva_lo_stato(stato, dove)
+
+
 def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None):
     """Il file della ricetta nella cartella pgn: (percorso, partite,
     fermato). Una fermata tiene le partite scritte fino a li'."""
@@ -437,7 +480,9 @@ def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None
         return None, 0, False
     destinazione = destinazione or cartella_dei_pgn()
     os.makedirs(destinazione, exist_ok=True)
-    percorso = os.path.join(destinazione, nome_del_file(ricetta, stato))
+    nome = nome_del_file(ricetta, stato)
+    percorso = os.path.join(destinazione, nome)
+    firma = firma_della_ricetta(ricetta, stato, dove)
     provvisorio = percorso + ".parziale"
     scritte = 0
     interrotta = False
@@ -456,8 +501,11 @@ def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None
                 break
     if not scritte:
         _togli(provvisorio)
+        _ricorda_l_estratto(dove, nome, None)
         return None, 0, interrotta
     os.replace(provvisorio, percorso)
+    # Un file fermato a meta' non si riusa: la prossima volta si rifa'.
+    _ricorda_l_estratto(dove, nome, None if interrotta else {"firma": firma, "byte": os.path.getsize(percorso), "partite": scritte})
     return percorso, scritte, interrotta
 
 
