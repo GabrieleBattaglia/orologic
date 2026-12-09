@@ -5,8 +5,8 @@ import datetime
 
 # QC
 BIRTH_DATE = datetime.datetime(2025, 2, 14, 10, 16)
-VERSION = "9.13.7"
+VERSION = "9.13.8"
 # La data va aggiornata insieme al numero di versione: la schermata di
 # benvenuto ne calcola l'eta' e, se resta indietro, mente.
-RELEASE_DATE = datetime.datetime(2026, 12, 4, 20, 46)
+RELEASE_DATE = datetime.datetime(2026, 12, 9, 14, 4)
 PROGRAMMER = "Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)"

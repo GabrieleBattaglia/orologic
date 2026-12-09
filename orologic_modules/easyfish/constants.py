@@ -100,6 +100,12 @@ MNMAIN = {
     ".v": _("Inizia una nuova variante (al prossimo inserimento mossa)"),
     ".vm": _("Promuovi la variante corrente a linea principale"),
     ",[pezzo]": _("Nome di un pezzo per localizzarlo"),
+    # Funzionavano gia', da handle_exploration_command, ma non stavano ne'
+    # nell'aiuto ne' nel menu della finestra (issue 86).
+    "-": _("Riepilogo dei pezzi Bianchi"),
+    "+": _("Riepilogo dei pezzi Neri"),
+    "/[col]": _("Esplora diagonale alto-destra"),
+    "\\[col]": _("Esplora diagonale alto-sinistra"),
     "-[pezzo_casa]": _("Pezzo e casa per vederne le mosse"),
     "-[colonna]": _("Colonna da A a H per vedere i pezzi presenti"),
     "-[riga]": _("Riga da 1 a 8 per vedere i pezzi presenti"),

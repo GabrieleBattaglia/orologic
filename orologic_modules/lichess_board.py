@@ -500,6 +500,14 @@ def _righe_comuni():
         _(".m : Materiale in gioco"),
         _(".l : Lista mosse"),
         _(".s oppure .b : Mostra scacchiera"),
+        # L'esplorazione funzionava gia', da handle_exploration_command, ma
+        # non stava ne' nell'aiuto ne' nel menu della finestra (issue 86).
+        _("- : Riepilogo dei pezzi Bianchi"),
+        _("+ : Riepilogo dei pezzi Neri"),
+        _("-[col|trv|casa] : Esplora colonna, traversa o casa"),
+        _("/[col] : Esplora diagonale alto-destra"),
+        _("\\[col] : Esplora diagonale alto-sinistra"),
+        _(",[P,N,B,R,Q,K] : Posizioni di un pezzo, in minuscolo i neri"),
     ]
 
 

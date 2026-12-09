@@ -74,8 +74,13 @@ def test_i_comandi_della_partita_dalle_righe_dell_aiuto():
     esplora = nodi["-[col|trv|casa]: Esplora colonna, traversa o casa"]
     assert [figlio.etichetta for figlio in esplora.figli] == ["col", "trv", "casa"]
     assert esplora.figli[2].figli[0].figli[7].testo == "-a8"
-    pezzi = nodi[",[P,N,B,R,Q,K]: Posizioni di un pezzo specifico"]
-    assert [figlio.testo for figlio in pezzi.figli] == [",P", ",N", ",B", ",R", ",Q", ",K"]
+    # La ricerca dei pezzi, issue 86: i bianchi e i neri, coi nomi.
+    assert ",[P,N,B,R,Q,K]: Posizioni di un pezzo specifico" not in nodi
+    bianchi, neri = nodi[",[KQRBNP]: Cerca pezzi bianchi"], nodi[",[kqrbnp]: Cerca pezzi neri"]
+    assert [figlio.testo for figlio in bianchi.figli] == [",K", ",Q", ",R", ",B", ",N", ",P"]
+    assert [figlio.testo for figlio in neri.figli] == [",k", ",q", ",r", ",b", ",n", ",p"]
+    assert [figlio.etichetta for figlio in neri.figli][:2] == [",k: Re", ",q: Donna"]
+    assert list(nodi).index(",[KQRBNP]: Cerca pezzi bianchi") + 1 == list(nodi).index(",[kqrbnp]: Cerca pezzi neri")
     risultati = next(nodo for etichetta, nodo in nodi.items() if etichetta.startswith(".1-0 .0-1"))
     assert [figlio.testo for figlio in risultati.figli] == [".1-0", ".0-1", ".1/2", ".*"]
     assert [figlio.testo for figlio in nodi[".s oppure .b: Scacchiera testuale"].figli] == [".s", ".b"]
@@ -84,6 +89,33 @@ def test_i_comandi_della_partita_dalle_righe_dell_aiuto():
     assert (motore[1].testo, motore[1].invio, motore[2].testo, motore[2].invio) == (".e", False, "_", False)
     lichess = plancia.comandi_della_partita([(".1", ".1 : Tempo Bianco")])
     assert lichess == [plancia.Nodo(".1 : Tempo Bianco", ".1")]
+    # Le colonne, le traverse e le case degli altri due vocabolari.
+    altri = {nodo.etichetta: nodo for nodo in plancia.comandi_della_partita({"-[riga]": "Riga", "-[1-8]": "Traversa", "-[casa]": "Casa", ",[pezzo]": "Pezzo"})}
+    assert [figlio.testo for figlio in altri["-[riga]: Riga"].figli] == [f"-{n}" for n in range(1, 9)]
+    assert [figlio.testo for figlio in altri["-[1-8]: Traversa"].figli] == [f"-{n}" for n in range(1, 9)]
+    assert altri["-[casa]: Casa"].figli[7].figli[0].testo == "-h1"
+    assert ",[KQRBNP]: Cerca pezzi bianchi" in altri
+
+
+def test_l_esplorazione_nel_menu_delle_partite_di_lichess():
+    """Issue 86: le partite di Lichess, giocate e osservate, hanno nel menu
+    l'esplorazione che gia' funzionava scrivendola."""
+    from orologic_modules import lichess_board
+    from orologic_modules.easyfish import constants
+
+    for righe in (lichess_board._righe_dell_osservazione(), lichess_board._righe_del_gioco(None)):
+        nodi = plancia.comandi_della_partita(lichess_board._comandi_delle_righe(righe))
+        testi = {nodo.testo for nodo in nodi}
+        assert {"-", "+"} <= testi
+        etichette = [nodo.etichetta for nodo in nodi]
+        assert ",[kqrbnp]: Cerca pezzi neri" in etichette
+        diagonale = next(nodo for nodo in nodi if nodo.etichetta.startswith("\\[col]"))
+        assert diagonale.figli[0].testo == "\\a"
+        esplora = next(nodo for nodo in nodi if nodo.etichetta.startswith("-[col|trv|casa]"))
+        assert esplora.figli[2].figli[4].figli[3].testo == "-e4"
+    nodi = plancia.comandi_della_partita(constants.MNMAIN)
+    assert {"-", "+"} <= {nodo.testo for nodo in nodi}
+    assert ",[kqrbnp]: Cerca pezzi neri" in [nodo.etichetta for nodo in nodi]
 
 
 # La finestra.

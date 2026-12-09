@@ -213,6 +213,39 @@ def _foglie(prefisso, valori):
     return [Nodo(f"{prefisso}{valore}", f"{prefisso}{valore}") for valore in valori]
 
 
+def _case(prefisso):
+    """Le case, una colonna alla volta: la colonna e poi la traversa."""
+    return [Nodo(colonna, figli=_foglie(prefisso + colonna, TRAVERSE)) for colonna in COLONNE]
+
+
+# I pezzi della ricerca con la virgola, dal Re al Pedone.
+PEZZI = (("K", "king"), ("Q", "queen"), ("R", "rook"), ("B", "bishop"), ("N", "knight"), ("P", "pawn"))
+
+
+def ricerca_dei_pezzi():
+    """La ricerca con la virgola, issue 86: due rami, i pezzi bianchi e i
+    neri, con i sei pezzi ciascuno, chiamati coi nomi che l'utente ha
+    scelto. Prima era una voce sola con le lettere maiuscole, e i pezzi neri
+    dal menu non si cercavano."""
+    from .config import _
+    from .localizzazione import L10N
+
+    nomi = L10N.get("pieces", {})
+
+    def pezzi(maiuscole):
+        voci = []
+        for lettera, pezzo in PEZZI:
+            lettera = lettera if maiuscole else lettera.lower()
+            nome = str(nomi.get(pezzo, {}).get("name", pezzo))
+            voci.append(Nodo(etichetta("," + lettera, nome[:1].upper() + nome[1:]), "," + lettera))
+        return voci
+
+    return [
+        Nodo(etichetta(",[KQRBNP]", _("Cerca pezzi bianchi")), figli=pezzi(True)),
+        Nodo(etichetta(",[kqrbnp]", _("Cerca pezzi neri")), figli=pezzi(False)),
+    ]
+
+
 def _seguito(forma, riga):
     """Il nodo di una forma con un seguito, come /[col], ,[P,N,B,R,Q,K] e
     .s#: un ramo coi valori, o una voce che scrive l'inizio e lascia il resto
@@ -224,13 +257,18 @@ def _seguito(forma, riga):
         return Nodo(riga, prefisso, invio=False)
     prefisso, _parentesi, resto = forma.partition("[")
     specie = resto.rstrip("]")
-    if specie in ("col", "a-h"):
+    # Le colonne, le traverse e le case, coi nomi che le tre famiglie di
+    # comandi usano: le partite, il puzzle di Lichess ed Easyfish.
+    if specie in ("col", "a-h", "colonna"):
         return Nodo(riga, figli=_foglie(prefisso, COLONNE))
+    if specie in ("trv", "1-8", "riga"):
+        return Nodo(riga, figli=_foglie(prefisso, TRAVERSE))
+    if specie == "casa":
+        return Nodo(riga, figli=_case(prefisso))
     if specie == "col|trv|casa":
-        case = [Nodo(colonna, figli=_foglie(prefisso + colonna, TRAVERSE)) for colonna in COLONNE]
         return Nodo(
             riga,
-            figli=[Nodo("col", figli=_foglie(prefisso, COLONNE)), Nodo("trv", figli=_foglie(prefisso, TRAVERSE)), Nodo("casa", figli=case)],
+            figli=[Nodo("col", figli=_foglie(prefisso, COLONNE)), Nodo("trv", figli=_foglie(prefisso, TRAVERSE)), Nodo("casa", figli=_case(prefisso))],
         )
     if "," in specie:
         return Nodo(riga, figli=_foglie(prefisso, specie.split(",")))
@@ -260,7 +298,9 @@ def comandi_della_partita(comandi):
             forme = [forma.strip() for forma in chiave.split(" / ")]
         else:
             forme = chiave.split() or [chiave]
-        if len(forme) == 1:
+        if len(forme) == 1 and forme[0].startswith(",["):
+            nodi.extend(ricerca_dei_pezzi())
+        elif len(forme) == 1:
             nodi.append(_forma(forme[0], riga))
         else:
             nodi.append(Nodo(riga, figli=[_forma(forma, forma) for forma in forme]))
