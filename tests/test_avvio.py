@@ -31,8 +31,10 @@ def senza_lingua():
 
 
 def test_le_lingue_col_catalogo():
-    assert avvio.lingue() == ["en", "es", "fr", "it", "pt"]
+    assert avvio.lingue() == ["en", "es", "fr", "it", "pt", "tr"]
     assert avvio.nome("it").lower() == "italiano"
+    # Il turco di Yeter Orhan, nella 9.13.10: il nome nella sua lingua.
+    assert avvio.nome("tr").lower() == "türkçe"
 
 
 def test_con_la_lingua_salvata_non_si_chiede(monkeypatch):
@@ -52,7 +54,7 @@ def test_al_primo_avvio_si_chiede_e_si_salva(senza_lingua, monkeypatch):
 
     assert avvio.lingua_salvata() is None
     assert avvio.scegli_la_lingua_se_serve(chiedi) == "en"
-    assert chieste == [(["en", "es", "fr", "it", "pt"], 3)]
+    assert chieste == [(["en", "es", "fr", "it", "pt", "tr"], 3)]
     assert avvio.lingua_salvata() == "en"
 
 

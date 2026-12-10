@@ -18,7 +18,7 @@ import pytest
 from babel.messages.pofile import read_po
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LINGUE = ("en", "es", "fr", "pt")
+LINGUE = ("en", "es", "fr", "pt", "tr")
 GRAFFE = re.compile(r"\{[^{}]*\}")
 CODICI = re.compile(r"%(?:%|\d+|[a-zA-Z][vVpP]?)")
 
@@ -35,7 +35,10 @@ def _guasti(originale, tradotta):
     guai = []
     if sorted(GRAFFE.findall(originale)) != sorted(GRAFFE.findall(tradotta)):
         guai.append("segnaposto")
-    if "%" in originale and sorted(CODICI.findall(originale)) != sorted(CODICI.findall(tradotta)):
+    # Solo dove l'originale ha dei codici, cioe' nei modelli del prompt: in
+    # turco il segno di percento va prima del numero, e il "0%" di una frase
+    # che si legge e basta diventa giustamente "%0" (Yeter Orhan, 9.13.10).
+    if CODICI.findall(originale) and sorted(CODICI.findall(originale)) != sorted(CODICI.findall(tradotta)):
         guai.append("codici del prompt")
     if originale.replace("&&", "").count("&") != tradotta.replace("&&", "").count("&"):
         guai.append("e commerciale")

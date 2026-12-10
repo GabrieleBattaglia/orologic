@@ -50,7 +50,7 @@ def suona(evento):
 
 def peso(byte):
     """Il peso di un file o di un gruppo, con la virgola nelle lingue che la usano."""
-    separatore = "," if config.lingua_rilevata in ("it", "es", "fr", "pt") else "."
+    separatore = "," if config.lingua_rilevata in ("it", "es", "fr", "pt", "tr") else "."
     return formatta_dimensione(byte, decimali=1, separatore=separatore, byte_interi=True)
 
 

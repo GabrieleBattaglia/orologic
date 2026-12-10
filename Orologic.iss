@@ -60,6 +60,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "espanol"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "francais"; MessagesFile: "compiler:Languages\French.isl"
 Name: "portugues"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "turkce"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [CustomMessages]
 ; Il collegamento al terminale, Orologic con --cli, col nome scelto da Gabriele nel collaudo della T6.
@@ -68,11 +69,13 @@ english.Terminale=Orologic command line mode
 espanol.Terminale=Orologic modo línea de comandos
 francais.Terminale=Orologic mode ligne de commande
 portugues.Terminale=Orologic modo linha de comando
+turkce.Terminale=Orologic komut satırı modu
 italiano.CancelloIDati=Cancello anche i dati di Orologic? Impostazioni, orologi, carriera contro il motore, token di Lichess, partite, resoconti, il motore e pgn-extract scaricati. Con No restano nella cartella, e reinstallando Orologic li ritrovi.
 english.CancelloIDati=Shall I also delete the Orologic data? Settings, clocks, career against the engine, Lichess token, games, reports, and the downloaded engine and pgn-extract. With No they stay in the folder, and you will find them again if you reinstall Orologic.
 espanol.CancelloIDati=¿Borro también los datos de Orologic? Ajustes, relojes, carrera contra el motor, token de Lichess, partidas, informes, y el motor y pgn-extract descargados. Con No se quedan en la carpeta, y al reinstalar Orologic los vuelves a encontrar.
 francais.CancelloIDati=Dois-je aussi supprimer les données d'Orologic ? Réglages, pendules, carrière contre le moteur, jeton Lichess, parties, comptes rendus, et le moteur et pgn-extract téléchargés. Avec Non, elles restent dans le dossier, et vous les retrouverez en réinstallant Orologic.
 portugues.CancelloIDati=Apago também os dados do Orologic? Definições, relógios, carreira contra o motor, token do Lichess, partidas, relatórios, e o motor e o pgn-extract descarregados. Com Não ficam na pasta, e ao reinstalar o Orologic voltas a encontrá-los.
+turkce.CancelloIDati=Orologic verileri de silinsin mi? Ayarlar, saatler, motora karşı kariyer, Lichess belirteci, oyunlar, raporlar, indirilen motor ve pgn-extract. Hayır derseniz klasörde kalırlar ve Orologic'i yeniden kurduğunuzda onları tekrar bulursunuz.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

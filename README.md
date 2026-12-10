@@ -21,7 +21,7 @@ Orologic è un orologio per scacchi e uno strumento di analisi pensato per chi u
 
 Dalla pagina delle [release](https://github.com/GabrieleBattaglia/orologic/releases) si scarica, dalla versione 9, l'installatore, Orologic-Setup.exe, oppure Orologic.zip, da scompattare in una cartella qualsiasi, senza installazione. Chi ha già Orologic scompattato può installare sopra la sua cartella, e i suoi dati restano. Gli aggiornamenti successivi li propone e li installa Orologic stesso, all'avvio, in tutti e due i casi.
 
-Il programma parla italiano, inglese, spagnolo, francese e portoghese.
+Il programma parla italiano, inglese, spagnolo, francese, portoghese e turco.
 
 ## Autori e contatti
 

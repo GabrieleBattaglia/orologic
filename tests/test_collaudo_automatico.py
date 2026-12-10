@@ -122,11 +122,11 @@ def test_i_campi_stanno_nei_loro_limiti(app):
 # L'installatore.
 
 
-def test_l_installatore_parla_le_cinque_lingue():
+def test_l_installatore_parla_le_sei_lingue():
     with open(os.path.join(RADICE, "Orologic.iss"), encoding="utf-8-sig") as file:
         testo = file.read()
     lingue = re.findall(r'^Name: "(\w+)"; MessagesFile:', testo, re.MULTILINE)
-    assert lingue == ["italiano", "english", "espanol", "francais", "portugues"]
+    assert lingue == ["italiano", "english", "espanol", "francais", "portugues", "turkce"]
     for lingua in lingue:
         for messaggio in ("Terminale", "CancelloIDati"):
             assert re.search(rf"^{lingua}\.{messaggio}=\S", testo, re.MULTILINE), (lingua, messaggio)
