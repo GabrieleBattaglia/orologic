@@ -1644,7 +1644,7 @@ def _analisi_manuale(pgn_game, is_corrected):
 
     if saved:
         try:
-            formatted_pgn = board_utils.format_pgn_comments(str(pgn_game))
+            formatted_pgn = board_utils.format_pgn_comments(compat_chess.testo_pgn(pgn_game))
             pyperclip.copy(formatted_pgn)
             print(_("PGN aggiornato negli appunti."))
         except (pyperclip.PyperclipException, OSError):
@@ -2456,7 +2456,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
                     # linea principale, e la partita si allungherebbe con
                     # mosse mai giocate. La linea va nel commento.
                     comment_str += " " + _("[OAA: Linea: {linea}]").format(
-                        linea=node.board().variation_san(seguito)
+                        linea=compat_chess.linea_san(node.board(), seguito)
                     )
                 elif node.variations[0].move != seguito[0]:
                     var_node = node.add_variation(seguito[0])
@@ -2479,7 +2479,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
             if confutazione:
                 if not node.variations:
                     comment_str += " " + _("[OAA: Confutazione: {linea}]").format(
-                        linea=node.board().variation_san(confutazione)
+                        linea=compat_chess.linea_san(node.board(), confutazione)
                     )
                 elif node.variations[0].move != confutazione[0]:
                     var_node = node.add_variation(confutazione[0])
@@ -2556,7 +2556,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
 
     percorso_txt = None
     try:
-        pgn_string_formatted = board_utils.format_pgn_comments(str(pgn_game))
+        pgn_string_formatted = board_utils.format_pgn_comments(compat_chess.testo_pgn(pgn_game))
         base_name = _("{w}_vs_{b}_auto_{d}").format(
             w=pgn_game.headers.get("White", "B"),
             b=pgn_game.headers.get("Black", "N"),

@@ -625,7 +625,7 @@ def CopyPgnGame(pgn_game):
     """Copia sicura di un oggetto chess.pgn.Game via serializzazione PGN.
     Evita copy.deepcopy che causa RecursionError su partite lunghe
     a causa dei riferimenti circolari parent/child nell'albero PGN."""
-    return chess.pgn.read_game(io.StringIO(str(pgn_game)))
+    return chess.pgn.read_game(io.StringIO(compat_chess.testo_pgn(pgn_game)))
 
 
 class GameState:
@@ -1214,7 +1214,7 @@ def validate_and_clean_pgn(pgn_text):
 
         cleaned_games = []
         for game in games:
-            exporter = chess.pgn.StringExporter(
+            exporter = compat_chess.Esportatore(
                 headers=True, variations=True, comments=True
             )
             game.accept(exporter)

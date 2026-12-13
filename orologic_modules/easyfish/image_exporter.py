@@ -516,7 +516,7 @@ def export_board_pdf(board, node=None):
                 line.insert(0, curr.move)
                 curr = curr.parent
             if line:
-                moves_text = curr.board().variation_san(line)
+                moves_text = compat_chess.linea_san(curr.board(), line)
         if not moves_text:
             moves_text = "FEN: " + board.fen()
 

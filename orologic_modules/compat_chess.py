@@ -18,6 +18,10 @@ controlla sui sorgenti una prova di tests/test_compat_chess.py.
 Le frecce e i cerchi dei disegni. La classe Arrow e' passata da chess.svg
 a chess.pgn.
 
+Il PGN scritto. La 1.11 toglieva spazi e a capo ai bordi dei commenti, e
+di piu' commenti di fila ne faceva uno; la 2 li scrive come li trova. Le
+partite si esportano da qui, e il testo e' lo stesso con le due versioni.
+
 Le linee di mosse. Quando comincia il Nero la 2 scrive 1... e5, con lo
 spazio dopo i puntini, come il resto di Orologic; la 1.11 scriveva 1...e5.
 
@@ -49,10 +53,16 @@ def leggi_commento(nodo):
 
     Con la 2 le voci della lista si uniscono con uno spazio: e' quello che
     la 1.11 faceva leggendo da un PGN piu' commenti di fila dopo una mossa.
+
+    Senza spazi e a capo ai bordi. Un commento scritto su righe sue, come
+    quelli dei file di Orologic, si legge con gli a capo intorno; la 1.11
+    li toglieva scrivendo il PGN, quindi sparivano a ogni copia della
+    partita, e la 2 li tiene. Tolti qui, il resto di Orologic vede lo
+    stesso commento con le due versioni, prima e dopo una copia.
     """
     if CHESS_2:
-        return " ".join(filter(None, nodo.comments))
-    return nodo.comment or ""
+        return " ".join(filter(None, nodo.comments)).strip()
+    return (nodo.comment or "").strip()
 
 
 def scrivi_commento(nodo, testo):
@@ -61,6 +71,27 @@ def scrivi_commento(nodo, testo):
         nodo.comments = [testo] if testo else []
     else:
         nodo.comment = testo or ""
+
+
+class Esportatore(chess.pgn.StringExporter):
+    """Il PGN in una stringa, lo stesso testo con le due versioni: Orologic
+    esporta le partite con questa classe, e con testo_pgn qui sotto.
+
+    La 2 scrive ogni voce della lista fra graffe sue, e non toglie piu' gli
+    spazi e gli a capo ai bordi; qui il commento esce come dalla 1.11, uno
+    solo e ripulito. Un commento di soli spazi non si scrive."""
+
+    def visit_comment(self, comment):
+        voci = [comment] if isinstance(comment, str) else comment
+        testo = " ".join(filter(None, voci)).strip()
+        if testo:
+            super().visit_comment(testo)
+
+
+def testo_pgn(partita):
+    """La partita in PGN, le mosse su una riga sola: e' str(partita), con
+    i commenti scritti dall'Esportatore."""
+    return partita.accept(Esportatore(columns=None))
 
 
 def linea_san(scacchiera, mosse):

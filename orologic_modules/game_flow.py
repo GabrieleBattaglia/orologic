@@ -219,7 +219,7 @@ def salva_la_partita_interrotta(pgn_game):
         segno=_("interrotta"),
         timestamp=datetime.datetime.now().strftime("%Y%m%d%H%M%S"),
     )
-    return salva_pgn_partita(board_utils.format_pgn_comments(str(pgn_game)), config.sanitize_filename(base_filename))
+    return salva_pgn_partita(board_utils.format_pgn_comments(compat_chess.testo_pgn(pgn_game)), config.sanitize_filename(base_filename))
 
 
 def EseguiAutosave(game_state):
@@ -237,7 +237,7 @@ def EseguiAutosave(game_state):
         "black_moves": game_state.black_moves,
         "active_color": game_state.active_color,
         "move_history": game_state.move_history,
-        "pgn_string": str(game_state.pgn_game),
+        "pgn_string": compat_chess.testo_pgn(game_state.pgn_game),
         "white_player": game_state.white_player,
         "black_player": game_state.black_player,
         "move_times": getattr(game_state, "move_times", []),
@@ -908,7 +908,7 @@ def _finalizza_partita(game_state, autosave_is_on):
     apertura = board_utils.apertura_della_partita(game_state.pgn_game)
     if apertura:
         game_state.pgn_game.headers.update(board_utils.intestazioni_dell_apertura(apertura))
-    pgn_str = str(game_state.pgn_game)
+    pgn_str = compat_chess.testo_pgn(game_state.pgn_game)
     pgn_str = board_utils.format_pgn_comments(pgn_str)
     base_filename = "{white}-{black}-{result}-{timestamp}.pgn".format(
         white=game_state.pgn_game.headers.get("White"),

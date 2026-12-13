@@ -24,7 +24,17 @@ import chess.pgn
 import pyperclip
 from GBUtils import Acusticator, dgt, enter_escape, menu, sonify
 
-from . import board_utils, chess960_utils, config, engine, storage, strato, ui, version
+from . import (
+    board_utils,
+    chess960_utils,
+    compat_chess,
+    config,
+    engine,
+    storage,
+    strato,
+    ui,
+    version,
+)
 from .config import _
 from .easyfish import game_mode, punteggio_motore, statistiche_motore
 
@@ -194,7 +204,7 @@ def _dopo_la_partita(partita, stato, emergenza=None, analisi=True):
                     partita, stato.clocks_history, stato.move_times
                 )
     _classifica_apertura(partita)
-    pgn = board_utils.format_pgn_comments(str(partita))
+    pgn = board_utils.format_pgn_comments(compat_chess.testo_pgn(partita))
     nome_file = config.sanitize_filename(
         "{w}-{b}-{r}-{t}.pgn".format(
             w=partita.headers.get("White"),

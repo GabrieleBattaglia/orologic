@@ -13,7 +13,7 @@ import chess.pgn
 import pyperclip
 from GBUtils import Acusticator, dgt, key, menu
 
-from .. import board_utils, strato, ui, version
+from .. import board_utils, compat_chess, strato, ui, version
 from ..board_utils import format_pgn_comments, validate_and_clean_pgn
 from ..config import (
     _,
@@ -34,7 +34,7 @@ from .constants import (
 
 def CopyPGNToClipboard(game):
     """Copia la partita corrente negli appunti in formato PGN."""
-    exporter = chess.pgn.StringExporter(headers=True, variations=True, comments=True)
+    exporter = compat_chess.Esportatore(headers=True, variations=True, comments=True)
     game.accept(exporter)
     ui.copia_negli_appunti(str(exporter), _("PGN copiato negli appunti."))
 
@@ -421,7 +421,7 @@ def salva_la_partita(game, percorso=None, suona=True):
     # anche tolta di proposito nella finestra Tag o arrivata cosi' da un file
     # (R190, Gabriele, 1 dicembre 2026). Le partite nuove la data di oggi
     # l'hanno da InitNewPGN.
-    exporter = chess.pgn.StringExporter(headers=True, variations=True, comments=True)
+    exporter = compat_chess.Esportatore(headers=True, variations=True, comments=True)
     game.accept(exporter)
     pgn_str = str(exporter)
     pgn_str = format_pgn_comments(pgn_str)

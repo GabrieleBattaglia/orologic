@@ -25,7 +25,7 @@ import io
 import chess
 import chess.pgn
 
-from . import board_utils, strato
+from . import board_utils, compat_chess, strato
 from .config import _
 
 # Da quante semimosse una linea si porta all'analisi o a Easyfish.
@@ -153,7 +153,7 @@ def voce_del_nodo(nodo, totale):
 def linea(nodo):
     """La linea fino al nodo, coi numeri: 1. e4 c5 2. Nf3."""
     board = chess.Board()
-    return board.variation_san(nodo.percorso()) if nodo.genitore is not None else ""
+    return compat_chess.linea_san(board, nodo.percorso()) if nodo.genitore is not None else ""
 
 
 def partita(nodo):

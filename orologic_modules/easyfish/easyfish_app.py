@@ -265,7 +265,7 @@ def _analisi_nel_commento(board, node, engine, secondi, info, info_fen):
         (
             _("[Val: {ev}]").format(ev=testo_valutazione(score)),
             _("[BM: {bm}]").format(bm=format_pv_descriptively(board, pv[:1])),
-            _("[Linea: {linea}]").format(linea=board.variation_san(linea)),
+            _("[Linea: {linea}]").format(linea=compat_chess.linea_san(board, linea)),
         )
     )
     accoda_commento(node, annotazione)
@@ -482,7 +482,7 @@ def _salva_la_partita_aperta():
     # Result della fine di adesso: chiudendo dall'esploratore, dopo aver
     # aggiunto o tagliato il matto, il file prendeva quello di prima (R173).
     posizione.segna_il_risultato(game)
-    if not _APERTA["modificata"] and str(game) == _APERTA["testo"]:
+    if not _APERTA["modificata"] and compat_chess.testo_pgn(game) == _APERTA["testo"]:
         return
     print(_("Orologic si chiude con la partita modificata: la salvo."))
     if SaveGameToFile(game):
@@ -493,7 +493,7 @@ def _ricorda_la_partita_aperta(game, modificata):
     """In testa al ciclo: la partita aperta e la bandiera, e il PGN di
     confronto quando la partita e' nuova o appena salvata."""
     if not modificata and (_APERTA["game"] is not game or _APERTA["modificata"]):
-        _APERTA["testo"] = str(game)
+        _APERTA["testo"] = compat_chess.testo_pgn(game)
     _APERTA.update(game=game, modificata=modificata)
 
 

@@ -23,7 +23,7 @@ import chess.pgn
 import pyperclip
 from GBUtils import dgt, enter_escape, key, menu, scarica
 
-from orologic_modules import board_utils, engine, strato
+from orologic_modules import board_utils, compat_chess, engine, strato
 from orologic_modules.config import _
 from orologic_modules.lettura_pgn import (  # noqa: F401
     OGNI_QUANTO,
@@ -343,7 +343,7 @@ def scrivi_pgn(percorso, games, indici):
     with open(percorso, "w", encoding="utf-8") as f:
         for idx in indici:
             game = games[idx]
-            exporter = chess.pgn.StringExporter(
+            exporter = compat_chess.Esportatore(
                 headers=True, variations=True, comments=True
             )
             pgn_str = game.accept(exporter)
