@@ -782,19 +782,32 @@ def CalculateBest(board, bestmove=True, as_san=False):
 
 
 def CalculateWDL(board):
+    """Vittoria, patta e sconfitta del Bianco, in percentuale.
+
+    Le da' il motore, come a Easyfish, alle linee e a Rendi verbosa: prima
+    questo comando le chiedeva al modello di python-chess, e i suoi numeri
+    non erano quelli del resto di Orologic (decisione di Gabriele del 13
+    dicembre 2026, issue 87). Il modello resta per i motori che non le
+    danno: con python-chess 2 e' quello di Stockfish 19, col materiale vero
+    della posizione."""
     if ENGINE is None:
         return None
     try:
         analysis_result = _analizza_con_cache(board, 1)
         if not analysis_result:
             return None
+        wdl = analysis_result[0].get("wdl")
         score = analysis_result[0].get("score")
-        if score and hasattr(score, "wdl"):
+        if not wdl and score and hasattr(score, "wdl"):
+            wdl = compat_chess.probabilita_dal_modello(score, board)
+        if wdl:
             # Dal lato del Bianco: W e' la vittoria del Bianco, L quella del
             # Nero. Prima erano dal lato di chi ha il tratto (Gabriele,
             # collaudo del 30 novembre 2026).
-            wdl = score.wdl().white()
-            return (wdl.wins / 10, wdl.draws / 10, wdl.losses / 10)
+            from .easyfish.posizione import probabilita_del_bianco
+
+            vittoria, patta, sconfitta = probabilita_del_bianco(wdl)
+            return (vittoria / 10, patta / 10, sconfitta / 10)
     # Come sopra: senza valutazione si prosegue lo stesso.
     except Exception:  # noqa: BLE001, S110
         pass

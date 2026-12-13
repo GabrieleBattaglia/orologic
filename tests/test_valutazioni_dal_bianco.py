@@ -121,9 +121,20 @@ def test_il_matto_gia_dato_ha_il_segno_di_chi_l_ha_dato():
     assert board_utils.testo_valutazione(chess.engine.PovScore(chess.engine.Cp(-35), chess.WHITE)) == "-0.35"
 
 
-def test_le_probabilita_di_t_sono_dal_lato_del_bianco(monkeypatch):
+def test_le_probabilita_di_t_sono_quelle_del_motore_dal_lato_del_bianco(monkeypatch):
+    """Issue 87: t le prende dal motore, come le linee e Rendi verbosa; il
+    Nero che vince 60 volte su 100 e' la sconfitta del Bianco."""
+    motore_che_risponde(monkeypatch, [NERO_MEGLIO])
+    assert engine._comandi_valutazione("t", partita_col_nero_al_tratto()) == " W:10.0% D:30.0% L:60.0% "
+    # Gli stessi numeri della riga di s, che li ha sempre presi dal motore.
+    assert "(10.0/30.0/60.0)" in posizione.righe_dell_analisi(NERO_AL_TRATTO, [NERO_MEGLIO])[0]
+
+
+def test_le_probabilita_di_t_senza_quelle_del_motore_vengono_dal_modello(monkeypatch):
+    """La riserva per i motori senza UCI_ShowWDL, sempre dal lato del Bianco."""
     motore_che_risponde(monkeypatch, [linea(chess.engine.Cp(150))])
-    bianco = chess.engine.PovScore(chess.engine.Cp(150), chess.BLACK).wdl().white()
+    del_nero = chess.engine.PovScore(chess.engine.Cp(150), chess.BLACK)
+    bianco = compat_chess.probabilita_dal_modello(del_nero, NERO_AL_TRATTO).white()
     assert bianco.wins < bianco.losses
     atteso = f" W:{bianco.wins / 10:.1f}% D:{bianco.draws / 10:.1f}% L:{bianco.losses / 10:.1f}% "
     assert engine._comandi_valutazione("t", partita_col_nero_al_tratto()) == atteso

@@ -167,3 +167,11 @@ def test_il_materiale_e_le_probabilita_dal_modello():
     nero_meglio = chess.engine.PovScore(chess.engine.Cp(300), chess.BLACK)
     dal_bianco = compat_chess.probabilita_dal_modello(nero_meglio, inizio).white()
     assert dal_bianco.losses > dal_bianco.wins
+    # Il materiale conta solo per il modello della 2: mezzo pedone in piu'
+    # in un finale non vale come in apertura. Un pedone intero no, che per
+    # quel modello e' sempre meta' delle vittorie.
+    finale = chess.Board("4k3/8/8/8/8/8/4P3/4K2R w K - 0 1")
+    meglio = chess.engine.PovScore(chess.engine.Cp(50), chess.WHITE)
+    in_apertura = compat_chess.probabilita_dal_modello(meglio, inizio).white()
+    nel_finale = compat_chess.probabilita_dal_modello(meglio, finale).white()
+    assert (in_apertura.wins != nel_finale.wins) == compat_chess.CHESS_2
