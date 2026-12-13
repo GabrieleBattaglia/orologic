@@ -19,6 +19,22 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.13</h3>
+<h4>9.13.15 (13 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] I commenti delle mosse si leggono senza gli spazi e gli a capo che hanno intorno nel file: un commento scritto su righe sue, come quelli che salva Orologic, arrivava con un a capo prima e uno dopo, e li perdeva solo alla prima copia della partita. Il PGN copiato negli appunti, scritto dalla ricerca e tenuto nel salvataggio automatico della partita resta quello di sempre anche con python-chess 2.0.0, che da sola lascerebbe quei bordi e ripeterebbe le graffe: un commento per mossa, pulito, issue 87.</li>
+</ul>
+<h4>9.13.14 (13 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Le linee di mosse che cominciano col Nero si scrivono «1... e5», con lo spazio dopo i puntini, come nel resto del programma: nei commenti dell'analisi automatica, nella riga Linea di Easyfish e sotto i diagrammi dei PDF uscivano come «1...e5». Vale con tutte e due le versioni di python-chess, issue 87.</li>
+</ul>
+<h4>9.13.13 (13 dicembre 2026)</h4>
+<ul>
+  <li>* [Analisi] Il comando t dà le percentuali di vittoria, patta e sconfitta che calcola il motore, le stesse di Easyfish, delle linee e di Rendi verbosa: prima le ricavava dalla valutazione con una formula a parte, e i numeri non coincidevano. La formula resta per i motori che non danno le percentuali, e con python-chess 2.0.0 è quella di Stockfish 19, che guarda il materiale sulla scacchiera, issue 87.</li>
+</ul>
+<h4>9.13.12 (13 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Orologic è pronto per python-chess 2.0.0, uscita il 6 dicembre 2026, e funziona allo stesso modo con la 1.11 di prima. Con la versione nuova non leggeva l'archivio dei PGN, perdeva i commenti delle mosse al salvataggio, non diceva più i motivi di una posizione illegale in Easyfish e faceva immagini e PDF senza frecce e senza cerchi. Quello che cambia fra le due versioni della libreria sta ora in un punto solo del programma, e le prove passano con tutte e due, issue 87. Il tetto di requirements.txt resta fino alla prova a mano con la versione nuova. Il programma installato non cambia: porta con sé la sua libreria.</li>
+</ul>
 <h4>9.13.11 (13 dicembre 2026)</h4>
 <ul>
   <li>* [Installazione] Chi fa partire Orologic dai sorgenti riceve python-chess 1.11 e non la 2.0.0, uscita il 6 dicembre 2026: requirements.txt le mette un tetto. La 2.0.0 cambia il modo di tenere i commenti delle mosse, e con lei Orologic non leggerebbe l'archivio dei PGN e perderebbe i commenti al salvataggio. Il tetto si toglie quando Orologic è adattato, issue 87. Il programma installato non cambia: porta con sé la sua libreria.</li>
