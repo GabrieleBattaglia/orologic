@@ -16,24 +16,41 @@ from .utils import InsertedCounter, suona_annulla
 
 def errori_della_posizione(board):
     """Perche' la posizione non e' legale, una riga per motivo: l'editor
-    a comandi del terminale e quello della finestra."""
+    a comandi del terminale e quello della finestra.
+
+    I conti su Re, pezzi, pedoni, scacchi e arrocchi li fa Orologic, con le
+    regole che python-chess 1.11 teneva nei suoi flag: la 2 li ha riuniti,
+    ha tolto il colore, e ne ha aggiunto uno sul materiale che non si
+    raggiunge con le promozioni. Quello Orologic non lo guarda: tre donne
+    con otto pedoni si accettano come prima (decisione di Gabriele del 13
+    dicembre 2026, issue 87). Dalla libreria restano i tre flag che hanno
+    lo stesso nome nelle due versioni. Lo scacco impossibile nella 2 e' piu'
+    severo: rifiuta anche due scacchi di pezzi che non scivolano."""
     status = board.status()
+    bianchi, neri = board.occupied_co[chess.WHITE], board.occupied_co[chess.BLACK]
     voci = (
-        (chess.STATUS_NO_WHITE_KING, _("- Manca il Re bianco.")),
-        (chess.STATUS_NO_BLACK_KING, _("- Manca il Re nero.")),
-        (chess.STATUS_TOO_MANY_KINGS, _("- Troppi Re sulla scacchiera.")),
-        (chess.STATUS_TOO_MANY_WHITE_PIECES, _("- Troppi pezzi bianchi.")),
-        (chess.STATUS_TOO_MANY_BLACK_PIECES, _("- Troppi pezzi neri.")),
-        (chess.STATUS_TOO_MANY_WHITE_PAWNS, _("- Troppi pedoni bianchi.")),
-        (chess.STATUS_TOO_MANY_BLACK_PAWNS, _("- Troppi pedoni neri.")),
-        (chess.STATUS_PAWNS_ON_BACKRANK, _("- Pedoni in prima o ottava traversa.")),
-        (chess.STATUS_OPPOSITE_CHECK, _("- Il giocatore che non ha il turno è sotto scacco.")),
-        (chess.STATUS_TOO_MANY_CHECKERS, _("- Troppi scacchi simultanei.")),
-        (chess.STATUS_IMPOSSIBLE_CHECK, _("- Posizione di scacco impossibile.")),
-        (chess.STATUS_BAD_CASTLING_RIGHTS, _("- Diritti di arrocco non validi.")),
-        (chess.STATUS_INVALID_EP_SQUARE, _("- Casa en passant non valida.")),
+        (not bianchi & board.kings, _("- Manca il Re bianco.")),
+        (not neri & board.kings, _("- Manca il Re nero.")),
+        ((board.occupied & board.kings).bit_count() > 2, _("- Troppi Re sulla scacchiera.")),
+        (bianchi.bit_count() > 16, _("- Troppi pezzi bianchi.")),
+        (neri.bit_count() > 16, _("- Troppi pezzi neri.")),
+        ((bianchi & board.pawns).bit_count() > 8, _("- Troppi pedoni bianchi.")),
+        ((neri & board.pawns).bit_count() > 8, _("- Troppi pedoni neri.")),
+        (board.pawns & chess.BB_BACKRANKS, _("- Pedoni in prima o ottava traversa.")),
+        (status & chess.STATUS_OPPOSITE_CHECK, _("- Il giocatore che non ha il turno è sotto scacco.")),
+        (board.checkers_mask().bit_count() > 2, _("- Troppi scacchi simultanei.")),
+        (status & chess.STATUS_IMPOSSIBLE_CHECK, _("- Posizione di scacco impossibile.")),
+        (arrocchi_non_validi(board), _("- Diritti di arrocco non validi.")),
+        (status & chess.STATUS_INVALID_EP_SQUARE, _("- Casa en passant non valida.")),
     )
-    return [testo for bandiera, testo in voci if status & bandiera]
+    return [testo for vero, testo in voci if vero]
+
+
+def arrocchi_non_validi(board):
+    """Vero se il FEN da' diritti d'arrocco senza il re o la torre al loro
+    posto: e' il conto che python-chess fa per il suo flag, che fra la 1.11
+    e la 2 ha cambiato nome."""
+    return board.castling_rights != board.clean_castling_rights()
 
 
 def _da_scacchi_960(fen, prova):
@@ -94,10 +111,10 @@ def posizione_dal_fen(fen):
     board = CustomBoard()
     board.set_fen(fen)
     correzioni = []
-    if board.status() & chess.STATUS_BAD_CASTLING_RIGHTS:
+    if arrocchi_non_validi(board):
         prova = board.copy()
         prova.chess960 = True
-        if not prova.status() & chess.STATUS_BAD_CASTLING_RIGHTS and _da_scacchi_960(fen, prova):
+        if not arrocchi_non_validi(prova) and _da_scacchi_960(fen, prova):
             board.chess960 = True
             correzioni.append(_("I diritti d'arrocco del FEN sono quelli degli scacchi 960: la posizione si gioca come Chess960."))
         else:
@@ -158,7 +175,10 @@ def BoardEditor(starting_fen=None, sharing_window=None):
                 continue
 
             elif wherewho == ".":
-                if tmp_board.is_valid():
+                # Legale e' la posizione senza motivi contro, gli stessi
+                # della finestra: is_valid di python-chess 2 rifiuterebbe
+                # anche il materiale che Orologic accetta.
+                if not errori_della_posizione(tmp_board):
                     break
                 else:
                     print(_("Posizione illegale:"))

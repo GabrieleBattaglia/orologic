@@ -19,6 +19,7 @@ import chess.engine
 import chess.pgn
 
 from orologic_modules import compat_chess
+from orologic_modules.easyfish import interaction
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ATTRIBUTO = re.compile(r"\.(starting_)?comment\b")
@@ -94,6 +95,44 @@ def test_il_commento_nel_costruttore_della_variante_si_legge():
     partita = chess.pgn.Game()
     nodo = partita.add_variation(chess.Move.from_uci("d2d4"), comment="dal costruttore")
     assert compat_chess.leggi_commento(nodo) == "dal costruttore"
+
+
+def test_i_motivi_della_posizione_illegale_uno_per_uno():
+    """I flag di python-chess 1.11 che la 2 non ha piu' li conta Orologic:
+    ogni posizione da' il suo motivo, e solo quello, con le due versioni."""
+    casi = (
+        ("8/8/8/8/8/8/8/4k3 w - - 0 1", ["- Manca il Re bianco."]),
+        ("8/8/8/8/8/8/8/4K3 w - - 0 1", ["- Manca il Re nero."]),
+        ("4k3/8/8/8/8/8/8/K3K3 w - - 0 1", ["- Troppi Re sulla scacchiera."]),
+        ("4k3/8/8/8/8/N7/PPPPPPPP/RNBQKBNR w KQ - 0 1", ["- Troppi pezzi bianchi."]),
+        ("rnbqkbnr/pppppppp/n7/8/8/8/8/4K3 w kq - 0 1", ["- Troppi pezzi neri."]),
+        ("4k3/8/8/8/8/P7/PPPPPPPP/4K3 w - - 0 1", ["- Troppi pedoni bianchi."]),
+        ("4k3/pppppppp/p7/8/8/8/8/4K3 w - - 0 1", ["- Troppi pedoni neri."]),
+        ("4k2P/8/8/8/8/8/8/4K3 w - - 0 1", ["- Pedoni in prima o ottava traversa."]),
+        ("4k3/8/8/8/8/8/4R3/4K3 w - - 0 1", ["- Il giocatore che non ha il turno è sotto scacco."]),
+        ("4k3/8/3N1N2/8/8/8/4R3/4K3 b - - 0 1", ["- Troppi scacchi simultanei.", "- Posizione di scacco impossibile."]),
+        ("4k3/8/8/8/8/8/8/4K3 w KQ - 0 1", ["- Diritti di arrocco non validi."]),
+        ("4k3/8/8/8/8/8/8/4K3 w - e6 0 1", ["- Casa en passant non valida."]),
+    )
+    for fen, attese in casi:
+        assert interaction.errori_della_posizione(chess.Board(fen)) == attese, fen
+
+
+def test_il_materiale_irraggiungibile_si_accetta_come_prima():
+    """Tre donne con otto pedoni non si raggiungono con le promozioni:
+    python-chess 2 le rifiuta, Orologic le accetta con tutte e due le
+    versioni (decisione di Gabriele del 13 dicembre 2026)."""
+    fen = "4k3/8/8/8/8/8/PPPPPPPP/QQQ1K3 w - - 0 1"
+    assert interaction.errori_della_posizione(chess.Board(fen)) == []
+    scacchiera, correzioni, errori = interaction.posizione_dal_fen(fen)
+    assert scacchiera.fen() == fen and correzioni == [] and errori == []
+
+
+def test_il_doppio_scacco_di_cavalli_e_la_sola_differenza_fra_le_versioni():
+    """Due pezzi che non scivolano non possono dare scacco insieme: la 2 lo
+    sa, la 1.11 no. Il messaggio e' quello di sempre."""
+    righe = interaction.errori_della_posizione(chess.Board("4k3/8/3N1N2/8/8/8/8/4K3 b - - 0 1"))
+    assert righe == (["- Posizione di scacco impossibile."] if compat_chess.CHESS_2 else [])
 
 
 def test_la_linea_che_comincia_col_nero_ha_lo_spazio_dopo_i_puntini():
