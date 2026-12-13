@@ -48,6 +48,25 @@ def test_il_pdf_dopo_qualche_mossa(tmp_path, monkeypatch, capsys):
     assert len(pdf) == 1 and pdf[0].stat().st_size > 1000
 
 
+def test_l_immagine_ha_le_frecce_e_i_cerchi_del_commento(impostazioni_rimesse):
+    """Issue 87: con python-chess 2 la classe delle frecce non stava piu'
+    dove l'immagine la cercava, l'errore si perdeva, e le immagini uscivano
+    senza disegni. Nessuna prova se ne accorgeva."""
+    import io
+
+    import chess.pgn
+
+    game = chess.pgn.read_game(io.StringIO("1. e4 { bella [%cal Ge2e4,Rd1h5][%csl Rf7] } e5 *"))
+    nodo = game.variations[0]
+    senza = image_exporter.generate_custom_svg(nodo.board())
+    con = image_exporter.generate_custom_svg(nodo.board(), nodo)
+    assert 'class="arrow"' not in senza and 'class="circle"' not in senza
+    # Due frecce, ognuna con asta e punta, e un cerchio; verde e rosso.
+    assert con.count('class="arrow"') == 4
+    assert con.count('class="circle"') == 1
+    assert "#15781b" in con.lower() and "#882020" in con.lower()
+
+
 def test_la_scacchiera_mostra_ultima_mossa_e_scacco(impostazioni_rimesse):
     """R56: .ii chiedeva i colori dell'ultima mossa e dello scacco, ma alla
     scacchiera non si passavano."""
