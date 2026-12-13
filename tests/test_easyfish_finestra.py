@@ -18,6 +18,7 @@ import wx
 from conftest import pompa
 
 from orologic_modules import (
+    compat_chess,
     dialoghi,
     finestra_editor,
     finestra_navigatore,
@@ -67,13 +68,13 @@ def _detti(finestra):
 def test_il_commento_da_leggere_e_quello_scritto_a_mano():
     nodo = partita().variations[0].variations[0].variations[0].variations[0]
     assert nodo.move == chess.Move.from_uci("b8c6")
-    assert posizione.testo_del_commento(nodo.comment) == "Buona [Val: +0.30]"
+    assert posizione.testo_del_commento(compat_chess.leggi_commento(nodo)) == "Buona [Val: +0.30]"
     assert posizione.testo_del_commento("[%eval 0.35] [%clk 0:01:00]") == "valutazione 0.35"
-    assert posizione.testo_libero(nodo.comment) == "Buona"
+    assert posizione.testo_libero(compat_chess.leggi_commento(nodo)) == "Buona"
     posizione.metti_il_testo(nodo, "Molto buona")
-    assert nodo.comment == "Molto buona [%cal Gb8c6] [Val: +0.30]"
+    assert compat_chess.leggi_commento(nodo) == "Molto buona [%cal Gb8c6] [Val: +0.30]"
     posizione.metti_il_testo(nodo, "")
-    assert nodo.comment == "[%cal Gb8c6] [Val: +0.30]"
+    assert compat_chess.leggi_commento(nodo) == "[%cal Gb8c6] [Val: +0.30]"
 
 
 def test_le_righe_della_posizione_e_le_mosse():
@@ -313,7 +314,7 @@ def test_il_navigatore_della_partita(finestra, monkeypatch):
         nc6 = game.variations[0].variations[0].variations[1].variations[0]
         albero.SelectItem(nav.voci[id(nc6)])
         nav.commento()
-        assert nc6.comment == "Nuovo [%cal Gb8c6] [Val: +0.30]"
+        assert compat_chess.leggi_commento(nc6) == "Nuovo [%cal Gb8c6] [Val: +0.30]"
         # Taglia, con la conferma del seguito.
         nav.taglia()
         assert nc6 not in nc6.parent.variations and conferme
@@ -375,7 +376,7 @@ def test_easyfish_nella_finestra(finestra, monkeypatch):
     assert pompa(lambda: letture and letture[-1][0] == "Comandi di Easyfish")
     # Il commento scritto a mano.
     _premi(finestra, "_Bella\r")
-    assert pompa(lambda: game.end().comment == "Bella")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
     # L'esploratore parte dalla mossa dove si e', e legge un tasto solo.
     _premi(finestra, ".e\r")
     assert pompa(lambda: finestra.attesa.tasto and contesto() == "esploratore")

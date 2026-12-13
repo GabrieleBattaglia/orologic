@@ -6,7 +6,7 @@ import re
 import chess
 from GBUtils import Acusticator, dgt
 
-from .. import config, localizzazione
+from .. import compat_chess, config, localizzazione
 from ..config import _
 
 MNDRAWING = {
@@ -38,11 +38,11 @@ def suono_della_pulizia():
 
 
 def get_drawings_from_node(node):
-    if not node or not node.comment:
+    if not node or not compat_chess.leggi_commento(node):
         return [], []
 
-    cal_match = re.search(r"\[%cal (.*?)\]", node.comment)
-    csl_match = re.search(r"\[%csl (.*?)\]", node.comment)
+    cal_match = re.search(r"\[%cal (.*?)\]", compat_chess.leggi_commento(node))
+    csl_match = re.search(r"\[%csl (.*?)\]", compat_chess.leggi_commento(node))
 
     arrows = cal_match.group(1).split(",") if cal_match else []
     circles = csl_match.group(1).split(",") if csl_match else []
@@ -57,7 +57,7 @@ def set_drawings_to_node(node, arrows, circles):
     if not node:
         return
 
-    comment = node.comment if node.comment else ""
+    comment = compat_chess.leggi_commento(node)
     comment = re.sub(r"\[%cal .*?\]", "", comment)
     comment = re.sub(r"\[%csl .*?\]", "", comment)
 
@@ -70,7 +70,7 @@ def set_drawings_to_node(node, arrows, circles):
     if tags:
         comment = comment.strip() + " " + "".join(tags)
 
-    node.comment = comment.strip()
+    compat_chess.scrivi_commento(node, comment.strip())
 
 
 def verbalize_square(sq_str):

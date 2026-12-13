@@ -20,7 +20,7 @@ import weakref
 import chess
 import chess.pgn
 
-from .. import board_utils
+from .. import board_utils, compat_chess
 from ..board_utils import CustomBoard, DescribeMove, NormalizeMove
 from ..config import _, e_un_numero
 from .drawing import verbalize_drawings
@@ -79,9 +79,9 @@ def testo_libero(commento):
 def metti_il_testo(nodo, testo):
     """Il commento scritto a mano: prende il posto del testo di prima, e
     tiene le analisi di .ac e i comandi fra quadre, come i disegni."""
-    commento = nodo.comment or ""
+    commento = compat_chess.leggi_commento(nodo)
     da_tenere = [trovata.group(0) for trovata in re.finditer(f"{COMANDI_PGN.pattern}|{_annotazioni_di_orologic().pattern}", commento)]
-    nodo.comment = " ".join(filter(None, (testo.strip(), *da_tenere)))
+    compat_chess.scrivi_commento(nodo, " ".join(filter(None, (testo.strip(), *da_tenere))))
 
 
 def livello(nodo):
@@ -233,7 +233,7 @@ def righe_della_posizione(nodo, board, scelta=None):
                 n=scelta + 1, tot=len(nodo.variations), mossa=board.san(nodo.variations[scelta].move)))
     else:
         righe.append(_("Fine della linea."))
-    commento = testo_del_commento(nodo.comment)
+    commento = testo_del_commento(compat_chess.leggi_commento(nodo))
     if commento:
         righe.append(_("Commento: {testo}").format(testo=commento))
     disegni = testo_dei_disegni(nodo)
@@ -252,7 +252,7 @@ def voce_della_mossa(nodo, board):
     segni = "".join(SIMBOLI_DEI_NAG[nag] for nag in sorted(nodo.nags) if nag in SIMBOLI_DEI_NAG)
     if segni:
         voce += " " + segni
-    commento = testo_del_commento(nodo.comment)
+    commento = testo_del_commento(compat_chess.leggi_commento(nodo))
     if commento:
         voce += ". " + _("Commento: {testo}").format(testo=commento)
     disegni = testo_dei_disegni(nodo)
@@ -269,7 +269,7 @@ def voce_della_partita(game):
     intestazioni = game.headers
     voce = _("{bianco} vs {nero}, {risultato}").format(
         bianco=intestazioni.get("White", "?"), nero=intestazioni.get("Black", "?"), risultato=intestazioni.get("Result", "*"))
-    commento = testo_del_commento(game.comment)
+    commento = testo_del_commento(compat_chess.leggi_commento(game))
     if commento:
         voce += ". " + _("Commento: {testo}").format(testo=commento)
     disegni = testo_dei_disegni(game)

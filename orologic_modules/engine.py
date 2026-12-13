@@ -19,7 +19,17 @@ import chess.pgn
 import pyperclip
 from GBUtils import Acusticator, dgt, key, menu
 
-from . import board_utils, config, localizzazione, storage, strato, tempo, ui, version
+from . import (
+    board_utils,
+    compat_chess,
+    config,
+    localizzazione,
+    storage,
+    strato,
+    tempo,
+    ui,
+    version,
+)
 from .config import _
 
 
@@ -1048,7 +1058,7 @@ def _comandi_annotazione(cmd, current_node):
         )
         comm = dgt(_("\nInserisci il commento: "), kind="s").strip()
         if comm:
-            current_node.comment = (current_node.comment or "").strip() + " " + comm
+            compat_chess.scrivi_commento(current_node, compat_chess.leggi_commento(current_node).strip() + " " + comm)
             saved = True
             Acusticator(
                 [
@@ -1079,9 +1089,9 @@ def _comandi_annotazione(cmd, current_node):
             print(_("\nValutazione commentata."))
             Acusticator(["g5", 0.05, 0, config.VOLUME], kind=1, adsr=[2, 5, 90, 5])
     elif cmd == "n":
-        if current_node.comment:
+        if compat_chess.leggi_commento(current_node):
             if ui.enter_escape(_("\nEliminare il commento? (INVIO si', ESC no): ")):
-                current_node.comment = ""
+                compat_chess.scrivi_commento(current_node, "")
                 saved = True
                 print(_("\nCommento eliminato."))
                 Acusticator(
@@ -1306,25 +1316,25 @@ def _analisi_manuale(pgn_game, is_corrected):
             else:
                 prompt_move_part = move_indicator
 
-        if current_node.move and current_node.comment and not comment_auto_read:
+        if current_node.move and compat_chess.leggi_commento(current_node) and not comment_auto_read:
             prompt_move_part += "-"
 
         prompt = f"\n{extra_prompt} {prompt_move_part}: "
         extra_prompt = ""
 
-        if current_node.comment and comment_auto_read:
+        if compat_chess.leggi_commento(current_node) and comment_auto_read:
             # Il commento senza i comandi fra quadre del PGN, e i disegni
             # detti a parole: prima uscivano i codici, come [%cal Ge2e4]
             # (Gabriele, 23 novembre 2026).
             from .easyfish import posizione
 
-            commento = posizione.testo_del_commento(current_node.comment)
+            commento = posizione.testo_del_commento(compat_chess.leggi_commento(current_node))
             if commento:
                 print(_("Commento:"), commento)
             disegni = posizione.testo_dei_disegni(current_node)
             if disegni:
                 print(disegni)
-        elif current_node.comment and not comment_auto_read:
+        elif compat_chess.leggi_commento(current_node) and not comment_auto_read:
             Acusticator(["c7", 0.024, 0, config.VOLUME], kind=1, adsr=[0, 0, 100, 0])
 
         # Nella finestra: la posizione nel cruscotto, i comandi nella plancia.
@@ -1712,7 +1722,7 @@ def _stampa_albero_pgn(
     lines.append(f"{prefix}{line_content}")
 
     # Commenti
-    raw_comment = main_move_node.comment
+    raw_comment = compat_chess.leggi_commento(main_move_node)
     if raw_comment:
         clean_comment = re.sub(r"\[OAA\s*:.*?\]", "", raw_comment).strip()
         if clean_comment:
@@ -1730,8 +1740,8 @@ def _stampa_albero_pgn(
 
             var_info = ""
             # Il marcatore anche alla francese, [OAA : ...] con lo spazio.
-            if variation.comment:
-                match = re.search(r"\[OAA\s*:\s*(.*?)\]", variation.comment)
+            if compat_chess.leggi_commento(variation):
+                match = re.search(r"\[OAA\s*:\s*(.*?)\]", compat_chess.leggi_commento(variation))
                 if match:
                     var_info = f" [{match.group(1)}]"
 
@@ -2439,7 +2449,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
                     var_node = node.add_variation(seguito[0])
                     if len(seguito) > 1:
                         var_node.add_line(seguito[1:])
-                    var_node.comment = _("[OAA: Segue: {matto}]").format(matto=matto)
+                    compat_chess.scrivi_commento(var_node, _("[OAA: Segue: {matto}]").format(matto=matto))
         else:
             comment_str = _("[OAA: {cl}. Perdita: {cpl:+.2f}]").format(
                 cl=classification_labels[classification], cpl=centipawn_loss / 100
@@ -2462,12 +2472,12 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
                     var_node = node.add_variation(confutazione[0])
                     if len(confutazione) > 1:
                         var_node.add_line(confutazione[1:])
-                    var_node.comment = _("[OAA: Confutazione]")
+                    compat_chess.scrivi_commento(var_node, _("[OAA: Confutazione]"))
 
-        node.comment = (
-            (node.comment.strip() + " " + comment_str).strip()
-            if node.comment
-            else comment_str
+        commento_di_prima = compat_chess.leggi_commento(node)
+        compat_chess.scrivi_commento(
+            node,
+            (commento_di_prima.strip() + " " + comment_str).strip() if commento_di_prima else comment_str,
         )
 
         # Aggiunta Varianti al PGN
@@ -2503,7 +2513,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
                             )
                             resto = pv[1:truncate_length] if truncate_length > 0 else pv[1:]
 
-                        var_node.comment = commento_variante
+                        compat_chess.scrivi_commento(var_node, commento_variante)
                         if resto:
                             var_node.add_line(resto)
 

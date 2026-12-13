@@ -9,7 +9,7 @@ import chess
 import chess.engine
 from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from .. import board_utils, config, cruscotto, strato, ui
+from .. import board_utils, compat_chess, config, cruscotto, strato, ui
 from .. import engine as orologic_engine
 
 # DRY: Uso le utility di Orologic
@@ -633,7 +633,7 @@ def _esegui(partita=None):
 
                 # Si guarda la partita, non la scacchiera del momento: chi
                 # tornava all'inizio e poi usciva perdeva la partita (R12).
-                if is_modified and (game.variations or game.comment or game.board().fen() != chess.STARTING_FEN):
+                if is_modified and (game.variations or compat_chess.leggi_commento(game) or game.board().fen() != chess.STARTING_FEN):
                     print(_("Salvataggio partita in corso..."))
                     # Se non si salva, si esce solo se lo si vuole (R52).
                     if not SaveGameToFile(game) and not enter_escape(

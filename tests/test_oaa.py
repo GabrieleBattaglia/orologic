@@ -16,7 +16,7 @@ import chess.engine
 import chess.pgn
 import pytest
 
-from orologic_modules import engine
+from orologic_modules import compat_chess, engine
 
 # Lo spazio indivisibile del francese.
 NB = chr(0xA0)
@@ -100,7 +100,7 @@ def test_la_linea_di_matto_a_fine_partita_va_nel_commento(monkeypatch, tmp_path)
     assert list((tmp_path / "pgn").glob("*_auto_*.pgn"))
     # La partita resta di sette semimosse: prima la linea diventava principale.
     assert len(list(partita.mainline_moves())) == 7
-    commento = partita.end().comment
+    commento = compat_chess.leggi_commento(partita.end())
     assert "Il Bianco dà matto in 1" in commento
     assert "[OAA: Linea: " in commento
     # La teoria fuori dalla precisione: tre mosse del Bianco, due del Nero,
@@ -118,7 +118,7 @@ def test_la_mossa_giocata_fuori_dalle_linee_si_chiede_con_root_moves(monkeypatch
     alfiere = partita.variations[0].variations[0].variations[0].variations[0].variations[0]
     assert alfiere.san() == "Bc4"
     assert motore.chiamate == [alfiere.move]
-    assert "Perdita: +3.00" in alfiere.comment
+    assert "Perdita: +3.00" in compat_chess.leggi_commento(alfiere)
     # Le alternative accanto alla mossa sbagliata.
     assert len(alfiere.parent.variations) == 2
 
@@ -177,8 +177,8 @@ def test_un_matto_piu_lento_di_una_mossa_e_un_inesattezza():
 def test_il_marcatore_oaa_alla_francese_nel_riepilogo():
     partita = chess.pgn.read_game(io.StringIO("1. e4 e5 *"))
     alternativa = partita.variations[0].parent.add_variation(chess.Move.from_uci("d2d4"))
-    alternativa.comment = f"[OAA{NB}: Alt{NB}: +0.30]"
-    partita.variations[0].comment = f"Bella [OAA{NB}: Mossa buona. Perte{NB}: +0.00]"
+    compat_chess.scrivi_commento(alternativa, f"[OAA{NB}: Alt{NB}: +0.30]")
+    compat_chess.scrivi_commento(partita.variations[0], f"Bella [OAA{NB}: Mossa buona. Perte{NB}: +0.00]")
     righe = []
     engine._stampa_albero_pgn(partita, {}, righe, "Bianco", "Nero", 1, {})
     testo = "\n".join(righe)
@@ -285,8 +285,8 @@ def test_il_riepilogo_ha_le_statistiche_nuove_e_la_confutazione(monkeypatch, tmp
     assert "sulle mosse giudicate inesattezza, errore o svarione" in riepilogo
     # La confutazione dopo la mossa sbagliata, e le alternative dal lato del Bianco.
     alfiere = partita.variations[0].variations[0].variations[0].variations[0].variations[0]
-    assert any(variante.comment == "[OAA: Confutazione]" for variante in alfiere.variations[1:])
-    assert all(variante.comment == "[OAA: Alt: +0.00]" for variante in alfiere.parent.variations[1:])
+    assert any(compat_chess.leggi_commento(variante) == "[OAA: Confutazione]" for variante in alfiere.variations[1:])
+    assert all(compat_chess.leggi_commento(variante) == "[OAA: Alt: +0.00]" for variante in alfiere.parent.variations[1:])
 
 
 def test_nella_finestra_l_analisi_si_legge_in_una_finestra_sua(monkeypatch, tmp_path):

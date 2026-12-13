@@ -17,7 +17,14 @@ import pytest
 import wx
 from conftest import pompa
 
-from orologic_modules import board_utils, dialoghi, finestra_tag, strato, version
+from orologic_modules import (
+    board_utils,
+    compat_chess,
+    dialoghi,
+    finestra_tag,
+    strato,
+    version,
+)
 from orologic_modules.easyfish import easyfish_app, pgn_handler, posizione
 
 PARTITA = (
@@ -450,7 +457,7 @@ def test_una_graffa_in_un_tag_non_rompe_il_file():
     riletta = chess.pgn.read_game(io.StringIO(testo))
     assert riletta.headers["Event"] == "Girone { 3"
     assert [m.uci() for m in riletta.mainline_moves()] == ["e2e4", "e7e5"]
-    assert riletta.variations[0].comment.strip() == "buona"
+    assert compat_chess.leggi_commento(riletta.variations[0]).strip() == "buona"
 
 
 def test_le_domande_del_terminale_rifiutano_i_caratteri_che_rompono_il_file(monkeypatch):

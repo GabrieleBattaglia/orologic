@@ -25,6 +25,7 @@ from conftest import pompa
 from orologic_modules import (
     archivio_pgn,
     board_utils,
+    compat_chess,
     finestra_ricerca,
     lettura_pgn,
     pgn_search,
@@ -406,9 +407,9 @@ def test_la_riga_vuota_in_mezzo_alle_mosse_non_spezza_la_partita(tmp_path):
     assert [len(scheda.mosse) for scheda in caricato.schede] == [3, 2, 2, 2, 2, 2, 1]
     assert caricato.schede[0].problemi == {"intestazioni": ("Site", "Date", "Round")}
     prima = caricato.partita_intera(0)
-    assert prima.comment == "https://www.youtube.com/watch?v=prova"
+    assert compat_chess.leggi_commento(prima) == "https://www.youtube.com/watch?v=prova"
     assert len(list(prima.mainline_moves())) == 3
-    assert "prima riga\n\nseconda riga" in caricato.partita_intera(1).comment
+    assert "prima riga\n\nseconda riga" in compat_chess.leggi_commento(caricato.partita_intera(1))
     # Classifica mette le intestazioni in cima, non fra il commento e le mosse.
     nuovo = archivio_pgn.metti_le_intestazioni(caricato.testo_della_partita(0), {"ECO": "D06"})
     assert nuovo.index('[ECO "D06"]') < nuovo.index("{ https")

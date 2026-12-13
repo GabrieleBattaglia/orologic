@@ -5,7 +5,7 @@ import chess
 import chess.engine
 from GBUtils import dgt, enter_escape, key, menu
 
-from .. import cruscotto, strato
+from .. import compat_chess, cruscotto, strato
 from .. import engine as orologic_engine
 from ..board_utils import CustomBoard, DescribeMove
 from ..config import _
@@ -399,7 +399,7 @@ def ExplorerMode(game, engine, analysis_time_default=2, sharing_window=None, nod
         if node is not commentato:
             # Il commento senza i comandi fra quadre del PGN, e i disegni
             # detti a parole: prima uscivano i codici, come [%cal Ge2e4].
-            commento = posizione.testo_del_commento(node.comment)
+            commento = posizione.testo_del_commento(compat_chess.leggi_commento(node))
             if commento:
                 print(commento)
             disegni = posizione.testo_dei_disegni(node)
@@ -544,8 +544,8 @@ def ExplorerMode(game, engine, analysis_time_default=2, sharing_window=None, nod
             else:
                 print(_("Impossibile eliminare l'inizio della partita."))
         elif command == "c":
-            if node.comment:
-                print(node.comment)
+            if compat_chess.leggi_commento(node):
+                print(compat_chess.leggi_commento(node))
         elif command == "s":
             current_board = SyncBoardToNode(node)
             print(_("Analisi in corso..."))

@@ -10,7 +10,7 @@ import chess
 import chess.pgn
 from GBUtils import Acusticator
 
-from . import config, localizzazione, modello_prompt, orologio, tempo
+from . import compat_chess, config, localizzazione, modello_prompt, orologio, tempo
 from .config import _
 from .lettura_pgn import RighePGN
 
@@ -435,7 +435,7 @@ def descrizioni_della_partita(partita):
     descrizioni = []
     for nodo in partita.mainline():
         segno = next((config.NAG_REVERSE_MAP[nag] for nag in sorted(nodo.nags) if nag in config.NAG_REVERSE_MAP), None)
-        if segno is None and _("proposta di patta") in (nodo.comment or ""):
+        if segno is None and _("proposta di patta") in compat_chess.leggi_commento(nodo):
             segno = "="
         descrizioni.append(DescribeMove(nodo.move, scacchiera, annotation=segno))
         scacchiera.push(nodo.move)
@@ -518,7 +518,7 @@ def accoda_commento(nodo, testo):
     Le annotazioni di Orologic stanno fra quadre, [Val: +0.35]: una graffa
     chiuderebbe il commento del PGN, e al salvataggio python-chess la toglie.
     """
-    nodo.comment = f"{(nodo.comment or '').strip()} {testo}".strip()
+    compat_chess.scrivi_commento(nodo, f"{compat_chess.leggi_commento(nodo).strip()} {testo}".strip())
 
 
 def testo_del_matto(mosse):
@@ -1289,11 +1289,11 @@ def AggiungiTempiPgn(pgn_game, clocks_history, times_history=None):
         if times_history and ply < len(times_history):
             etichette.append(f"[%emt {format_pgn_clk(times_history[ply])}]")
         aggiunta = " ".join(etichette)
-        if next_node.comment:
-            if "[%clk" not in next_node.comment:
-                next_node.comment = aggiunta + " " + next_node.comment
+        if compat_chess.leggi_commento(next_node):
+            if "[%clk" not in compat_chess.leggi_commento(next_node):
+                compat_chess.scrivi_commento(next_node, aggiunta + " " + compat_chess.leggi_commento(next_node))
         else:
-            next_node.comment = aggiunta
+            compat_chess.scrivi_commento(next_node, aggiunta)
         node = next_node
         ply += 1
 

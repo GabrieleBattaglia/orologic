@@ -18,7 +18,7 @@ import chess
 import chess.engine
 import chess.pgn
 
-from orologic_modules import board_utils, engine
+from orologic_modules import board_utils, compat_chess, engine
 from orologic_modules.easyfish import analysis_utils, easyfish_app, posizione
 
 # Il Nero ha il tratto, dopo 1. e4: il motore da' punteggi e probabilita'
@@ -146,7 +146,7 @@ def test_il_matto_della_mossa_migliore_dice_chi_lo_da(monkeypatch):
     motore_che_risponde(monkeypatch, [BIANCO_DA_MATTO])
     partita = partita_col_nero_al_tratto()
     assert engine._comandi_annotazione("x", partita)
-    assert partita.comment.startswith("[BM: Il Bianco dà matto in 3, ")
+    assert compat_chess.leggi_commento(partita).startswith("[BM: Il Bianco dà matto in 3, ")
 
 
 # Donna contro re, il Bianco da' matto in sette: la linea di Stockfish,
@@ -165,7 +165,7 @@ def commento_di_ac(punteggio):
     partita.setup(DONNA_CONTRO_RE)
     motore = MotoreFinto([{"pv": pv, "score": chess.engine.PovScore(punteggio, chess.WHITE)}])
     easyfish_app._analisi_nel_commento(DONNA_CONTRO_RE.copy(), partita, motore, 1, None, None)
-    return partita.comment
+    return compat_chess.leggi_commento(partita)
 
 
 def test_ac_scrive_intera_la_linea_di_matto():

@@ -8,8 +8,8 @@ scacchiera del momento: chi tornava all'inizio e poi usciva la perdeva."""
 from conftest import pompa
 from test_easyfish_finestra import _premi, partita
 
+from orologic_modules import compat_chess, finestra_navigatore, finestra_tag
 from orologic_modules import engine as orologic_engine
-from orologic_modules import finestra_navigatore, finestra_tag
 from orologic_modules.easyfish import easyfish_app
 
 
@@ -33,7 +33,7 @@ def test_chi_torna_all_inizio_e_esce_salva_la_partita(finestra, monkeypatch):
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, "_Bella\r")
-    assert pompa(lambda: game.end().comment == "Bella")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
     _premi(finestra, ".na\r")
     assert pompa(lambda: finestra.fornitore is not None and not finestra.fornitore()["board"].move_stack)
     _premi(finestra, ".\r")
@@ -96,7 +96,7 @@ def test_se_il_salvataggio_fallisce_la_partita_resta(finestra, monkeypatch):
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, "_Bella\r")
-    assert pompa(lambda: game.end().comment == "Bella")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
     _premi(finestra, ".n\r")
     assert pompa(lambda: "resta aperta" in finestra.area.GetValue())
     assert tentativi == [game]
@@ -210,7 +210,7 @@ def test_chiudere_orologic_salva_la_partita_modificata(finestra, monkeypatch):
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, "_Bella\r")
-    assert pompa(lambda: game.end().comment == "Bella")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     finestra.faccia.chiudi()
     assert pompa(lambda: not finestra.nucleo.is_alive())
@@ -247,7 +247,7 @@ def test_il_commento_scritto_nell_esploratore_si_salva_alla_chiusura(finestra, m
         _premi(finestra, "_")
         assert pompa(lambda: not finestra.attesa.tasto)
         _premi(finestra, "Bella\r")
-        assert pompa(lambda: game.end().comment == "Bella")
+        assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
         assert pompa(lambda: finestra.attesa.tasto and contesto() == "esploratore")
         finestra.faccia.chiudi()
         assert pompa(lambda: not finestra.nucleo.is_alive())
@@ -278,7 +278,7 @@ def test_un_errore_in_easyfish_salva_la_partita_modificata(finestra, monkeypatch
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, "_Bella\r")
-    assert pompa(lambda: game.end().comment == "Bella")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, ".pt\r")
     assert pompa(lambda: not finestra.nucleo.is_alive())

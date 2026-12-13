@@ -14,6 +14,7 @@ from . import (
     board_utils,
     chess960_utils,
     clock,
+    compat_chess,
     config,
     controlli,
     cruscotto,
@@ -425,7 +426,7 @@ def annulla_ultima_mossa(game_state):
     game_state.cancelled_san_moves.insert(0, undone_move_san)
     # Le mosse annullate prima, scritte nel commento di questa mossa, non si
     # perdono con lei: tornano in testa all'elenco (R132).
-    game_state.cancelled_san_moves[:0] = _mosse_annullate_nel_commento(current_node.comment)
+    game_state.cancelled_san_moves[:0] = _mosse_annullate_nel_commento(compat_chess.leggi_commento(current_node))
     # Il tratto torna a chi aveva mosso, poi si disfa quanto
     # la mossa aveva prodotto: incremento, contatore delle
     # mosse ed eventuale passaggio di fase.
@@ -505,10 +506,10 @@ def commenta_mossa(cmd, game_state):
     new_comment = cmd[2:].strip()
     if new_comment:
         if game_state.move_history:
-            if game_state.pgn_node.comment:
-                game_state.pgn_node.comment += "\n" + new_comment
+            if compat_chess.leggi_commento(game_state.pgn_node):
+                compat_chess.scrivi_commento(game_state.pgn_node, compat_chess.leggi_commento(game_state.pgn_node) + "\n" + new_comment)
             else:
-                game_state.pgn_node.comment = new_comment
+                compat_chess.scrivi_commento(game_state.pgn_node, new_comment)
             Acusticator(
                 [
                     "f5",
@@ -814,13 +815,11 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                 new_node = game_state.pgn_node.add_variation(move)
                 if annotation_suffix:
                     if annotation_suffix == "=":
-                        existing_comment = new_node.comment or ""
+                        existing_comment = compat_chess.leggi_commento(new_node)
                         if existing_comment:
-                            new_node.comment = existing_comment + _(
-                                " proposta di patta"
-                            )
+                            compat_chess.scrivi_commento(new_node, existing_comment + _(" proposta di patta"))
                         else:
-                            new_node.comment = _("proposta di patta")
+                            compat_chess.scrivi_commento(new_node, _("proposta di patta"))
                     elif annotation_suffix in config.NAG_MAP:
                         nag_value = config.NAG_MAP[annotation_suffix][0]
                         new_node.nags.add(nag_value)
@@ -831,11 +830,11 @@ def _loop_principale_partita(game_state, eco_database, autosave_is_on):
                     undo_comment = _("Mosse annullate: {mosse}").format(
                         mosse=" ".join(game_state.cancelled_san_moves)
                     )
-                    existing_comment = new_node.comment or ""
+                    existing_comment = compat_chess.leggi_commento(new_node)
                     if existing_comment:
-                        new_node.comment = existing_comment + " " + undo_comment
+                        compat_chess.scrivi_commento(new_node, existing_comment + " " + undo_comment)
                     else:
-                        new_node.comment = undo_comment
+                        compat_chess.scrivi_commento(new_node, undo_comment)
                     # Si svuota, non si cancella: il .q dopo lo usa ancora
                     # (rilievo R3 della revisione 2: col del il secondo .q
                     # della partita sollevava AttributeError).

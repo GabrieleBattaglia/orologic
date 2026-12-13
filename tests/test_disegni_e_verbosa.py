@@ -17,7 +17,13 @@ import wx
 from conftest import pompa
 from GBUtils import Acusticator
 
-from orologic_modules import dialoghi, finestra_disegni, finestra_navigatore, strato
+from orologic_modules import (
+    compat_chess,
+    dialoghi,
+    finestra_disegni,
+    finestra_navigatore,
+    strato,
+)
 from orologic_modules.easyfish import analysis_utils, drawing
 from orologic_modules.finestra import APRI_LA_SCACCHIERA, Attesa
 
@@ -46,7 +52,7 @@ def test_aggiungere_cambiare_e_togliere():
     finestra_disegni.togli(nodo, "cerchio", "Gc6")
     assert drawing.get_drawings_from_node(nodo) == (["Rf8b4", "Yd2d4"], [])
     # Il testo del commento resta.
-    assert nodo.comment.startswith("bella")
+    assert compat_chess.leggi_commento(nodo).startswith("bella")
 
 
 @pytest.fixture
@@ -125,7 +131,7 @@ def test_la_finestra_dei_disegni(disegni):
     assert disegni["domande"] == ["Cancello tutti i disegni della partita?"] * 2
     assert d.elenco.GetCount() == 0 and disegni["suonati"][-1] == "pulito"
     assert disegni["detti"][-1] == "Pulizia completata. Cancellati disegni in 2 mosse."
-    assert attuale.comment == "bella"
+    assert compat_chess.leggi_commento(attuale) == "bella"
     d.pulisci_tutto()
     assert disegni["detti"][-1] == "Nessun disegno nella partita."
 

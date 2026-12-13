@@ -24,7 +24,7 @@ import chess.engine
 import wx
 from GBwx import STILE_ADATTABILE, adatta_finestra, pannello_scorrevole
 
-from . import aspetto, dialoghi
+from . import aspetto, compat_chess, dialoghi
 from . import engine as orologic_engine
 from .config import _
 from .easyfish import analysis_utils, posizione
@@ -196,7 +196,7 @@ class Navigatore(wx.Dialog):
         """Il testo del commento: prende il posto di quello di prima, e
         tiene analisi e disegni."""
         nodo = self.selezionato()
-        attuale = posizione.testo_libero(nodo.comment)
+        attuale = posizione.testo_libero(compat_chess.leggi_commento(nodo))
         testo = self._chiedi_valore(self, _("Commento"), _("Commento della mossa"), attuale, "testo", 0, 2000)
         self.albero.SetFocus()
         if testo is None:
