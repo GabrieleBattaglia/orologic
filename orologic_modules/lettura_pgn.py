@@ -256,12 +256,19 @@ class _Costruttore(chess.pgn.GameBuilder):
     """Il costruttore di python-chess, che in piu' ricorda le intestazioni
     scritte davvero, la posizione finale della linea principale e il segno
     del risultato in fondo alle mosse. Gli errori vanno nella partita, non
-    nel registro: finiscono nel ramo Con errori."""
+    nel registro: finiscono nel ramo Con errori.
+
+    La partita nasce senza le sette intestazioni d'obbligo, e a farla nascere
+    cosi' e' il costruttore di python-chess, che chiama la fabbrica ricevuta.
+    Prima begin_game sostituiva la partita e rifaceva la pila delle varianti
+    a mano: con python-chess 2 la pila ha un'altra forma, e l'archivio non
+    leggeva piu' nessuna partita (issue 87)."""
+
+    def __init__(self):
+        super().__init__(Game=chess.pgn.Game.without_tag_roster)
 
     def begin_game(self):
         super().begin_game()
-        self.game = self.Game.without_tag_roster()
-        self.variation_stack = [self.game]
         self.presenti = set()
         self.scacchiera = None
         self.segno = None
