@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-15 23:08+0100\n"
+"POT-Creation-Date: 2026-12-15 23:43+0100\n"
 "PO-Revision-Date: 2025-07-18 22:56+0200\n"
 "Last-Translator: Marcos Antonio Schllosser <escoladexadrez@gmail.com>\n"
 "Language: pt\n"
@@ -68,24 +68,28 @@ msgstr ""
 "\n"
 "Relógios, escolha uma ação: "
 
-#: orologic.py:185 orologic.py:207 orologic_modules/easyfish/interaction.py:233
+#: orologic.py:185 orologic_modules/easyfish/interaction.py:233
 #: orologic_modules/easyfish/interaction.py:242
 #: orologic_modules/easyfish/interaction.py:251
 #: orologic_modules/easyfish/interaction.py:260
-#: orologic_modules/impostazioni.py:155 orologic_modules/impostazioni.py:181
+#: orologic_modules/impostazioni.py:161 orologic_modules/impostazioni.py:165
+#: orologic_modules/impostazioni.py:193 orologic_modules/impostazioni.py:346
 msgid "attivo"
 msgstr "ativo"
 
-#: orologic.py:185 orologic.py:207 orologic_modules/impostazioni.py:155
-#: orologic_modules/impostazioni.py:181
+#: orologic.py:185 orologic_modules/impostazioni.py:161
+#: orologic_modules/impostazioni.py:165 orologic_modules/impostazioni.py:193
+#: orologic_modules/impostazioni.py:346
 msgid "non attivo"
 msgstr "não ativo"
 
-#: orologic.py:186
+#: orologic.py:186 orologic_modules/impostazioni.py:163
+#: orologic_modules/impostazioni.py:194
 msgid "numeri"
 msgstr "números"
 
-#: orologic.py:186
+#: orologic.py:186 orologic_modules/impostazioni.py:163
+#: orologic_modules/impostazioni.py:194
 msgid "parole"
 msgstr "palavras"
 
@@ -102,14 +106,14 @@ msgstr "Em uso, {nome}"
 msgid "Come si chiamano pezzi, colonne e mosse"
 msgstr "Como se chamam peças, colunas e lances"
 
-#: orologic.py:191 orologic_modules/impostazioni.py:139
-#: orologic_modules/impostazioni.py:305
+#: orologic.py:191 orologic_modules/impostazioni.py:145
+#: orologic_modules/impostazioni.py:320
 #, python-brace-format
 msgid "Il mio nome: {nome}"
 msgstr "O meu nome: {nome}"
 
-#: orologic.py:192 orologic_modules/impostazioni.py:139
-#: orologic_modules/impostazioni.py:305
+#: orologic.py:192 orologic_modules/impostazioni.py:145
+#: orologic_modules/impostazioni.py:320
 msgid "non ancora scritto"
 msgstr "ainda não escrito"
 
@@ -139,16 +143,7 @@ msgstr "Sons a {vol}%"
 msgid "Torna al menu principale"
 msgstr "Voltar ao menu principal"
 
-#: orologic.py:208
-#, python-brace-format
-msgid "Menu in ordine d'uso, {stato}"
-msgstr "Menus por ordem de uso, {stato}"
-
-#: orologic.py:209
-msgid "Riporta i menu all'ordine alfabetico, da capo"
-msgstr "Devolve os menus à ordem alfabética, do zero"
-
-#: orologic.py:228
+#: orologic.py:221
 msgid ""
 "\n"
 "Impostazioni, scegli una voce: "
@@ -156,114 +151,94 @@ msgstr ""
 "\n"
 "Configurações, escolha uma opção: "
 
-#: orologic.py:248
+#: orologic.py:241
 msgid "Salvataggio automatico attivo."
 msgstr "Salvamento automático ativado."
 
-#: orologic.py:250
+#: orologic.py:243
 msgid "Salvataggio automatico non attivo."
 msgstr "Salvamento automático desativado."
 
-#: orologic.py:253
+#: orologic.py:246
 msgid "I menu sono a numeri."
 msgstr "Os menus são por números."
 
-#: orologic.py:255
+#: orologic.py:248
 msgid "I menu sono a parole."
 msgstr "Os menus são por palavras."
 
-#: orologic.py:261
-msgid "I menu mettono in cima le voci che usi di piu'."
-msgstr "Os menus colocam no topo os itens que você mais usa."
-
-#: orologic.py:263
-msgid "I menu sono in ordine alfabetico."
-msgstr "Os menus estão em ordem alfabética."
-
 #: orologic.py:267
-msgid ""
-"Azzero l'ordine d'uso: i menu tornano in ordine alfabetico e ricominciano"
-" a contare. Confermi? (INVIO per si', ESC per no): "
-msgstr ""
-"Vou redefinir a ordem de uso: os menus voltam à ordem alfabética e "
-"recomeçam a contar. Confirma? (ENTER para sim, ESC para não): "
-
-#: orologic.py:271
-msgid "L'ordine d'uso dei menu riparte da capo."
-msgstr "A ordem de uso dos menus recomeça do zero."
-
-#: orologic.py:288
 #, python-brace-format
 msgid "Impossibile ripristinare la partita: {e}"
 msgstr "Não foi possível restaurar a partida: {e}"
 
-#: orologic.py:291
+#: orologic.py:270
 #, python-brace-format
 msgid "Il file di ripresa e' stato messo da parte: {copia}"
 msgstr "O arquivo de retomada foi guardado à parte: {copia}"
 
-#: orologic.py:329
+#: orologic.py:308
 msgid "Controllo aggiornamenti."
 msgstr "Verificando atualizações."
 
-#: orologic.py:330
+#: orologic.py:309
 msgid "Hai gia' l'ultima versione,"
 msgstr "Você já tem a última versão,"
 
-#: orologic.py:331
+#: orologic.py:310
 msgid "Controllo non riuscito, si prosegue."
 msgstr "Verificação falhou, continuando."
 
-#: orologic.py:332
+#: orologic.py:311
 msgid "Disponibile la versione"
 msgstr "Disponível a versão"
 
-#: orologic.py:333
+#: orologic.py:312
 msgid "ma il pacchetto non e' ancora pronto."
 msgstr "mas o pacote ainda não está pronto."
 
-#: orologic.py:334
+#: orologic.py:313
 msgid "Tu hai la"
 msgstr "Você tem a"
 
-#: orologic.py:335
+#: orologic.py:314
 msgid "Novita' di questa versione:"
 msgstr "Novidades desta versão:"
 
-#: orologic.py:336
+#: orologic.py:315
 msgid "Novita'"
 msgstr "Novidades"
 
-#: orologic.py:337
+#: orologic.py:316
 msgid "Vuoi aggiornare adesso?"
 msgstr "Quer atualizar agora?"
 
-#: orologic.py:338
+#: orologic.py:317
 msgid "Aggiornamento rimandato."
 msgstr "Atualização adiada."
 
-#: orologic.py:339
+#: orologic.py:318
 msgid "Scarico l'aggiornamento."
 msgstr "Baixando a atualização."
 
-#: orologic.py:342
+#: orologic.py:321
 #, python-brace-format
 msgid "{percento}%, {fatti} MB su {tutti}."
 msgstr "{percento}%, {fatti} MB de {tutti}."
 
-#: orologic.py:343
+#: orologic.py:322
 msgid "Aggiornamento pronto, il programma si chiude per applicarlo."
 msgstr "Atualização pronta, o programa se fecha para aplicá-la."
 
-#: orologic.py:344
+#: orologic.py:323
 msgid "Aggiornamento non riuscito, si prosegue con questa versione."
 msgstr "Atualização falhou, continuando com esta versão."
 
-#: orologic.py:345
+#: orologic.py:324
 msgid "Nessuna risposta."
 msgstr "Sem resposta."
 
-#: orologic.py:399
+#: orologic.py:378
 msgid ""
 "\n"
 "Ripristino della partita."
@@ -271,7 +246,7 @@ msgstr ""
 "\n"
 "Restaurando a partida."
 
-#: orologic.py:402
+#: orologic.py:381
 msgid ""
 "E' stata rilevata una partita di arbitraggio in sospeso. Desideri "
 "riprenderla? (INVIO per si', ESC per no): "
@@ -279,7 +254,7 @@ msgstr ""
 "Foi detectada uma partida de arbitragem pendente. Quer retomá-la? (ENTER "
 "para sim, ESC para não): "
 
-#: orologic.py:424 orologic_modules/lichess_app.py:545
+#: orologic.py:403 orologic_modules/lichess_app.py:545
 #: orologic_modules/lichess_app.py:2389
 msgid ""
 "\n"
@@ -288,7 +263,7 @@ msgstr ""
 "\n"
 "Escolha uma ação: "
 
-#: orologic.py:436
+#: orologic.py:415
 msgid ""
 "\n"
 "Caricamento partita dagli appunti..."
@@ -296,7 +271,7 @@ msgstr ""
 "\n"
 "Carregando a partida da área de transferência..."
 
-#: orologic.py:443 orologic_modules/game_flow.py:960
+#: orologic.py:422 orologic_modules/game_flow.py:960
 #: orologic_modules/gioca.py:101 orologic_modules/pgn_search.py:1404
 msgid ""
 "Il motore scacchistico non e' configurato. Vuoi configurarlo ora? (INVIO "
@@ -305,22 +280,22 @@ msgstr ""
 "O motor de xadrez não está configurado. Quer configurá-lo agora? (ENTER "
 "para sim, ESC para não): "
 
-#: orologic.py:449 orologic_modules/game_flow.py:971
+#: orologic.py:428 orologic_modules/game_flow.py:971
 #: orologic_modules/pgn_search.py:1410
 msgid "Impossibile inizializzare il motore. Analisi annullata."
 msgstr "Não foi possível inicializar o motor. Análise cancelada."
 
-#: orologic.py:455 orologic_modules/game_flow.py:979
+#: orologic.py:434 orologic_modules/game_flow.py:979
 #: orologic_modules/pgn_search.py:1417
 msgid "Desideri l'analisi automatica? (INVIO per si', ESC per manuale): "
 msgstr "Você quer análise automática? (ENTER para sim, ESC para manual): "
 
-#: orologic.py:538 orologic_modules/easyfish/drawing.py:87
+#: orologic.py:517 orologic_modules/easyfish/drawing.py:87
 #: orologic_modules/lichess_app.py:2208
 msgid "sconosciuto"
 msgstr "desconhecido"
 
-#: orologic.py:541
+#: orologic.py:520
 #, python-brace-format
 msgid ""
 "\n"
@@ -331,7 +306,7 @@ msgstr ""
 "Adeus da Orologic {v}.\n"
 "Esta foi a nossa {lc}ª vez e nos divertimos juntos por: {d}"
 
-#: orologic.py:554
+#: orologic.py:533
 msgid ""
 "\n"
 "Interruzione richiesta, chiudo Orologic."
@@ -339,7 +314,7 @@ msgstr ""
 "\n"
 "Interrupção solicitada, estou encerrando a Orologic."
 
-#: orologic.py:566
+#: orologic.py:545
 msgid ""
 "\n"
 "Premi un tasto per uscire..."
@@ -405,7 +380,7 @@ msgstr "interrompe o anúncio em andamento"
 msgid "si accoda all'annuncio in corso"
 msgstr "entra na fila depois do anúncio em andamento"
 
-#: orologic_modules/annunci.py:112 orologic_modules/impostazioni.py:93
+#: orologic_modules/annunci.py:112 orologic_modules/impostazioni.py:99
 #, python-brace-format
 msgid "{etichetta}: {valore}"
 msgstr "{etichetta}: {valore}"
@@ -1355,420 +1330,410 @@ msgstr "aguardar"
 
 #: orologic_modules/chiavi_dei_menu.py:108
 msgctxt "chiave di menu"
-msgid "azzera"
-msgstr "redefinir"
-
-#: orologic_modules/chiavi_dei_menu.py:109
-msgctxt "chiave di menu"
 msgid "bianco"
 msgstr "brancas"
 
-#: orologic_modules/chiavi_dei_menu.py:110
+#: orologic_modules/chiavi_dei_menu.py:109
 msgctxt "chiave di menu"
 msgid "bot"
 msgstr "bot"
 
-#: orologic_modules/chiavi_dei_menu.py:111
+#: orologic_modules/chiavi_dei_menu.py:110
 msgctxt "chiave di menu"
 msgid "broadcast"
 msgstr "transmissões"
 
-#: orologic_modules/chiavi_dei_menu.py:112
+#: orologic_modules/chiavi_dei_menu.py:111
 msgctxt "chiave di menu"
 msgid "carriera"
 msgstr "carreira"
 
-#: orologic_modules/chiavi_dei_menu.py:113
+#: orologic_modules/chiavi_dei_menu.py:112
 msgctxt "chiave di menu"
 msgid "casuale"
 msgstr "aleatório"
 
-#: orologic_modules/chiavi_dei_menu.py:114
+#: orologic_modules/chiavi_dei_menu.py:113
 msgctxt "chiave di menu"
 msgid "cavalli"
 msgstr "cavalos"
 
-#: orologic_modules/chiavi_dei_menu.py:115
+#: orologic_modules/chiavi_dei_menu.py:114
 msgctxt "chiave di menu"
 msgid "cerca"
 msgstr "procurar"
 
-#: orologic_modules/chiavi_dei_menu.py:116
+#: orologic_modules/chiavi_dei_menu.py:115
 msgctxt "chiave di menu"
 msgid "classifica"
 msgstr "classificação"
 
-#: orologic_modules/chiavi_dei_menu.py:117
+#: orologic_modules/chiavi_dei_menu.py:116
 msgctxt "chiave di menu"
 msgid "classifiche"
 msgstr "classificações"
 
-#: orologic_modules/chiavi_dei_menu.py:118
+#: orologic_modules/chiavi_dei_menu.py:117
 msgctxt "chiave di menu"
 msgid "colori"
 msgstr "cores"
 
-#: orologic_modules/chiavi_dei_menu.py:119
+#: orologic_modules/chiavi_dei_menu.py:118
 msgctxt "chiave di menu"
 msgid "consulta"
 msgstr "consultar"
 
-#: orologic_modules/chiavi_dei_menu.py:120
+#: orologic_modules/chiavi_dei_menu.py:119
 msgctxt "chiave di menu"
 msgid "crea"
 msgstr "criar"
 
-#: orologic_modules/chiavi_dei_menu.py:121
+#: orologic_modules/chiavi_dei_menu.py:120
 msgctxt "chiave di menu"
 msgid "delta"
 msgstr "delta"
 
-#: orologic_modules/chiavi_dei_menu.py:122
+#: orologic_modules/chiavi_dei_menu.py:121
 msgctxt "chiave di menu"
 msgid "easyfish"
 msgstr "easyfish"
 
-#: orologic_modules/chiavi_dei_menu.py:123
+#: orologic_modules/chiavi_dei_menu.py:122
 msgctxt "chiave di menu"
 msgid "eco"
 msgstr "eco"
 
-#: orologic_modules/chiavi_dei_menu.py:124
+#: orologic_modules/chiavi_dei_menu.py:123
 msgctxt "chiave di menu"
 msgid "elimina"
 msgstr "excluir"
 
-#: orologic_modules/chiavi_dei_menu.py:125
+#: orologic_modules/chiavi_dei_menu.py:124
 msgctxt "chiave di menu"
 msgid "evento"
 msgstr "evento"
 
-#: orologic_modules/chiavi_dei_menu.py:126
+#: orologic_modules/chiavi_dei_menu.py:125
 msgctxt "chiave di menu"
 msgid "gioca"
 msgstr "jogar"
 
-#: orologic_modules/chiavi_dei_menu.py:127
+#: orologic_modules/chiavi_dei_menu.py:126
 msgctxt "chiave di menu"
 msgid "giocatore"
 msgstr "jogador"
 
-#: orologic_modules/chiavi_dei_menu.py:128
+#: orologic_modules/chiavi_dei_menu.py:127
 msgctxt "chiave di menu"
 msgid "giorno"
 msgstr "diário"
 
-#: orologic_modules/chiavi_dei_menu.py:129
+#: orologic_modules/chiavi_dei_menu.py:128
 msgctxt "chiave di menu"
 msgid "guarda"
 msgstr "assistir"
 
-#: orologic_modules/chiavi_dei_menu.py:130
+#: orologic_modules/chiavi_dei_menu.py:129
 msgctxt "chiave di menu"
 msgid "id"
 msgstr "id"
 
-#: orologic_modules/chiavi_dei_menu.py:131
+#: orologic_modules/chiavi_dei_menu.py:130
 msgctxt "chiave di menu"
 msgid "impostazioni"
 msgstr "configurações"
 
-#: orologic_modules/chiavi_dei_menu.py:132
+#: orologic_modules/chiavi_dei_menu.py:131
 msgctxt "chiave di menu"
 msgid "inizializza"
 msgstr "reiniciar"
 
-#: orologic_modules/chiavi_dei_menu.py:133
+#: orologic_modules/chiavi_dei_menu.py:132
 msgctxt "chiave di menu"
 msgid "inseguimento"
 msgstr "perseguição"
 
-#: orologic_modules/chiavi_dei_menu.py:134
+#: orologic_modules/chiavi_dei_menu.py:133
 msgctxt "chiave di menu"
 msgid "iscriviti"
 msgstr "inscrever-se"
 
-#: orologic_modules/chiavi_dei_menu.py:135
+#: orologic_modules/chiavi_dei_menu.py:134
 msgctxt "chiave di menu"
 msgid "libero"
 msgstr "livre"
 
-#: orologic_modules/chiavi_dei_menu.py:136
+#: orologic_modules/chiavi_dei_menu.py:135
 msgctxt "chiave di menu"
 msgid "lichess"
 msgstr "lichess"
 
-#: orologic_modules/chiavi_dei_menu.py:137
+#: orologic_modules/chiavi_dei_menu.py:136
 msgctxt "chiave di menu"
 msgid "link"
 msgstr "link"
 
-#: orologic_modules/chiavi_dei_menu.py:138
+#: orologic_modules/chiavi_dei_menu.py:137
 msgctxt "chiave di menu"
 msgid "login"
 msgstr "entrar"
 
-#: orologic_modules/chiavi_dei_menu.py:139
+#: orologic_modules/chiavi_dei_menu.py:138
 msgctxt "chiave di menu"
 msgid "logout"
 msgstr "sair"
 
-#: orologic_modules/chiavi_dei_menu.py:140
+#: orologic_modules/chiavi_dei_menu.py:139
 msgctxt "chiave di menu"
 msgid "manuale"
 msgstr "manual"
 
-#: orologic_modules/chiavi_dei_menu.py:141
+#: orologic_modules/chiavi_dei_menu.py:140
 msgctxt "chiave di menu"
 msgid "memoboard"
 msgstr "memoboard"
 
-#: orologic_modules/chiavi_dei_menu.py:142
+#: orologic_modules/chiavi_dei_menu.py:141
 msgctxt "chiave di menu"
 msgid "messaggi"
 msgstr "mensagens"
 
-#: orologic_modules/chiavi_dei_menu.py:143
+#: orologic_modules/chiavi_dei_menu.py:142
 msgctxt "chiave di menu"
 msgid "messaggio"
 msgstr "mensagem"
 
-#: orologic_modules/chiavi_dei_menu.py:144
+#: orologic_modules/chiavi_dei_menu.py:143
 msgctxt "chiave di menu"
 msgid "mista"
 msgstr "misto"
 
-#: orologic_modules/chiavi_dei_menu.py:145
+#: orologic_modules/chiavi_dei_menu.py:144
 msgctxt "chiave di menu"
 msgid "modello"
 msgstr "modelo"
 
-#: orologic_modules/chiavi_dei_menu.py:146
+#: orologic_modules/chiavi_dei_menu.py:145
 msgctxt "chiave di menu"
 msgid "motore"
 msgstr "motor"
 
-#: orologic_modules/chiavi_dei_menu.py:147
+#: orologic_modules/chiavi_dei_menu.py:146
 msgctxt "chiave di menu"
 msgid "nero"
 msgstr "pretas"
 
-#: orologic_modules/chiavi_dei_menu.py:148
+#: orologic_modules/chiavi_dei_menu.py:147
 msgctxt "chiave di menu"
 msgid "nomi"
 msgstr "nomes"
 
-#: orologic_modules/chiavi_dei_menu.py:149
+#: orologic_modules/chiavi_dei_menu.py:148
 msgctxt "chiave di menu"
 msgid "novita"
 msgstr "novidades"
 
-#: orologic_modules/chiavi_dei_menu.py:150
-msgctxt "chiave di menu"
-msgid "ordine"
-msgstr "ordem"
-
-#: orologic_modules/chiavi_dei_menu.py:151
+#: orologic_modules/chiavi_dei_menu.py:149
 msgctxt "chiave di menu"
 msgid "nuovo"
 msgstr "novo"
 
-#: orologic_modules/chiavi_dei_menu.py:152
+#: orologic_modules/chiavi_dei_menu.py:150
 msgctxt "chiave di menu"
 msgid "orologi"
 msgstr "relógios"
 
-#: orologic_modules/chiavi_dei_menu.py:153
+#: orologic_modules/chiavi_dei_menu.py:151
 msgctxt "chiave di menu"
 msgid "profilo"
 msgstr "perfil"
 
-#: orologic_modules/chiavi_dei_menu.py:154
+#: orologic_modules/chiavi_dei_menu.py:152
 msgctxt "chiave di menu"
 msgid "prompt"
 msgstr "prompt"
 
-#: orologic_modules/chiavi_dei_menu.py:155
+#: orologic_modules/chiavi_dei_menu.py:153
 msgctxt "chiave di menu"
 msgid "puzzle"
 msgstr "problemas"
 
-#: orologic_modules/chiavi_dei_menu.py:156
+#: orologic_modules/chiavi_dei_menu.py:154
 msgctxt "chiave di menu"
 msgid "qualsiasi"
 msgstr "qualquer"
 
-#: orologic_modules/chiavi_dei_menu.py:157
+#: orologic_modules/chiavi_dei_menu.py:155
 msgctxt "chiave di menu"
 msgid "record"
 msgstr "recordes"
 
-#: orologic_modules/chiavi_dei_menu.py:158
+#: orologic_modules/chiavi_dei_menu.py:156
 msgctxt "chiave di menu"
 msgid "ricerca"
 msgstr "pesquisa"
 
-#: orologic_modules/chiavi_dei_menu.py:159
+#: orologic_modules/chiavi_dei_menu.py:157
 msgctxt "chiave di menu"
 msgid "ricerca_pgn"
 msgstr "pesquisa pgn"
 
-#: orologic_modules/chiavi_dei_menu.py:160
+#: orologic_modules/chiavi_dei_menu.py:158
 msgctxt "chiave di menu"
 msgid "riprendi"
 msgstr "retomar"
 
-#: orologic_modules/chiavi_dei_menu.py:161
+#: orologic_modules/chiavi_dei_menu.py:159
 msgctxt "chiave di menu"
 msgid "risultato"
 msgstr "resultado"
 
-#: orologic_modules/chiavi_dei_menu.py:162
+#: orologic_modules/chiavi_dei_menu.py:160
 msgctxt "chiave di menu"
 msgid "ritirati"
 msgstr "retirar-se"
 
-#: orologic_modules/chiavi_dei_menu.py:163
+#: orologic_modules/chiavi_dei_menu.py:161
 msgctxt "chiave di menu"
 msgid "salvataggio"
 msgstr "salvamento"
 
-#: orologic_modules/chiavi_dei_menu.py:164
+#: orologic_modules/chiavi_dei_menu.py:162
 msgctxt "chiave di menu"
 msgid "scarica"
 msgstr "baixar"
 
-#: orologic_modules/chiavi_dei_menu.py:165
+#: orologic_modules/chiavi_dei_menu.py:163
 msgctxt "chiave di menu"
 msgid "segnala"
 msgstr "denunciar"
 
-#: orologic_modules/chiavi_dei_menu.py:166
+#: orologic_modules/chiavi_dei_menu.py:164
 msgctxt "chiave di menu"
 msgid "segui"
 msgstr "seguir"
 
-#: orologic_modules/chiavi_dei_menu.py:167
+#: orologic_modules/chiavi_dei_menu.py:165
 msgctxt "chiave di menu"
 msgid "sfida"
 msgstr "desafiar"
 
-#: orologic_modules/chiavi_dei_menu.py:168
+#: orologic_modules/chiavi_dei_menu.py:166
 msgctxt "chiave di menu"
 msgid "sfide"
 msgstr "desafios"
 
-#: orologic_modules/chiavi_dei_menu.py:169
+#: orologic_modules/chiavi_dei_menu.py:167
 msgctxt "chiave di menu"
 msgid "smetti"
 msgstr "deixar de seguir"
 
-#: orologic_modules/chiavi_dei_menu.py:170
+#: orologic_modules/chiavi_dei_menu.py:168
 msgctxt "chiave di menu"
 msgid "sonifica"
 msgstr "sonificar"
 
-#: orologic_modules/chiavi_dei_menu.py:171
+#: orologic_modules/chiavi_dei_menu.py:169
 msgctxt "chiave di menu"
 msgid "statistiche"
 msgstr "estatísticas"
 
-#: orologic_modules/chiavi_dei_menu.py:172
+#: orologic_modules/chiavi_dei_menu.py:170
 msgctxt "chiave di menu"
 msgid "stile"
 msgstr "estilo"
 
-#: orologic_modules/chiavi_dei_menu.py:173
+#: orologic_modules/chiavi_dei_menu.py:171
 msgctxt "chiave di menu"
 msgid "storia"
 msgstr "histórico"
 
-#: orologic_modules/chiavi_dei_menu.py:174
+#: orologic_modules/chiavi_dei_menu.py:172
 msgctxt "chiave di menu"
 msgid "tempo"
 msgstr "tempo"
 
-#: orologic_modules/chiavi_dei_menu.py:175
+#: orologic_modules/chiavi_dei_menu.py:173
 msgctxt "chiave di menu"
 msgid "tornei"
 msgstr "torneios"
 
-#: orologic_modules/chiavi_dei_menu.py:176
+#: orologic_modules/chiavi_dei_menu.py:174
 msgctxt "chiave di menu"
 msgid "tutte"
 msgstr "todas"
 
-#: orologic_modules/chiavi_dei_menu.py:177
+#: orologic_modules/chiavi_dei_menu.py:175
 msgctxt "chiave di menu"
 msgid "tv"
 msgstr "tv"
 
-#: orologic_modules/chiavi_dei_menu.py:178
+#: orologic_modules/chiavi_dei_menu.py:176
 msgctxt "chiave di menu"
 msgid "uguale"
 msgstr "igual"
 
-#: orologic_modules/chiavi_dei_menu.py:179
+#: orologic_modules/chiavi_dei_menu.py:177
 msgctxt "chiave di menu"
 msgid "vedi"
 msgstr "ver"
 
-#: orologic_modules/chiavi_dei_menu.py:180
+#: orologic_modules/chiavi_dei_menu.py:178
 msgctxt "chiave di menu"
 msgid "volume"
 msgstr "volume"
 
-#: orologic_modules/chiavi_dei_menu.py:181
+#: orologic_modules/chiavi_dei_menu.py:179
 msgctxt "chiave di menu"
 msgid "INVIO"
 msgstr "ENTER"
 
-#: orologic_modules/chiavi_dei_menu.py:203
+#: orologic_modules/chiavi_dei_menu.py:201
 msgctxt "segnaposto di comando"
 msgid "col"
 msgstr "coluna"
 
-#: orologic_modules/chiavi_dei_menu.py:204
+#: orologic_modules/chiavi_dei_menu.py:202
 msgctxt "segnaposto di comando"
 msgid "trv"
 msgstr "fileira"
 
-#: orologic_modules/chiavi_dei_menu.py:205
+#: orologic_modules/chiavi_dei_menu.py:203
 msgctxt "segnaposto di comando"
 msgid "casa"
 msgstr "casa"
 
-#: orologic_modules/chiavi_dei_menu.py:206
+#: orologic_modules/chiavi_dei_menu.py:204
 msgctxt "segnaposto di comando"
 msgid "pezzo"
 msgstr "peça"
 
-#: orologic_modules/chiavi_dei_menu.py:207
+#: orologic_modules/chiavi_dei_menu.py:205
 msgctxt "segnaposto di comando"
 msgid "colonna"
 msgstr "coluna"
 
-#: orologic_modules/chiavi_dei_menu.py:208
+#: orologic_modules/chiavi_dei_menu.py:206
 msgctxt "segnaposto di comando"
 msgid "riga"
 msgstr "fileira"
 
-#: orologic_modules/chiavi_dei_menu.py:209
+#: orologic_modules/chiavi_dei_menu.py:207
 msgctxt "segnaposto di comando"
 msgid "pezzo_casa"
 msgstr "peça_casa"
 
-#: orologic_modules/chiavi_dei_menu.py:210
+#: orologic_modules/chiavi_dei_menu.py:208
 msgctxt "segnaposto di comando"
 msgid "mossa"
 msgstr "lance"
 
-#: orologic_modules/chiavi_dei_menu.py:211
+#: orologic_modules/chiavi_dei_menu.py:209
 msgctxt "segnaposto di comando"
 msgid "commento"
 msgstr "comentário"
 
-#: orologic_modules/chiavi_dei_menu.py:212
+#: orologic_modules/chiavi_dei_menu.py:210
 msgctxt "segnaposto di comando"
 msgid "oppure"
 msgstr "ou"
@@ -2842,7 +2807,7 @@ msgstr "(detalhado)"
 msgid "Testo libero: {testo}"
 msgstr "Texto livre: {testo}"
 
-#: orologic_modules/dialoghi.py:580 orologic_modules/impostazioni.py:448
+#: orologic_modules/dialoghi.py:580 orologic_modules/impostazioni.py:480
 msgid "Testo libero"
 msgstr "Texto livre"
 
@@ -2855,7 +2820,7 @@ msgid "breve"
 msgstr "breve"
 
 #: orologic_modules/dialoghi.py:824 orologic_modules/dialoghi.py:829
-#: orologic_modules/impostazioni.py:168
+#: orologic_modules/impostazioni.py:180
 msgid "Offrimi un caffè"
 msgstr "Ofereça-me um café"
 
@@ -2883,7 +2848,7 @@ msgstr "Fundo do painel"
 msgid "Sfondo area"
 msgstr "Fundo da área"
 
-#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:775
+#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:776
 msgid "Plancia"
 msgstr "Painel"
 
@@ -2891,7 +2856,7 @@ msgstr "Painel"
 msgid "Area centrale"
 msgstr "Área central"
 
-#: orologic_modules/dialoghi.py:915 orologic_modules/impostazioni.py:157
+#: orologic_modules/dialoghi.py:915 orologic_modules/impostazioni.py:169
 msgid "Colori e dimensioni"
 msgstr "Cores e tamanhos"
 
@@ -2932,7 +2897,7 @@ msgstr "Tamanhos"
 msgid "Così appare il testo della finestra."
 msgstr "Assim aparece o texto da janela."
 
-#: orologic_modules/dialoghi.py:995 orologic_modules/impostazioni.py:377
+#: orologic_modules/dialoghi.py:995 orologic_modules/impostazioni.py:409
 msgid "Salva colore"
 msgstr "Salvar cor"
 
@@ -3035,7 +3000,7 @@ msgid "Motore {n} pronto."
 msgstr "Motor {n} pronto."
 
 #: orologic_modules/easyfish/game_mode.py:1102 orologic_modules/engine.py:445
-#: orologic_modules/impostazioni.py:733
+#: orologic_modules/impostazioni.py:765
 #, python-brace-format
 msgid "Errore motore: {e}"
 msgstr "Erro do motor: {e}"
@@ -3944,17 +3909,17 @@ msgstr "Configuração atual do motor:"
 msgid "Nessuna configurazione trovata."
 msgstr "Nenhuma configuração encontrada."
 
-#: orologic_modules/engine.py:2710 orologic_modules/impostazioni.py:627
+#: orologic_modules/engine.py:2710 orologic_modules/impostazioni.py:659
 #, python-brace-format
 msgid "Inserisci il percorso dove e' salvato il motore UCI [{default}]: "
 msgstr "Insira o caminho onde o motor UCI está salvo [{default}]: "
 
-#: orologic_modules/engine.py:2722 orologic_modules/impostazioni.py:634
+#: orologic_modules/engine.py:2722 orologic_modules/impostazioni.py:666
 #, python-brace-format
 msgid "Inserisci il nome dell'eseguibile del motore [{default}]: "
 msgstr "Insira o nome do executável do motor [{default}]: "
 
-#: orologic_modules/engine.py:2740 orologic_modules/impostazioni.py:643
+#: orologic_modules/engine.py:2740 orologic_modules/impostazioni.py:675
 msgid ""
 "Il file specificato non esiste. Verifica il percorso e il nome "
 "dell'eseguibile."
@@ -3978,20 +3943,20 @@ msgstr ""
 "Informação: o motor está em uma unidade diferente, um caminho absoluto "
 "será salvo (configuração não portátil)."
 
-#: orologic_modules/engine.py:2774 orologic_modules/impostazioni.py:651
+#: orologic_modules/engine.py:2774 orologic_modules/impostazioni.py:683
 msgid "Inserisci la dimensione della hash table (min: 1, max: 4096 MB): "
 msgstr "Insira o tamanho da tabela hash (mín.: 1, máx.: 4.096 MB): "
 
-#: orologic_modules/engine.py:2785 orologic_modules/impostazioni.py:653
+#: orologic_modules/engine.py:2785 orologic_modules/impostazioni.py:685
 #, python-brace-format
 msgid "Inserisci il numero di core da utilizzare (min: 1, max: {max_cores}): "
 msgstr "Insira o número de núcleos a serem usados (mín.: 1, máx.: {max_cores}): "
 
-#: orologic_modules/engine.py:2795 orologic_modules/impostazioni.py:654
+#: orologic_modules/engine.py:2795 orologic_modules/impostazioni.py:686
 msgid "Inserisci il livello di skill (min: 0, max: 20): "
 msgstr "Insira o nível de habilidade (mín.: 0, máx.: 20): "
 
-#: orologic_modules/engine.py:2804 orologic_modules/impostazioni.py:655
+#: orologic_modules/engine.py:2804 orologic_modules/impostazioni.py:687
 msgid "Inserisci il move overhead in millisecondi (min: 0, max: 500): "
 msgstr "Insira o Move Overhead em milissegundos (min: 0, max: 500): "
 
@@ -4164,46 +4129,46 @@ msgstr ""
 "Até agora: {p} posições consultadas, {a} partidas abertas, {r} partidas "
 "recolhidas."
 
-#: orologic_modules/finestra.py:770
+#: orologic_modules/finestra.py:771
 #, python-brace-format
 msgid "Orologic {versione}"
 msgstr "Orologic {versione}"
 
-#: orologic_modules/finestra.py:778
+#: orologic_modules/finestra.py:779
 msgid "Console"
 msgstr "Console"
 
-#: orologic_modules/finestra.py:1141
+#: orologic_modules/finestra.py:1142
 msgid "Copia"
 msgstr "Copiar"
 
-#: orologic_modules/finestra.py:1142
+#: orologic_modules/finestra.py:1143
 msgid "Seleziona tutto"
 msgstr "Selecionar tudo"
 
-#: orologic_modules/finestra.py:1571
+#: orologic_modules/finestra.py:1572
 msgid "Un'altra riga nell'area."
 msgstr "Mais uma linha na área."
 
-#: orologic_modules/finestra.py:1571
+#: orologic_modules/finestra.py:1572
 #, python-brace-format
 msgid "Altre {n} righe nell'area."
 msgstr "Mais {n} linhas na área."
 
-#: orologic_modules/finestra.py:1761
+#: orologic_modules/finestra.py:1769
 msgid "Spazio: per accedere alla scacchiera interattiva"
 msgstr "Espaço: para aceder ao tabuleiro interativo"
 
-#: orologic_modules/finestra.py:2394
+#: orologic_modules/finestra.py:2402
 msgid "Orologic si e' fermato per un errore."
 msgstr "O Orologic parou devido a um erro."
 
-#: orologic_modules/finestra.py:2396
+#: orologic_modules/finestra.py:2404
 #, python-brace-format
 msgid "Il testo resta nel registro degli errori: {file}"
 msgstr "O texto fica no registo de erros: {file}"
 
-#: orologic_modules/finestra.py:2403
+#: orologic_modules/finestra.py:2411
 msgid "Errore di Orologic"
 msgstr "Erro do Orologic"
 
@@ -5544,7 +5509,7 @@ msgstr "No total: {n} arquivo(s), {peso}"
 msgid "Piu' vecchi di {durata}: {n} file, {peso}"
 msgstr "Mais antigos que {durata}: {n} arquivo(s), {peso}"
 
-#: orologic_modules/finestra_pulizia.py:88 orologic_modules/impostazioni.py:165
+#: orologic_modules/finestra_pulizia.py:88 orologic_modules/impostazioni.py:177
 msgid "Pulizia"
 msgstr "Limpeza"
 
@@ -6557,7 +6522,7 @@ msgstr "Como você se chama? O nome vai nas partidas salvas: "
 msgid "Giocatore"
 msgstr "Jogador"
 
-#: orologic_modules/gioca.py:77 orologic_modules/impostazioni.py:306
+#: orologic_modules/gioca.py:77 orologic_modules/impostazioni.py:321
 msgid "Il tuo nome, INVIO per lasciarlo com'e': "
 msgstr "O seu nome, ENTER para deixá-lo como está: "
 
@@ -6763,182 +6728,212 @@ msgstr ""
 "\n"
 "Jogar contra o motor: "
 
-#: orologic_modules/impostazioni.py:132 orologic_modules/impostazioni.py:205
+#: orologic_modules/impostazioni.py:138 orologic_modules/impostazioni.py:220
 msgid "Tempo analisi default (sec)"
 msgstr "Tempo de análise padrão (seg)"
 
-#: orologic_modules/impostazioni.py:134 orologic_modules/impostazioni.py:215
+#: orologic_modules/impostazioni.py:140 orologic_modules/impostazioni.py:230
 msgid "Linee analisi default (multipv)"
 msgstr "Linhas de análise padrão (multipv)"
 
-#: orologic_modules/impostazioni.py:141
+#: orologic_modules/impostazioni.py:147
 #, python-brace-format
 msgid "Motore scacchistico: {nome}"
 msgstr "Motor de xadrez: {nome}"
 
-#: orologic_modules/impostazioni.py:143 orologic_modules/impostazioni.py:519
+#: orologic_modules/impostazioni.py:149 orologic_modules/impostazioni.py:551
 msgid "Nomi dei pezzi, delle colonne e delle mosse"
 msgstr "Nomes das peças, das colunas e dos lances"
 
-#: orologic_modules/impostazioni.py:145
+#: orologic_modules/impostazioni.py:151
 #, python-brace-format
 msgid "Prompt di gioco: {modello}"
 msgstr "Prompt de jogo: {modello}"
 
-#: orologic_modules/impostazioni.py:149 orologic_modules/impostazioni.py:229
+#: orologic_modules/impostazioni.py:155 orologic_modules/impostazioni.py:244
 msgid "Tempo di attesa dei comandi della scacchiera (ms)"
 msgstr "Tempo de espera dos comandos do tabuleiro (ms)"
 
-#: orologic_modules/impostazioni.py:153
+#: orologic_modules/impostazioni.py:159
 #, python-brace-format
 msgid "Quante righe conservo nell'area principale? {n}"
 msgstr "Quantas linhas mantenho na área principal? {n}"
 
-#: orologic_modules/impostazioni.py:155
+#: orologic_modules/impostazioni.py:161
 #, python-brace-format
 msgid "Salvataggio automatico: {stato}"
 msgstr "Salvamento automático: {stato}"
 
-#: orologic_modules/impostazioni.py:159 orologic_modules/impostazioni.py:329
+#: orologic_modules/impostazioni.py:163
+#, python-brace-format
+msgid "Stile dei menu: {stato}"
+msgstr "Estilo dos menus: {stato}"
+
+#: orologic_modules/impostazioni.py:165
+#, python-brace-format
+msgid "Menu in ordine d'uso: {stato}"
+msgstr "Menus por ordem de uso: {stato}"
+
+#: orologic_modules/impostazioni.py:167
+msgid "Riporta i menu all'ordine alfabetico, da capo"
+msgstr "Devolve os menus à ordem alfabética, do zero"
+
+#: orologic_modules/impostazioni.py:171 orologic_modules/impostazioni.py:361
 #, python-brace-format
 msgid "Volume dei suoni: {vol}%"
 msgstr "Volume dos sons: {vol}%"
 
-#: orologic_modules/impostazioni.py:163 orologic_modules/impostazioni.py:362
+#: orologic_modules/impostazioni.py:175 orologic_modules/impostazioni.py:394
 msgid "Lingua"
 msgstr "Idioma"
 
-#: orologic_modules/impostazioni.py:167
+#: orologic_modules/impostazioni.py:179
 msgid "Installa il componente per NVDA"
 msgstr "Instalar o complemento para o NVDA"
 
-#: orologic_modules/impostazioni.py:168
+#: orologic_modules/impostazioni.py:180
 msgid "Entra al PUB"
 msgstr "Entrar no PUB"
 
-#: orologic_modules/impostazioni.py:168 orologic_modules/pub.py:163
+#: orologic_modules/impostazioni.py:180 orologic_modules/pub.py:163
 msgid "Chiedi aiuto al PUB"
 msgstr "Pedir ajuda no PUB"
 
-#: orologic_modules/impostazioni.py:181
+#: orologic_modules/impostazioni.py:193
 msgid "Salvataggio automatico"
 msgstr "Salvamento automático"
 
-#: orologic_modules/impostazioni.py:205 orologic_modules/ui.py:1344
+#: orologic_modules/impostazioni.py:194
+msgid "Stile dei menu"
+msgstr "Estilo dos menus"
+
+#: orologic_modules/impostazioni.py:220 orologic_modules/ui.py:1344
 #, python-brace-format
 msgid "Tempo analisi default (sec) [{cur}]: "
 msgstr "Tempo de análise padrão (seg) [{cur}]: "
 
-#: orologic_modules/impostazioni.py:215 orologic_modules/ui.py:1357
+#: orologic_modules/impostazioni.py:230 orologic_modules/ui.py:1357
 #, python-brace-format
 msgid "Linee analisi default (multipv) [{cur}]: "
 msgstr "Linhas de análise padrão (multipv) [{cur}]: "
 
-#: orologic_modules/impostazioni.py:233
+#: orologic_modules/impostazioni.py:248
 #, python-brace-format
 msgid "Tempo di attesa dei comandi della scacchiera (ms) [{cur}]: "
 msgstr "Tempo de espera dos comandos do tabuleiro (ms) [{cur}]: "
 
-#: orologic_modules/impostazioni.py:252
+#: orologic_modules/impostazioni.py:267
 msgid "Quante righe conservo nell'area principale?"
 msgstr "Quantas linhas mantenho na área principal?"
 
-#: orologic_modules/impostazioni.py:253
+#: orologic_modules/impostazioni.py:268
 #, python-brace-format
 msgid "Quante righe conservo nell'area principale? [{cur}]: "
 msgstr "Quantas linhas mantenho na área principal? [{cur}]: "
 
-#: orologic_modules/impostazioni.py:271
+#: orologic_modules/impostazioni.py:286
 msgid "Soglia Inesattezza"
 msgstr "Limite de imprecisão"
 
-#: orologic_modules/impostazioni.py:271
+#: orologic_modules/impostazioni.py:286
 msgid "Soglia Errore"
 msgstr "Limite de erro"
 
-#: orologic_modules/impostazioni.py:271
+#: orologic_modules/impostazioni.py:286
 msgid "Soglia Svarione"
 msgstr "Limite de erro grave"
 
-#: orologic_modules/impostazioni.py:284 orologic_modules/ui.py:1389
+#: orologic_modules/impostazioni.py:299 orologic_modules/ui.py:1389
 #, python-brace-format
 msgid "Soglia Inesattezza [{cur}]: "
 msgstr "Limite de imprecisão [{cur}]: "
 
-#: orologic_modules/impostazioni.py:285 orologic_modules/ui.py:1396
+#: orologic_modules/impostazioni.py:300 orologic_modules/ui.py:1396
 #, python-brace-format
 msgid "Soglia Errore [{cur}]: "
 msgstr "Limite de erro [{cur}]: "
 
-#: orologic_modules/impostazioni.py:286 orologic_modules/ui.py:1403
+#: orologic_modules/impostazioni.py:301 orologic_modules/ui.py:1403
 #, python-brace-format
 msgid "Soglia Svarione [{cur}]: "
 msgstr "Limite de erro grave [{cur}]: "
 
-#: orologic_modules/impostazioni.py:330 orologic_modules/ui.py:1318
+#: orologic_modules/impostazioni.py:346
+msgid "Menu in ordine d'uso"
+msgstr "Menus por ordem de uso"
+
+#: orologic_modules/impostazioni.py:354
+msgid ""
+"Azzero l'ordine d'uso: i menu tornano in ordine alfabetico e ricominciano"
+" a contare. Confermi?"
+msgstr ""
+"Vou redefinir a ordem de uso: os menus voltam à ordem alfabética e "
+"recomeçam a contar. Confirma?"
+
+#: orologic_modules/impostazioni.py:362 orologic_modules/ui.py:1318
 msgid "Inserisci nuovo volume (0-100): "
 msgstr "Insira novo volume (0-100): "
 
-#: orologic_modules/impostazioni.py:356
+#: orologic_modules/impostazioni.py:388
 #, python-brace-format
 msgid "{adesso}; dal riavvio {prossima}"
 msgstr "{adesso}; ao reiniciar, {prossima}"
 
-#: orologic_modules/impostazioni.py:377
+#: orologic_modules/impostazioni.py:409
 msgid "Nome del colore:"
 msgstr "Nome da cor:"
 
-#: orologic_modules/impostazioni.py:411
+#: orologic_modules/impostazioni.py:443
 #, python-brace-format
 msgid "Non sono riuscito ad aprire il componente per NVDA: {errore}"
 msgstr "Não consegui abrir o complemento para o NVDA: {errore}"
 
-#: orologic_modules/impostazioni.py:418
+#: orologic_modules/impostazioni.py:450
 msgid "Grazie se vorrai offrire un caffè all'autore."
 msgstr "Obrigado se você quiser oferecer um café ao autor."
 
-#: orologic_modules/impostazioni.py:503 orologic_modules/impostazioni.py:543
+#: orologic_modules/impostazioni.py:535 orologic_modules/impostazioni.py:575
 #, python-brace-format
 msgid "Genere per '{nome}'"
 msgstr "Gênero para '{nome}'"
 
-#: orologic_modules/impostazioni.py:576
+#: orologic_modules/impostazioni.py:608
 msgid "cercare un motore nel tuo pc"
 msgstr "procurar um motor em seu PC"
 
-#: orologic_modules/impostazioni.py:577
+#: orologic_modules/impostazioni.py:609
 msgid "scaricare Stockfish"
 msgstr "baixar o Stockfish"
 
-#: orologic_modules/impostazioni.py:578
+#: orologic_modules/impostazioni.py:610
 msgid "modificare manualmente la configurazione"
 msgstr "alterar manualmente a configuração"
 
-#: orologic_modules/impostazioni.py:579 orologic_modules/impostazioni.py:626
+#: orologic_modules/impostazioni.py:611 orologic_modules/impostazioni.py:658
 msgid "Percorso del motore"
 msgstr "Caminho do motor"
 
-#: orologic_modules/impostazioni.py:580 orologic_modules/impostazioni.py:633
+#: orologic_modules/impostazioni.py:612 orologic_modules/impostazioni.py:665
 msgid "Eseguibile del motore"
 msgstr "Executável do motor"
 
-#: orologic_modules/impostazioni.py:581 orologic_modules/impostazioni.py:651
+#: orologic_modules/impostazioni.py:613 orologic_modules/impostazioni.py:683
 msgid "Hash table (MB)"
 msgstr "Tabela hash (MB)"
 
-#: orologic_modules/impostazioni.py:582 orologic_modules/impostazioni.py:652
+#: orologic_modules/impostazioni.py:614 orologic_modules/impostazioni.py:684
 msgid "Core da utilizzare"
 msgstr "Núcleos a serem usados"
 
-#: orologic_modules/impostazioni.py:583 orologic_modules/impostazioni.py:654
+#: orologic_modules/impostazioni.py:615 orologic_modules/impostazioni.py:686
 msgid "Livello di skill"
 msgstr "Nível de habilidade"
 
-#: orologic_modules/impostazioni.py:584 orologic_modules/impostazioni.py:655
+#: orologic_modules/impostazioni.py:616 orologic_modules/impostazioni.py:687
 msgid "Move overhead (ms)"
 msgstr "Move Overhead (ms)"
 
-#: orologic_modules/impostazioni.py:602
+#: orologic_modules/impostazioni.py:634
 msgid ""
 "Il motore e' in uso: si puo' cambiare da un menu, a partita o analisi "
 "finita."
@@ -6946,7 +6941,7 @@ msgstr ""
 "O motor está em uso: pode ser mudado a partir de um menu, quando a "
 "partida ou a análise tiverem terminado."
 
-#: orologic_modules/impostazioni.py:715
+#: orologic_modules/impostazioni.py:747
 msgid ""
 "Stockfish e' pronto: il motore in uso resta acceso, e quello nuovo parte "
 "la prossima volta che il motore si avvia."
@@ -12012,11 +12007,11 @@ msgstr "Nome do arquivo a ser salvo (sem extensão): "
 msgid "Il file {percorso} c'e' gia'. Lo sostituisco? (INVIO si', ESC no): "
 msgstr "O ficheiro {percorso} já existe. Substituo-o? (ENTER sim, ESC não): "
 
-#: orologic_modules/plancia.py:250
+#: orologic_modules/plancia.py:257
 msgid "Cerca pezzi bianchi"
 msgstr "Procurar peças brancas"
 
-#: orologic_modules/plancia.py:251
+#: orologic_modules/plancia.py:258
 msgid "Cerca pezzi neri"
 msgstr "Procurar peças pretas"
 

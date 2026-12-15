@@ -171,7 +171,8 @@ def _con_la_finestra_dei_colori(finestra, azioni):
 
 
 def test_la_voce_delle_impostazioni():
-    assert impostazioni.VOCI.index("colori") == impostazioni.VOCI.index("salvataggio") + 1
+    # Dopo le voci dei menu, che stanno dopo il salvataggio (issue 89).
+    assert impostazioni.VOCI.index("colori") == impostazioni.VOCI.index("azzera_menu") + 1
 
 
 def test_colori_e_dimensioni_con_invio(db_pulito, finestra, monkeypatch):

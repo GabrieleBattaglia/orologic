@@ -142,11 +142,10 @@ def test_il_file_si_scrive_solo_quando_cambia(contatori):
     assert os.path.getmtime(contatori) == momento
 
 
-def test_le_voci_delle_impostazioni_solo_nella_finestra(contatori, monkeypatch):
+def test_il_terminale_non_ha_voci_nuove(contatori, monkeypatch):
+    # Le voci stanno nelle impostazioni della finestra, test_impostazioni.py:
+    # il sottomenu del terminale riceve solo correzioni.
     import orologic
 
-    nella_finestra = orologic._voci_impostazioni({})
-    assert {"ordine", "azzera"} <= set(nella_finestra)
     monkeypatch.setattr(strato, "con_la_plancia", lambda: False)
-    nel_terminale = orologic._voci_impostazioni({})
-    assert not {"ordine", "azzera"} & set(nel_terminale)
+    assert not {"ordine", "azzera"} & set(orologic._voci_impostazioni({}))

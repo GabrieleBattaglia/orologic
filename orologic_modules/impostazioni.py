@@ -43,6 +43,7 @@ from . import (
     config,
     dialoghi,
     engine,
+    frequenze_dei_menu,
     gioca,
     localizzazione,
     modello_prompt,
@@ -67,8 +68,13 @@ VOCI = (
     "scacchiera_attesa",
     "righe_area",
     "salvataggio",
-    # Lo stile dei menu non c'e': i numeri li ha solo il terminale, che
-    # tiene la sua voce (Gabriele, 1 dicembre 2026).
+    # Lo stile dei menu era stato tolto il 1 dicembre 2026, quando nella
+    # finestra non cambiava niente; dalla 9.14.1 la plancia mostra i numeri,
+    # e torna con l'ordine d'uso dei menu e il suo azzeramento (issue 89,
+    # Gabriele, 16 dicembre 2026).
+    "stile",
+    "ordine_menu",
+    "azzera_menu",
     "colori",
     "volume",
     *annunci.VOCI,
@@ -153,6 +159,12 @@ class Impostazioni:
             return _("Quante righe conservo nell'area principale? {n}").format(n=finestra.righe_da_tenere())
         if voce == "salvataggio":
             return _("Salvataggio automatico: {stato}").format(stato=_("attivo") if db.get("autosave_enabled") else _("non attivo"))
+        if voce == "stile":
+            return _("Stile dei menu: {stato}").format(stato=_("numeri") if db.get("menu_numerati") else _("parole"))
+        if voce == "ordine_menu":
+            return _("Menu in ordine d'uso: {stato}").format(stato=_("attivo") if frequenze_dei_menu.attivo() else _("non attivo"))
+        if voce == "azzera_menu":
+            return _("Riporta i menu all'ordine alfabetico, da capo")
         if voce == "colori":
             return _("Colori e dimensioni")
         if voce == "volume":
@@ -179,6 +191,9 @@ class Impostazioni:
             "scacchiera_attesa": self._attesa_della_scacchiera,
             "righe_area": self._righe_dell_area,
             "salvataggio": lambda d: self._interruttore("autosave_enabled", _("Salvataggio automatico"), (_("attivo"), _("non attivo")), d),
+            "stile": lambda d: self._interruttore("menu_numerati", _("Stile dei menu"), (_("numeri"), _("parole")), d),
+            "ordine_menu": self._ordine_dei_menu,
+            "azzera_menu": self._azzera_i_menu,
             "colori": self._colori,
             "volume": self._volume,
             "lingua": self._scegli_la_lingua,
@@ -323,6 +338,23 @@ class Impostazioni:
             return
         storage.SetValue(chiave, indice == 0)
         _bip_se_salvato()
+
+    def _ordine_dei_menu(self, dialogo):
+        """L'ordine d'uso dei menu, acceso o spento: spento, i menu tornano
+        in ordine alfabetico e i conti restano da parte (issue 89)."""
+        acceso = frequenze_dei_menu.attivo()
+        indice = self.finestra.scegli(dialogo, _("Menu in ordine d'uso"), [_("attivo"), _("non attivo")], 0 if acceso else 1)
+        if indice is None or (indice == 0) == acceso:
+            return
+        frequenze_dei_menu.imposta(indice == 0)
+        _bip()
+
+    def _azzera_i_menu(self, dialogo):
+        """Via tutti i conti dell'ordine d'uso, dopo una conferma."""
+        domanda = _("Azzero l'ordine d'uso: i menu tornano in ordine alfabetico e ricominciano a contare. Confermi?")
+        if self.finestra.chiedi_conferma(dialogo, domanda):
+            frequenze_dei_menu.azzera()
+            _bip()
 
     def _volume(self, dialogo):
         prima = config.VOLUME

@@ -62,12 +62,54 @@ def test_le_righe_coi_testi_di_orologic(gestore):
     assert righe["nomi"] == "Nomi dei pezzi, delle colonne e delle mosse"
     assert righe["scacchiera_attesa"] == "Tempo di attesa dei comandi della scacchiera (ms): 700"
     assert righe["salvataggio"] == "Salvataggio automatico: non attivo"
-    # Lo stile dei menu vale solo nel terminale.
-    assert "stile" not in righe
+    # Lo stile dei menu torna nella finestra, che ora mostra i numeri, con
+    # l'ordine d'uso e il suo azzeramento (issue 89).
+    assert righe["stile"] == "Stile dei menu: parole"
+    assert righe["ordine_menu"] == "Menu in ordine d'uso: attivo"
+    assert righe["azzera_menu"] == "Riporta i menu all'ordine alfabetico, da capo"
     assert righe["volume"] == "Volume dei suoni: 0%"
     assert righe["attivi"] == "Annunci: sì"
     assert righe["lingua"] == "Lingua: italiano"
     assert [righe[v] for v in ("caffe", "pub_entra", "pub_aiuto")] == ["Offrimi un caffè", "Entra al PUB", "Chiedi aiuto al PUB"]
+
+
+def test_stile_ordine_e_azzeramento_dei_menu(gestore, monkeypatch, tmp_path):
+    from orologic_modules import frequenze_dei_menu
+
+    # I conti in un file della prova: quello accanto al database ha le
+    # scelte delle prove della finestra girate prima.
+    monkeypatch.setattr(frequenze_dei_menu, "percorso", lambda: str(tmp_path / frequenze_dei_menu.NOME_DEL_FILE))
+    frequenze_dei_menu.dimentica()
+    try:
+        monkeypatch.setattr(strato, "con_la_plancia", lambda: True)
+        frequenze_dei_menu.ordine("principale")["gioca"] = 2.0
+        # Lo stile: numeri, poi di nuovo parole.
+        gestore.risposte.extend([0, 1])
+        gestore.cambia("stile", None)
+        assert storage.LoadDB()["menu_numerati"] is True
+        assert gestore.riga("stile") == "Stile dei menu: numeri"
+        gestore.cambia("stile", None)
+        assert storage.LoadDB()["menu_numerati"] is False
+        assert gestore.chieste[0][:3] == ("scelta", "Stile dei menu", ["numeri", "parole"])
+        # L'ordine d'uso: spento, i menu tornano alfabetici; riacceso, i
+        # conti ci sono ancora.
+        gestore.risposte.extend([1, 0])
+        gestore.cambia("ordine_menu", None)
+        assert gestore.riga("ordine_menu") == "Menu in ordine d'uso: non attivo"
+        assert frequenze_dei_menu.ordine("principale") is True
+        gestore.cambia("ordine_menu", None)
+        assert frequenze_dei_menu.ordine("principale") == {"gioca": 2.0}
+        # L'azzeramento chiede conferma: col No i conti restano.
+        domande = []
+        risposte = [False, True]
+        monkeypatch.setattr(gestore.finestra, "chiedi_conferma", lambda _genitore, testo: domande.append(testo) or risposte.pop(0))
+        gestore.cambia("azzera_menu", None)
+        assert frequenze_dei_menu.ordine("principale") == {"gioca": 2.0}
+        gestore.cambia("azzera_menu", None)
+        assert frequenze_dei_menu.ordine("principale") == {}
+        assert domande[0].startswith("Azzero l'ordine d'uso")
+    finally:
+        frequenze_dei_menu.dimentica()
 
 
 def test_analisi_e_soglie(gestore):
