@@ -18,6 +18,7 @@ from GBUtils import Acusticator, dgt, enter_escape, key, menu
 
 from . import (
     board_utils,
+    chiavi_dei_menu,
     config,
     cruscotto,
     lichess_board,
@@ -660,7 +661,7 @@ def handle_exploration_command(user_input, game_state):
             adsr=[10, 0, 100, 20],
         )
         menu(
-            comandi_del_puzzle(aiuto=True),
+            chiavi_dei_menu.aiuto(comandi_del_puzzle(aiuto=True)),
             show_only=True,
             p=_("Comandi di esplorazione disponibili:"),
             ordered=False,

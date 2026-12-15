@@ -2700,8 +2700,8 @@ def EditEngineConfig(initial_path=None, initial_executable=None):
     engine_config = db.get("engine_config", {})
     if engine_config:
         print(_("Configurazione attuale del motore:"))
-        for opzione, val in engine_config.items():
-            print(f"  {opzione}: {val}")
+        for key, val in engine_config.items():
+            print(f"  {key}: {val}")
     else:
         print(_("Nessuna configurazione trovata."))
 

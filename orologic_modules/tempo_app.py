@@ -7,7 +7,17 @@ import time
 
 from GBUtils import Acusticator, dgt, key, menu
 
-from . import board_utils, clock, config, controlli, orologio, strato, ui, version
+from . import (
+    board_utils,
+    chiavi_dei_menu,
+    clock,
+    config,
+    controlli,
+    orologio,
+    strato,
+    ui,
+    version,
+)
 from .config import _
 from .game_flow import async_arbitration_input
 
@@ -182,7 +192,7 @@ def _loop_tempo(game_state, clock_config):
                     adsr=[10, 0, 100, 20],
                 )
                 menu(
-                    TEMPO_COMMANDS,
+                    chiavi_dei_menu.aiuto(TEMPO_COMMANDS),
                     show_only=True,
                     p=_("Comandi disponibili nella modalita' Tempo:"),
                     ordered=False,

@@ -14,6 +14,8 @@ la causa. Qui le chiavi passano da gettext, col contesto "chiave di menu",
 che le tiene separate dalle frasi con le stesse parole; la plancia mostra
 la parola tradotta, e la risposta al menu resta la chiave italiana.
 
+Lo stesso vale per i segnaposto dei comandi di partita, piu' sotto.
+
 MENU raccoglie le chiavi per menu: le prove controllano che in ogni lingua
 le parole tradotte di uno stesso menu siano tutte diverse. Le chiavi che
 non sono qui, come i numeri, i nomi degli orologi, dei giocatori e dei
@@ -184,3 +186,68 @@ def nome(chiave):
     if not isinstance(chiave, str):
         return chiave
     return _nomi().get(chiave, chiave)
+
+
+# I segnaposto dei comandi di partita, come -[col|trv|casa] o ,[pezzo], e
+# la parola oppure fra due forme: nella finestra, nella plancia e
+# nell'aiuto, anche loro nella lingua scelta. Il comando che si scrive non
+# cambia, perche' al posto del segnaposto va la colonna, la casa o il pezzo.
+
+SEGNAPOSTO = ("col", "trv", "casa", "pezzo", "colonna", "riga", "pezzo_casa", "mossa", "commento", "oppure")
+
+
+def _segnaposto():
+    return {
+        "col": pgettext("segnaposto di comando", "col"),
+        "trv": pgettext("segnaposto di comando", "trv"),
+        "casa": pgettext("segnaposto di comando", "casa"),
+        "pezzo": pgettext("segnaposto di comando", "pezzo"),
+        "colonna": pgettext("segnaposto di comando", "colonna"),
+        "riga": pgettext("segnaposto di comando", "riga"),
+        "pezzo_casa": pgettext("segnaposto di comando", "pezzo_casa"),
+        "mossa": pgettext("segnaposto di comando", "mossa"),
+        "commento": pgettext("segnaposto di comando", "commento"),
+        "oppure": pgettext("segnaposto di comando", "oppure"),
+    }
+
+
+def segnaposto(parola):
+    """Un segnaposto da solo, come i rami col, trv e casa della plancia."""
+    return _segnaposto().get(parola, parola)
+
+
+def comando(testo):
+    """Il comando, o la riga dell'aiuto che comincia col comando, coi
+    segnaposto fra parentesi quadre e la parola oppure tradotti. Le lettere
+    dei pezzi, come [P,N,B,R,Q,K], restano come sono."""
+    import re
+
+    if not isinstance(testo, str):
+        return testo
+    nomi = _segnaposto()
+
+    def dentro(parentesi):
+        return "[" + re.sub(r"[a-z_]+", lambda parola: nomi.get(parola.group(0), parola.group(0)), parentesi.group(1)) + "]"
+
+    testo = re.sub(r"\[([^\]]*)\]", dentro, testo)
+    return testo.replace(" oppure ", f" {nomi['oppure']} ")
+
+
+def aiuto(comandi):
+    """L'elenco dei comandi da stampare con menu(show_only=True): nella
+    finestra coi segnaposto tradotti, nel terminale com'e'."""
+    from . import strato
+
+    if not strato.con_la_plancia():
+        return comandi
+    return {comando(chiave): descrizione for chiave, descrizione in comandi.items()}
+
+
+def righe_dell_aiuto(righe):
+    """Le righe dell'aiuto da stampare una per una: nella finestra coi
+    segnaposto tradotti, nel terminale come sono."""
+    from . import strato
+
+    if not strato.con_la_plancia():
+        return righe
+    return [comando(riga) for riga in righe]

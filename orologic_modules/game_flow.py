@@ -13,6 +13,7 @@ from GBUtils import Acusticator, dgt, enter_escape, key, menu
 from . import (
     board_utils,
     chess960_utils,
+    chiavi_dei_menu,
     clock,
     compat_chess,
     config,
@@ -351,7 +352,7 @@ def comandi_di_lettura(cmd, game_state):
             adsr=[10, 0, 100, 20],
         )
         menu(
-            config.DOT_COMMANDS,
+            chiavi_dei_menu.aiuto(config.DOT_COMMANDS),
             show_only=True,
             p=_("Comandi disponibili:"),
             ordered=False,

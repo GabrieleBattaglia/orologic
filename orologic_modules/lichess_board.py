@@ -14,7 +14,17 @@ import time
 import chess
 from GBUtils import Acusticator
 
-from . import board_utils, config, cruscotto, modello_prompt, rete, strato, tempo, ui
+from . import (
+    board_utils,
+    chiavi_dei_menu,
+    config,
+    cruscotto,
+    modello_prompt,
+    rete,
+    strato,
+    tempo,
+    ui,
+)
 from .config import _
 
 
@@ -538,8 +548,16 @@ def _righe_del_gioco(game_state):
 
 def _comandi_delle_righe(righe):
     """Le righe dell'aiuto come coppie (chiave, riga), per la plancia della
-    finestra, che le mostra cosi' come sono."""
-    return [(riga.partition(" : ")[0].strip(), riga) for riga in righe]
+    finestra, che le mostra cosi' come sono.
+
+    La chiave finisce ai due punti, con o senza spazio prima: le traduzioni
+    scrivono ".3: Tiempo para ambos", e il francese ".3\\xa0: Temps", con lo
+    spazio che non va a capo. Prima si cercava solo " : ", e in spagnolo,
+    francese e portoghese la voce della plancia mandava al prompt la riga
+    intera."""
+    import re
+
+    return [(re.split(r"\s*:\s", riga, maxsplit=1)[0].strip(), riga) for riga in righe]
 
 
 def async_spectator_loop(q, game_state):
@@ -827,7 +845,7 @@ def spectate_game(game_id, token=None):
             pass
         elif cmd == ".?":
             print(_("\nComandi disponibili:"))
-            for riga in _righe_dell_osservazione():
+            for riga in chiavi_dei_menu.righe_dell_aiuto(_righe_dell_osservazione()):
                 print(riga)
         else:
             print(_("\nComando non riconosciuto. Usa .? per l'aiuto."))
@@ -2036,7 +2054,7 @@ def _gioca_partita(game_id, token, username, aperta=None):
             pass
         elif cmd == ".?":
             print(_("\nComandi disponibili per giocare:"))
-            for riga in _righe_del_gioco(game_state):
+            for riga in chiavi_dei_menu.righe_dell_aiuto(_righe_del_gioco(game_state)):
                 print(riga)
         else:
             if not game_state.started:

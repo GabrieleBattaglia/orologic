@@ -272,9 +272,15 @@ def _seguito(forma, riga):
     if specie == "casa":
         return Nodo(riga, figli=_case(prefisso))
     if specie == "col|trv|casa":
+        from .chiavi_dei_menu import segnaposto
+
         return Nodo(
             riga,
-            figli=[Nodo("col", figli=_foglie(prefisso, COLONNE)), Nodo("trv", figli=_foglie(prefisso, TRAVERSE)), Nodo("casa", figli=_case(prefisso))],
+            figli=[
+                Nodo(segnaposto("col"), figli=_foglie(prefisso, COLONNE)),
+                Nodo(segnaposto("trv"), figli=_foglie(prefisso, TRAVERSE)),
+                Nodo(segnaposto("casa"), figli=_case(prefisso)),
+            ],
         )
     if "," in specie:
         return Nodo(riga, figli=_foglie(prefisso, specie.split(",")))
@@ -292,22 +298,34 @@ def comandi_della_partita(comandi):
     di coppie (chiave, riga dell'aiuto), o un dizionario chiave: descrizione,
     le cui righe diventano chiave: descrizione come le stampa menu. Le chiavi
     con piu' forme, .s oppure .b, oo / ooo, .1-0 .0-1 .1/2 .*, sono rami con
-    una forma ciascuno."""
+    una forma ciascuno.
+
+    Le etichette hanno i segnaposto nella lingua scelta, [colonna] o
+    oppure, e le righe dell'aiuto di Lichess, che arrivano gia' tradotte,
+    anche: la chiave da cui nascono i rami resta quella che si scrive."""
+    from .chiavi_dei_menu import comando
+
     if isinstance(comandi, dict):
-        comandi = [(chiave, etichetta(chiave, descrizione)) for chiave, descrizione in comandi.items()]
+        comandi = [(chiave, etichetta(comando(chiave), descrizione)) for chiave, descrizione in comandi.items()]
     nodi = []
     for chiave, riga in comandi:
         chiave = str(chiave).strip()
+        riga = comando(riga)
         if " oppure " in chiave:
             forme = [forma.strip() for forma in chiave.split(" oppure ")]
         elif " / " in chiave:
             forme = [forma.strip() for forma in chiave.split(" / ")]
         else:
             forme = chiave.split() or [chiave]
+            # La chiave di una riga tradotta, come ".s or .b" o ".s veya .b":
+            # la parola fra le forme non e' un comando. Prima diventava una
+            # voce del ramo, che scriveva or nel prompt.
+            if len(forme) > 1:
+                forme = [forma for forma in forme if not forma.isalpha()] or forme
         if len(forme) == 1 and forme[0].startswith(",["):
             nodi.extend(ricerca_dei_pezzi())
         elif len(forme) == 1:
             nodi.append(_forma(forme[0], riga))
         else:
-            nodi.append(Nodo(riga, figli=[_forma(forma, forma) for forma in forme]))
+            nodi.append(Nodo(riga, figli=[_forma(forma, comando(forma)) for forma in forme]))
     return nodi

@@ -9,7 +9,7 @@ import chess
 import chess.engine
 from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from .. import board_utils, compat_chess, config, cruscotto, strato, ui
+from .. import board_utils, chiavi_dei_menu, compat_chess, config, cruscotto, strato, ui
 from .. import engine as orologic_engine
 
 # DRY: Uso le utility di Orologic
@@ -125,7 +125,7 @@ def _comandi_informativi(cmd, board, node, game, sharing_window):
         # Nella finestra l'elenco e' tutto da leggere: a pagine aspetterebbe
         # un tasto fra l'una e l'altra, e quel tasto la' non si vede.
         with strato.da_leggere(_("Comandi di Easyfish")):
-            menu(d=MNMAIN, show_only=True, pager=0 if strato.con_la_plancia() else 20)
+            menu(d=chiavi_dei_menu.aiuto(MNMAIN), show_only=True, pager=0 if strato.con_la_plancia() else 20)
     elif cmd in ui.COMANDI_SCACCHIERA or cmd in (".m", ".bm"):
         # Scacchiera e materiale sono quelli di tutte le altre modalita':
         # qui il menu stampava una scacchiera grezza, senza le colonne.

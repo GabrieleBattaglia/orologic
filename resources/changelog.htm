@@ -19,6 +19,13 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.13</h3>
+<h4>9.13.17 (15 dicembre 2026)</h4>
+<ul>
+  <li>* [L10N] Nella finestra anche i segnaposto dei comandi di partita parlano la lingua scelta, nella plancia e nell'aiuto che .? scrive nell'area: in turco -[col|trv|casa] diventa -[sütun|satır|kare], con i rami sütun, satır e kare, e .s oppure .b diventa .s veya .b; lo stesso per [pezzo], [colonna], [riga], [pezzo_casa], [mossa] e [commento] di Easyfish e per [casa] del puzzle. Il comando che si scrive resta quello di sempre, e nel terminale non cambia niente. Segnalato da Yeter Orhan.</li>
+  <li>- [Lichess] Nella plancia di una partita su Lichess, in inglese, spagnolo, francese, portoghese e turco, il ramo della scacchiera aveva una voce in più, or, o, ou o veya, la parola fra .s e .b, che scriveva quella parola nel prompt. Ora il ramo ha solo .s e .b.</li>
+  <li>- [Lichess] Nella stessa plancia, in spagnolo, francese e portoghese, alcune voci mandavano al prompt la riga intera dell'aiuto, come .3: Tiempo para ambos, al posto del comando .3: la chiave si cercava solo davanti a uno spazio e ai due punti, e quelle traduzioni scrivono i due punti attaccati, o in francese con lo spazio che non va a capo.</li>
+  <li>- [L10N] Dai cataloghi delle traduzioni sono uscite 2627 voci obsolete, frasi che Orologic non usa più e che nessuno strumento leggeva: 723 in inglese, 721 in spagnolo, 494 in francese, 689 in portoghese. Le traduzioni in uso sono rimaste identiche.</li>
+</ul>
 <h4>9.13.16 (15 dicembre 2026)</h4>
 <ul>
   <li>* [L10N] Nella finestra le parole chiave dei menu parlano la lingua scelta: in inglese gioca diventa play, impostazioni settings, in turco oyna e ayarlar. Prima la plancia mostrava davanti alla descrizione tradotta la chiave italiana, e la sintesi la leggeva con la pronuncia della lingua scelta: era la parola in italiano che chi usa Orologic in un'altra lingua sentiva prima della frase nella sua. Le chiavi tradotte sono 84, in tutti i menu che la plancia mostra, dal principale a quelli di Orolichess, della carriera, della memoboard e della ricerca; anche INVIO, che diventa ENTER. La scelta resta la stessa, perché dietro la parola tradotta la plancia risponde ancora con la chiave italiana. Nel terminale non cambia niente: lì le chiavi sono i comandi da scrivere. Segnalato da Yeter Orhan.</li>

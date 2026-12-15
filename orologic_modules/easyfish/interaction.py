@@ -5,7 +5,7 @@ import chess
 import chess.engine
 from GBUtils import dgt, enter_escape, key, menu
 
-from .. import compat_chess, cruscotto, strato
+from .. import chiavi_dei_menu, compat_chess, cruscotto, strato
 from .. import engine as orologic_engine
 from ..board_utils import CustomBoard, DescribeMove
 from ..config import _
@@ -192,7 +192,7 @@ def BoardEditor(starting_fen=None, sharing_window=None):
                     continue
 
             elif wherewho == ".?":
-                menu(d=MNEDITOR, show_only=True)
+                menu(d=chiavi_dei_menu.aiuto(MNEDITOR), show_only=True)
                 continue
 
             elif wherewho == ".s":
@@ -493,7 +493,7 @@ def ExplorerMode(game, engine, analysis_time_default=2, sharing_window=None, nod
                 print(_("Nessuna mossa precedente"))
         elif command == "?":
             with strato.da_leggere(_("Comandi dell'esploratore")):
-                menu(d=MNEXPLORER, show_only=True, pager=0 if strato.con_la_plancia() else 20)
+                menu(d=chiavi_dei_menu.aiuto(MNEXPLORER), show_only=True, pager=0 if strato.con_la_plancia() else 20)
         elif command == "d":
             if variant_count > 0:
                 node = node.variations[var_index]

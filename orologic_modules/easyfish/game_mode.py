@@ -9,7 +9,16 @@ import chess.engine
 import chess.pgn
 from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from .. import board_utils, config, modello_prompt, orologio, strato, tempo, ui
+from .. import (
+    board_utils,
+    chiavi_dei_menu,
+    config,
+    modello_prompt,
+    orologio,
+    strato,
+    tempo,
+    ui,
+)
 from .. import engine as orologic_engine
 from ..board_utils import (
     CustomBoard,
@@ -596,7 +605,7 @@ def _comandi_informativi(cmd, board, game_state, engine_instance):
             )[1]:
                 print(line)
     elif cmd == ".?":
-        menu(MNGAME, show_only=True)
+        menu(chiavi_dei_menu.aiuto(MNGAME), show_only=True)
     elif cmd.startswith(".s") and len(cmd) > 2 and config.e_un_numero(cmd[2:]):
         try:
             new_skill = int(cmd[2:])
