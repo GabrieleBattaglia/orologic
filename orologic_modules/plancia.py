@@ -168,17 +168,23 @@ def voci_del_menu(livello):
     """Le voci di un menu come le mostra la plancia: terne (etichetta,
     valore, ramo), nell'ordine di menu. Se Invio a vuoto ha un suo valore
     fuori dalle chiavi, ha anche lui la sua voce, INVIO."""
+    # La chiave nella lingua di chi legge, mentre la risposta resta la
+    # chiave italiana (chiavi_dei_menu, segnalazione di Yeter Orhan).
+    from .chiavi_dei_menu import nome
+
     chiavi = livello.chiavi()
-    righe = [(etichetta(chiave, descrizione), chiave, e_un_ramo(livello.sito, chiave, chiavi)) for chiave, descrizione in livello.voci]
+    righe = [(etichetta(nome(chiave), descrizione), chiave, e_un_ramo(livello.sito, chiave, chiavi)) for chiave, descrizione in livello.voci]
     if livello.vuoto is not None and livello.vuoto not in livello.chiavi():
-        righe.append(("INVIO", livello.vuoto, False))
+        righe.append((nome("INVIO"), livello.vuoto, False))
     return righe
 
 
 def voci_della_domanda():
     """Le voci di una domanda di enter_escape: il tasto che ciascuna manda,
     con le parole che le domande di Orologic usano."""
-    return [("INVIO", "\r"), ("ESC", "\x1b")]
+    from .chiavi_dei_menu import nome
+
+    return [(nome("INVIO"), "\r"), ("ESC", "\x1b")]
 
 
 # I comandi delle partite.

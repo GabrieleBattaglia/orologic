@@ -85,7 +85,11 @@ def test_il_catalogo_e_completo_e_compilato(lingua):
     assert catalogo.fuzzy_entries() == []
     traduzione = gettext.translation("messages", os.path.join(RADICE, "locales"), languages=[lingua])
     for voce in catalogo.translated_entries()[:: max(1, len(catalogo.translated_entries()) // 200)]:
-        assert traduzione.gettext(voce.msgid) == voce.msgstr, voce.msgid
+        assert traduzione.gettext(voce.msgid) == voce.msgstr or voce.msgctxt, voce.msgid
+    # Le chiavi dei menu, col loro contesto (chiavi_dei_menu): tutte.
+    for voce in catalogo.translated_entries():
+        if voce.msgctxt:
+            assert traduzione.pgettext(voce.msgctxt, voce.msgid) == voce.msgstr, voce.msgid
 
 
 def _stringhe_del_codice():

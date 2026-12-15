@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.13</h3>
+<h4>9.13.16 (15 dicembre 2026)</h4>
+<ul>
+  <li>* [L10N] Nella finestra le parole chiave dei menu parlano la lingua scelta: in inglese gioca diventa play, impostazioni settings, in turco oyna e ayarlar. Prima la plancia mostrava davanti alla descrizione tradotta la chiave italiana, e la sintesi la leggeva con la pronuncia della lingua scelta: era la parola in italiano che chi usa Orologic in un'altra lingua sentiva prima della frase nella sua. Le chiavi tradotte sono 84, in tutti i menu che la plancia mostra, dal principale a quelli di Orolichess, della carriera, della memoboard e della ricerca; anche INVIO, che diventa ENTER. La scelta resta la stessa, perché dietro la parola tradotta la plancia risponde ancora con la chiave italiana. Nel terminale non cambia niente: lì le chiavi sono i comandi da scrivere. Segnalato da Yeter Orhan.</li>
+</ul>
 <h4>9.13.15 (13 dicembre 2026)</h4>
 <ul>
   <li>* [Core] I commenti delle mosse si leggono senza gli spazi e gli a capo che hanno intorno nel file: un commento scritto su righe sue, come quelli che salva Orologic, arrivava con un a capo prima e uno dopo, e li perdeva solo alla prima copia della partita. Il PGN copiato negli appunti, scritto dalla ricerca e tenuto nel salvataggio automatico della partita resta quello di sempre anche con python-chess 2.0.0, che da sola lascerebbe quei bordi e ripeterebbe le graffe: un commento per mossa, pulito, issue 87.</li>
