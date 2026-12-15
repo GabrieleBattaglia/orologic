@@ -5,7 +5,7 @@ import datetime
 
 from GBUtils import Acusticator, dgt, enter_escape, key, menu
 
-from . import config, controlli, storage, tempo
+from . import config, controlli, frequenze_dei_menu, storage, tempo
 from .config import _
 from .orologio import blocco as blocco_dei_tempi
 
@@ -428,7 +428,7 @@ def SelectClock(db=None):
         # B=N F1:00:05:00+0, alla sintesi non diceva quasi niente (R99).
         fasi = ", ".join(controlli.sommario_fase(p, "white") for p in c["phases"])
         choices[c["name"]] = fasi if c["same_time"] else _("{fasi}, tempi distinti per bianco e nero").format(fasi=fasi)
-    choice = menu(choices, show=True, keyslist=True, numbered=STILE_MENU_NUMERICO)
+    choice = menu(choices, show=True, keyslist=True, numbered=STILE_MENU_NUMERICO, ordered=frequenze_dei_menu.ordine("scelta_dell_orologio", STILE_MENU_NUMERICO))
     if choice:
         Acusticator(["f7", 0.013, 0, config.VOLUME])
         return next((c for c in db["clocks"] if c["name"] == choice), None)

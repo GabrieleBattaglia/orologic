@@ -16,7 +16,7 @@ import time
 
 from GBUtils import Acusticator, dgt, key, menu
 
-from . import config, localizzazione, storage, strato, tempo
+from . import config, frequenze_dei_menu, localizzazione, storage, strato, tempo
 from .config import _
 
 # COSTANTI
@@ -763,7 +763,8 @@ def show_leaderboard(all_scores):
     }
 
     selected_menu = menu(
-        d=menu_options, show=True, keyslist=True, ntf=_("Scelta non valida")
+        d=menu_options, show=True, keyslist=True, ntf=_("Scelta non valida"),
+        ordered=frequenze_dei_menu.ordine("esercizi_di_memoboard", False),
     )
 
     if not selected_menu:
@@ -1115,7 +1116,7 @@ def main():
     print(_("\nPronto ad allenarti? Scegli un esercizio dal menu."))
 
     while True:
-        s = menu(d=mnu, ntf=_("Comando non trovato"), show=True, keyslist=True)
+        s = menu(d=mnu, ntf=_("Comando non trovato"), show=True, keyslist=True, ordered=frequenze_dei_menu.ordine("memoboard", False))
         if s == ".":
             break
 

@@ -39,6 +39,7 @@ from orologic_modules import (
     clock,
     config,
     engine,
+    frequenze_dei_menu,
     game_flow,
     gioca,
     lichess_app,
@@ -159,6 +160,7 @@ def menu_orologi():
             keyslist=True,
             p=_("\nOrologi, scegli un'azione: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("orologi", db.get("menu_numerati", False)),
         )
         if scelta is None or scelta == ".":
             return
@@ -182,7 +184,7 @@ def _voci_impostazioni(db):
     """
     salvataggio = _("attivo") if db.get("autosave_enabled") else _("non attivo")
     stile = _("numeri") if db.get("menu_numerati") else _("parole")
-    return {
+    voci = {
         "analisi": _("Tempo, linee e soglie di giudizio"),
         "motore": _("In uso, {nome}").format(nome=engine.ENGINE_NAME),
         "nomi": _("Come si chiamano pezzi, colonne e mosse"),
@@ -199,6 +201,13 @@ def _voci_impostazioni(db):
         ),
         ".": _("Torna al menu principale"),
     }
+    # L'ordine d'uso dei menu vale solo nella finestra (issue 89): nel
+    # terminale le due voci non ci sono.
+    if strato.con_la_plancia():
+        uso = _("attivo") if frequenze_dei_menu.attivo() else _("non attivo")
+        voci["ordine"] = _("Menu in ordine d'uso, {stato}").format(stato=uso)
+        voci["azzera"] = _("Riporta i menu all'ordine alfabetico, da capo")
+    return voci
 
 
 def menu_impostazioni():
@@ -218,6 +227,7 @@ def menu_impostazioni():
             keyslist=True,
             p=_("\nImpostazioni, scegli una voce: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("impostazioni", db.get("menu_numerati", False)),
         )
         if scelta is None or scelta == ".":
             return
@@ -245,6 +255,20 @@ def menu_impostazioni():
                 print(_("I menu sono a parole."))
         elif scelta == "volume":
             ui.RegolaVolume()
+        elif scelta == "ordine":
+            frequenze_dei_menu.imposta(not frequenze_dei_menu.attivo())
+            if frequenze_dei_menu.attivo():
+                print(_("I menu mettono in cima le voci che usi di piu'."))
+            else:
+                print(_("I menu sono in ordine alfabetico."))
+        elif scelta == "azzera":
+            if enter_escape(
+                _(
+                    "Azzero l'ordine d'uso: i menu tornano in ordine alfabetico e ricominciano a contare. Confermi? (INVIO per si', ESC per no): "
+                )
+            ):
+                frequenze_dei_menu.azzera()
+                print(_("L'ordine d'uso dei menu riparte da capo."))
 
 
 def riprendi_dal_salvataggio(percorso):
@@ -399,6 +423,7 @@ def Main():
             keyslist=True,
             p=_("\nScegli un'azione: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("principale", db.get("menu_numerati", False)),
         )
 
         if scelta == ".":
@@ -533,6 +558,8 @@ def esegui(con_la_finestra=False):
         # prima di eseguirlo, e il processo restava vivo con Stockfish (R8).
         # Senza riavvii, e aspettando il processo del motore (R158).
         engine.chiudi_per_uscire()
+        # L'ultima scelta prima dell'uscita, che nessun menu dopo salva.
+        frequenze_dei_menu.salva()
     saluta(t_start)
     if not con_la_finestra:
         Donazione(lang=lingua_rilevata)

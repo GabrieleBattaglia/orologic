@@ -23,7 +23,7 @@ import time
 
 from GBUtils import Acusticator, dgt, menu
 
-from . import config, lichess_eventi, rete, strato, tempo, ui
+from . import config, frequenze_dei_menu, lichess_eventi, rete, strato, tempo, ui
 from .config import _
 
 URL_ELENCO = "https://lichess.org/api/tournament"
@@ -674,6 +674,7 @@ def _scheda(dall_elenco, token, db, username=None):
             keyslist=True,
             p=_("\nScegli: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("scheda_del_torneo", db.get("menu_numerati", False)),
         )
         if scelta in (".", None):
             return
@@ -739,6 +740,7 @@ def menu_tornei(db, token=None, username=None):
             keyslist=True,
             p=_("\nTornei arena, scegli la cadenza: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("tornei", db.get("menu_numerati", False)),
         )
         if scelta in (".", None):
             return

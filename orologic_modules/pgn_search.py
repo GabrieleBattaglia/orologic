@@ -23,7 +23,13 @@ import chess.pgn
 import pyperclip
 from GBUtils import dgt, enter_escape, key, menu, scarica
 
-from orologic_modules import board_utils, compat_chess, engine, strato
+from orologic_modules import (
+    board_utils,
+    compat_chess,
+    engine,
+    frequenze_dei_menu,
+    strato,
+)
 from orologic_modules.config import _
 from orologic_modules.lettura_pgn import (  # noqa: F401
     OGNI_QUANTO,
@@ -634,6 +640,7 @@ def _menu_filtri(games, info_list, totale):
             p=_("\nScegli un filtro o premi INVIO per procedere all'albero: "),
             numbered=stile_numerato,
             empty_enter="procedi",
+            ordered=frequenze_dei_menu.ordine("filtri", stile_numerato),
         )
 
         if scelta == ".":
@@ -679,7 +686,8 @@ def _menu_filtri(games, info_list, totale):
                 "qualsiasi": _("Qualsiasi risultato"),
             }
             r = menu(
-                r_voci, show=True, p=_("Scegli risultato: "), numbered=stile_numerato
+                r_voci, show=True, p=_("Scegli risultato: "), numbered=stile_numerato,
+                ordered=frequenze_dei_menu.ordine("risultato", stile_numerato),
             )
             if r and r != "." and r != "qualsiasi":
                 filtri["result"] = r

@@ -30,6 +30,7 @@ from . import (
     compat_chess,
     config,
     engine,
+    frequenze_dei_menu,
     storage,
     strato,
     ui,
@@ -358,6 +359,7 @@ def _scegli_il_modello(db):
         keyslist=True,
         p=_("\nModello del motore: "),
         numbered=db.get("menu_numerati", False),
+        ordered=frequenze_dei_menu.ordine("modello", db.get("menu_numerati", False)),
     )
     if scelta in (".", None):
         return
@@ -485,6 +487,7 @@ def menu_carriera(db):
             keyslist=True,
             p=_("\nCarriera, scegli: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("carriera", db.get("menu_numerati", False)),
         )
         if scelta in (".", None):
             return
@@ -516,6 +519,7 @@ def menu_gioca():
             keyslist=True,
             p=_("\nGioca contro il motore: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("gioca", db.get("menu_numerati", False)),
         )
         if scelta in (".", None):
             return

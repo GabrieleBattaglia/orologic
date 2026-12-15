@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-15 18:00+0100\n"
+"POT-Creation-Date: 2026-12-15 23:08+0100\n"
 "PO-Revision-Date: 2025-07-08 09:44+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language: en\n"
@@ -18,49 +18,49 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: orologic.py:68
+#: orologic.py:69
 #, python-brace-format
 msgid "{cosa} non trovato in {dove}"
 msgstr "{cosa} not found in {dove}"
 
-#: orologic.py:73
+#: orologic.py:74
 #, python-brace-format
 msgid "Non riesco ad aprire {cosa}: {motivo}"
 msgstr "I can't open {cosa}: {motivo}"
 
-#: orologic.py:80
+#: orologic.py:81
 msgid "il manuale"
 msgstr "the manual"
 
-#: orologic.py:84
+#: orologic.py:85
 msgid "il changelog"
 msgstr "the changelog"
 
-#: orologic.py:91
+#: orologic.py:92
 #, python-brace-format
 msgid "Ciao! Benvenuto, sono Orologic e ho {age}."
 msgstr "Hi! Welcome, I'm Orologic and I am {age} old."
 
-#: orologic.py:94
+#: orologic.py:95
 #, python-brace-format
 msgid "L'ultima versione e' la {version} ed e' stata rilasciata {release_date}."
 msgstr "The latest version is {version} and was released on {release_date}."
 
-#: orologic.py:100
+#: orologic.py:101
 #, python-brace-format
 msgid "Cioe' {release_ago} fa."
 msgstr "That is {release_ago} ago."
 
-#: orologic.py:101
+#: orologic.py:102
 #, python-brace-format
 msgid "Autore: {autore}"
 msgstr "Author: {autore}"
 
-#: orologic.py:102
+#: orologic.py:103
 msgid "Digita punto interrogativo per il menu."
 msgstr "Type question mark for menu."
 
-#: orologic.py:160
+#: orologic.py:161
 msgid ""
 "\n"
 "Orologi, scegli un'azione: "
@@ -68,7 +68,7 @@ msgstr ""
 "\n"
 "Clocks, choose an action: "
 
-#: orologic.py:183 orologic_modules/easyfish/interaction.py:233
+#: orologic.py:185 orologic.py:207 orologic_modules/easyfish/interaction.py:233
 #: orologic_modules/easyfish/interaction.py:242
 #: orologic_modules/easyfish/interaction.py:251
 #: orologic_modules/easyfish/interaction.py:260
@@ -76,70 +76,79 @@ msgstr ""
 msgid "attivo"
 msgstr "active"
 
-#: orologic.py:183 orologic_modules/impostazioni.py:155
+#: orologic.py:185 orologic.py:207 orologic_modules/impostazioni.py:155
 #: orologic_modules/impostazioni.py:181
 msgid "non attivo"
 msgstr "not active"
 
-#: orologic.py:184
+#: orologic.py:186
 msgid "numeri"
 msgstr "numbers"
 
-#: orologic.py:184
+#: orologic.py:186
 msgid "parole"
 msgstr "words"
 
-#: orologic.py:186
+#: orologic.py:188
 msgid "Tempo, linee e soglie di giudizio"
 msgstr "Time, lines and judgement thresholds"
 
-#: orologic.py:187
+#: orologic.py:189
 #, python-brace-format
 msgid "In uso, {nome}"
 msgstr "In use, {nome}"
 
-#: orologic.py:188
+#: orologic.py:190
 msgid "Come si chiamano pezzi, colonne e mosse"
 msgstr "What pieces, files and moves are called"
 
-#: orologic.py:189 orologic_modules/impostazioni.py:139
+#: orologic.py:191 orologic_modules/impostazioni.py:139
 #: orologic_modules/impostazioni.py:305
 #, python-brace-format
 msgid "Il mio nome: {nome}"
 msgstr "My name: {nome}"
 
-#: orologic.py:190 orologic_modules/impostazioni.py:139
+#: orologic.py:192 orologic_modules/impostazioni.py:139
 #: orologic_modules/impostazioni.py:305
 msgid "non ancora scritto"
 msgstr "not written yet"
 
-#: orologic.py:192
+#: orologic.py:194
 #, python-brace-format
 msgid "In partita, {modello}"
 msgstr "During games, {modello}"
 
-#: orologic.py:195
+#: orologic.py:197
 #, python-brace-format
 msgid "Automatico, {stato}"
 msgstr "Automatic, {stato}"
 
-#: orologic.py:196
+#: orologic.py:198
 #, python-brace-format
 msgid "Menu a {stato}"
 msgstr "Menus with {stato}"
 
-#: orologic.py:197
+#: orologic.py:199
 #, python-brace-format
 msgid "Suoni al {vol}%"
 msgstr "Sounds at {vol}%"
 
-#: orologic.py:200 orologic_modules/config.py:278
+#: orologic.py:202 orologic_modules/config.py:278
 #: orologic_modules/easyfish/constants.py:132
-#: orologic_modules/easyfish/drawing.py:17 orologic_modules/gioca.py:513
+#: orologic_modules/easyfish/drawing.py:17 orologic_modules/gioca.py:516
 msgid "Torna al menu principale"
 msgstr "Return to the main menu"
 
-#: orologic.py:219
+#: orologic.py:208
+#, python-brace-format
+msgid "Menu in ordine d'uso, {stato}"
+msgstr "Menus in order of use, {stato}"
+
+#: orologic.py:209
+msgid "Riporta i menu all'ordine alfabetico, da capo"
+msgstr "Return the menus to alphabetical order, from scratch"
+
+#: orologic.py:228
 msgid ""
 "\n"
 "Impostazioni, scegli una voce: "
@@ -147,94 +156,114 @@ msgstr ""
 "\n"
 "Settings, choose an item: "
 
-#: orologic.py:238
+#: orologic.py:248
 msgid "Salvataggio automatico attivo."
 msgstr "Autosave on."
 
-#: orologic.py:240
+#: orologic.py:250
 msgid "Salvataggio automatico non attivo."
 msgstr "Autosave off."
 
-#: orologic.py:243
+#: orologic.py:253
 msgid "I menu sono a numeri."
 msgstr "Menus are numbered."
 
-#: orologic.py:245
+#: orologic.py:255
 msgid "I menu sono a parole."
 msgstr "Menus are by words."
 
-#: orologic.py:264
+#: orologic.py:261
+msgid "I menu mettono in cima le voci che usi di piu'."
+msgstr "Menus put the items you use most at the top."
+
+#: orologic.py:263
+msgid "I menu sono in ordine alfabetico."
+msgstr "Menus are in alphabetical order."
+
+#: orologic.py:267
+msgid ""
+"Azzero l'ordine d'uso: i menu tornano in ordine alfabetico e ricominciano"
+" a contare. Confermi? (INVIO per si', ESC per no): "
+msgstr ""
+"I'll reset the order of use: menus go back to alphabetical order and "
+"start counting again. Confirm? (ENTER for yes, ESC for no): "
+
+#: orologic.py:271
+msgid "L'ordine d'uso dei menu riparte da capo."
+msgstr "The menus' order of use starts over."
+
+#: orologic.py:288
 #, python-brace-format
 msgid "Impossibile ripristinare la partita: {e}"
 msgstr "Unable to restore game: {e}"
 
-#: orologic.py:267
+#: orologic.py:291
 #, python-brace-format
 msgid "Il file di ripresa e' stato messo da parte: {copia}"
 msgstr "The resume file has been set aside: {copia}"
 
-#: orologic.py:305
+#: orologic.py:329
 msgid "Controllo aggiornamenti."
 msgstr "Checking for updates."
 
-#: orologic.py:306
+#: orologic.py:330
 msgid "Hai gia' l'ultima versione,"
 msgstr "You already have the latest version,"
 
-#: orologic.py:307
+#: orologic.py:331
 msgid "Controllo non riuscito, si prosegue."
 msgstr "Check failed, moving on."
 
-#: orologic.py:308
+#: orologic.py:332
 msgid "Disponibile la versione"
 msgstr "New version available:"
 
-#: orologic.py:309
+#: orologic.py:333
 msgid "ma il pacchetto non e' ancora pronto."
 msgstr "but the package is not ready yet."
 
-#: orologic.py:310
+#: orologic.py:334
 msgid "Tu hai la"
 msgstr "You have"
 
-#: orologic.py:311
+#: orologic.py:335
 msgid "Novita' di questa versione:"
 msgstr "What's new in this version:"
 
-#: orologic.py:312
+#: orologic.py:336
 msgid "Novita'"
 msgstr "What's new"
 
-#: orologic.py:313
+#: orologic.py:337
 msgid "Vuoi aggiornare adesso?"
 msgstr "Update now?"
 
-#: orologic.py:314
+#: orologic.py:338
 msgid "Aggiornamento rimandato."
 msgstr "Update postponed."
 
-#: orologic.py:315
+#: orologic.py:339
 msgid "Scarico l'aggiornamento."
 msgstr "Downloading the update."
 
-#: orologic.py:318
+#: orologic.py:342
 #, python-brace-format
 msgid "{percento}%, {fatti} MB su {tutti}."
 msgstr "{percento}%, {fatti} MB of {tutti}."
 
-#: orologic.py:319
+#: orologic.py:343
 msgid "Aggiornamento pronto, il programma si chiude per applicarlo."
 msgstr "Update ready, the program will close to apply it."
 
-#: orologic.py:320
+#: orologic.py:344
 msgid "Aggiornamento non riuscito, si prosegue con questa versione."
 msgstr "Update failed, continuing with this version."
 
-#: orologic.py:321
+#: orologic.py:345
 msgid "Nessuna risposta."
 msgstr "No answer."
 
-#: orologic.py:375
+#: orologic.py:399
 msgid ""
 "\n"
 "Ripristino della partita."
@@ -242,7 +271,7 @@ msgstr ""
 "\n"
 "Restoring the game."
 
-#: orologic.py:378
+#: orologic.py:402
 msgid ""
 "E' stata rilevata una partita di arbitraggio in sospeso. Desideri "
 "riprenderla? (INVIO per si', ESC per no): "
@@ -250,8 +279,8 @@ msgstr ""
 "A pending refereed game has been detected. Do you want to resume it? "
 "(ENTER for yes, ESC for no): "
 
-#: orologic.py:400 orologic_modules/lichess_app.py:543
-#: orologic_modules/lichess_app.py:2378
+#: orologic.py:424 orologic_modules/lichess_app.py:545
+#: orologic_modules/lichess_app.py:2389
 msgid ""
 "\n"
 "Scegli un'azione: "
@@ -259,7 +288,7 @@ msgstr ""
 "\n"
 "Choose an action: "
 
-#: orologic.py:411
+#: orologic.py:436
 msgid ""
 "\n"
 "Caricamento partita dagli appunti..."
@@ -267,8 +296,8 @@ msgstr ""
 "\n"
 "Loading game from clipboard..."
 
-#: orologic.py:418 orologic_modules/game_flow.py:960
-#: orologic_modules/gioca.py:100 orologic_modules/pgn_search.py:1396
+#: orologic.py:443 orologic_modules/game_flow.py:960
+#: orologic_modules/gioca.py:101 orologic_modules/pgn_search.py:1404
 msgid ""
 "Il motore scacchistico non e' configurato. Vuoi configurarlo ora? (INVIO "
 "per si', ESC per no): "
@@ -276,22 +305,22 @@ msgstr ""
 "The chess engine is not configured. Do you want to set it up now? (ENTER "
 "for yes, ESC for no): "
 
-#: orologic.py:424 orologic_modules/game_flow.py:971
-#: orologic_modules/pgn_search.py:1402
+#: orologic.py:449 orologic_modules/game_flow.py:971
+#: orologic_modules/pgn_search.py:1410
 msgid "Impossibile inizializzare il motore. Analisi annullata."
 msgstr "Could not initialize engine. Analysis cancelled."
 
-#: orologic.py:430 orologic_modules/game_flow.py:979
-#: orologic_modules/pgn_search.py:1409
+#: orologic.py:455 orologic_modules/game_flow.py:979
+#: orologic_modules/pgn_search.py:1417
 msgid "Desideri l'analisi automatica? (INVIO per si', ESC per manuale): "
 msgstr "Do you want automatic analysis? (ENTER for yes, ESC for manual): "
 
-#: orologic.py:513 orologic_modules/easyfish/drawing.py:87
-#: orologic_modules/lichess_app.py:2198
+#: orologic.py:538 orologic_modules/easyfish/drawing.py:87
+#: orologic_modules/lichess_app.py:2208
 msgid "sconosciuto"
 msgstr "unknown"
 
-#: orologic.py:516
+#: orologic.py:541
 #, python-brace-format
 msgid ""
 "\n"
@@ -302,7 +331,7 @@ msgstr ""
 "Goodbye from Orologic {v}.\n"
 "This was our {lc}th time and we had fun together for: {d}"
 
-#: orologic.py:529
+#: orologic.py:554
 msgid ""
 "\n"
 "Interruzione richiesta, chiudo Orologic."
@@ -310,7 +339,7 @@ msgstr ""
 "\n"
 "Interruption requested, I am closing Orologic."
 
-#: orologic.py:539
+#: orologic.py:566
 msgid ""
 "\n"
 "Premi un tasto per uscire..."
@@ -553,7 +582,7 @@ msgstr "Unreadable characters"
 msgid "Partite doppie"
 msgstr "Duplicate games"
 
-#: orologic_modules/archivio_pgn.py:171 orologic_modules/pgn_search.py:145
+#: orologic_modules/archivio_pgn.py:171 orologic_modules/pgn_search.py:151
 #, python-brace-format
 msgid ""
 "\r"
@@ -562,13 +591,13 @@ msgstr ""
 "\r"
 "Downloading: {mb:.2f} MB ({elapsed:.0f}s)...\r"
 
-#: orologic_modules/archivio_pgn.py:179 orologic_modules/pgn_search.py:159
+#: orologic_modules/archivio_pgn.py:179 orologic_modules/pgn_search.py:165
 msgid ""
 "Scaricamento interrotto dall'utente. Elaborazione delle partite caricate "
 "finora..."
 msgstr "Download interrupted by user. Processing the games loaded so far..."
 
-#: orologic_modules/archivio_pgn.py:181 orologic_modules/pgn_search.py:162
+#: orologic_modules/archivio_pgn.py:181 orologic_modules/pgn_search.py:168
 msgid ""
 "Tempo massimo di scaricamento (60 minuti) raggiunto. Elaborazione delle "
 "partite caricate finora..."
@@ -586,51 +615,51 @@ msgstr ""
 "loaded so far..."
 
 #: orologic_modules/archivio_pgn.py:190 orologic_modules/pgn_extract.py:1477
-#: orologic_modules/pgn_search.py:165
+#: orologic_modules/pgn_search.py:171
 #: orologic_modules/stockfish_installer.py:103
 #, python-brace-format
 msgid "Scaricamento troncato: arrivati {arrivati} byte su {dichiarati}."
 msgstr "Download cut short: {arrivati} bytes arrived out of {dichiarati}."
 
-#: orologic_modules/archivio_pgn.py:210 orologic_modules/pgn_search.py:117
+#: orologic_modules/archivio_pgn.py:210 orologic_modules/pgn_search.py:123
 #, python-brace-format
 msgid "Rilevato percorso file: {path}"
 msgstr "File path detected: {path}"
 
-#: orologic_modules/archivio_pgn.py:215 orologic_modules/pgn_search.py:129
+#: orologic_modules/archivio_pgn.py:215 orologic_modules/pgn_search.py:135
 #, python-brace-format
 msgid "Errore nella lettura del file: {e}"
 msgstr "Error reading file: {e}"
 
-#: orologic_modules/archivio_pgn.py:219 orologic_modules/pgn_search.py:134
+#: orologic_modules/archivio_pgn.py:219 orologic_modules/pgn_search.py:140
 #, python-brace-format
 msgid "Rilevato URL: {url}"
 msgstr "URL detected: {url}"
 
-#: orologic_modules/archivio_pgn.py:230 orologic_modules/pgn_search.py:175
+#: orologic_modules/archivio_pgn.py:230 orologic_modules/pgn_search.py:181
 #, python-brace-format
 msgid "Errore HTTP durante il download: {code} {reason}"
 msgstr "HTTP error downloading: {code} {reason}"
 
-#: orologic_modules/archivio_pgn.py:232 orologic_modules/pgn_search.py:180
+#: orologic_modules/archivio_pgn.py:232 orologic_modules/pgn_search.py:186
 #, python-brace-format
 msgid "Errore nel download: {e}"
 msgstr "Download error: {e}"
 
 #: orologic_modules/archivio_pgn.py:237
-#: orologic_modules/finestra_ricerca.py:511 orologic_modules/pgn_search.py:108
+#: orologic_modules/finestra_ricerca.py:511 orologic_modules/pgn_search.py:114
 msgid "Gli appunti sono vuoti."
 msgstr "The clipboard is empty."
 
-#: orologic_modules/archivio_pgn.py:240 orologic_modules/pgn_search.py:194
+#: orologic_modules/archivio_pgn.py:240 orologic_modules/pgn_search.py:200
 msgid "Il testo negli appunti non sembra contenere dati PGN validi."
 msgstr "The text in the clipboard does not appear to contain valid PGN data."
 
-#: orologic_modules/archivio_pgn.py:250 orologic_modules/pgn_search.py:188
+#: orologic_modules/archivio_pgn.py:250 orologic_modules/pgn_search.py:194
 msgid "Nessun contenuto PGN trovato."
 msgstr "No PGN content found."
 
-#: orologic_modules/archivio_pgn.py:255 orologic_modules/pgn_search.py:202
+#: orologic_modules/archivio_pgn.py:255 orologic_modules/pgn_search.py:208
 #, python-brace-format
 msgid ""
 "\r"
@@ -639,7 +668,7 @@ msgstr ""
 "\r"
 "Loaded games: {n}..."
 
-#: orologic_modules/archivio_pgn.py:258 orologic_modules/pgn_search.py:209
+#: orologic_modules/archivio_pgn.py:258 orologic_modules/pgn_search.py:215
 #, python-brace-format
 msgid ""
 "Lettura interrotta: il PGN non e' leggibile da questo punto in poi. "
@@ -666,7 +695,7 @@ msgid "{ramo} ({n} partite), {statistiche}"
 msgstr "{ramo} ({n} games), {statistiche}"
 
 #: orologic_modules/archivio_pgn.py:429 orologic_modules/explorer.py:426
-#: orologic_modules/pgn_search.py:869 orologic_modules/pgn_search.py:1161
+#: orologic_modules/pgn_search.py:877 orologic_modules/pgn_search.py:1169
 msgid "(radice)"
 msgstr "(root)"
 
@@ -694,7 +723,7 @@ msgstr ""
 "{descrizione} ({mossa}) ({n} games, plus {v} from variations) = "
 "{pct:.1f}%, {statistiche}"
 
-#: orologic_modules/archivio_pgn.py:455 orologic_modules/pgn_search.py:1203
+#: orologic_modules/archivio_pgn.py:455 orologic_modules/pgn_search.py:1211
 #, python-brace-format
 msgid "{descrizione} ({mossa}) ({n} partite) = {pct:.1f}%, {statistiche}"
 msgstr "{descrizione} ({mossa}) ({n} games) = {pct:.1f}%, {statistiche}"
@@ -738,7 +767,7 @@ msgstr "same as game {n}"
 msgid "{partita}: {dettaglio}"
 msgstr "{partita}: {dettaglio}"
 
-#: orologic_modules/archivio_pgn.py:517 orologic_modules/pgn_search.py:61
+#: orologic_modules/archivio_pgn.py:517 orologic_modules/pgn_search.py:67
 #, python-brace-format
 msgid ""
 "\n"
@@ -1061,12 +1090,13 @@ msgstr "Unexpected error parsing PGN: {error}"
 #: orologic_modules/easyfish/interaction.py:204
 #: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1872
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1028
-#: orologic_modules/lichess_app.py:1688 orologic_modules/lichess_app.py:2251
-#: orologic_modules/lichess_app.py:2391 orologic_modules/lichess_board.py:34
+#: orologic_modules/lichess_app.py:1697 orologic_modules/lichess_app.py:2262
+#: orologic_modules/lichess_app.py:2402 orologic_modules/lichess_board.py:34
 #: orologic_modules/lichess_board.py:866 orologic_modules/lichess_board.py:1477
-#: orologic_modules/memoboard_app.py:999 orologic_modules/modello_prompt.py:497
-#: orologic_modules/orologio.py:70 orologic_modules/rapporto_pgn.py:573
-#: orologic_modules/tempo_app.py:54 orologic_modules/ui.py:1221
+#: orologic_modules/memoboard_app.py:1000
+#: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
+#: orologic_modules/rapporto_pgn.py:573 orologic_modules/tempo_app.py:54
+#: orologic_modules/ui.py:1221
 msgid "Bianco"
 msgstr "White"
 
@@ -1080,12 +1110,13 @@ msgstr "White"
 #: orologic_modules/easyfish/interaction.py:204
 #: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1873
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1029
-#: orologic_modules/lichess_app.py:1688 orologic_modules/lichess_app.py:2251
-#: orologic_modules/lichess_app.py:2391 orologic_modules/lichess_board.py:35
+#: orologic_modules/lichess_app.py:1697 orologic_modules/lichess_app.py:2262
+#: orologic_modules/lichess_app.py:2402 orologic_modules/lichess_board.py:35
 #: orologic_modules/lichess_board.py:867 orologic_modules/lichess_board.py:1477
-#: orologic_modules/memoboard_app.py:999 orologic_modules/modello_prompt.py:497
-#: orologic_modules/orologio.py:70 orologic_modules/rapporto_pgn.py:573
-#: orologic_modules/tempo_app.py:55 orologic_modules/ui.py:1222
+#: orologic_modules/memoboard_app.py:1000
+#: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
+#: orologic_modules/rapporto_pgn.py:573 orologic_modules/tempo_app.py:55
+#: orologic_modules/ui.py:1222
 msgid "Nero"
 msgstr "Black"
 
@@ -1318,410 +1349,420 @@ msgstr "wait"
 
 #: orologic_modules/chiavi_dei_menu.py:108
 msgctxt "chiave di menu"
+msgid "azzera"
+msgstr "reset"
+
+#: orologic_modules/chiavi_dei_menu.py:109
+msgctxt "chiave di menu"
 msgid "bianco"
 msgstr "white"
 
-#: orologic_modules/chiavi_dei_menu.py:109
+#: orologic_modules/chiavi_dei_menu.py:110
 msgctxt "chiave di menu"
 msgid "bot"
 msgstr "bot"
 
-#: orologic_modules/chiavi_dei_menu.py:110
+#: orologic_modules/chiavi_dei_menu.py:111
 msgctxt "chiave di menu"
 msgid "broadcast"
 msgstr "broadcasts"
 
-#: orologic_modules/chiavi_dei_menu.py:111
+#: orologic_modules/chiavi_dei_menu.py:112
 msgctxt "chiave di menu"
 msgid "carriera"
 msgstr "career"
 
-#: orologic_modules/chiavi_dei_menu.py:112
+#: orologic_modules/chiavi_dei_menu.py:113
 msgctxt "chiave di menu"
 msgid "casuale"
 msgstr "random"
 
-#: orologic_modules/chiavi_dei_menu.py:113
+#: orologic_modules/chiavi_dei_menu.py:114
 msgctxt "chiave di menu"
 msgid "cavalli"
 msgstr "knights"
 
-#: orologic_modules/chiavi_dei_menu.py:114
+#: orologic_modules/chiavi_dei_menu.py:115
 msgctxt "chiave di menu"
 msgid "cerca"
 msgstr "search"
 
-#: orologic_modules/chiavi_dei_menu.py:115
+#: orologic_modules/chiavi_dei_menu.py:116
 msgctxt "chiave di menu"
 msgid "classifica"
 msgstr "standings"
 
-#: orologic_modules/chiavi_dei_menu.py:116
+#: orologic_modules/chiavi_dei_menu.py:117
 msgctxt "chiave di menu"
 msgid "classifiche"
 msgstr "leaderboards"
 
-#: orologic_modules/chiavi_dei_menu.py:117
+#: orologic_modules/chiavi_dei_menu.py:118
 msgctxt "chiave di menu"
 msgid "colori"
 msgstr "colors"
 
-#: orologic_modules/chiavi_dei_menu.py:118
+#: orologic_modules/chiavi_dei_menu.py:119
 msgctxt "chiave di menu"
 msgid "consulta"
 msgstr "explorer"
 
-#: orologic_modules/chiavi_dei_menu.py:119
+#: orologic_modules/chiavi_dei_menu.py:120
 msgctxt "chiave di menu"
 msgid "crea"
 msgstr "create"
 
-#: orologic_modules/chiavi_dei_menu.py:120
+#: orologic_modules/chiavi_dei_menu.py:121
 msgctxt "chiave di menu"
 msgid "delta"
 msgstr "delta"
 
-#: orologic_modules/chiavi_dei_menu.py:121
+#: orologic_modules/chiavi_dei_menu.py:122
 msgctxt "chiave di menu"
 msgid "easyfish"
 msgstr "easyfish"
 
-#: orologic_modules/chiavi_dei_menu.py:122
+#: orologic_modules/chiavi_dei_menu.py:123
 msgctxt "chiave di menu"
 msgid "eco"
 msgstr "eco"
 
-#: orologic_modules/chiavi_dei_menu.py:123
+#: orologic_modules/chiavi_dei_menu.py:124
 msgctxt "chiave di menu"
 msgid "elimina"
 msgstr "delete"
 
-#: orologic_modules/chiavi_dei_menu.py:124
+#: orologic_modules/chiavi_dei_menu.py:125
 msgctxt "chiave di menu"
 msgid "evento"
 msgstr "event"
 
-#: orologic_modules/chiavi_dei_menu.py:125
+#: orologic_modules/chiavi_dei_menu.py:126
 msgctxt "chiave di menu"
 msgid "gioca"
 msgstr "play"
 
-#: orologic_modules/chiavi_dei_menu.py:126
+#: orologic_modules/chiavi_dei_menu.py:127
 msgctxt "chiave di menu"
 msgid "giocatore"
 msgstr "player"
 
-#: orologic_modules/chiavi_dei_menu.py:127
+#: orologic_modules/chiavi_dei_menu.py:128
 msgctxt "chiave di menu"
 msgid "giorno"
 msgstr "daily"
 
-#: orologic_modules/chiavi_dei_menu.py:128
+#: orologic_modules/chiavi_dei_menu.py:129
 msgctxt "chiave di menu"
 msgid "guarda"
 msgstr "watch"
 
-#: orologic_modules/chiavi_dei_menu.py:129
+#: orologic_modules/chiavi_dei_menu.py:130
 msgctxt "chiave di menu"
 msgid "id"
 msgstr "id"
 
-#: orologic_modules/chiavi_dei_menu.py:130
+#: orologic_modules/chiavi_dei_menu.py:131
 msgctxt "chiave di menu"
 msgid "impostazioni"
 msgstr "settings"
 
-#: orologic_modules/chiavi_dei_menu.py:131
+#: orologic_modules/chiavi_dei_menu.py:132
 msgctxt "chiave di menu"
 msgid "inizializza"
 msgstr "reset"
 
-#: orologic_modules/chiavi_dei_menu.py:132
+#: orologic_modules/chiavi_dei_menu.py:133
 msgctxt "chiave di menu"
 msgid "inseguimento"
 msgstr "chase"
 
-#: orologic_modules/chiavi_dei_menu.py:133
+#: orologic_modules/chiavi_dei_menu.py:134
 msgctxt "chiave di menu"
 msgid "iscriviti"
 msgstr "join"
 
-#: orologic_modules/chiavi_dei_menu.py:134
+#: orologic_modules/chiavi_dei_menu.py:135
 msgctxt "chiave di menu"
 msgid "libero"
 msgstr "free"
 
-#: orologic_modules/chiavi_dei_menu.py:135
+#: orologic_modules/chiavi_dei_menu.py:136
 msgctxt "chiave di menu"
 msgid "lichess"
 msgstr "lichess"
 
-#: orologic_modules/chiavi_dei_menu.py:136
+#: orologic_modules/chiavi_dei_menu.py:137
 msgctxt "chiave di menu"
 msgid "link"
 msgstr "link"
 
-#: orologic_modules/chiavi_dei_menu.py:137
+#: orologic_modules/chiavi_dei_menu.py:138
 msgctxt "chiave di menu"
 msgid "login"
 msgstr "login"
 
-#: orologic_modules/chiavi_dei_menu.py:138
+#: orologic_modules/chiavi_dei_menu.py:139
 msgctxt "chiave di menu"
 msgid "logout"
 msgstr "logout"
 
-#: orologic_modules/chiavi_dei_menu.py:139
+#: orologic_modules/chiavi_dei_menu.py:140
 msgctxt "chiave di menu"
 msgid "manuale"
 msgstr "manual"
 
-#: orologic_modules/chiavi_dei_menu.py:140
+#: orologic_modules/chiavi_dei_menu.py:141
 msgctxt "chiave di menu"
 msgid "memoboard"
 msgstr "memoboard"
 
-#: orologic_modules/chiavi_dei_menu.py:141
+#: orologic_modules/chiavi_dei_menu.py:142
 msgctxt "chiave di menu"
 msgid "messaggi"
 msgstr "messages"
 
-#: orologic_modules/chiavi_dei_menu.py:142
+#: orologic_modules/chiavi_dei_menu.py:143
 msgctxt "chiave di menu"
 msgid "messaggio"
 msgstr "message"
 
-#: orologic_modules/chiavi_dei_menu.py:143
+#: orologic_modules/chiavi_dei_menu.py:144
 msgctxt "chiave di menu"
 msgid "mista"
 msgstr "mixed"
 
-#: orologic_modules/chiavi_dei_menu.py:144
+#: orologic_modules/chiavi_dei_menu.py:145
 msgctxt "chiave di menu"
 msgid "modello"
 msgstr "model"
 
-#: orologic_modules/chiavi_dei_menu.py:145
+#: orologic_modules/chiavi_dei_menu.py:146
 msgctxt "chiave di menu"
 msgid "motore"
 msgstr "engine"
 
-#: orologic_modules/chiavi_dei_menu.py:146
+#: orologic_modules/chiavi_dei_menu.py:147
 msgctxt "chiave di menu"
 msgid "nero"
 msgstr "black"
 
-#: orologic_modules/chiavi_dei_menu.py:147
+#: orologic_modules/chiavi_dei_menu.py:148
 msgctxt "chiave di menu"
 msgid "nomi"
 msgstr "names"
 
-#: orologic_modules/chiavi_dei_menu.py:148
+#: orologic_modules/chiavi_dei_menu.py:149
 msgctxt "chiave di menu"
 msgid "novita"
 msgstr "news"
 
-#: orologic_modules/chiavi_dei_menu.py:149
+#: orologic_modules/chiavi_dei_menu.py:150
+msgctxt "chiave di menu"
+msgid "ordine"
+msgstr "order"
+
+#: orologic_modules/chiavi_dei_menu.py:151
 msgctxt "chiave di menu"
 msgid "nuovo"
 msgstr "new"
 
-#: orologic_modules/chiavi_dei_menu.py:150
+#: orologic_modules/chiavi_dei_menu.py:152
 msgctxt "chiave di menu"
 msgid "orologi"
 msgstr "clocks"
 
-#: orologic_modules/chiavi_dei_menu.py:151
+#: orologic_modules/chiavi_dei_menu.py:153
 msgctxt "chiave di menu"
 msgid "profilo"
 msgstr "profile"
 
-#: orologic_modules/chiavi_dei_menu.py:152
+#: orologic_modules/chiavi_dei_menu.py:154
 msgctxt "chiave di menu"
 msgid "prompt"
 msgstr "prompt"
 
-#: orologic_modules/chiavi_dei_menu.py:153
+#: orologic_modules/chiavi_dei_menu.py:155
 msgctxt "chiave di menu"
 msgid "puzzle"
 msgstr "puzzles"
 
-#: orologic_modules/chiavi_dei_menu.py:154
+#: orologic_modules/chiavi_dei_menu.py:156
 msgctxt "chiave di menu"
 msgid "qualsiasi"
 msgstr "any"
 
-#: orologic_modules/chiavi_dei_menu.py:155
+#: orologic_modules/chiavi_dei_menu.py:157
 msgctxt "chiave di menu"
 msgid "record"
 msgstr "records"
 
-#: orologic_modules/chiavi_dei_menu.py:156
+#: orologic_modules/chiavi_dei_menu.py:158
 msgctxt "chiave di menu"
 msgid "ricerca"
 msgstr "search"
 
-#: orologic_modules/chiavi_dei_menu.py:157
+#: orologic_modules/chiavi_dei_menu.py:159
 msgctxt "chiave di menu"
 msgid "ricerca_pgn"
 msgstr "pgn search"
 
-#: orologic_modules/chiavi_dei_menu.py:158
+#: orologic_modules/chiavi_dei_menu.py:160
 msgctxt "chiave di menu"
 msgid "riprendi"
 msgstr "resume"
 
-#: orologic_modules/chiavi_dei_menu.py:159
+#: orologic_modules/chiavi_dei_menu.py:161
 msgctxt "chiave di menu"
 msgid "risultato"
 msgstr "result"
 
-#: orologic_modules/chiavi_dei_menu.py:160
+#: orologic_modules/chiavi_dei_menu.py:162
 msgctxt "chiave di menu"
 msgid "ritirati"
 msgstr "withdraw"
 
-#: orologic_modules/chiavi_dei_menu.py:161
+#: orologic_modules/chiavi_dei_menu.py:163
 msgctxt "chiave di menu"
 msgid "salvataggio"
 msgstr "autosave"
 
-#: orologic_modules/chiavi_dei_menu.py:162
+#: orologic_modules/chiavi_dei_menu.py:164
 msgctxt "chiave di menu"
 msgid "scarica"
 msgstr "download"
 
-#: orologic_modules/chiavi_dei_menu.py:163
+#: orologic_modules/chiavi_dei_menu.py:165
 msgctxt "chiave di menu"
 msgid "segnala"
 msgstr "report"
 
-#: orologic_modules/chiavi_dei_menu.py:164
+#: orologic_modules/chiavi_dei_menu.py:166
 msgctxt "chiave di menu"
 msgid "segui"
 msgstr "follow"
 
-#: orologic_modules/chiavi_dei_menu.py:165
+#: orologic_modules/chiavi_dei_menu.py:167
 msgctxt "chiave di menu"
 msgid "sfida"
 msgstr "challenge"
 
-#: orologic_modules/chiavi_dei_menu.py:166
+#: orologic_modules/chiavi_dei_menu.py:168
 msgctxt "chiave di menu"
 msgid "sfide"
 msgstr "challenges"
 
-#: orologic_modules/chiavi_dei_menu.py:167
+#: orologic_modules/chiavi_dei_menu.py:169
 msgctxt "chiave di menu"
 msgid "smetti"
 msgstr "unfollow"
 
-#: orologic_modules/chiavi_dei_menu.py:168
+#: orologic_modules/chiavi_dei_menu.py:170
 msgctxt "chiave di menu"
 msgid "sonifica"
 msgstr "sonify"
 
-#: orologic_modules/chiavi_dei_menu.py:169
+#: orologic_modules/chiavi_dei_menu.py:171
 msgctxt "chiave di menu"
 msgid "statistiche"
 msgstr "statistics"
 
-#: orologic_modules/chiavi_dei_menu.py:170
+#: orologic_modules/chiavi_dei_menu.py:172
 msgctxt "chiave di menu"
 msgid "stile"
 msgstr "style"
 
-#: orologic_modules/chiavi_dei_menu.py:171
+#: orologic_modules/chiavi_dei_menu.py:173
 msgctxt "chiave di menu"
 msgid "storia"
 msgstr "history"
 
-#: orologic_modules/chiavi_dei_menu.py:172
+#: orologic_modules/chiavi_dei_menu.py:174
 msgctxt "chiave di menu"
 msgid "tempo"
 msgstr "time"
 
-#: orologic_modules/chiavi_dei_menu.py:173
+#: orologic_modules/chiavi_dei_menu.py:175
 msgctxt "chiave di menu"
 msgid "tornei"
 msgstr "tournaments"
 
-#: orologic_modules/chiavi_dei_menu.py:174
+#: orologic_modules/chiavi_dei_menu.py:176
 msgctxt "chiave di menu"
 msgid "tutte"
 msgstr "all"
 
-#: orologic_modules/chiavi_dei_menu.py:175
+#: orologic_modules/chiavi_dei_menu.py:177
 msgctxt "chiave di menu"
 msgid "tv"
 msgstr "tv"
 
-#: orologic_modules/chiavi_dei_menu.py:176
+#: orologic_modules/chiavi_dei_menu.py:178
 msgctxt "chiave di menu"
 msgid "uguale"
 msgstr "equal"
 
-#: orologic_modules/chiavi_dei_menu.py:177
+#: orologic_modules/chiavi_dei_menu.py:179
 msgctxt "chiave di menu"
 msgid "vedi"
 msgstr "view"
 
-#: orologic_modules/chiavi_dei_menu.py:178
+#: orologic_modules/chiavi_dei_menu.py:180
 msgctxt "chiave di menu"
 msgid "volume"
 msgstr "volume"
 
-#: orologic_modules/chiavi_dei_menu.py:179
+#: orologic_modules/chiavi_dei_menu.py:181
 msgctxt "chiave di menu"
 msgid "INVIO"
 msgstr "ENTER"
 
-#: orologic_modules/chiavi_dei_menu.py:201
+#: orologic_modules/chiavi_dei_menu.py:203
 msgctxt "segnaposto di comando"
 msgid "col"
 msgstr "file"
 
-#: orologic_modules/chiavi_dei_menu.py:202
+#: orologic_modules/chiavi_dei_menu.py:204
 msgctxt "segnaposto di comando"
 msgid "trv"
 msgstr "rank"
 
-#: orologic_modules/chiavi_dei_menu.py:203
+#: orologic_modules/chiavi_dei_menu.py:205
 msgctxt "segnaposto di comando"
 msgid "casa"
 msgstr "square"
 
-#: orologic_modules/chiavi_dei_menu.py:204
+#: orologic_modules/chiavi_dei_menu.py:206
 msgctxt "segnaposto di comando"
 msgid "pezzo"
 msgstr "piece"
 
-#: orologic_modules/chiavi_dei_menu.py:205
+#: orologic_modules/chiavi_dei_menu.py:207
 msgctxt "segnaposto di comando"
 msgid "colonna"
 msgstr "file"
 
-#: orologic_modules/chiavi_dei_menu.py:206
+#: orologic_modules/chiavi_dei_menu.py:208
 msgctxt "segnaposto di comando"
 msgid "riga"
 msgstr "rank"
 
-#: orologic_modules/chiavi_dei_menu.py:207
+#: orologic_modules/chiavi_dei_menu.py:209
 msgctxt "segnaposto di comando"
 msgid "pezzo_casa"
 msgstr "piece_square"
 
-#: orologic_modules/chiavi_dei_menu.py:208
+#: orologic_modules/chiavi_dei_menu.py:210
 msgctxt "segnaposto di comando"
 msgid "mossa"
 msgstr "move"
 
-#: orologic_modules/chiavi_dei_menu.py:209
+#: orologic_modules/chiavi_dei_menu.py:211
 msgctxt "segnaposto di comando"
 msgid "commento"
 msgstr "comment"
 
-#: orologic_modules/chiavi_dei_menu.py:210
+#: orologic_modules/chiavi_dei_menu.py:212
 msgctxt "segnaposto di comando"
 msgid "oppure"
 msgstr "or"
@@ -1742,7 +1783,7 @@ msgid " e "
 msgstr " and "
 
 #: orologic_modules/cleaner.py:47 orologic_modules/finestra_pulizia.py:59
-#: orologic_modules/lichess_app.py:261 orologic_modules/tempo.py:182
+#: orologic_modules/lichess_app.py:262 orologic_modules/tempo.py:182
 #, python-brace-format
 msgid "{n} giorni"
 msgstr "{n} days"
@@ -1968,7 +2009,7 @@ msgid "Nessun orologio salvato."
 msgstr "No saved clocks."
 
 #: orologic_modules/clock.py:413 orologic_modules/memoboard_app.py:748
-#: orologic_modules/memoboard_app.py:781 orologic_modules/memoboard_app.py:859
+#: orologic_modules/memoboard_app.py:782 orologic_modules/memoboard_app.py:860
 msgid ""
 "\n"
 "Premi un tasto per tornare al menu..."
@@ -2283,12 +2324,12 @@ msgid "Commento mossa"
 msgstr "Comment the move"
 
 #: orologic_modules/config.py:227 orologic_modules/easyfish/constants.py:105
-#: orologic_modules/lichess_app.py:678
+#: orologic_modules/lichess_app.py:682
 msgid "Riepilogo dei pezzi Bianchi"
 msgstr "Summary of White pieces"
 
 #: orologic_modules/config.py:228 orologic_modules/easyfish/constants.py:106
-#: orologic_modules/lichess_app.py:679
+#: orologic_modules/lichess_app.py:683
 msgid "Riepilogo dei pezzi Neri"
 msgstr "Summary of the Black pieces"
 
@@ -2304,7 +2345,7 @@ msgstr "Explore diagonal top-left"
 msgid "Esplora colonna, traversa o casa"
 msgstr "Explore column, rank or square"
 
-#: orologic_modules/config.py:232 orologic_modules/lichess_app.py:685
+#: orologic_modules/config.py:232 orologic_modules/lichess_app.py:689
 msgid "Posizioni di un pezzo specifico"
 msgstr "Locations of a specific piece"
 
@@ -2747,8 +2788,8 @@ msgstr "Confirm"
 #: orologic_modules/dialoghi.py:226 orologic_modules/dialoghi.py:297
 #: orologic_modules/dialoghi.py:499 orologic_modules/dialoghi.py:972
 #: orologic_modules/finestra_archivi.py:167
-#: orologic_modules/finestra_editor.py:108 orologic_modules/lichess_app.py:2220
-#: orologic_modules/lichess_app.py:2255 orologic_modules/lichess_app.py:2400
+#: orologic_modules/finestra_editor.py:108 orologic_modules/lichess_app.py:2230
+#: orologic_modules/lichess_app.py:2266 orologic_modules/lichess_app.py:2411
 #: orologic_modules/lichess_profiler.py:597
 msgid "Annulla"
 msgstr "Cancel"
@@ -3005,7 +3046,7 @@ msgstr "There is no engine."
 msgid "Il motore non riparte: niente analisi."
 msgstr "The engine does not restart: no analysis."
 
-#: orologic_modules/engine.py:579 orologic_modules/gioca.py:94
+#: orologic_modules/engine.py:579 orologic_modules/gioca.py:95
 msgid "Il motore si e' fermato: lo riavvio."
 msgstr "The engine stopped: restarting it."
 
@@ -3265,7 +3306,7 @@ msgstr ""
 #: orologic_modules/easyfish/interaction.py:540 orologic_modules/engine.py:1147
 #: orologic_modules/finestra_scacchiera.py:357
 #: orologic_modules/finestra_scacchiera.py:374
-#: orologic_modules/lichess_app.py:1038
+#: orologic_modules/lichess_app.py:1044
 msgid "Scacchiera"
 msgstr "Board"
 
@@ -3577,8 +3618,8 @@ msgid "  Configurazione: Hash={h}MB, Threads={t}, Livello={s}"
 msgstr "  Configuration: Hash={h}MB, Threads={t}, Level={s}"
 
 #: orologic_modules/engine.py:1846 orologic_modules/engine.py:2071
-#: orologic_modules/engine.py:2072 orologic_modules/lichess_app.py:200
-#: orologic_modules/lichess_app.py:307 orologic_modules/lichess_app.py:568
+#: orologic_modules/engine.py:2072 orologic_modules/lichess_app.py:201
+#: orologic_modules/lichess_app.py:308 orologic_modules/lichess_app.py:571
 msgid "Sconosciuto"
 msgstr "Unknown"
 
@@ -4074,11 +4115,11 @@ msgstr "The game has no valid identifier."
 msgid "Il server ha risposto senza dati."
 msgstr "The server responded with no data."
 
-#: orologic_modules/explorer.py:386 orologic_modules/pgn_search.py:468
+#: orologic_modules/explorer.py:386 orologic_modules/pgn_search.py:474
 msgid "B:0% P:0% N:0%"
 msgstr "W:0% D:0% B:0%"
 
-#: orologic_modules/explorer.py:387 orologic_modules/pgn_search.py:472
+#: orologic_modules/explorer.py:387 orologic_modules/pgn_search.py:478
 #, python-brace-format
 msgid "B:{pw:.0f}% P:{pd:.0f}% N:{pb:.0f}%"
 msgstr "W:{pw:.0f}% D:{pd:.0f}% B:{pb:.0f}%"
@@ -4813,7 +4854,7 @@ msgid "Partite"
 msgstr "Games"
 
 #: orologic_modules/finestra_consulta.py:123
-#: orologic_modules/finestra_ricerca.py:356 orologic_modules/pgn_search.py:593
+#: orologic_modules/finestra_ricerca.py:356 orologic_modules/pgn_search.py:599
 msgid "Filtri"
 msgstr "Filters"
 
@@ -5465,7 +5506,7 @@ msgstr ""
 "The clock was not saved: the settings database cannot be written. The "
 "draft stays open."
 
-#: orologic_modules/finestra_pulizia.py:59 orologic_modules/lichess_app.py:261
+#: orologic_modules/finestra_pulizia.py:59 orologic_modules/lichess_app.py:262
 #: orologic_modules/lichess_profiler.py:202 orologic_modules/tempo.py:180
 msgid "1 giorno"
 msgstr "1 day"
@@ -5568,33 +5609,33 @@ msgid "Cerca testo"
 msgstr "Search text"
 
 #: orologic_modules/easyfish/pgn_handler.py:163
-#: orologic_modules/finestra_ricerca.py:87 orologic_modules/pgn_search.py:653
+#: orologic_modules/finestra_ricerca.py:87 orologic_modules/pgn_search.py:660
 msgid "Nome giocatore Bianco (vuoto=qualsiasi): "
 msgstr "White player name (blank=any): "
 
 #: orologic_modules/easyfish/pgn_handler.py:166
-#: orologic_modules/finestra_ricerca.py:88 orologic_modules/pgn_search.py:659
+#: orologic_modules/finestra_ricerca.py:88 orologic_modules/pgn_search.py:666
 msgid "Nome giocatore Nero (vuoto=qualsiasi): "
 msgstr "Black player name (blank=any): "
 
-#: orologic_modules/finestra_ricerca.py:89 orologic_modules/pgn_search.py:666
+#: orologic_modules/finestra_ricerca.py:89 orologic_modules/pgn_search.py:673
 msgid "Nome giocatore (cerca in bianco E nero, vuoto=qualsiasi): "
 msgstr "Player name (searches as both White and Black, blank=any): "
 
 #: orologic_modules/easyfish/pgn_handler.py:176
-#: orologic_modules/finestra_ricerca.py:90 orologic_modules/pgn_search.py:682
+#: orologic_modules/finestra_ricerca.py:90 orologic_modules/pgn_search.py:689
 msgid "Scegli risultato: "
 msgstr "Choose result: "
 
-#: orologic_modules/finestra_ricerca.py:91 orologic_modules/pgn_search.py:691
+#: orologic_modules/finestra_ricerca.py:91 orologic_modules/pgn_search.py:699
 msgid "ELO minimo (0=nessun limite): "
 msgstr "Minimum ELO (0=no limit): "
 
-#: orologic_modules/finestra_ricerca.py:92 orologic_modules/pgn_search.py:704
+#: orologic_modules/finestra_ricerca.py:92 orologic_modules/pgn_search.py:712
 msgid "ELO massimo (0=nessun limite): "
 msgstr "Maximum ELO (0=no limit): "
 
-#: orologic_modules/finestra_ricerca.py:93 orologic_modules/pgn_search.py:716
+#: orologic_modules/finestra_ricerca.py:93 orologic_modules/pgn_search.py:724
 msgid "Nome evento (vuoto=qualsiasi): "
 msgstr "Event Name (blank=any): "
 
@@ -5606,7 +5647,7 @@ msgstr "Year from"
 msgid "Anno al"
 msgstr "Year to"
 
-#: orologic_modules/finestra_ricerca.py:96 orologic_modules/pgn_search.py:745
+#: orologic_modules/finestra_ricerca.py:96 orologic_modules/pgn_search.py:753
 msgid "Codice ECO (es. 'B', 'B90', vuoto=qualsiasi): "
 msgstr "ECO code (e.g. 'B', 'B90', blank=any): "
 
@@ -5627,22 +5668,22 @@ msgid "Con promozione"
 msgstr "With promotion"
 
 #: orologic_modules/easyfish/pgn_handler.py:173
-#: orologic_modules/finestra_ricerca.py:107 orologic_modules/pgn_search.py:679
+#: orologic_modules/finestra_ricerca.py:107 orologic_modules/pgn_search.py:686
 msgid "Qualsiasi risultato"
 msgstr "Any result"
 
 #: orologic_modules/easyfish/pgn_handler.py:170
-#: orologic_modules/finestra_ricerca.py:108 orologic_modules/pgn_search.py:676
+#: orologic_modules/finestra_ricerca.py:108 orologic_modules/pgn_search.py:683
 msgid "Vittoria Bianco (1-0)"
 msgstr "White Victory (1-0)"
 
 #: orologic_modules/easyfish/pgn_handler.py:171
-#: orologic_modules/finestra_ricerca.py:109 orologic_modules/pgn_search.py:677
+#: orologic_modules/finestra_ricerca.py:109 orologic_modules/pgn_search.py:684
 msgid "Vittoria Nero (0-1)"
 msgstr "Black victory (0-1)"
 
 #: orologic_modules/easyfish/pgn_handler.py:172
-#: orologic_modules/finestra_ricerca.py:110 orologic_modules/pgn_search.py:678
+#: orologic_modules/finestra_ricerca.py:110 orologic_modules/pgn_search.py:685
 msgid "Patta (1/2-1/2)"
 msgstr "Draw (1/2-1/2)"
 
@@ -5651,7 +5692,7 @@ msgid "Non specificato (*)"
 msgstr "Unspecified (*)"
 
 #: orologic_modules/finestra_ricerca.py:147
-#: orologic_modules/finestra_ricerca.py:326 orologic_modules/pgn_search.py:48
+#: orologic_modules/finestra_ricerca.py:326 orologic_modules/pgn_search.py:54
 msgid "Ricerca PGN"
 msgstr "PGN search"
 
@@ -5679,7 +5720,7 @@ msgstr ""
 
 #: orologic_modules/finestra_ricerca.py:202
 #: orologic_modules/finestra_ricerca.py:1040
-#: orologic_modules/pgn_search.py:1362 orologic_modules/pgn_search.py:1376
+#: orologic_modules/pgn_search.py:1370 orologic_modules/pgn_search.py:1384
 #, python-brace-format
 msgid "Errore nel salvataggio: {e}"
 msgstr "Save error: {e}"
@@ -5690,7 +5731,7 @@ msgstr "The changes are kept: you can try again."
 
 #: orologic_modules/finestra_ricerca.py:234
 #: orologic_modules/finestra_ricerca.py:241
-#: orologic_modules/finestra_ricerca.py:244 orologic_modules/pgn_search.py:1387
+#: orologic_modules/finestra_ricerca.py:244 orologic_modules/pgn_search.py:1395
 msgid "Partita selezionata"
 msgstr "Selected game"
 
@@ -5752,20 +5793,20 @@ msgstr "Create PGN rep&ort"
 msgid "Appli&ca i filtri"
 msgstr "&Apply filters"
 
-#: orologic_modules/finestra_ricerca.py:507 orologic_modules/pgn_search.py:104
+#: orologic_modules/finestra_ricerca.py:507 orologic_modules/pgn_search.py:110
 msgid "Impossibile accedere agli appunti."
 msgstr "Unable to access clipboard."
 
-#: orologic_modules/finestra_ricerca.py:557 orologic_modules/pgn_search.py:198
+#: orologic_modules/finestra_ricerca.py:557 orologic_modules/pgn_search.py:204
 msgid "Analisi del PGN in corso..."
 msgstr "PGN analysis in progress..."
 
-#: orologic_modules/finestra_ricerca.py:787 orologic_modules/pgn_search.py:645
+#: orologic_modules/finestra_ricerca.py:787 orologic_modules/pgn_search.py:652
 msgid "Tutti i filtri sono stati rimossi (azzerati)."
 msgstr "All filters have been removed (reset)."
 
 #: orologic_modules/easyfish/pgn_handler.py:189
-#: orologic_modules/finestra_ricerca.py:803 orologic_modules/pgn_search.py:595
+#: orologic_modules/finestra_ricerca.py:803 orologic_modules/pgn_search.py:601
 #, python-brace-format
 msgid "Partite corrispondenti: {n} di {tot} ({pct:.2f}%)"
 msgstr "Matching games: {n} of {tot} ({pct:.2f}%)"
@@ -5801,7 +5842,7 @@ msgid "{titolo}, le prime {n} di {totale}"
 msgstr "{titolo}, the first {n} of {totale}"
 
 #: orologic_modules/finestra_ricerca.py:1026
-#: orologic_modules/pgn_search.py:1325
+#: orologic_modules/pgn_search.py:1333
 msgid ""
 "\n"
 "Attenzione: non ci sono filtri attivi. Il file salvato sarebbe una copia "
@@ -5816,7 +5857,7 @@ msgid "Salvo lo stesso?"
 msgstr "Save anyway?"
 
 #: orologic_modules/finestra_ricerca.py:1042
-#: orologic_modules/pgn_search.py:1372
+#: orologic_modules/pgn_search.py:1380
 #, python-brace-format
 msgid "Salvate {n} partite in: {path}"
 msgstr "Saved {n} games in: {path}"
@@ -6104,7 +6145,7 @@ msgid "Sollevato: {pezzo}"
 msgstr "Lifted: {pezzo}"
 
 #: orologic_modules/finestra_scacchiera.py:775
-#: orologic_modules/lichess_app.py:816
+#: orologic_modules/lichess_app.py:820
 msgid "Promozione"
 msgstr "Promotion"
 
@@ -6389,7 +6430,7 @@ msgstr ""
 msgid "Partita terminata."
 msgstr "Game over."
 
-#: orologic_modules/game_flow.py:897 orologic_modules/gioca.py:192
+#: orologic_modules/game_flow.py:897 orologic_modules/gioca.py:193
 #: orologic_modules/lichess_board.py:1942
 msgid ""
 "Vuoi vedere come hai usato il tempo a tua disposizione? (INVIO per si', "
@@ -6398,17 +6439,17 @@ msgstr ""
 "Do you want to see how you used the time available to you? (ENTER for "
 "yes, ESC for no): "
 
-#: orologic_modules/game_flow.py:903 orologic_modules/gioca.py:199
+#: orologic_modules/game_flow.py:903 orologic_modules/gioca.py:200
 #: orologic_modules/lichess_board.py:1950
 msgid "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
 msgstr "Want to save move times in PGN? (ENTER for yes, ESC for no): "
 
 #: orologic_modules/easyfish/pgn_handler.py:39
-#: orologic_modules/game_flow.py:927 orologic_modules/gioca.py:221
+#: orologic_modules/game_flow.py:927 orologic_modules/gioca.py:222
 msgid "PGN copiato negli appunti."
 msgstr "PGN copied to clipboard."
 
-#: orologic_modules/game_flow.py:930 orologic_modules/gioca.py:223
+#: orologic_modules/game_flow.py:930 orologic_modules/gioca.py:224
 #: orologic_modules/lichess_profiler.py:634
 #, python-brace-format
 msgid "Errore durante la copia del PGN negli appunti: {error}"
@@ -6492,41 +6533,41 @@ msgstr "{domanda} [{predefinito}]: "
 msgid "Premi un tasto qualsiasi per iniziare la partita quando sei pronto..."
 msgstr "Press any key to start the game when you are ready..."
 
-#: orologic_modules/gioca.py:55
+#: orologic_modules/gioca.py:56
 msgid "Come ti chiami? Il nome va nelle partite salvate: "
 msgstr "What's your name? It goes into saved games: "
 
-#: orologic_modules/gioca.py:62 orologic_modules/rapporto_pgn.py:548
+#: orologic_modules/gioca.py:63 orologic_modules/rapporto_pgn.py:548
 #: orologic_modules/rapporto_pgn.py:557
 msgid "Giocatore"
 msgstr "Player"
 
-#: orologic_modules/gioca.py:76 orologic_modules/impostazioni.py:306
+#: orologic_modules/gioca.py:77 orologic_modules/impostazioni.py:306
 msgid "Il tuo nome, INVIO per lasciarlo com'e': "
 msgstr "Your name, ENTER to keep it as it is: "
 
-#: orologic_modules/gioca.py:83
+#: orologic_modules/gioca.py:84
 #, python-brace-format
 msgid "Nome salvato: {n}."
 msgstr "Name saved: {n}."
 
-#: orologic_modules/gioca.py:85
+#: orologic_modules/gioca.py:86
 msgid "Nome invariato."
 msgstr "Name unchanged."
 
-#: orologic_modules/gioca.py:106
+#: orologic_modules/gioca.py:107
 msgid "Senza motore non si gioca. Ritorno al menu."
 msgstr "No engine, no game. Back to the menu."
 
-#: orologic_modules/gioca.py:126
+#: orologic_modules/gioca.py:127
 msgid "Orologic, carriera contro il motore"
 msgstr "Orologic, career against the engine"
 
-#: orologic_modules/gioca.py:126
+#: orologic_modules/gioca.py:127
 msgid "Orologic, partita libera"
 msgstr "Orologic, free game"
 
-#: orologic_modules/gioca.py:236
+#: orologic_modules/gioca.py:237
 msgid ""
 "Vuoi aprire la partita in Easyfish, per analizzarla tu? (INVIO per si', "
 "ESC per no): "
@@ -6534,13 +6575,13 @@ msgstr ""
 "Do you want to open the game in Easyfish, to analyse it yourself? (ENTER "
 "for yes, ESC for no): "
 
-#: orologic_modules/gioca.py:245
+#: orologic_modules/gioca.py:246
 msgid "Vuoi l'analisi automatica OAA della partita? (INVIO per si', ESC per no): "
 msgstr ""
 "Do you want the automatic OAA analysis of the game? (ENTER for yes, ESC "
 "for no): "
 
-#: orologic_modules/gioca.py:260
+#: orologic_modules/gioca.py:261
 msgid ""
 "Vuoi giocare alla variante standard (scacchi standard)? (INVIO per si', "
 "ESC per no): "
@@ -6548,36 +6589,36 @@ msgstr ""
 "Do you want to play the standard variant (standard chess)? (ENTER for "
 "yes, ESC for no): "
 
-#: orologic_modules/gioca.py:269
+#: orologic_modules/gioca.py:270
 msgid "Configurazione Fischer Random annullata."
 msgstr "Fischer Random configuration canceled."
 
-#: orologic_modules/gioca.py:348
+#: orologic_modules/gioca.py:349
 msgid "Il motore ha il tuo stesso Elo"
 msgstr "The engine has your same Elo"
 
-#: orologic_modules/gioca.py:349
+#: orologic_modules/gioca.py:350
 msgid "Il tuo Elo più o meno un valore fisso"
 msgstr "Your Elo plus or minus a fixed value"
 
-#: orologic_modules/gioca.py:350
+#: orologic_modules/gioca.py:351
 msgid "Il tuo Elo più un valore a caso fra due limiti"
 msgstr "Your Elo plus a random value between two limits"
 
-#: orologic_modules/gioca.py:351
+#: orologic_modules/gioca.py:352
 msgid "Il motore ti insegue, a passi che dipendono da distanza e risultato"
 msgstr "The engine chases you, in steps that depend on distance and result"
 
-#: orologic_modules/gioca.py:352
+#: orologic_modules/gioca.py:353
 msgid "Lascia il modello com'e'"
 msgstr "Leave the model as it is"
 
-#: orologic_modules/gioca.py:354
+#: orologic_modules/gioca.py:355
 #, python-brace-format
 msgid "Modello attuale: {m}."
 msgstr "Current model: {m}."
 
-#: orologic_modules/gioca.py:359
+#: orologic_modules/gioca.py:360
 msgid ""
 "\n"
 "Modello del motore: "
@@ -6585,7 +6626,7 @@ msgstr ""
 "\n"
 "Engine model: "
 
-#: orologic_modules/gioca.py:367
+#: orologic_modules/gioca.py:369
 #, python-brace-format
 msgid ""
 "Di quanti punti il motore sta sopra o sotto il tuo Elo, da -1000 a 1000 "
@@ -6594,51 +6635,51 @@ msgstr ""
 "How many points the engine stays above or below your Elo, from -1000 to "
 "1000 (ENTER for {d}): "
 
-#: orologic_modules/gioca.py:377
+#: orologic_modules/gioca.py:379
 #, python-brace-format
 msgid "Limite in basso, da -1000 a 0 (INVIO per {d}): "
 msgstr "Lower limit, from -1000 to 0 (ENTER for {d}): "
 
-#: orologic_modules/gioca.py:384
+#: orologic_modules/gioca.py:386
 #, python-brace-format
 msgid "Limite in alto, da 0 a 1000 (INVIO per {d}): "
 msgstr "Upper limit, from 0 to 1000 (ENTER for {d}): "
 
 #: orologic_modules/easyfish/statistiche_motore.py:381
-#: orologic_modules/gioca.py:392
+#: orologic_modules/gioca.py:394
 #, python-brace-format
 msgid "Modello del motore: {m}."
 msgstr "Engine model: {m}."
 
 #: orologic_modules/easyfish/statistiche_motore.py:369
-#: orologic_modules/gioca.py:403
+#: orologic_modules/gioca.py:405
 #, python-brace-format
 msgid "Alla prossima partita il motore gioca a Elo {e}."
 msgstr "In the next game the engine plays at Elo {e}."
 
-#: orologic_modules/gioca.py:426
+#: orologic_modules/gioca.py:428
 #, python-brace-format
 msgid "Per la sonificazione servono almeno 5 partite di carriera: ne hai {n}."
 msgstr "Sonification needs at least 5 career games: you have {n}."
 
-#: orologic_modules/gioca.py:431 orologic_modules/lichess_stats.py:376
+#: orologic_modules/gioca.py:433 orologic_modules/lichess_stats.py:378
 msgid "Abilitare il portamento? (Invio = Si', Esc = No): "
 msgstr "Enable portamento? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/gioca.py:433 orologic_modules/lichess_stats.py:380
+#: orologic_modules/gioca.py:435 orologic_modules/lichess_stats.py:382
 msgid "Durata in secondi, da 1 a 30: "
 msgstr "Duration in seconds, from 1 to 30: "
 
-#: orologic_modules/gioca.py:437
+#: orologic_modules/gioca.py:439
 #, python-brace-format
 msgid "La serie del tuo Elo, {n} valori da {a} a {b}."
 msgstr "The series of your Elo, {n} values from {a} to {b}."
 
-#: orologic_modules/gioca.py:448
+#: orologic_modules/gioca.py:450
 msgid "La carriera e' gia' vuota."
 msgstr "The career is already empty."
 
-#: orologic_modules/gioca.py:452
+#: orologic_modules/gioca.py:454
 msgid ""
 "Cancellare la carriera, cioe' il tuo Elo, le statistiche e i record? Non "
 "si torna indietro. (INVIO per cancellare, ESC per lasciarla): "
@@ -6646,46 +6687,46 @@ msgstr ""
 "Delete the career, that is your Elo, statistics and records? There's no "
 "going back. (ENTER to delete, ESC to keep it): "
 
-#: orologic_modules/gioca.py:457
+#: orologic_modules/gioca.py:459
 msgid "Carriera lasciata com'era."
 msgstr "Career left as it was."
 
-#: orologic_modules/gioca.py:463
+#: orologic_modules/gioca.py:465
 msgid ""
 "Carriera cancellata. Alla prossima partita ti chiedo il tuo Elo e quello "
 "del motore."
 msgstr "Career deleted. In the next game I'll ask your Elo and the engine's."
 
-#: orologic_modules/gioca.py:472
+#: orologic_modules/gioca.py:474
 msgid "Una partita che conta per il tuo Elo"
 msgstr "A game that counts for your Elo"
 
-#: orologic_modules/gioca.py:473
+#: orologic_modules/gioca.py:475
 msgid "Partite, risultati e andamento della carriera"
 msgstr "Games, results and progress of the career"
 
-#: orologic_modules/gioca.py:474
+#: orologic_modules/gioca.py:476
 #, python-brace-format
 msgid "Modello del motore: {m}"
 msgstr "Engine model: {m}"
 
-#: orologic_modules/gioca.py:477
+#: orologic_modules/gioca.py:479
 msgid "I tuoi primati"
 msgstr "Your best results"
 
-#: orologic_modules/gioca.py:478
+#: orologic_modules/gioca.py:480
 msgid "La serie del tuo Elo, in suoni"
 msgstr "Your Elo series, as sound"
 
-#: orologic_modules/gioca.py:479
+#: orologic_modules/gioca.py:481
 msgid "Ricomincia da capo, cancellando la carriera"
 msgstr "Start over, deleting the career"
 
-#: orologic_modules/gioca.py:480
+#: orologic_modules/gioca.py:482
 msgid "Torna al menu gioca"
 msgstr "Back to the play menu"
 
-#: orologic_modules/gioca.py:486
+#: orologic_modules/gioca.py:488
 msgid ""
 "\n"
 "Carriera, scegli: "
@@ -6693,15 +6734,15 @@ msgstr ""
 "\n"
 "Career, choose: "
 
-#: orologic_modules/gioca.py:511
+#: orologic_modules/gioca.py:514
 msgid "Il tuo Elo contro il motore"
 msgstr "Your Elo against the engine"
 
-#: orologic_modules/gioca.py:512
+#: orologic_modules/gioca.py:515
 msgid "La partita con la forza che scegli tu"
 msgstr "The game at the strength you choose"
 
-#: orologic_modules/gioca.py:517
+#: orologic_modules/gioca.py:520
 msgid ""
 "\n"
 "Gioca contro il motore: "
@@ -6900,12 +6941,12 @@ msgstr ""
 "Stockfish is ready: the engine in use stays on, and the new one starts "
 "the next time the engine is started."
 
-#: orologic_modules/lichess_app.py:72
+#: orologic_modules/lichess_app.py:73
 #, python-brace-format
 msgid "Le credenziali di Lichess non si leggono: {e}"
 msgstr "The Lichess credentials cannot be read: {e}"
 
-#: orologic_modules/lichess_app.py:77
+#: orologic_modules/lichess_app.py:78
 #, python-brace-format
 msgid ""
 "Le credenziali di Lichess erano guaste: le ho messe da parte in {p}. "
@@ -6914,31 +6955,31 @@ msgstr ""
 "The Lichess credentials were damaged: I set them aside in {p}. Log in "
 "again."
 
-#: orologic_modules/lichess_app.py:94
+#: orologic_modules/lichess_app.py:95
 #, python-brace-format
 msgid "Errore salvataggio segreti: {e}"
 msgstr "Error saving secrets: {e}"
 
-#: orologic_modules/lichess_app.py:108
+#: orologic_modules/lichess_app.py:109
 #, python-brace-format
 msgid "Profilo non recuperato. {motivo}"
 msgstr "Profile not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:124
+#: orologic_modules/lichess_app.py:125
 #, python-brace-format
 msgid "{mode}: {rating}"
 msgstr "{mode}: {rating}"
 
-#: orologic_modules/lichess_app.py:129
+#: orologic_modules/lichess_app.py:130
 #, python-brace-format
 msgid " - Elo [{ratings}]"
 msgstr " - Elo [{ratings}]"
 
-#: orologic_modules/lichess_app.py:159
+#: orologic_modules/lichess_app.py:160
 msgid "Login a Lichess"
 msgstr "Login to Lichess"
 
-#: orologic_modules/lichess_app.py:160
+#: orologic_modules/lichess_app.py:161
 msgid ""
 "Per collegare Orologic a Lichess serve un token personale, che si crea "
 "sul sito di Lichess."
@@ -6946,7 +6987,7 @@ msgstr ""
 "To connect Orologic to Lichess you need a personal token, which you "
 "create on the Lichess website."
 
-#: orologic_modules/lichess_app.py:163
+#: orologic_modules/lichess_app.py:164
 msgid ""
 "Si apre la pagina di Lichess col modulo gia' pronto: i permessi sono "
 "spuntati e la descrizione e' Orologic. Premi il pulsante in fondo alla "
@@ -6956,7 +6997,7 @@ msgstr ""
 "are ticked and the description is Orologic. Press the button at the "
 "bottom of the page to create the token."
 
-#: orologic_modules/lichess_app.py:170
+#: orologic_modules/lichess_app.py:171
 msgid ""
 "Attenzione: Lichess mostra il token una volta sola. Copialo subito, prima"
 " di lasciare la pagina, e incollalo qui."
@@ -6964,11 +7005,11 @@ msgstr ""
 "Warning: Lichess shows the token only once. Copy it right away, before "
 "leaving the page, and paste it here."
 
-#: orologic_modules/lichess_app.py:176
+#: orologic_modules/lichess_app.py:177
 msgid "Premi un tasto per aprire il browser e generare il token su Lichess..."
 msgstr "Press a key to open the browser and generate the token on Lichess..."
 
-#: orologic_modules/lichess_app.py:184
+#: orologic_modules/lichess_app.py:185
 #, python-brace-format
 msgid ""
 "Impossibile aprire il browser automaticamente. Vai manualmente su: "
@@ -6977,20 +7018,20 @@ msgstr ""
 "Could not open the browser automatically. Go to this address yourself: "
 "{indirizzo}"
 
-#: orologic_modules/lichess_app.py:191
+#: orologic_modules/lichess_app.py:192
 msgid "Incolla qui il tuo token personale, INVIO per annullare: "
 msgstr "Paste your personal token here, ENTER to cancel: "
 
-#: orologic_modules/lichess_app.py:197
+#: orologic_modules/lichess_app.py:198
 msgid "Verifica del token in corso..."
 msgstr "Verifying token..."
 
-#: orologic_modules/lichess_app.py:205
+#: orologic_modules/lichess_app.py:206
 #, python-brace-format
 msgid "Token valido! Benvenuto, {username}!"
 msgstr "Valid token! Welcome, {username}!"
 
-#: orologic_modules/lichess_app.py:211
+#: orologic_modules/lichess_app.py:212
 msgid ""
 "Errore: Il token inserito non e' valido, e' scaduto, oppure c'e' un "
 "problema di connessione."
@@ -6998,15 +7039,15 @@ msgstr ""
 "Error: The token entered is invalid, has expired, or there is a "
 "connection problem."
 
-#: orologic_modules/lichess_app.py:215
+#: orologic_modules/lichess_app.py:216
 msgid "Login annullato."
 msgstr "Login cancelled."
 
-#: orologic_modules/lichess_app.py:221
+#: orologic_modules/lichess_app.py:222
 msgid "Logout da Lichess"
 msgstr "Logout from Lichess"
 
-#: orologic_modules/lichess_app.py:226
+#: orologic_modules/lichess_app.py:227
 msgid ""
 "Sei sicuro di voler effettuare il logout e cancellare il token salvato? "
 "(Invio = Si, Esc = No): "
@@ -7014,59 +7055,59 @@ msgstr ""
 "Are you sure you want to log out and delete the saved token? (Enter = "
 "Yes, Esc = No): "
 
-#: orologic_modules/lichess_app.py:235
+#: orologic_modules/lichess_app.py:236
 #, python-brace-format
 msgid "Logout non riuscito: il token resta nel file {file}."
 msgstr "Logout failed: the token remains in the file {file}."
 
-#: orologic_modules/lichess_app.py:237
+#: orologic_modules/lichess_app.py:238
 msgid "Logout effettuato con successo. Token rimosso."
 msgstr "Logged out successfully. Token removed."
 
-#: orologic_modules/lichess_app.py:241
+#: orologic_modules/lichess_app.py:242
 msgid "Logout annullato."
 msgstr "Logout cancelled."
 
-#: orologic_modules/lichess_app.py:243
+#: orologic_modules/lichess_app.py:244
 msgid "Non sei attualmente loggato (nessun token presente)."
 msgstr "You are not currently logged in (no token present)."
 
-#: orologic_modules/lichess_app.py:250
+#: orologic_modules/lichess_app.py:251
 #, python-brace-format
 msgid "Tolte anche le copie delle credenziali messe da parte: {n}."
 msgstr "Also removed the set-aside copies of the credentials: {n}."
 
-#: orologic_modules/lichess_app.py:255 orologic_modules/tempo.py:33
+#: orologic_modules/lichess_app.py:256 orologic_modules/tempo.py:33
 msgid "0 secondi"
 msgstr "0 seconds"
 
-#: orologic_modules/lichess_app.py:263 orologic_modules/tempo.py:38
+#: orologic_modules/lichess_app.py:264 orologic_modules/tempo.py:38
 #: orologic_modules/tempo.py:188
 #, python-brace-format
 msgid "{n} ore"
 msgstr "{n} hours"
 
-#: orologic_modules/lichess_app.py:263 orologic_modules/lichess_profiler.py:205
+#: orologic_modules/lichess_app.py:264 orologic_modules/lichess_profiler.py:205
 #: orologic_modules/tempo.py:38 orologic_modules/tempo.py:186
 msgid "1 ora"
 msgstr "1 hour"
 
-#: orologic_modules/lichess_app.py:266 orologic_modules/tempo.py:40
+#: orologic_modules/lichess_app.py:267 orologic_modules/tempo.py:40
 #: orologic_modules/tempo.py:194
 #, python-brace-format
 msgid "{n} minuti"
 msgstr "{n} minutes"
 
-#: orologic_modules/lichess_app.py:266 orologic_modules/lichess_profiler.py:208
+#: orologic_modules/lichess_app.py:267 orologic_modules/lichess_profiler.py:208
 #: orologic_modules/tempo.py:40 orologic_modules/tempo.py:192
 msgid "1 minuto"
 msgstr "1 minute"
 
-#: orologic_modules/lichess_app.py:268
+#: orologic_modules/lichess_app.py:269
 msgid "< 1 minuto"
 msgstr "< 1 minute"
 
-#: orologic_modules/lichess_app.py:275
+#: orologic_modules/lichess_app.py:276
 msgid ""
 "\n"
 "Devi prima effettuare il login per vedere il tuo profilo."
@@ -7074,7 +7115,7 @@ msgstr ""
 "\n"
 "You must first log in to view your profile."
 
-#: orologic_modules/lichess_app.py:278
+#: orologic_modules/lichess_app.py:279
 msgid ""
 "\n"
 "Recupero dati del profilo in corso..."
@@ -7082,13 +7123,13 @@ msgstr ""
 "\n"
 "Retrieving profile data..."
 
-#: orologic_modules/lichess_app.py:283
+#: orologic_modules/lichess_app.py:284
 msgid ""
 "Impossibile recuperare il profilo. Controlla la tua connessione o il "
 "token."
 msgstr "Unable to retrieve profile. Check your connection or token."
 
-#: orologic_modules/lichess_app.py:290
+#: orologic_modules/lichess_app.py:291
 msgid ""
 "\n"
 "Premi Invio per tornare al menu Lichess..."
@@ -7096,12 +7137,12 @@ msgstr ""
 "\n"
 "Press Enter to return to the Lichess menu..."
 
-#: orologic_modules/lichess_app.py:299
+#: orologic_modules/lichess_app.py:300
 #, python-brace-format
 msgid "Statistiche non recuperate. {motivo}"
 msgstr "Statistics not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:327
+#: orologic_modules/lichess_app.py:328
 msgid ""
 "\n"
 "Devi prima effettuare il login per vedere le statistiche."
@@ -7109,7 +7150,7 @@ msgstr ""
 "\n"
 "You must first log in to see the statistics."
 
-#: orologic_modules/lichess_app.py:330
+#: orologic_modules/lichess_app.py:331
 msgid ""
 "\n"
 "Recupero dati utente in corso..."
@@ -7117,20 +7158,20 @@ msgstr ""
 "\n"
 "Retrieving user data..."
 
-#: orologic_modules/lichess_app.py:333
+#: orologic_modules/lichess_app.py:334
 msgid "Impossibile recuperare il profilo. Controlla la tua connessione."
 msgstr "Unable to retrieve profile. Check your connection."
 
-#: orologic_modules/lichess_app.py:338
+#: orologic_modules/lichess_app.py:339
 msgid "Nessuna statistica disponibile."
 msgstr "No statistics available."
 
-#: orologic_modules/lichess_app.py:344
+#: orologic_modules/lichess_app.py:345
 #, python-brace-format
 msgid "Partite: {g}"
 msgstr "Games: {g}"
 
-#: orologic_modules/lichess_app.py:347
+#: orologic_modules/lichess_app.py:348
 msgid ""
 "\n"
 "Non hai ancora giocato nessuna partita."
@@ -7138,13 +7179,13 @@ msgstr ""
 "\n"
 "You haven't played any games yet."
 
-#: orologic_modules/lichess_app.py:353 orologic_modules/lichess_app.py:536
-#: orologic_modules/lichess_app.py:864 orologic_modules/lichess_app.py:1274
-#: orologic_modules/lichess_app.py:2160
+#: orologic_modules/lichess_app.py:354 orologic_modules/lichess_app.py:538
+#: orologic_modules/lichess_app.py:868 orologic_modules/lichess_app.py:1280
+#: orologic_modules/lichess_app.py:2169
 msgid "Torna al menu Lichess"
 msgstr "Return to the Lichess menu"
 
-#: orologic_modules/lichess_app.py:359
+#: orologic_modules/lichess_app.py:360
 msgid ""
 "\n"
 "Scegli una modalita' per le statistiche: "
@@ -7152,30 +7193,30 @@ msgstr ""
 "\n"
 "Choose a statistics mode: "
 
-#: orologic_modules/lichess_app.py:368
+#: orologic_modules/lichess_app.py:370
 msgid "     STATISTICHE: PUZZLE"
 msgstr "     STATISTICS: PUZZLE"
 
-#: orologic_modules/lichess_app.py:370
+#: orologic_modules/lichess_app.py:372
 #, python-brace-format
 msgid "Elo Attuale: {r}"
 msgstr "Current Elo: {r}"
 
-#: orologic_modules/lichess_app.py:371
+#: orologic_modules/lichess_app.py:373
 #, python-brace-format
 msgid "Puzzle giocati: {g}"
 msgstr "Puzzles played: {g}"
 
-#: orologic_modules/lichess_app.py:373
+#: orologic_modules/lichess_app.py:375
 msgid "Stato: Provvisorio"
 msgstr "Status: Provisional"
 
-#: orologic_modules/lichess_app.py:374
+#: orologic_modules/lichess_app.py:376
 #, python-brace-format
 msgid "Progressione (recente): {p}"
 msgstr "Progression (recent): {p}"
 
-#: orologic_modules/lichess_app.py:377
+#: orologic_modules/lichess_app.py:379
 msgid ""
 "\n"
 "Nota: Le statistiche avanzate (es. Win/Loss/Streak) per i puzzle non sono"
@@ -7185,12 +7226,12 @@ msgstr ""
 "Note: Advanced statistics (e.g. Win/Loss/Streak) for puzzles are not "
 "exposed by the core Lichess API."
 
-#: orologic_modules/lichess_app.py:380 orologic_modules/lichess_app.py:493
-#: orologic_modules/lichess_app.py:556 orologic_modules/lichess_app.py:1316
-#: orologic_modules/lichess_app.py:2434 orologic_modules/lichess_board.py:1880
+#: orologic_modules/lichess_app.py:382 orologic_modules/lichess_app.py:495
+#: orologic_modules/lichess_app.py:559 orologic_modules/lichess_app.py:1323
+#: orologic_modules/lichess_app.py:2445 orologic_modules/lichess_board.py:1880
 #: orologic_modules/lichess_stats.py:187 orologic_modules/lichess_stats.py:197
 #: orologic_modules/lichess_stats.py:207 orologic_modules/lichess_stats.py:222
-#: orologic_modules/lichess_stats.py:444
+#: orologic_modules/lichess_stats.py:446
 msgid ""
 "\n"
 "Premi Invio per continuare..."
@@ -7198,7 +7239,7 @@ msgstr ""
 "\n"
 "Press Enter to continue..."
 
-#: orologic_modules/lichess_app.py:384
+#: orologic_modules/lichess_app.py:386
 #, python-brace-format
 msgid ""
 "\n"
@@ -7207,31 +7248,31 @@ msgstr ""
 "\n"
 "Retrieving detailed statistics for {m}..."
 
-#: orologic_modules/lichess_app.py:390
+#: orologic_modules/lichess_app.py:392
 msgid "Impossibile recuperare le statistiche per questa modalita'."
 msgstr "Unable to retrieve statistics for this mode."
 
-#: orologic_modules/lichess_app.py:396
+#: orologic_modules/lichess_app.py:398
 #, python-brace-format
 msgid "     STATISTICHE: {m}"
 msgstr "     STATISTICS: {m}"
 
-#: orologic_modules/lichess_app.py:400
+#: orologic_modules/lichess_app.py:402
 #, python-brace-format
 msgid "Elo Attuale: {r} (Deviazione: {d})"
 msgstr "Current Elo: {r} (Deviation: {d})"
 
-#: orologic_modules/lichess_app.py:405
+#: orologic_modules/lichess_app.py:407
 #, python-brace-format
 msgid "Progressione (ultime 12 partite): {p}"
 msgstr "Progression (last 12 games): {p}"
 
-#: orologic_modules/lichess_app.py:412
+#: orologic_modules/lichess_app.py:414
 #, python-brace-format
 msgid "Percentile: {p}%, la quota di giocatori che hai superato."
 msgstr "Percentile: {p}%, the share of players you are ahead of."
 
-#: orologic_modules/lichess_app.py:425
+#: orologic_modules/lichess_app.py:427
 #, python-brace-format
 msgid ""
 "\n"
@@ -7240,22 +7281,22 @@ msgstr ""
 "\n"
 "[Results over {t} games ({r} rated)]"
 
-#: orologic_modules/lichess_app.py:433
+#: orologic_modules/lichess_app.py:435
 #, python-brace-format
 msgid "Vittorie: {w} ({p:.2f}%)"
 msgstr "Wins: {w} ({p:.2f}%)"
 
-#: orologic_modules/lichess_app.py:434
+#: orologic_modules/lichess_app.py:436
 #, python-brace-format
 msgid "Sconfitte: {l} ({p:.2f}%)"
 msgstr "Losses: {l} ({p:.2f}%)"
 
-#: orologic_modules/lichess_app.py:435
+#: orologic_modules/lichess_app.py:437
 #, python-brace-format
 msgid "Patte: {d} ({p:.2f}%)"
 msgstr "Draws: {d} ({p:.2f}%)"
 
-#: orologic_modules/lichess_app.py:438
+#: orologic_modules/lichess_app.py:440
 #, python-brace-format
 msgid ""
 "Vittorie: {w}\n"
@@ -7266,22 +7307,22 @@ msgstr ""
 "Losses: {l}\n"
 "Draws: {d}"
 
-#: orologic_modules/lichess_app.py:447
+#: orologic_modules/lichess_app.py:449
 #, python-brace-format
 msgid "Volte in cui sei andato Berserk: {b} ({p:.2f}%)"
 msgstr "Times you went Berserk: {b} ({p:.2f}%)"
 
-#: orologic_modules/lichess_app.py:454
+#: orologic_modules/lichess_app.py:456
 #, python-brace-format
 msgid "Elo medio avversari: {avg}"
 msgstr "Average opponents Elo: {avg}"
 
-#: orologic_modules/lichess_app.py:458
+#: orologic_modules/lichess_app.py:460
 #, python-brace-format
 msgid "Disconnessioni: {d}"
 msgstr "Disconnections: {d}"
 
-#: orologic_modules/lichess_app.py:463
+#: orologic_modules/lichess_app.py:465
 msgid ""
 "\n"
 "[Record Elo]"
@@ -7289,17 +7330,17 @@ msgstr ""
 "\n"
 "[Elo Record]"
 
-#: orologic_modules/lichess_app.py:466
+#: orologic_modules/lichess_app.py:468
 #, python-brace-format
 msgid "Piu' alto: {r} (il {d})"
 msgstr "Highest: {r} (on {d})"
 
-#: orologic_modules/lichess_app.py:472
+#: orologic_modules/lichess_app.py:474
 #, python-brace-format
 msgid "Piu' basso: {r} (il {d})"
 msgstr "Lowest: {r} (on {d})"
 
-#: orologic_modules/lichess_app.py:481
+#: orologic_modules/lichess_app.py:483
 msgid ""
 "\n"
 "[Serie]"
@@ -7307,17 +7348,17 @@ msgstr ""
 "\n"
 "[Streaks]"
 
-#: orologic_modules/lichess_app.py:482
+#: orologic_modules/lichess_app.py:484
 #, python-brace-format
 msgid "Vittorie consecutive piu' lunga: {w}"
 msgstr "Longest consecutive victories: {w}"
 
-#: orologic_modules/lichess_app.py:483
+#: orologic_modules/lichess_app.py:485
 #, python-brace-format
 msgid "Sconfitte consecutive piu' lunga: {l}"
 msgstr "Longest consecutive defeats: {l}"
 
-#: orologic_modules/lichess_app.py:488
+#: orologic_modules/lichess_app.py:490
 #, python-brace-format
 msgid ""
 "\n"
@@ -7326,12 +7367,12 @@ msgstr ""
 "\n"
 "Time spent in this mode: {t}"
 
-#: orologic_modules/lichess_app.py:501
+#: orologic_modules/lichess_app.py:503
 #, python-brace-format
 msgid "Elenco dei seguiti non recuperato. {motivo}"
 msgstr "Follow list not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:527
+#: orologic_modules/lichess_app.py:529
 msgid ""
 "\n"
 "Devi prima effettuare il login per gestire gli amici."
@@ -7339,19 +7380,19 @@ msgstr ""
 "\n"
 "You must first log in to manage friends."
 
-#: orologic_modules/lichess_app.py:531
+#: orologic_modules/lichess_app.py:533
 msgid "          GESTIONE AMICI"
 msgstr "          FRIENDS MANAGEMENT"
 
-#: orologic_modules/lichess_app.py:534
+#: orologic_modules/lichess_app.py:536
 msgid "Le persone che segui"
 msgstr "The people you follow"
 
-#: orologic_modules/lichess_app.py:535
+#: orologic_modules/lichess_app.py:537
 msgid "Trova un giocatore e aggiungilo"
 msgstr "Find a player and add them"
 
-#: orologic_modules/lichess_app.py:550
+#: orologic_modules/lichess_app.py:553
 msgid ""
 "\n"
 "Recupero lista dei giocatori seguiti..."
@@ -7359,27 +7400,27 @@ msgstr ""
 "\n"
 "Retrieving list of followed players..."
 
-#: orologic_modules/lichess_app.py:554 orologic_modules/lichess_app.py:1314
+#: orologic_modules/lichess_app.py:557 orologic_modules/lichess_app.py:1321
 msgid "Non stai seguendo nessuno o e' impossibile recuperare la lista."
 msgstr "You are not following anyone or it is impossible to retrieve the list."
 
-#: orologic_modules/lichess_app.py:571 orologic_modules/lichess_app.py:1334
-#: orologic_modules/lichess_app.py:2218
+#: orologic_modules/lichess_app.py:574 orologic_modules/lichess_app.py:1341
+#: orologic_modules/lichess_app.py:2228
 msgid "ONLINE"
 msgstr "ONLINE"
 
-#: orologic_modules/lichess_app.py:571 orologic_modules/lichess_app.py:1336
-#: orologic_modules/lichess_app.py:2218
+#: orologic_modules/lichess_app.py:574 orologic_modules/lichess_app.py:1343
+#: orologic_modules/lichess_app.py:2228
 msgid "Offline"
 msgstr "Offline"
 
 #: orologic_modules/easyfish/constants.py:64
-#: orologic_modules/lichess_app.py:573 orologic_modules/lichess_app.py:1338
-#: orologic_modules/lichess_app.py:1375
+#: orologic_modules/lichess_app.py:576 orologic_modules/lichess_app.py:1345
+#: orologic_modules/lichess_app.py:1383
 msgid "Indietro"
 msgstr "Back"
 
-#: orologic_modules/lichess_app.py:579
+#: orologic_modules/lichess_app.py:582
 msgid ""
 "\n"
 "Scegli un amico per visualizzare le azioni: "
@@ -7388,327 +7429,327 @@ msgstr ""
 "Choose a friend to view actions: "
 
 #: orologic_modules/easyfish/easyfish_app.py:148
-#: orologic_modules/lichess_app.py:592
+#: orologic_modules/lichess_app.py:596
 msgid "Tocca al Bianco muovere."
 msgstr "It's White's turn to move."
 
 #: orologic_modules/easyfish/easyfish_app.py:150
-#: orologic_modules/lichess_app.py:594
+#: orologic_modules/lichess_app.py:598
 msgid "Tocca al Nero muovere."
 msgstr "It's Black's turn to move."
 
-#: orologic_modules/lichess_app.py:599
+#: orologic_modules/lichess_app.py:603
 msgid "Corto Bianco"
 msgstr "White kingside"
 
-#: orologic_modules/lichess_app.py:601
+#: orologic_modules/lichess_app.py:605
 msgid "Lungo Bianco"
 msgstr "White queenside"
 
-#: orologic_modules/lichess_app.py:603
+#: orologic_modules/lichess_app.py:607
 msgid "Corto Nero"
 msgstr "Black kingside"
 
-#: orologic_modules/lichess_app.py:605
+#: orologic_modules/lichess_app.py:609
 msgid "Lungo Nero"
 msgstr "Black queenside"
 
-#: orologic_modules/lichess_app.py:607
+#: orologic_modules/lichess_app.py:611
 #, python-brace-format
 msgid "Diritti di arrocco: {c}"
 msgstr "Castling Rights: {c}"
 
-#: orologic_modules/lichess_app.py:609
+#: orologic_modules/lichess_app.py:613
 msgid "Nessun diritto di arrocco."
 msgstr "No castling rights."
 
-#: orologic_modules/lichess_app.py:615
+#: orologic_modules/lichess_app.py:619
 #, python-brace-format
 msgid "Presa en passant possibile in {sq}."
 msgstr "En passant capture possible on {sq}."
 
-#: orologic_modules/lichess_app.py:618
+#: orologic_modules/lichess_app.py:622
 #, python-brace-format
 msgid "Ultima mossa giocata: {m}"
 msgstr "Last move played: {m}"
 
-#: orologic_modules/lichess_app.py:666 orologic_modules/lichess_app.py:1038
+#: orologic_modules/lichess_app.py:670 orologic_modules/lichess_app.py:1044
 msgid "Comandi di esplorazione disponibili:"
 msgstr "Available exploration commands:"
 
-#: orologic_modules/lichess_app.py:680
+#: orologic_modules/lichess_app.py:684
 msgid "Esplora colonna"
 msgstr "Explore column"
 
-#: orologic_modules/lichess_app.py:681
+#: orologic_modules/lichess_app.py:685
 msgid "Esplora traversa"
 msgstr "Explore rank"
 
-#: orologic_modules/lichess_app.py:682
+#: orologic_modules/lichess_app.py:686
 msgid "Dettagli su una casa (es. -e4)"
 msgstr "Details about a square (e.g. -e4)"
 
-#: orologic_modules/lichess_app.py:683
+#: orologic_modules/lichess_app.py:687
 msgid "Diagonale ascendente destra"
 msgstr "Right ascending diagonal"
 
-#: orologic_modules/lichess_app.py:684
+#: orologic_modules/lichess_app.py:688
 msgid "Diagonale ascendente sinistra"
 msgstr "Left ascending diagonal"
 
-#: orologic_modules/lichess_app.py:686
+#: orologic_modules/lichess_app.py:690
 msgid "Mostra la scacchiera grafica"
 msgstr "Shows the graphic board"
 
-#: orologic_modules/lichess_app.py:687
+#: orologic_modules/lichess_app.py:691
 msgid "Arrenditi o esci dal puzzle"
 msgstr "Give up or exit the puzzle"
 
-#: orologic_modules/lichess_app.py:690 orologic_modules/lichess_app.py:1070
+#: orologic_modules/lichess_app.py:694 orologic_modules/lichess_app.py:1076
 msgid "Soluzione del Puzzle"
 msgstr "Solution of the Puzzle"
 
-#: orologic_modules/lichess_app.py:710 orologic_modules/lichess_app.py:989
-#: orologic_modules/lichess_app.py:990
+#: orologic_modules/lichess_app.py:714 orologic_modules/lichess_app.py:995
+#: orologic_modules/lichess_app.py:996
 #, python-brace-format
 msgid "Puzzle {id}"
 msgstr "Puzzle {id}"
 
-#: orologic_modules/lichess_app.py:711 orologic_modules/lichess_app.py:991
+#: orologic_modules/lichess_app.py:715 orologic_modules/lichess_app.py:997
 #, python-brace-format
 msgid "Difficolta' (Rating Lichess): {r}"
 msgstr "Difficulty (Lichess Rating): {r}"
 
-#: orologic_modules/lichess_app.py:712 orologic_modules/lichess_app.py:992
+#: orologic_modules/lichess_app.py:716 orologic_modules/lichess_app.py:998
 #, python-brace-format
 msgid "Tema: {t}"
 msgstr "Theme: {t}"
 
-#: orologic_modules/lichess_app.py:713
+#: orologic_modules/lichess_app.py:717
 #, python-brace-format
 msgid "Mosse trovate: {n} di {tot}."
 msgstr "Moves found: {n} of {tot}."
 
-#: orologic_modules/lichess_app.py:734
+#: orologic_modules/lichess_app.py:738
 #, python-brace-format
 msgid "Puzzle non recuperato. {motivo}"
 msgstr "Puzzle not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:762
+#: orologic_modules/lichess_app.py:766
 #, python-brace-format
 msgid "Esito del puzzle non inviato a Lichess. {motivo}"
 msgstr "Puzzle result not sent to Lichess. {motivo}"
 
-#: orologic_modules/lichess_app.py:781
+#: orologic_modules/lichess_app.py:785
 msgid "Pedone avanzato"
 msgstr "Advanced pawn"
 
-#: orologic_modules/lichess_app.py:782
+#: orologic_modules/lichess_app.py:786
 msgid "Vantaggio"
 msgstr "Advantage"
 
-#: orologic_modules/lichess_app.py:783
+#: orologic_modules/lichess_app.py:787
 msgid "Attrazione"
 msgstr "Attraction"
 
-#: orologic_modules/lichess_app.py:784
+#: orologic_modules/lichess_app.py:788
 msgid "Matto del corridoio"
 msgstr "Back-rank mate"
 
-#: orologic_modules/lichess_app.py:785
+#: orologic_modules/lichess_app.py:789
 msgid "Finale di Alfieri"
 msgstr "Bishop endgame"
 
-#: orologic_modules/lichess_app.py:786
+#: orologic_modules/lichess_app.py:790
 msgid "Arrocco"
 msgstr "Castling"
 
-#: orologic_modules/lichess_app.py:787
+#: orologic_modules/lichess_app.py:791
 msgid "Cattura del difensore"
 msgstr "Capturing the defender"
 
-#: orologic_modules/lichess_app.py:788
+#: orologic_modules/lichess_app.py:792
 msgid "Sgombero"
 msgstr "Clearance"
 
-#: orologic_modules/lichess_app.py:789
+#: orologic_modules/lichess_app.py:793
 msgid "Schiacciante"
 msgstr "Crushing"
 
-#: orologic_modules/lichess_app.py:790
+#: orologic_modules/lichess_app.py:794
 msgid "Deviazione"
 msgstr "Deflection"
 
-#: orologic_modules/lichess_app.py:791
+#: orologic_modules/lichess_app.py:795
 msgid "Attacco di scoperta"
 msgstr "Discovered attack"
 
-#: orologic_modules/lichess_app.py:792
+#: orologic_modules/lichess_app.py:796
 msgid "Scacco doppio"
 msgstr "Double check"
 
-#: orologic_modules/lichess_app.py:793
+#: orologic_modules/lichess_app.py:797
 msgid "Finale"
 msgstr "Endgame"
 
-#: orologic_modules/lichess_app.py:794
+#: orologic_modules/lichess_app.py:798
 msgid "Presa in Passant"
 msgstr "En passant"
 
-#: orologic_modules/lichess_app.py:795
+#: orologic_modules/lichess_app.py:799
 msgid "Parita'"
 msgstr "Equality"
 
-#: orologic_modules/lichess_app.py:796
+#: orologic_modules/lichess_app.py:800
 msgid "Re esposto"
 msgstr "Exposed king"
 
-#: orologic_modules/lichess_app.py:797
+#: orologic_modules/lichess_app.py:801
 msgid "Forchetta/Attacco doppio"
 msgstr "Fork/Double attack"
 
-#: orologic_modules/lichess_app.py:798
+#: orologic_modules/lichess_app.py:802
 msgid "Pezzo in presa"
 msgstr "Hanging piece"
 
-#: orologic_modules/lichess_app.py:799
+#: orologic_modules/lichess_app.py:803
 msgid "Interferenza"
 msgstr "Interference"
 
-#: orologic_modules/lichess_app.py:800
+#: orologic_modules/lichess_app.py:804
 msgid "Mossa intermedia (Zwischenzug)"
 msgstr "Intermediate move (Zwischenzug)"
 
-#: orologic_modules/lichess_app.py:801
+#: orologic_modules/lichess_app.py:805
 msgid "Attacco sull'ala di Re"
 msgstr "Kingside attack"
 
-#: orologic_modules/lichess_app.py:802
+#: orologic_modules/lichess_app.py:806
 msgid "Finale di Cavalli"
 msgstr "Knight endgame"
 
-#: orologic_modules/lichess_app.py:803
+#: orologic_modules/lichess_app.py:807
 msgid "Lungo (3 mosse)"
 msgstr "Long (3 moves)"
 
-#: orologic_modules/lichess_app.py:804
+#: orologic_modules/lichess_app.py:808
 msgid "Partite di Maestri"
 msgstr "Master games"
 
-#: orologic_modules/lichess_app.py:805 orologic_modules/lichess_board.py:341
+#: orologic_modules/lichess_app.py:809 orologic_modules/lichess_board.py:341
 msgid "Scacco matto"
 msgstr "Checkmate"
 
-#: orologic_modules/lichess_app.py:806
+#: orologic_modules/lichess_app.py:810
 msgid "Matto in 1"
 msgstr "Mate in 1"
 
-#: orologic_modules/lichess_app.py:807
+#: orologic_modules/lichess_app.py:811
 msgid "Matto in 2"
 msgstr "Mate in 2"
 
-#: orologic_modules/lichess_app.py:808
+#: orologic_modules/lichess_app.py:812
 msgid "Matto in 3"
 msgstr "Mate in 3"
 
-#: orologic_modules/lichess_app.py:809
+#: orologic_modules/lichess_app.py:813
 msgid "Matto in 4"
 msgstr "Mate in 4"
 
-#: orologic_modules/lichess_app.py:810
+#: orologic_modules/lichess_app.py:814
 msgid "Matto in 5+"
 msgstr "Mate in 5+"
 
-#: orologic_modules/lichess_app.py:811
+#: orologic_modules/lichess_app.py:815
 msgid "Medio gioco"
 msgstr "Middlegame"
 
-#: orologic_modules/lichess_app.py:812
+#: orologic_modules/lichess_app.py:816
 msgid "Una mossa"
 msgstr "One move"
 
-#: orologic_modules/lichess_app.py:813
+#: orologic_modules/lichess_app.py:817
 msgid "Apertura"
 msgstr "Opening"
 
-#: orologic_modules/lichess_app.py:814
+#: orologic_modules/lichess_app.py:818
 msgid "Finale di Pedoni"
 msgstr "Pawn endgame"
 
-#: orologic_modules/lichess_app.py:815
+#: orologic_modules/lichess_app.py:819
 msgid "Inchiodatura"
 msgstr "Pin"
 
-#: orologic_modules/lichess_app.py:817
+#: orologic_modules/lichess_app.py:821
 msgid "Finale di Donne"
 msgstr "Queen endgame"
 
-#: orologic_modules/lichess_app.py:818
+#: orologic_modules/lichess_app.py:822
 msgid "Finale Donna e Torre"
 msgstr "Queen and rook endgame"
 
-#: orologic_modules/lichess_app.py:819
+#: orologic_modules/lichess_app.py:823
 msgid "Attacco sull'ala di Donna"
 msgstr "Queenside attack"
 
-#: orologic_modules/lichess_app.py:820
+#: orologic_modules/lichess_app.py:824
 msgid "Mossa silenziosa"
 msgstr "Quiet move"
 
-#: orologic_modules/lichess_app.py:821
+#: orologic_modules/lichess_app.py:825
 msgid "Finale di Torri"
 msgstr "Rook endgame"
 
-#: orologic_modules/lichess_app.py:822
+#: orologic_modules/lichess_app.py:826
 msgid "Sacrificio"
 msgstr "Sacrifice"
 
-#: orologic_modules/lichess_app.py:823
+#: orologic_modules/lichess_app.py:827
 msgid "Corto (2 mosse)"
 msgstr "Short (2 moves)"
 
-#: orologic_modules/lichess_app.py:824
+#: orologic_modules/lichess_app.py:828
 msgid "Infilata"
 msgstr "Skewer"
 
-#: orologic_modules/lichess_app.py:825
+#: orologic_modules/lichess_app.py:829
 msgid "Matto affogato"
 msgstr "Smothered mate"
 
-#: orologic_modules/lichess_app.py:826
+#: orologic_modules/lichess_app.py:830
 msgid "Pezzo intrappolato"
 msgstr "Trapped piece"
 
-#: orologic_modules/lichess_app.py:827
+#: orologic_modules/lichess_app.py:831
 msgid "Sottopromozione"
 msgstr "Underpromotion"
 
-#: orologic_modules/lichess_app.py:828
+#: orologic_modules/lichess_app.py:832
 msgid "Molto lungo (4+ mosse)"
 msgstr "Very long (4+ moves)"
 
-#: orologic_modules/lichess_app.py:829
+#: orologic_modules/lichess_app.py:833
 msgid "Zugzwang"
 msgstr "Zugzwang"
 
-#: orologic_modules/lichess_app.py:830
+#: orologic_modules/lichess_app.py:834
 msgid "Casuale (Nessun filtro)"
 msgstr "Random (No filter)"
 
-#: orologic_modules/lichess_app.py:859
+#: orologic_modules/lichess_app.py:863
 msgid "             PUZZLE LICHESS"
 msgstr "             LICHESS PUZZLE"
 
-#: orologic_modules/lichess_app.py:862
+#: orologic_modules/lichess_app.py:866
 msgid "Il problema di oggi, uguale per tutti"
 msgstr "Today's puzzle, the same for everyone"
 
-#: orologic_modules/lichess_app.py:863
+#: orologic_modules/lichess_app.py:867
 msgid "Un problema scelto da Lichess per te"
 msgstr "A puzzle chosen by Lichess for you"
 
-#: orologic_modules/lichess_app.py:871 orologic_modules/lichess_app.py:1281
-#: orologic_modules/lichess_app.py:2167 orologic_modules/lichess_stats.py:312
+#: orologic_modules/lichess_app.py:875 orologic_modules/lichess_app.py:1287
+#: orologic_modules/lichess_app.py:2176 orologic_modules/lichess_stats.py:313
 msgid ""
 "\n"
 "Scegli un'opzione: "
@@ -7716,7 +7757,7 @@ msgstr ""
 "\n"
 "Choose an option: "
 
-#: orologic_modules/lichess_app.py:890
+#: orologic_modules/lichess_app.py:895
 #, python-brace-format
 msgid ""
 "\n"
@@ -7725,18 +7766,18 @@ msgstr ""
 "\n"
 "Your estimated puzzle score is: {elo}"
 
-#: orologic_modules/lichess_app.py:896
+#: orologic_modules/lichess_app.py:901
 msgid ""
 "A quale Elo vuoi esercitarti? (es. 1800, oppure invio per mantenere il "
 "tuo): "
 msgstr "What Elo do you want to practice at? (e.g. 1800, or Enter to keep yours): "
 
-#: orologic_modules/lichess_app.py:904
+#: orologic_modules/lichess_app.py:909
 #, python-brace-format
 msgid "Lichess adattera' la ricerca alla difficolta': {d}"
 msgstr "Lichess will adapt the search to the difficulty: {d}"
 
-#: orologic_modules/lichess_app.py:910
+#: orologic_modules/lichess_app.py:915
 msgid ""
 "\n"
 "Scegli la categoria di puzzle:"
@@ -7744,11 +7785,11 @@ msgstr ""
 "\n"
 "Choose puzzle category:"
 
-#: orologic_modules/lichess_app.py:915
+#: orologic_modules/lichess_app.py:920
 msgid "Seleziona il tema: "
 msgstr "Select the theme: "
 
-#: orologic_modules/lichess_app.py:921
+#: orologic_modules/lichess_app.py:927
 msgid ""
 "\n"
 "Recupero puzzle in corso..."
@@ -7756,16 +7797,16 @@ msgstr ""
 "\n"
 "Retrieving puzzle..."
 
-#: orologic_modules/lichess_app.py:927
+#: orologic_modules/lichess_app.py:933
 msgid "Impossibile caricare il puzzle."
 msgstr "Unable to load puzzle."
 
-#: orologic_modules/lichess_app.py:969
+#: orologic_modules/lichess_app.py:975
 #, python-brace-format
 msgid "Errore nel parsing del PGN: {e}"
 msgstr "PGN parsing error: {e}"
 
-#: orologic_modules/lichess_app.py:1016
+#: orologic_modules/lichess_app.py:1022
 msgid ""
 "\n"
 "Suggerimento: digita . per uscire, .? per l'aiuto sulle esplorazioni"
@@ -7773,44 +7814,44 @@ msgstr ""
 "\n"
 "Tip: Type . to go out, .? for help with explorations"
 
-#: orologic_modules/lichess_app.py:1049
+#: orologic_modules/lichess_app.py:1055
 msgid "Vuoi vedere la soluzione del puzzle? (Invio = Si', Esc = No): "
 msgstr "Do you want to see the solution to the puzzle? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_app.py:1054
+#: orologic_modules/lichess_app.py:1060
 msgid "Puzzle interrotto."
 msgstr "Puzzle interrupted."
 
-#: orologic_modules/lichess_app.py:1063 orologic_modules/lichess_app.py:1085
-#: orologic_modules/lichess_app.py:1164
+#: orologic_modules/lichess_app.py:1069 orologic_modules/lichess_app.py:1091
+#: orologic_modules/lichess_app.py:1170
 #, python-brace-format
 msgid "Tempo impiegato: {t}"
 msgstr "Time taken: {t}"
 
-#: orologic_modules/lichess_app.py:1076
+#: orologic_modules/lichess_app.py:1082
 #, python-brace-format
 msgid "Il tuo tratto: {m}"
 msgstr "Your move: {m}"
 
-#: orologic_modules/lichess_app.py:1078 orologic_modules/lichess_app.py:1122
+#: orologic_modules/lichess_app.py:1084 orologic_modules/lichess_app.py:1128
 #, python-brace-format
 msgid "L'avversario risponde con: {m}"
 msgstr "The opponent responds with: {m}"
 
-#: orologic_modules/lichess_app.py:1101
+#: orologic_modules/lichess_app.py:1107
 msgid "Mossa non valida. Digita . per uscire, .? per l'aiuto sulle esplorazioni"
 msgstr "Invalid move. Type . to go out, .? for help with explorations"
 
-#: orologic_modules/lichess_app.py:1109
+#: orologic_modules/lichess_app.py:1115
 #, python-brace-format
 msgid "Corretto! Hai giocato: {m}"
 msgstr "Correct! You played: {m}"
 
-#: orologic_modules/lichess_app.py:1150
+#: orologic_modules/lichess_app.py:1156
 msgid "Mossa errata, riprova."
 msgstr "Wrong move, try again."
 
-#: orologic_modules/lichess_app.py:1158
+#: orologic_modules/lichess_app.py:1164
 msgid ""
 "\n"
 "Congratulazioni! Hai risolto il puzzle!"
@@ -7818,28 +7859,28 @@ msgstr ""
 "\n"
 "Congratulations! You solved the puzzle!"
 
-#: orologic_modules/lichess_app.py:1165
+#: orologic_modules/lichess_app.py:1171
 msgid "Premi Invio per continuare..."
 msgstr "Press Enter to continue..."
 
-#: orologic_modules/lichess_app.py:1174
+#: orologic_modules/lichess_app.py:1180
 #, python-brace-format
 msgid "Profilo di {u} non recuperato. {motivo}"
 msgstr "Profile of {u} not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:1193
+#: orologic_modules/lichess_app.py:1199
 msgid "Controllo se l'utente e' in gioco..."
 msgstr "Checking if the user is in the game..."
 
-#: orologic_modules/lichess_app.py:1202
+#: orologic_modules/lichess_app.py:1208
 msgid "L'utente non ha partite in corso in questo momento."
 msgstr "The user has no games in progress at this time."
 
-#: orologic_modules/lichess_app.py:1205
+#: orologic_modules/lichess_app.py:1211
 msgid "Desideri attendere l'inizio di una partita? (Invio = Si', Esc = No): "
 msgstr "Want to wait for a game to start? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_app.py:1214
+#: orologic_modules/lichess_app.py:1220
 #, python-brace-format
 msgid ""
 "\n"
@@ -7848,7 +7889,7 @@ msgstr ""
 "\n"
 "Waiting for {u} to start playing... (Press ESC or type . to cancel)"
 
-#: orologic_modules/lichess_app.py:1225
+#: orologic_modules/lichess_app.py:1231
 #, python-brace-format
 msgid ""
 "\r"
@@ -7857,7 +7898,7 @@ msgstr ""
 "\r"
 "Waiting... Time remaining: {m:02d}:{s:02d}"
 
-#: orologic_modules/lichess_app.py:1241
+#: orologic_modules/lichess_app.py:1247
 msgid ""
 "\n"
 "Attesa annullata."
@@ -7865,11 +7906,11 @@ msgstr ""
 "\n"
 "Wait cancelled."
 
-#: orologic_modules/lichess_app.py:1249
+#: orologic_modules/lichess_app.py:1255
 msgid "Partita iniziata! Connessione in corso..."
 msgstr "Game started! Connecting..."
 
-#: orologic_modules/lichess_app.py:1255
+#: orologic_modules/lichess_app.py:1261
 msgid ""
 "\n"
 "Tempo massimo di attesa (30 minuti) superato. Ritorno al menu."
@@ -7877,31 +7918,31 @@ msgstr ""
 "\n"
 "Maximum waiting time (30 minutes) exceeded. Return to the menu."
 
-#: orologic_modules/lichess_app.py:1259
+#: orologic_modules/lichess_app.py:1265
 msgid "Utente non trovato o errore di connessione."
 msgstr "User not found or connection error."
 
-#: orologic_modules/lichess_app.py:1268
+#: orologic_modules/lichess_app.py:1274
 msgid "          GUARDA PARTITA"
 msgstr "          WATCH GAME"
 
-#: orologic_modules/lichess_app.py:1270
+#: orologic_modules/lichess_app.py:1276
 msgid "Scrivi il codice o l'indirizzo della partita"
 msgstr "Type the game code or address"
 
-#: orologic_modules/lichess_app.py:1271
+#: orologic_modules/lichess_app.py:1277
 msgid "Scrivi il suo nome utente su Lichess"
 msgstr "Type their Lichess username"
 
-#: orologic_modules/lichess_app.py:1272
+#: orologic_modules/lichess_app.py:1278
 msgid "Fra le persone che segui"
 msgstr "Among the people you follow"
 
-#: orologic_modules/lichess_app.py:1273
+#: orologic_modules/lichess_app.py:1279
 msgid "Le partite migliori in corso adesso"
 msgstr "The best games being played now"
 
-#: orologic_modules/lichess_app.py:1289
+#: orologic_modules/lichess_app.py:1296
 msgid ""
 "\n"
 "ID o URL della partita: "
@@ -7909,7 +7950,7 @@ msgstr ""
 "\n"
 "Game ID or URL: "
 
-#: orologic_modules/lichess_app.py:1301
+#: orologic_modules/lichess_app.py:1308
 msgid ""
 "\n"
 "Nome Utente: "
@@ -7917,19 +7958,19 @@ msgstr ""
 "\n"
 "Username: "
 
-#: orologic_modules/lichess_app.py:1308
+#: orologic_modules/lichess_app.py:1315
 msgid "Devi aver fatto il login per vedere gli amici."
 msgstr "You must be logged in to see friends."
 
-#: orologic_modules/lichess_app.py:1310
+#: orologic_modules/lichess_app.py:1317
 msgid "Recupero lista degli amici in corso..."
 msgstr "Retrieving friends list..."
 
-#: orologic_modules/lichess_app.py:1332
+#: orologic_modules/lichess_app.py:1339
 msgid "IN GIOCO"
 msgstr "IN GAME"
 
-#: orologic_modules/lichess_app.py:1344
+#: orologic_modules/lichess_app.py:1351
 msgid ""
 "\n"
 "Scegli un amico da guardare: "
@@ -7937,17 +7978,17 @@ msgstr ""
 "\n"
 "Choose a friend to watch: "
 
-#: orologic_modules/lichess_app.py:1362
+#: orologic_modules/lichess_app.py:1370
 msgid "Recupero canali TV in corso..."
 msgstr "Retrieving TV channels..."
 
-#: orologic_modules/lichess_app.py:1365
+#: orologic_modules/lichess_app.py:1373
 #, python-brace-format
 msgid "Canali TV non recuperati. {motivo}"
 msgstr "TV channels not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:1370 orologic_modules/lichess_app.py:1556
-#: orologic_modules/lichess_app.py:2250 orologic_modules/lichess_app.py:2390
+#: orologic_modules/lichess_app.py:1378 orologic_modules/lichess_app.py:1565
+#: orologic_modules/lichess_app.py:2261 orologic_modules/lichess_app.py:2401
 #: orologic_modules/lichess_board.py:1416
 #: orologic_modules/lichess_board.py:1421
 #: orologic_modules/lichess_board.py:1787 orologic_modules/lichess_eventi.py:75
@@ -7955,17 +7996,17 @@ msgstr "TV channels not retrieved. {motivo}"
 #: orologic_modules/lichess_profiler.py:566
 #: orologic_modules/lichess_profiler.py:572
 #: orologic_modules/memoboard_app.py:168 orologic_modules/memoboard_app.py:582
-#: orologic_modules/memoboard_app.py:594 orologic_modules/memoboard_app.py:796
-#: orologic_modules/memoboard_app.py:837
+#: orologic_modules/memoboard_app.py:594 orologic_modules/memoboard_app.py:797
+#: orologic_modules/memoboard_app.py:838
 msgid "Anonimo"
 msgstr "Anonymous"
 
-#: orologic_modules/lichess_app.py:1372
+#: orologic_modules/lichess_app.py:1380
 #, python-brace-format
 msgid "{channel} ({user} - Elo: {rating})"
 msgstr "{channel} ({user} - Elo: {rating})"
 
-#: orologic_modules/lichess_app.py:1381
+#: orologic_modules/lichess_app.py:1389
 msgid ""
 "\n"
 "Scegli canale: "
@@ -7973,126 +8014,126 @@ msgstr ""
 "\n"
 "Choose channel: "
 
-#: orologic_modules/lichess_app.py:1388
+#: orologic_modules/lichess_app.py:1397
 msgid "Lichess non ha indicato quale partita: riprova."
 msgstr "Lichess did not indicate which game: try again."
 
-#: orologic_modules/lichess_app.py:1431
+#: orologic_modules/lichess_app.py:1440
 #, python-brace-format
 msgid "Partite in corso non recuperate. {motivo}"
 msgstr "Games in progress not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:1473
+#: orologic_modules/lichess_app.py:1482
 #, python-brace-format
 msgid "Sfide in attesa non recuperate. {motivo}"
 msgstr "Pending challenges not retrieved. {motivo}"
 
-#: orologic_modules/lichess_app.py:1488
+#: orologic_modules/lichess_app.py:1497
 #, python-brace-format
 msgid "Sfida non accettata. {motivo}"
 msgstr "Challenge not accepted. {motivo}"
 
-#: orologic_modules/lichess_app.py:1500
+#: orologic_modules/lichess_app.py:1509
 #, python-brace-format
 msgid "Sfida non rifiutata. {motivo}"
 msgstr "Challenge not rejected. {motivo}"
 
-#: orologic_modules/lichess_app.py:1510
+#: orologic_modules/lichess_app.py:1519
 #, python-brace-format
 msgid "Sfida non annullata. {motivo}"
 msgstr "Challenge not cancelled. {motivo}"
 
-#: orologic_modules/lichess_app.py:1516
+#: orologic_modules/lichess_app.py:1525
 msgid "ultrabullet"
 msgstr "ultrabullet"
 
-#: orologic_modules/lichess_app.py:1517
+#: orologic_modules/lichess_app.py:1526
 msgid "bullet"
 msgstr "bullet"
 
-#: orologic_modules/lichess_app.py:1518
+#: orologic_modules/lichess_app.py:1527
 msgid "blitz"
 msgstr "blitz"
 
-#: orologic_modules/lichess_app.py:1519
+#: orologic_modules/lichess_app.py:1528
 msgid "rapida"
 msgstr "rapid"
 
-#: orologic_modules/lichess_app.py:1520
+#: orologic_modules/lichess_app.py:1529
 msgid "classica"
 msgstr "classical"
 
-#: orologic_modules/lichess_app.py:1521
+#: orologic_modules/lichess_app.py:1530
 msgid "corrispondenza"
 msgstr "correspondence"
 
-#: orologic_modules/lichess_app.py:1542
+#: orologic_modules/lichess_app.py:1551
 #, python-brace-format
 msgid "corrispondenza, {n} giorni per mossa"
 msgstr "correspondence, {n} days per move"
 
-#: orologic_modules/lichess_app.py:1547
+#: orologic_modules/lichess_app.py:1556
 msgid "senza limite di tempo"
 msgstr "no time limit"
 
-#: orologic_modules/lichess_app.py:1548
+#: orologic_modules/lichess_app.py:1557
 msgid "classificata"
 msgstr "rated"
 
-#: orologic_modules/lichess_app.py:1548 orologic_modules/lichess_tornei.py:102
+#: orologic_modules/lichess_app.py:1557 orologic_modules/lichess_tornei.py:102
 msgid "amichevole"
 msgstr "casual"
 
-#: orologic_modules/lichess_app.py:1557
+#: orologic_modules/lichess_app.py:1566
 msgid "chiunque"
 msgstr "anyone"
 
-#: orologic_modules/lichess_app.py:1565
+#: orologic_modules/lichess_app.py:1574
 #, python-brace-format
 msgid "ricevuta da {u}, {d}"
 msgstr "received from {u}, {d}"
 
-#: orologic_modules/lichess_app.py:1566
+#: orologic_modules/lichess_app.py:1575
 #, python-brace-format
 msgid "inviata a {u}, {d}"
 msgstr "sent to {u}, {d}"
 
-#: orologic_modules/lichess_app.py:1576
+#: orologic_modules/lichess_app.py:1585
 #, python-brace-format
 msgid "{a} e {b}"
 msgstr "{a} and {b}"
 
-#: orologic_modules/lichess_app.py:1593
+#: orologic_modules/lichess_app.py:1602
 #, python-brace-format
 msgid "1 ricevuta da {u}"
 msgstr "1 received from {u}"
 
-#: orologic_modules/lichess_app.py:1595
+#: orologic_modules/lichess_app.py:1604
 #, python-brace-format
 msgid "{n} ricevute da {u}"
 msgstr "{n} received from {u}"
 
-#: orologic_modules/lichess_app.py:1597
+#: orologic_modules/lichess_app.py:1606
 #, python-brace-format
 msgid "{n} ricevute"
 msgstr "{n} received"
 
-#: orologic_modules/lichess_app.py:1599
+#: orologic_modules/lichess_app.py:1608
 #, python-brace-format
 msgid "1 inviata a {u}"
 msgstr "1 sent to {u}"
 
-#: orologic_modules/lichess_app.py:1601
+#: orologic_modules/lichess_app.py:1610
 #, python-brace-format
 msgid "{n} inviate a {u}"
 msgstr "{n} sent to {u}"
 
-#: orologic_modules/lichess_app.py:1603
+#: orologic_modules/lichess_app.py:1612
 #, python-brace-format
 msgid "{n} inviate"
 msgstr "{n} sent"
 
-#: orologic_modules/lichess_app.py:1616
+#: orologic_modules/lichess_app.py:1625
 #, python-brace-format
 msgid ""
 "Orologic su Lichess gioca solo gli scacchi standard e Chess960: la sfida "
@@ -8101,7 +8142,7 @@ msgstr ""
 "On Lichess Orologic only plays standard chess and Chess960: the "
 "{variante} challenge cannot be accepted."
 
-#: orologic_modules/lichess_app.py:1633
+#: orologic_modules/lichess_app.py:1642
 msgid ""
 "Lichess, con le app come Orologic, nella ricerca di un avversario gioca "
 "solo rapid, classica e corrispondenza: almeno 8 minuti, contando la base "
@@ -8111,7 +8152,7 @@ msgstr ""
 "correspondence when seeking an opponent: at least 8 minutes, counting the"
 " base plus 40 increments."
 
-#: orologic_modules/lichess_app.py:1635
+#: orologic_modules/lichess_app.py:1644
 msgid ""
 "Lichess, con le app come Orologic, non gioca il bullet: almeno 3 minuti, "
 "contando la base piu' 40 incrementi."
@@ -8119,21 +8160,21 @@ msgstr ""
 "With apps like Orologic, Lichess does not play bullet: at least 3 "
 "minutes, counting the base plus 40 increments."
 
-#: orologic_modules/lichess_app.py:1646
+#: orologic_modules/lichess_app.py:1655
 msgid ""
 "Tempo di gioco (minuti+incremento, es. 5+3, oppure invio per "
 "Corrispondenza): "
 msgstr "Playing time (minutes+increment, e.g. 5+3, or Enter for Correspondence): "
 
-#: orologic_modules/lichess_app.py:1651
+#: orologic_modules/lichess_app.py:1660
 msgid "Giorni per mossa (es. 1, 2, 3... o invio per 1): "
 msgstr "Days per move (e.g. 1, 2, 3... or enter for 1): "
 
-#: orologic_modules/lichess_app.py:1669
+#: orologic_modules/lichess_app.py:1678
 msgid "Formato non valido. Usa minuti+secondi, ad esempio 10+0 o 5+3."
 msgstr "Invalid format. Use minutes+seconds, for example 10+0 or 5+3."
 
-#: orologic_modules/lichess_app.py:1675
+#: orologic_modules/lichess_app.py:1684
 msgid ""
 "\n"
 "Vuoi giocare una partita Standard? (Invio = Si', Esc = No): "
@@ -8141,16 +8182,16 @@ msgstr ""
 "\n"
 "Want to play a Standard game? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_app.py:1680
+#: orologic_modules/lichess_app.py:1689
 #, python-brace-format
 msgid "Variante: {variante}."
 msgstr "Variant: {variante}."
 
-#: orologic_modules/lichess_app.py:1680
+#: orologic_modules/lichess_app.py:1689
 msgid "Chess960"
 msgstr "Chess960"
 
-#: orologic_modules/lichess_app.py:1685
+#: orologic_modules/lichess_app.py:1694
 msgid ""
 "\n"
 "Partita classificata (Rated)? (Invio = Si', Esc = No): "
@@ -8158,15 +8199,15 @@ msgstr ""
 "\n"
 "Rated game? (Enter = Yes, Esc = No): "
 
-#: orologic_modules/lichess_app.py:1688
+#: orologic_modules/lichess_app.py:1697
 msgid "Casuale"
 msgstr "Random"
 
-#: orologic_modules/lichess_app.py:1689
+#: orologic_modules/lichess_app.py:1698
 msgid "Scegli il colore: "
 msgstr "Choose color: "
 
-#: orologic_modules/lichess_app.py:1698
+#: orologic_modules/lichess_app.py:1707
 msgid ""
 "\n"
 "Range Elo avversario (es. 1500-1800). Lascia vuoto per qualsiasi "
@@ -8175,26 +8216,26 @@ msgstr ""
 "\n"
 "Opponent Elo range (e.g. 1500-1800). Leave blank for any opponent."
 
-#: orologic_modules/lichess_app.py:1701
+#: orologic_modules/lichess_app.py:1710
 msgid "Range Elo: "
 msgstr "Elo Range: "
 
-#: orologic_modules/lichess_app.py:1731
+#: orologic_modules/lichess_app.py:1740
 #, python-brace-format
 msgid "Partita contro il computer non creata. {motivo}"
 msgstr "Game against computer not created. {motivo}"
 
-#: orologic_modules/lichess_app.py:1761 orologic_modules/lichess_app.py:1894
+#: orologic_modules/lichess_app.py:1770 orologic_modules/lichess_app.py:1903
 #, python-brace-format
 msgid "Sfida non inviata. {motivo}"
 msgstr "Challenge not sent. {motivo}"
 
-#: orologic_modules/lichess_app.py:1779
+#: orologic_modules/lichess_app.py:1788
 #, python-brace-format
 msgid "Motivo: {m}"
 msgstr "Reason: {m}"
 
-#: orologic_modules/lichess_app.py:1820
+#: orologic_modules/lichess_app.py:1829
 msgid ""
 "\n"
 "Invio sfida in corso..."
@@ -8202,7 +8243,7 @@ msgstr ""
 "\n"
 "Sending challenge..."
 
-#: orologic_modules/lichess_app.py:1829
+#: orologic_modules/lichess_app.py:1838
 #, python-brace-format
 msgid ""
 "Sfida per corrispondenza inviata a {u}: resta su Lichess finche' non "
@@ -8211,11 +8252,11 @@ msgstr ""
 "Correspondence challenge sent to {u}: it stays on Lichess until they "
 "answer, and you find it in Challenges, among the sent ones."
 
-#: orologic_modules/lichess_app.py:1834
+#: orologic_modules/lichess_app.py:1843
 msgid "Lichess non ha confermato la sfida."
 msgstr "Lichess did not confirm the challenge."
 
-#: orologic_modules/lichess_app.py:1885
+#: orologic_modules/lichess_app.py:1894
 msgid ""
 "Sfida ritirata prima che Lichess la confermasse: se era gia' partita, "
 "scade da sola entro 20 secondi."
@@ -8223,43 +8264,43 @@ msgstr ""
 "Challenge withdrawn before Lichess confirmed it: if it had already left, "
 "it expires by itself within 20 seconds."
 
-#: orologic_modules/lichess_app.py:1890 orologic_modules/lichess_app.py:2598
+#: orologic_modules/lichess_app.py:1899 orologic_modules/lichess_app.py:2609
 msgid "Sfida annullata."
 msgstr "Challenge cancelled."
 
-#: orologic_modules/lichess_app.py:1899
+#: orologic_modules/lichess_app.py:1908
 #, python-brace-format
 msgid "Sfida inviata a {u}: aspetto la risposta, ESC la annulla."
 msgstr "Challenge sent to {u}: waiting for the answer, ESC cancels it."
 
-#: orologic_modules/lichess_app.py:1906 orologic_modules/lichess_app.py:1923
+#: orologic_modules/lichess_app.py:1915 orologic_modules/lichess_app.py:1932
 #, python-brace-format
 msgid "{u} ha accettato la sfida!"
 msgstr "{u} accepted the challenge!"
 
-#: orologic_modules/lichess_app.py:1912
+#: orologic_modules/lichess_app.py:1921
 #, python-brace-format
 msgid "{u} ha rifiutato la sfida."
 msgstr "{u} declined the challenge."
 
-#: orologic_modules/lichess_app.py:1916
+#: orologic_modules/lichess_app.py:1925
 msgid "La sfida e' stata annullata."
 msgstr "The challenge was cancelled."
 
-#: orologic_modules/lichess_app.py:1930
+#: orologic_modules/lichess_app.py:1939
 msgid "Il collegamento con Lichess si e' chiuso: la sfida e' stata ritirata."
 msgstr "The connection with Lichess closed: the challenge was withdrawn."
 
-#: orologic_modules/lichess_app.py:1937
+#: orologic_modules/lichess_app.py:1946
 msgid "Il collegamento con Lichess si e' chiuso: la sfida non e' piu' attiva."
 msgstr "The connection with Lichess closed: the challenge is no longer active."
 
-#: orologic_modules/lichess_app.py:1976 orologic_modules/lichess_app.py:2066
+#: orologic_modules/lichess_app.py:1985 orologic_modules/lichess_app.py:2075
 #, python-brace-format
 msgid "Ricerca interrotta. {motivo}"
 msgstr "Search interrupted. {motivo}"
 
-#: orologic_modules/lichess_app.py:1980
+#: orologic_modules/lichess_app.py:1989
 msgid ""
 "Richiesta per corrispondenza pubblicata: resta attiva su Lichess finche' "
 "qualcuno non la accetta, e la partita comparira' fra quelle in corso."
@@ -8267,12 +8308,12 @@ msgstr ""
 "Correspondence seek published: it stays active on Lichess until someone "
 "accepts it, and the game will appear among the ongoing ones."
 
-#: orologic_modules/lichess_app.py:2040
+#: orologic_modules/lichess_app.py:2049
 #, python-brace-format
 msgid "Ricerca non partita: le partite in corso non si leggono. {motivo}"
 msgstr "Search not started: the games in progress cannot be read. {motivo}"
 
-#: orologic_modules/lichess_app.py:2054
+#: orologic_modules/lichess_app.py:2063
 msgid ""
 "\n"
 "Ricerca avversario in corso... (Premi ESC per annullare)"
@@ -8280,26 +8321,26 @@ msgstr ""
 "\n"
 "Searching for opponent... (Press ESC to cancel)"
 
-#: orologic_modules/lichess_app.py:2071
+#: orologic_modules/lichess_app.py:2080
 msgid "Ricerca annullata."
 msgstr "Search cancelled."
 
-#: orologic_modules/lichess_app.py:2084
+#: orologic_modules/lichess_app.py:2093
 #, python-brace-format
 msgid ""
 "Ricerca avversario in corso da {m:02d}:{s:02d}... (Premi ESC per "
 "annullare)"
 msgstr "Searching for opponent for {m:02d}:{s:02d}... (Press ESC to cancel)"
 
-#: orologic_modules/lichess_app.py:2136
+#: orologic_modules/lichess_app.py:2145
 msgid "Avversario trovato!"
 msgstr "Opponent found!"
 
-#: orologic_modules/lichess_app.py:2140
+#: orologic_modules/lichess_app.py:2149
 msgid "Ricerca terminata o interrotta."
 msgstr "Search terminated or interrupted."
 
-#: orologic_modules/lichess_app.py:2148
+#: orologic_modules/lichess_app.py:2157
 msgid ""
 "\n"
 "Devi prima effettuare il login per giocare."
@@ -8307,31 +8348,31 @@ msgstr ""
 "\n"
 "You must first log in to play."
 
-#: orologic_modules/lichess_app.py:2152
+#: orologic_modules/lichess_app.py:2161
 msgid "          GIOCA PARTITA"
 msgstr "          PLAY GAME"
 
-#: orologic_modules/lichess_app.py:2155
+#: orologic_modules/lichess_app.py:2164
 msgid "Un avversario a caso, con la cadenza che scegli"
 msgstr "A random opponent, with the time control you choose"
 
-#: orologic_modules/lichess_app.py:2156
+#: orologic_modules/lichess_app.py:2165
 msgid "Gioca contro il computer"
 msgstr "Play against the computer"
 
-#: orologic_modules/lichess_app.py:2157
+#: orologic_modules/lichess_app.py:2166
 msgid "Manda una sfida a un giocatore che conosci"
 msgstr "Send a challenge to a player you know"
 
-#: orologic_modules/lichess_app.py:2158
+#: orologic_modules/lichess_app.py:2167
 msgid "Sfide in attesa, ricevute e inviate"
 msgstr "Pending challenges, received and sent"
 
-#: orologic_modules/lichess_app.py:2159
+#: orologic_modules/lichess_app.py:2168
 msgid "Torna alla partita in corso"
 msgstr "Back to the game in progress"
 
-#: orologic_modules/lichess_app.py:2175
+#: orologic_modules/lichess_app.py:2185
 msgid ""
 "\n"
 "Impostazioni per la ricerca dell'avversario:"
@@ -8339,11 +8380,11 @@ msgstr ""
 "\n"
 "Opponent search settings:"
 
-#: orologic_modules/lichess_app.py:2183
+#: orologic_modules/lichess_app.py:2193
 msgid "Livello di Stockfish (da 1 a 8, predefinito 3): "
 msgstr "Stockfish Level (1 to 8, default 3): "
 
-#: orologic_modules/lichess_app.py:2190
+#: orologic_modules/lichess_app.py:2200
 msgid ""
 "\n"
 "Impostazioni della partita:"
@@ -8351,7 +8392,7 @@ msgstr ""
 "\n"
 "Game Settings:"
 
-#: orologic_modules/lichess_app.py:2193
+#: orologic_modules/lichess_app.py:2203
 msgid ""
 "\n"
 "Avvio partita in corso..."
@@ -8359,16 +8400,16 @@ msgstr ""
 "\n"
 "Starting game in progress..."
 
-#: orologic_modules/lichess_app.py:2197
+#: orologic_modules/lichess_app.py:2207
 #, python-brace-format
 msgid "Partita avviata! ID: {id}"
 msgstr "Game started! ID: {id}"
 
-#: orologic_modules/lichess_app.py:2206
+#: orologic_modules/lichess_app.py:2216
 msgid "Recupero lista degli amici..."
 msgstr "Retrieving friends list..."
 
-#: orologic_modules/lichess_app.py:2211
+#: orologic_modules/lichess_app.py:2221
 msgid ""
 "Non stai seguendo nessun amico. Usa il Profilatore per cercare e seguire "
 "altri giocatori."
@@ -8376,12 +8417,12 @@ msgstr ""
 "You are not following any friends. Use the Profiler to search for and "
 "follow other players."
 
-#: orologic_modules/lichess_app.py:2219
+#: orologic_modules/lichess_app.py:2229
 #, python-brace-format
 msgid "{u} ({o})"
 msgstr "{u} ({o})"
 
-#: orologic_modules/lichess_app.py:2226
+#: orologic_modules/lichess_app.py:2236
 msgid ""
 "\n"
 "Scegli un amico da sfidare: "
@@ -8389,8 +8430,8 @@ msgstr ""
 "\n"
 "Choose a friend to challenge: "
 
-#: orologic_modules/lichess_app.py:2233
-#: orologic_modules/lichess_profiler.py:692
+#: orologic_modules/lichess_app.py:2244
+#: orologic_modules/lichess_profiler.py:693
 msgid ""
 "\n"
 "Impostazioni della sfida:"
@@ -8398,20 +8439,20 @@ msgstr ""
 "\n"
 "Challenge Settings:"
 
-#: orologic_modules/lichess_app.py:2242
+#: orologic_modules/lichess_app.py:2253
 msgid "Cerco partite in corso..."
 msgstr "Looking for games in progress..."
 
-#: orologic_modules/lichess_app.py:2245
+#: orologic_modules/lichess_app.py:2256
 msgid "Non hai partite attive."
 msgstr "You have no active games."
 
-#: orologic_modules/lichess_app.py:2252
+#: orologic_modules/lichess_app.py:2263
 #, python-brace-format
 msgid "Contro {o} (Sei il {c})"
 msgstr "Against {o} (You are the {c})"
 
-#: orologic_modules/lichess_app.py:2261 orologic_modules/lichess_app.py:2406
+#: orologic_modules/lichess_app.py:2272 orologic_modules/lichess_app.py:2417
 msgid ""
 "\n"
 "Scegli la partita da riprendere: "
@@ -8419,115 +8460,115 @@ msgstr ""
 "\n"
 "Choose the game to resume: "
 
-#: orologic_modules/lichess_app.py:2281
+#: orologic_modules/lichess_app.py:2292
 msgid "Connessione a Lichess in corso..."
 msgstr "Connecting to Lichess..."
 
-#: orologic_modules/lichess_app.py:2285 orologic_modules/lichess_app.py:2366
+#: orologic_modules/lichess_app.py:2296 orologic_modules/lichess_app.py:2377
 msgid "Utente"
 msgstr "User"
 
-#: orologic_modules/lichess_app.py:2313
+#: orologic_modules/lichess_app.py:2324
 msgid "Esci da Lichess e togli il token"
 msgstr "Log out of Lichess and remove the token"
 
-#: orologic_modules/lichess_app.py:2318
+#: orologic_modules/lichess_app.py:2329
 msgid "La partita in sospeso, 1 attiva"
 msgstr "The unfinished game, 1 active"
 
-#: orologic_modules/lichess_app.py:2322
+#: orologic_modules/lichess_app.py:2333
 #, python-brace-format
 msgid "Le partite in sospeso, {n} attive"
 msgstr "The unfinished games, {n} active"
 
-#: orologic_modules/lichess_app.py:2333
+#: orologic_modules/lichess_app.py:2344
 msgid "Entra su Lichess col tuo token"
 msgstr "Log in to Lichess with your token"
 
-#: orologic_modules/lichess_app.py:2335
+#: orologic_modules/lichess_app.py:2346
 msgid "Problemi tattici da risolvere"
 msgstr "Tactical puzzles to solve"
 
-#: orologic_modules/lichess_app.py:2337
+#: orologic_modules/lichess_app.py:2348
 #, python-brace-format
 msgid " (Partite: {p})"
 msgstr " (Games: {p})"
 
-#: orologic_modules/lichess_app.py:2341
+#: orologic_modules/lichess_app.py:2352
 msgid "I tuoi dati su Lichess"
 msgstr "Your data on Lichess"
 
-#: orologic_modules/lichess_app.py:2342
+#: orologic_modules/lichess_app.py:2353
 msgid "I tuoi punteggi e le partite, cadenza per cadenza"
 msgstr "Your ratings and games, time control by time control"
 
-#: orologic_modules/lichess_app.py:2343
+#: orologic_modules/lichess_app.py:2354
 msgid "L'andamento del tuo Elo, anche in suoni"
 msgstr "Your Elo over time, also as sound"
 
-#: orologic_modules/lichess_app.py:2344
+#: orologic_modules/lichess_app.py:2355
 msgid "Le persone che segui, e come trovarne di nuove"
 msgstr "The people you follow, and how to find new ones"
 
-#: orologic_modules/lichess_app.py:2346
+#: orologic_modules/lichess_app.py:2357
 msgid "Trova un giocatore e leggi il suo profilo"
 msgstr "Find a player and read their profile"
 
-#: orologic_modules/lichess_app.py:2347
+#: orologic_modules/lichess_app.py:2358
 msgid "Segui dal vivo la partita di altri, anche in TV"
 msgstr "Watch other people's games live, also on TV"
 
-#: orologic_modules/lichess_app.py:2348
+#: orologic_modules/lichess_app.py:2359
 msgid "Contro un avversario a caso, un amico o il computer"
 msgstr "Against a random opponent, a friend or the computer"
 
-#: orologic_modules/lichess_app.py:2349
+#: orologic_modules/lichess_app.py:2360
 msgid "Le arene di Lichess, per iscriverti e giocare"
 msgstr "The Lichess arenas, to join and play"
 
-#: orologic_modules/lichess_app.py:2355
+#: orologic_modules/lichess_app.py:2366
 msgid "Le mosse e le partite dei Maestri e di tutto Lichess"
 msgstr "The moves and games of the Masters and of all Lichess"
 
-#: orologic_modules/lichess_app.py:2356
+#: orologic_modules/lichess_app.py:2367
 msgid "I tornei veri trasmessi da Lichess, scaricati sul tuo computer"
 msgstr "Real tournaments broadcast by Lichess, downloaded to your computer"
 
-#: orologic_modules/lichess_app.py:2359
+#: orologic_modules/lichess_app.py:2370
 msgid "La tua posta su Lichess"
 msgstr "Your inbox on Lichess"
 
-#: orologic_modules/lichess_app.py:2363 orologic_modules/memoboard_app.py:46
+#: orologic_modules/lichess_app.py:2374 orologic_modules/memoboard_app.py:46
 msgid "Torna al menu principale di Orologic"
 msgstr "Back to the Orologic main menu"
 
-#: orologic_modules/lichess_app.py:2370
+#: orologic_modules/lichess_app.py:2381
 #, python-brace-format
 msgid "Orolichess, connesso come: {username}{rating}"
 msgstr "Orolichess, logged in as: {username}{rating}"
 
-#: orologic_modules/lichess_app.py:2375
+#: orologic_modules/lichess_app.py:2386
 msgid "Orolichess, non connesso: scegli Login per iniziare"
 msgstr "Orolichess, not logged in: Choose Login to get started"
 
-#: orologic_modules/lichess_app.py:2384
+#: orologic_modules/lichess_app.py:2395
 msgid "Uscita da Orolichess in corso. Ritorno a orologic..."
 msgstr "Exiting Orolichess. Returning to Orologic..."
 
-#: orologic_modules/lichess_app.py:2395
+#: orologic_modules/lichess_app.py:2406
 msgid "Tocca a TE!"
 msgstr "It's your turn!"
 
-#: orologic_modules/lichess_app.py:2395
+#: orologic_modules/lichess_app.py:2406
 msgid "In attesa dell'avversario"
 msgstr "Waiting for the opponent"
 
-#: orologic_modules/lichess_app.py:2397
+#: orologic_modules/lichess_app.py:2408
 #, python-brace-format
 msgid "Contro {o} (Sei il {c}) - {t}"
 msgstr "Against {o} (You are the {c}) - {t}"
 
-#: orologic_modules/lichess_app.py:2433
+#: orologic_modules/lichess_app.py:2444
 msgid ""
 "\n"
 "Devi prima effettuare il login per vedere la storia Elo."
@@ -8535,16 +8576,16 @@ msgstr ""
 "\n"
 "You must first log in to view your Elo history."
 
-#: orologic_modules/lichess_app.py:2457
+#: orologic_modules/lichess_app.py:2468
 msgid "Apertura della casella postale nel browser..."
 msgstr "Opening your mailbox in your browser..."
 
-#: orologic_modules/lichess_app.py:2463
+#: orologic_modules/lichess_app.py:2474
 #, python-brace-format
 msgid "Impossibile aprire il browser: {e}"
 msgstr "Unable to open browser: {e}"
 
-#: orologic_modules/lichess_app.py:2491
+#: orologic_modules/lichess_app.py:2502
 msgid ""
 "\r"
 "Vuoi rispondere ora? INVIO per le sfide in attesa, ESC per restare nel "
@@ -8553,21 +8594,21 @@ msgstr ""
 "\r"
 "Reply now? ENTER for pending challenges, ESC to stay in the menu\r"
 
-#: orologic_modules/lichess_app.py:2538
+#: orologic_modules/lichess_app.py:2549
 msgid "Controllo le sfide in attesa..."
 msgstr "Checking pending challenges..."
 
-#: orologic_modules/lichess_app.py:2549
+#: orologic_modules/lichess_app.py:2560
 msgid "Non hai sfide in attesa."
 msgstr "You have no challenges waiting."
 
-#: orologic_modules/lichess_app.py:2561
+#: orologic_modules/lichess_app.py:2572
 #: orologic_modules/lichess_profiler.py:673
-#: orologic_modules/lichess_stats.py:225 orologic_modules/lichess_stats.py:305
+#: orologic_modules/lichess_stats.py:225 orologic_modules/lichess_stats.py:306
 msgid "Torna indietro"
 msgstr "Go back"
 
-#: orologic_modules/lichess_app.py:2563
+#: orologic_modules/lichess_app.py:2574
 msgid ""
 "\n"
 "Scegli una sfida: "
@@ -8575,7 +8616,7 @@ msgstr ""
 "\n"
 "Choose a challenge: "
 
-#: orologic_modules/lichess_app.py:2571
+#: orologic_modules/lichess_app.py:2582
 msgid ""
 "\r"
 "INVIO accetta, r la rifiuta, ESC torna all'elenco\r"
@@ -8583,23 +8624,23 @@ msgstr ""
 "\r"
 "ENTER accepts, r declines it, ESC goes back to the list\r"
 
-#: orologic_modules/lichess_app.py:2577 orologic_modules/lichess_app.py:2591
+#: orologic_modules/lichess_app.py:2588 orologic_modules/lichess_app.py:2602
 msgid "Rifiuto la sfida..."
 msgstr "I refuse the challenge..."
 
-#: orologic_modules/lichess_app.py:2581
+#: orologic_modules/lichess_app.py:2592
 msgid "Accetto la sfida..."
 msgstr "I accept the challenge..."
 
-#: orologic_modules/lichess_app.py:2584
+#: orologic_modules/lichess_app.py:2595
 msgid "Sfida accettata!"
 msgstr "Challenge accepted!"
 
-#: orologic_modules/lichess_app.py:2588
+#: orologic_modules/lichess_app.py:2599
 msgid "Impossibile accettare la sfida (potrebbe essere stata annullata)."
 msgstr "Unable to accept challenge (may have been cancelled)."
 
-#: orologic_modules/lichess_app.py:2595
+#: orologic_modules/lichess_app.py:2606
 msgid ""
 "\r"
 "Vuoi annullare questa sfida? INVIO la annulla, ESC la lascia\r"
@@ -9693,7 +9734,7 @@ msgstr ""
 "\n"
 "Actions for {u}: "
 
-#: orologic_modules/lichess_profiler.py:713
+#: orologic_modules/lichess_profiler.py:714
 #, python-brace-format
 msgid ""
 "\n"
@@ -9702,11 +9743,11 @@ msgstr ""
 "\n"
 "{u} PGN download URL copied to clipboard!"
 
-#: orologic_modules/lichess_profiler.py:717
+#: orologic_modules/lichess_profiler.py:718
 msgid "Passaggio a Ricerca PGN..."
 msgstr "Switching to PGN Search..."
 
-#: orologic_modules/lichess_profiler.py:733
+#: orologic_modules/lichess_profiler.py:734
 msgid "RICERCA GIOCATORE (PROFILATORE)"
 msgstr "PLAYER SEARCH (PROFILER)"
 
@@ -9792,78 +9833,78 @@ msgstr ""
 "\n"
 "Choose an Elo variant to review: "
 
-#: orologic_modules/lichess_stats.py:272
+#: orologic_modules/lichess_stats.py:273
 #, python-brace-format
 msgid "STATISTICHE ELO: {v}"
 msgstr "ELO STATS: {v}"
 
-#: orologic_modules/lichess_stats.py:274
+#: orologic_modules/lichess_stats.py:275
 #, python-brace-format
 msgid "Periodo: {d1} - {d2} (valori {i1}-{i2} su {tot})"
 msgstr "Period: {d1} - {d2} (values {i1}-{i2} of {tot})"
 
-#: orologic_modules/lichess_stats.py:287
+#: orologic_modules/lichess_stats.py:288
 #, python-brace-format
 msgid "Durata totale: {d}"
 msgstr "Total duration: {d}"
 
-#: orologic_modules/lichess_stats.py:289
+#: orologic_modules/lichess_stats.py:290
 msgid "Globale"
 msgstr "Global"
 
-#: orologic_modules/lichess_stats.py:300
+#: orologic_modules/lichess_stats.py:301
 msgid "Scegli valore temporale iniziale"
 msgstr "Choose initial time value"
 
-#: orologic_modules/lichess_stats.py:301
+#: orologic_modules/lichess_stats.py:302
 msgid "Scegli valore temporale finale"
 msgstr "Choose ending time value"
 
-#: orologic_modules/lichess_stats.py:302
+#: orologic_modules/lichess_stats.py:303
 msgid "Tutto il periodo"
 msgstr "The whole period"
 
-#: orologic_modules/lichess_stats.py:303
+#: orologic_modules/lichess_stats.py:304
 msgid "Ascolta sonificazione"
 msgstr "Listen to sonification"
 
-#: orologic_modules/lichess_stats.py:304
+#: orologic_modules/lichess_stats.py:305
 msgid "Leggi stringa DEA tradotta"
 msgstr "Read translated DEA string"
 
-#: orologic_modules/lichess_stats.py:320 orologic_modules/lichess_stats.py:343
+#: orologic_modules/lichess_stats.py:322 orologic_modules/lichess_stats.py:345
 #, python-brace-format
 msgid "Primo valore: 1 - {d} (Elo: {r})"
 msgstr "First value: 1 - {d} (Elo: {r})"
 
-#: orologic_modules/lichess_stats.py:325 orologic_modules/lichess_stats.py:348
+#: orologic_modules/lichess_stats.py:327 orologic_modules/lichess_stats.py:350
 #, python-brace-format
 msgid "Ultimo valore: {tot} - {d} (Elo: {r})"
 msgstr "Last value: {tot} - {d} (Elo: {r})"
 
-#: orologic_modules/lichess_stats.py:333
+#: orologic_modules/lichess_stats.py:335
 #, python-brace-format
 msgid "Indice iniziale, da 1 a {tot}: "
 msgstr "Initial index, from 1 to {tot}: "
 
-#: orologic_modules/lichess_stats.py:356
+#: orologic_modules/lichess_stats.py:358
 #, python-brace-format
 msgid "Indice finale, da {da} a {tot}: "
 msgstr "Final index, from {da} to {tot}: "
 
-#: orologic_modules/lichess_stats.py:372
+#: orologic_modules/lichess_stats.py:374
 msgid "Per la sonificazione sono necessari almeno 5 valori Elo."
 msgstr "At least 5 Elo values are required for sonification."
 
-#: orologic_modules/lichess_stats.py:391
+#: orologic_modules/lichess_stats.py:393
 msgid "Riproduzione sonificazione in corso..."
 msgstr "Playing sonification..."
 
-#: orologic_modules/lichess_stats.py:396
+#: orologic_modules/lichess_stats.py:398
 msgid "Nessun dato Elo disponibile per il periodo selezionato."
 msgstr "No Elo data available for the selected period."
 
-#: orologic_modules/lichess_stats.py:415
+#: orologic_modules/lichess_stats.py:417
 msgid ""
 "Vuoi anche la stringa DEA, il grafico in caratteri? (INVIO per si', ESC "
 "per no): "
@@ -10210,49 +10251,49 @@ msgstr ""
 "\n"
 "Choose: "
 
-#: orologic_modules/lichess_tornei.py:685
+#: orologic_modules/lichess_tornei.py:686
 msgid "Link del torneo copiato negli appunti."
 msgstr "Tournament link copied to the clipboard."
 
-#: orologic_modules/lichess_tornei.py:690
+#: orologic_modules/lichess_tornei.py:691
 msgid "Sei iscritto al torneo."
 msgstr "You are registered for the tournament."
 
-#: orologic_modules/lichess_tornei.py:707
+#: orologic_modules/lichess_tornei.py:708
 #, python-brace-format
 msgid "Rientro non riuscito. {motivo}"
 msgstr "Rejoining failed. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:718
+#: orologic_modules/lichess_tornei.py:719
 msgid "Meno di 3 minuti"
 msgstr "Less than 3 minutes"
 
-#: orologic_modules/lichess_tornei.py:719
+#: orologic_modules/lichess_tornei.py:720
 msgid "Da 3 a 8 minuti"
 msgstr "From 3 to 8 minutes"
 
-#: orologic_modules/lichess_tornei.py:720
+#: orologic_modules/lichess_tornei.py:721
 msgid "Da 8 a 25 minuti"
 msgstr "From 8 to 25 minutes"
 
-#: orologic_modules/lichess_tornei.py:721
+#: orologic_modules/lichess_tornei.py:722
 msgid "Da 25 minuti in su"
 msgstr "25 minutes or more"
 
-#: orologic_modules/lichess_tornei.py:730
+#: orologic_modules/lichess_tornei.py:731
 #, python-brace-format
 msgid "Elenco dei tornei non scaricato. {motivo}"
 msgstr "Tournament list not downloaded. {motivo}"
 
-#: orologic_modules/lichess_tornei.py:733
+#: orologic_modules/lichess_tornei.py:734
 msgid "Senza filtro di cadenza"
 msgstr "No time control filter"
 
-#: orologic_modules/lichess_tornei.py:734
+#: orologic_modules/lichess_tornei.py:735
 msgid "Torna al menu di Orolichess"
 msgstr "Back to the Orolichess menu"
 
-#: orologic_modules/lichess_tornei.py:740
+#: orologic_modules/lichess_tornei.py:741
 msgid ""
 "\n"
 "Tornei arena, scegli la cadenza: "
@@ -10260,20 +10301,20 @@ msgstr ""
 "\n"
 "Arena tournaments, choose the time control: "
 
-#: orologic_modules/lichess_tornei.py:747
+#: orologic_modules/lichess_tornei.py:749
 msgid "Nessun torneo di questa cadenza in corso o in arrivo."
 msgstr "No tournaments with this time control running or coming up."
 
-#: orologic_modules/lichess_tornei.py:750
+#: orologic_modules/lichess_tornei.py:752
 #, python-brace-format
 msgid "{n} tornei, prima quelli in corso."
 msgstr "{n} tournaments, running ones first."
 
-#: orologic_modules/lichess_tornei.py:752
+#: orologic_modules/lichess_tornei.py:754
 msgid "1 torneo."
 msgstr "1 tournament."
 
-#: orologic_modules/lichess_tornei.py:769
+#: orologic_modules/lichess_tornei.py:771
 msgid "Scegli un torneo (ESC per tornare alle cadenze): "
 msgstr "Choose a tournament (ESC to go back to time controls): "
 
@@ -10769,7 +10810,7 @@ msgstr "The hundred-question challenge"
 msgid "Scelta non valida"
 msgstr "Invalid choice"
 
-#: orologic_modules/memoboard_app.py:778
+#: orologic_modules/memoboard_app.py:779
 #, python-brace-format
 msgid ""
 "\n"
@@ -10779,32 +10820,32 @@ msgstr ""
 "\n"
 "No scores found in the ranking for the '{selected_exercise}' exercise."
 
-#: orologic_modules/memoboard_app.py:790
+#: orologic_modules/memoboard_app.py:791
 #, python-brace-format
 msgid "Classifica {exercise}, ordinata per punteggio totale."
 msgstr "Ranking {exercise}, ordered by total score."
 
-#: orologic_modules/memoboard_app.py:802
+#: orologic_modules/memoboard_app.py:803
 #, python-brace-format
 msgid "{pos}. {user}, {score:.0f} punti."
 msgstr "{pos}. {user}, {score:.0f} points."
 
-#: orologic_modules/memoboard_app.py:808
+#: orologic_modules/memoboard_app.py:809
 #, python-brace-format
 msgid "{pmin:.0f} al minuto, risposte esatte {acc:.0f}%."
 msgstr "{pmin:.0f} per minute, correct answers {acc:.0f}%."
 
-#: orologic_modules/memoboard_app.py:812
+#: orologic_modules/memoboard_app.py:813
 #, python-brace-format
 msgid "Media {avg:.1f} secondi, durata {dur}."
 msgstr "Average {avg:.1f} seconds, duration {dur}."
 
-#: orologic_modules/memoboard_app.py:818 orologic_modules/memoboard_app.py:854
+#: orologic_modules/memoboard_app.py:819 orologic_modules/memoboard_app.py:855
 #, python-brace-format
 msgid "Ottenuto il {data}."
 msgstr "Achieved on {data}."
 
-#: orologic_modules/memoboard_app.py:832
+#: orologic_modules/memoboard_app.py:833
 #, python-brace-format
 msgid ""
 "Classifica {exercise}, ordinata per giuste nette al minuto, almeno venti "
@@ -10813,17 +10854,17 @@ msgstr ""
 "Ranking {exercise}, ordered by net correct per minute, at least twenty "
 "questions."
 
-#: orologic_modules/memoboard_app.py:842
+#: orologic_modules/memoboard_app.py:843
 #, python-brace-format
 msgid "{pos}. {user}, {nette:.1f} giuste nette al minuto."
 msgstr "{pos}. {user}, {nette:.1f} net correct per minute."
 
-#: orologic_modules/memoboard_app.py:848
+#: orologic_modules/memoboard_app.py:849
 #, python-brace-format
 msgid "{reps} domande, esatte {acc:.0f}%, media {avg:.1f} secondi."
 msgstr "{reps} questions, correct {acc:.0f}%, average {avg:.1f} seconds."
 
-#: orologic_modules/memoboard_app.py:973
+#: orologic_modules/memoboard_app.py:974
 #, python-brace-format
 msgid ""
 "\n"
@@ -10832,12 +10873,12 @@ msgstr ""
 "\n"
 "Knight: {sq1_spelling} {sq1_rank} and {sq2_spelling} {sq2_rank}?"
 
-#: orologic_modules/memoboard_app.py:979
+#: orologic_modules/memoboard_app.py:980
 #, python-brace-format
 msgid "Mossa di cavallo: {sq1}-{sq2}"
 msgstr "Knight move: {sq1}-{sq2}"
 
-#: orologic_modules/memoboard_app.py:985
+#: orologic_modules/memoboard_app.py:986
 #, python-brace-format
 msgid ""
 "\n"
@@ -10846,12 +10887,12 @@ msgstr ""
 "\n"
 "Bishop: {sq1_spelling} {sq1_rank} and {sq2_spelling} {sq2_rank}?"
 
-#: orologic_modules/memoboard_app.py:991
+#: orologic_modules/memoboard_app.py:992
 #, python-brace-format
 msgid "Stessa diagonale: {sq1}-{sq2}"
 msgstr "Same diagonal: {sq1}-{sq2}"
 
-#: orologic_modules/memoboard_app.py:998
+#: orologic_modules/memoboard_app.py:999
 #, python-brace-format
 msgid ""
 "\n"
@@ -10860,27 +10901,27 @@ msgstr ""
 "\n"
 "Color for {sq_spelling} {sq_rank}?"
 
-#: orologic_modules/memoboard_app.py:999
+#: orologic_modules/memoboard_app.py:1000
 #, python-brace-format
 msgid "Colore di {sq}"
 msgstr "Color of {sq}"
 
-#: orologic_modules/memoboard_app.py:1067
+#: orologic_modules/memoboard_app.py:1068
 #, python-brace-format
 msgid "Report Sessione MemoBoard (Orologic V{v})"
 msgstr "MemoBoard session report (Orologic V{v})"
 
-#: orologic_modules/memoboard_app.py:1069
+#: orologic_modules/memoboard_app.py:1070
 #, python-brace-format
 msgid "Data e ora: {d}"
 msgstr "Date and time: {d}"
 
-#: orologic_modules/memoboard_app.py:1074
+#: orologic_modules/memoboard_app.py:1075
 #, python-brace-format
 msgid "Fine sessione MemoBoard. Tempo di esecuzione: {m} minuti e {s} secondi."
 msgstr "End of the MemoBoard session. Running time: {m} minutes and {s} seconds."
 
-#: orologic_modules/memoboard_app.py:1084
+#: orologic_modules/memoboard_app.py:1085
 #, python-brace-format
 msgid ""
 "\n"
@@ -10889,12 +10930,12 @@ msgstr ""
 "\n"
 "[Report saved in: txt/{filename}]"
 
-#: orologic_modules/memoboard_app.py:1090
+#: orologic_modules/memoboard_app.py:1091
 #, python-brace-format
 msgid "Errore durante il salvataggio del report: {e}"
 msgstr "Error saving report: {e}"
 
-#: orologic_modules/memoboard_app.py:1094
+#: orologic_modules/memoboard_app.py:1095
 msgid ""
 "Benvenuto in MemoBoard.\n"
 "Il tuo assistente per giocare a scacchi senza scacchiera.\n"
@@ -10905,7 +10946,7 @@ msgstr ""
 "Your assistant to play chess without a board.\n"
 "This utility helps you visualize the board and become a better player."
 
-#: orologic_modules/memoboard_app.py:1115
+#: orologic_modules/memoboard_app.py:1116
 msgid ""
 "\n"
 "Pronto ad allenarti? Scegli un esercizio dal menu."
@@ -10913,11 +10954,11 @@ msgstr ""
 "\n"
 "Ready to train? Choose an exercise from the menu."
 
-#: orologic_modules/memoboard_app.py:1118
+#: orologic_modules/memoboard_app.py:1119
 msgid "Comando non trovato"
 msgstr "Command not found"
 
-#: orologic_modules/memoboard_app.py:1125
+#: orologic_modules/memoboard_app.py:1126
 msgid ""
 "Indovina il colore della casa.\n"
 "Rispondi premendo ESC per il nero e INVIO per il bianco."
@@ -10925,7 +10966,7 @@ msgstr ""
 "Guess the color of the square.\n"
 "Respond by pressing ESC for black and ENTER for white."
 
-#: orologic_modules/memoboard_app.py:1130
+#: orologic_modules/memoboard_app.py:1131
 msgid ""
 "\n"
 "Bello! E buona fortuna con i colori, quante domande vuoi fare? "
@@ -10933,33 +10974,33 @@ msgstr ""
 "\n"
 "Nice! And good luck with the colors, how many questions do you want? "
 
-#: orologic_modules/memoboard_app.py:1137
-#: orologic_modules/memoboard_app.py:1181
-#: orologic_modules/memoboard_app.py:1225
-msgid "Pronto?"
-msgstr "Ready?"
-
 #: orologic_modules/memoboard_app.py:1138
 #: orologic_modules/memoboard_app.py:1182
 #: orologic_modules/memoboard_app.py:1226
+msgid "Pronto?"
+msgstr "Ready?"
+
+#: orologic_modules/memoboard_app.py:1139
+#: orologic_modules/memoboard_app.py:1183
+#: orologic_modules/memoboard_app.py:1227
 msgid " Inizio"
 msgstr " Start"
 
-#: orologic_modules/memoboard_app.py:1141
-#: orologic_modules/memoboard_app.py:1185
-#: orologic_modules/memoboard_app.py:1229
+#: orologic_modules/memoboard_app.py:1142
+#: orologic_modules/memoboard_app.py:1186
+#: orologic_modules/memoboard_app.py:1230
 msgid "I tuoi errori"
 msgstr "Your mistakes"
 
-#: orologic_modules/memoboard_app.py:1148
+#: orologic_modules/memoboard_app.py:1149
 #, python-brace-format
 msgid "> Domanda: {q}. La tua risposta: '{ua}', corretta: '{ca}'"
 msgstr "> Question: {q}. Your answer: '{ua}', correct: '{ca}'"
 
-#: orologic_modules/memoboard_app.py:1151
-#: orologic_modules/memoboard_app.py:1195
-#: orologic_modules/memoboard_app.py:1239
-#: orologic_modules/memoboard_app.py:1314
+#: orologic_modules/memoboard_app.py:1152
+#: orologic_modules/memoboard_app.py:1196
+#: orologic_modules/memoboard_app.py:1240
+#: orologic_modules/memoboard_app.py:1315
 msgid ""
 "\n"
 "Premi un tasto per procedere alla classifica..."
@@ -10967,7 +11008,7 @@ msgstr ""
 "\n"
 "Press a key to proceed to the ranking..."
 
-#: orologic_modules/memoboard_app.py:1169
+#: orologic_modules/memoboard_app.py:1170
 msgid ""
 "Indovina se due case sono a un salto di cavallo.\n"
 "Rispondi premendo INVIO per sì e ESC per no."
@@ -10975,7 +11016,7 @@ msgstr ""
 "Guess if two squares are a knight's move apart.\n"
 "Respond by pressing ENTER for yes and ESC for no."
 
-#: orologic_modules/memoboard_app.py:1174
+#: orologic_modules/memoboard_app.py:1175
 msgid ""
 "\n"
 "Bene, divertiti con il salto del cavallo, quante domande vuoi fare? "
@@ -10983,31 +11024,31 @@ msgstr ""
 "\n"
 "Well, have fun with knight jumps, how many questions do you want? "
 
-#: orologic_modules/memoboard_app.py:1188
 #: orologic_modules/memoboard_app.py:1189
-#: orologic_modules/memoboard_app.py:1232
+#: orologic_modules/memoboard_app.py:1190
 #: orologic_modules/memoboard_app.py:1233
-#: orologic_modules/memoboard_app.py:1300
+#: orologic_modules/memoboard_app.py:1234
 #: orologic_modules/memoboard_app.py:1301
+#: orologic_modules/memoboard_app.py:1302
 msgid "Sì"
 msgstr "Yes"
 
-#: orologic_modules/memoboard_app.py:1188
 #: orologic_modules/memoboard_app.py:1189
-#: orologic_modules/memoboard_app.py:1232
+#: orologic_modules/memoboard_app.py:1190
 #: orologic_modules/memoboard_app.py:1233
-#: orologic_modules/memoboard_app.py:1300
+#: orologic_modules/memoboard_app.py:1234
 #: orologic_modules/memoboard_app.py:1301
+#: orologic_modules/memoboard_app.py:1302
 msgid "No"
 msgstr "No"
 
-#: orologic_modules/memoboard_app.py:1192
-#: orologic_modules/memoboard_app.py:1236
+#: orologic_modules/memoboard_app.py:1193
+#: orologic_modules/memoboard_app.py:1237
 #, python-brace-format
 msgid "> Domanda: {q}. La tua risposta: '{ua}', Corretta: '{ca}'"
 msgstr "> Question: {q}. Your Answer: '{ua}', Correct: '{ca}'"
 
-#: orologic_modules/memoboard_app.py:1213
+#: orologic_modules/memoboard_app.py:1214
 msgid ""
 "Indovina se due case sono sulla stessa diagonale.\n"
 "Rispondi premendo INVIO per sì e ESC per no."
@@ -11015,7 +11056,7 @@ msgstr ""
 "Guess if two squares are on the same diagonal.\n"
 "Respond by pressing ENTER for yes and ESC for no."
 
-#: orologic_modules/memoboard_app.py:1218
+#: orologic_modules/memoboard_app.py:1219
 msgid ""
 "\n"
 "Bene, divertiti con l'esercizio dell'alfiere, quante domande vuoi fare? "
@@ -11023,7 +11064,7 @@ msgstr ""
 "\n"
 "Well, have fun with the bishop exercise, how many questions do you want? "
 
-#: orologic_modules/memoboard_app.py:1275
+#: orologic_modules/memoboard_app.py:1276
 msgid ""
 "\n"
 "Benvenuto alla Sfida Mista!"
@@ -11031,11 +11072,11 @@ msgstr ""
 "\n"
 "Welcome to the Mixed Challenge!"
 
-#: orologic_modules/memoboard_app.py:1278
+#: orologic_modules/memoboard_app.py:1279
 msgid "Saranno presentate 100 domande di tipo casuale (colori, cavalli, alfieri)."
 msgstr "100 random questions will be presented (colors, knights, bishops)."
 
-#: orologic_modules/memoboard_app.py:1283
+#: orologic_modules/memoboard_app.py:1284
 msgid ""
 "Questa è la prova definitiva delle tue abilità e della tua resistenza. "
 "Buona fortuna!\n"
@@ -11044,25 +11085,25 @@ msgstr ""
 "This is the ultimate test of your skills and endurance. Good luck!\n"
 "Remember to respond with ENTER for yes/white and ESC for no/black."
 
-#: orologic_modules/memoboard_app.py:1287
+#: orologic_modules/memoboard_app.py:1288
 msgid "Sei pronto per iniziare? Via!"
 msgstr "Are you ready to get started? Go!"
 
-#: orologic_modules/memoboard_app.py:1291
+#: orologic_modules/memoboard_app.py:1292
 msgid "SFIDA MISTA COMPLETATA!"
 msgstr "MIXED CHALLENGE COMPLETED!"
 
-#: orologic_modules/memoboard_app.py:1293
+#: orologic_modules/memoboard_app.py:1294
 msgid "I tuoi errori nella Sfida Mista"
 msgstr "Your mistakes in the Mixed Challenge"
 
-#: orologic_modules/memoboard_app.py:1304
-#: orologic_modules/memoboard_app.py:1310
+#: orologic_modules/memoboard_app.py:1305
+#: orologic_modules/memoboard_app.py:1311
 #, python-brace-format
 msgid "> {q}. La tua risposta: '{ua}', Corretta: '{ca}'"
 msgstr "> {q}. Your Answer: '{ua}', Correct: '{ca}'"
 
-#: orologic_modules/memoboard_app.py:1355
+#: orologic_modules/memoboard_app.py:1356
 #, python-brace-format
 msgid ""
 "\n"
@@ -11075,7 +11116,7 @@ msgstr ""
 "seconds.\n"
 "\tReport saved in: txt/{filename}. Until we meet again!"
 
-#: orologic_modules/memoboard_app.py:1365
+#: orologic_modules/memoboard_app.py:1366
 #, python-brace-format
 msgid ""
 "\n"
@@ -11629,19 +11670,19 @@ msgstr ""
 "extract {versione} again from the website, with the guide and the "
 "license?"
 
-#: orologic_modules/pgn_search.py:49
+#: orologic_modules/pgn_search.py:55
 msgid "Caricamento archivio dagli appunti..."
 msgstr "Loading archive from clipboard..."
 
-#: orologic_modules/pgn_search.py:65
+#: orologic_modules/pgn_search.py:71
 msgid "Desideri proseguire ugualmente? (INVIO per si', ESC per annullare): "
 msgstr "Do you want to continue anyway? (ENTER for yes, ESC to cancel): "
 
-#: orologic_modules/pgn_search.py:319
+#: orologic_modules/pgn_search.py:325
 msgid "Nessuna partita valida trovata nel PGN."
 msgstr "No valid games found in the PGN."
 
-#: orologic_modules/pgn_search.py:323
+#: orologic_modules/pgn_search.py:329
 #, python-brace-format
 msgid ""
 "{ex} partite sono state escluse perche' non iniziano dalla posizione "
@@ -11650,7 +11691,7 @@ msgstr ""
 "{ex} games have been excluded because they do not start from the standard"
 " position."
 
-#: orologic_modules/pgn_search.py:333
+#: orologic_modules/pgn_search.py:339
 #, python-brace-format
 msgid ""
 "Nota: {ex} partite su {tot} ({pct:.2f}%) sono state escluse perche' non "
@@ -11659,54 +11700,54 @@ msgstr ""
 "Note: {ex} games of {tot} ({pct:.2f}%) have been excluded because they do"
 " not start from the standard position (Setup or Chess960)."
 
-#: orologic_modules/pgn_search.py:337
+#: orologic_modules/pgn_search.py:343
 #, python-brace-format
 msgid "Caricate {n} partite valide."
 msgstr "Loaded {n} valid games."
 
-#: orologic_modules/pgn_search.py:450
+#: orologic_modules/pgn_search.py:456
 msgid "+0% =0% -0%"
 msgstr "+0% =0% -0%"
 
-#: orologic_modules/pgn_search.py:454
+#: orologic_modules/pgn_search.py:460
 #, python-brace-format
 msgid "+{pw:.0f}% ={pd:.0f}% -{pl:.0f}%"
 msgstr "+{pw:.0f}% ={pd:.0f}% -{pl:.0f}%"
 
-#: orologic_modules/pgn_search.py:491
+#: orologic_modules/pgn_search.py:497
 msgid "Archivio PGN Caricato"
 msgstr "PGN Archive Loaded"
 
-#: orologic_modules/pgn_search.py:492
+#: orologic_modules/pgn_search.py:498
 #, python-brace-format
 msgid "Partite totali: {n}"
 msgstr "Total games: {n}"
 
-#: orologic_modules/pgn_search.py:494
+#: orologic_modules/pgn_search.py:500
 msgid "Statistiche Risultati"
 msgstr "Results statistics"
 
-#: orologic_modules/pgn_search.py:495
+#: orologic_modules/pgn_search.py:501
 #, python-brace-format
 msgid "  Vittorie Bianco: {n} ({p:.1f}%)"
 msgstr "  White Wins: {n} ({p:.1f}%)"
 
-#: orologic_modules/pgn_search.py:496
+#: orologic_modules/pgn_search.py:502
 #, python-brace-format
 msgid "  Patte:           {n} ({p:.1f}%)"
 msgstr "  Draws:      {n} ({p:.1f}%)"
 
-#: orologic_modules/pgn_search.py:497
+#: orologic_modules/pgn_search.py:503
 #, python-brace-format
 msgid "  Vittorie Nero:   {n} ({p:.1f}%)"
 msgstr "  Black Wins: {n} ({p:.1f}%)"
 
-#: orologic_modules/pgn_search.py:500
+#: orologic_modules/pgn_search.py:506
 #, python-brace-format
 msgid "  Altre/ND:        {n} ({p:.1f}%)"
 msgstr "  Other/NA:   {n} ({p:.1f}%)"
 
-#: orologic_modules/pgn_search.py:520
+#: orologic_modules/pgn_search.py:526
 #, python-brace-format
 msgid ""
 "\n"
@@ -11715,26 +11756,26 @@ msgstr ""
 "\n"
 "Unique Players:      {n}"
 
-#: orologic_modules/pgn_search.py:521
+#: orologic_modules/pgn_search.py:527
 #, python-brace-format
 msgid "Eventi univoci:        {n}"
 msgstr "Unique events:       {n}"
 
-#: orologic_modules/pgn_search.py:524
+#: orologic_modules/pgn_search.py:530
 #, python-brace-format
 msgid "Anni univoci:          {n} ({min} - {max})"
 msgstr "Unique years:        {n} ({min} - {max})"
 
-#: orologic_modules/pgn_search.py:529
+#: orologic_modules/pgn_search.py:535
 msgid "Anni univoci:          N/D"
 msgstr "Unique years:        N/A"
 
-#: orologic_modules/pgn_search.py:530
+#: orologic_modules/pgn_search.py:536
 #, python-brace-format
 msgid "Aperture ECO univoche: {n}"
 msgstr "Unique ECO openings: {n}"
 
-#: orologic_modules/pgn_search.py:537
+#: orologic_modules/pgn_search.py:543
 #, no-python-format, python-brace-format
 msgid ""
 "\n"
@@ -11744,76 +11785,76 @@ msgstr ""
 "\n"
 "Main player detected: {player} (present in >=90{pct} of the games)."
 
-#: orologic_modules/pgn_search.py:539
+#: orologic_modules/pgn_search.py:545
 msgid "Le statistiche dell'albero saranno relative al suo punteggio (+ = -)."
 msgstr "The tree's statistics will be relative to this player's score (+ = -)."
 
-#: orologic_modules/pgn_search.py:602
+#: orologic_modules/pgn_search.py:608
 #, python-brace-format
 msgid "Giocatore Bianco: [{v}]"
 msgstr "White Player: [{v}]"
 
-#: orologic_modules/pgn_search.py:603 orologic_modules/pgn_search.py:606
 #: orologic_modules/pgn_search.py:609 orologic_modules/pgn_search.py:612
-#: orologic_modules/pgn_search.py:620 orologic_modules/pgn_search.py:627
+#: orologic_modules/pgn_search.py:615 orologic_modules/pgn_search.py:618
+#: orologic_modules/pgn_search.py:626 orologic_modules/pgn_search.py:633
 msgid "qualsiasi"
 msgstr "any"
 
-#: orologic_modules/pgn_search.py:605
+#: orologic_modules/pgn_search.py:611
 #, python-brace-format
 msgid "Giocatore Nero: [{v}]"
 msgstr "Black Player: [{v}]"
 
-#: orologic_modules/pgn_search.py:608
+#: orologic_modules/pgn_search.py:614
 #, python-brace-format
 msgid "Giocatore (bianco o nero): [{v}]"
 msgstr "Player (white or black): [{v}]"
 
-#: orologic_modules/pgn_search.py:611
+#: orologic_modules/pgn_search.py:617
 #, python-brace-format
 msgid "Risultato: [{v}]"
 msgstr "Result: [{v}]"
 
-#: orologic_modules/pgn_search.py:614
+#: orologic_modules/pgn_search.py:620
 #, python-brace-format
 msgid "ELO minimo: [{v}]"
 msgstr "Minimum ELO: [{v}]"
 
-#: orologic_modules/pgn_search.py:615 orologic_modules/pgn_search.py:618
-#: orologic_modules/pgn_search.py:622 orologic_modules/pgn_search.py:625
+#: orologic_modules/pgn_search.py:621 orologic_modules/pgn_search.py:624
+#: orologic_modules/pgn_search.py:628 orologic_modules/pgn_search.py:631
 msgid "nessun limite"
 msgstr "no limits"
 
-#: orologic_modules/pgn_search.py:617
+#: orologic_modules/pgn_search.py:623
 #, python-brace-format
 msgid "ELO massimo: [{v}]"
 msgstr "Maximum ELO: [{v}]"
 
-#: orologic_modules/pgn_search.py:620
+#: orologic_modules/pgn_search.py:626
 #, python-brace-format
 msgid "Evento: [{v}]"
 msgstr "Event: [{v}]"
 
-#: orologic_modules/pgn_search.py:621
+#: orologic_modules/pgn_search.py:627
 #, python-brace-format
 msgid "Anno dal: [{v}]"
 msgstr "Year since: [{v}]"
 
-#: orologic_modules/pgn_search.py:624
+#: orologic_modules/pgn_search.py:630
 #, python-brace-format
 msgid "Anno al: [{v}]"
 msgstr "Year to: [{v}]"
 
-#: orologic_modules/pgn_search.py:627
+#: orologic_modules/pgn_search.py:633
 #, python-brace-format
 msgid "Codice ECO: [{v}]"
 msgstr "ECO code: [{v}]"
 
-#: orologic_modules/pgn_search.py:628
+#: orologic_modules/pgn_search.py:634
 msgid "Torna al menu' principale (Esci)"
 msgstr "Return to main menu (Exit)"
 
-#: orologic_modules/pgn_search.py:634
+#: orologic_modules/pgn_search.py:640
 msgid ""
 "\n"
 "Scegli un filtro o premi INVIO per procedere all'albero: "
@@ -11821,15 +11862,15 @@ msgstr ""
 "\n"
 "Choose a filter or press ENTER to proceed to the tree: "
 
-#: orologic_modules/pgn_search.py:723
+#: orologic_modules/pgn_search.py:731
 msgid "Anno dal (0=nessun limite): "
 msgstr "Year since (0=no limit): "
 
-#: orologic_modules/pgn_search.py:736
+#: orologic_modules/pgn_search.py:744
 msgid "Anno al (0=nessun limite): "
 msgstr "Year to (0=no limit): "
 
-#: orologic_modules/pgn_search.py:958
+#: orologic_modules/pgn_search.py:966
 msgid ""
 "\n"
 "Nessuna mossa disponibile a questo livello."
@@ -11837,7 +11878,7 @@ msgstr ""
 "\n"
 "No moves available at this level."
 
-#: orologic_modules/pgn_search.py:968 orologic_modules/pgn_search.py:1074
+#: orologic_modules/pgn_search.py:976 orologic_modules/pgn_search.py:1082
 msgid ""
 "\n"
 "Una sola partita rimasta nel ramo. Passaggio all'analisi..."
@@ -11845,16 +11886,16 @@ msgstr ""
 "\n"
 "Only one game left in the branch. Moving on to analysis..."
 
-#: orologic_modules/pgn_search.py:1002
+#: orologic_modules/pgn_search.py:1010
 #, python-brace-format
 msgid "{percorso} {n} part., {statistiche}. Azione: "
 msgstr "{percorso} {n} games, {statistiche}. Action: "
 
-#: orologic_modules/pgn_search.py:1066
+#: orologic_modules/pgn_search.py:1074
 msgid "Numero non valido."
 msgstr "Invalid number."
 
-#: orologic_modules/pgn_search.py:1175
+#: orologic_modules/pgn_search.py:1183
 #, python-brace-format
 msgid ""
 "\n"
@@ -11863,7 +11904,7 @@ msgstr ""
 "\n"
 "Branch: {ramo}, {n} games, {stats}"
 
-#: orologic_modules/pgn_search.py:1183
+#: orologic_modules/pgn_search.py:1191
 msgid ""
 "\n"
 "Mosse disponibili:"
@@ -11871,55 +11912,55 @@ msgstr ""
 "\n"
 "Available moves:"
 
-#: orologic_modules/pgn_search.py:1210
+#: orologic_modules/pgn_search.py:1218
 msgid "Aiuto Navigazione Albero"
 msgstr "Tree Navigation Help"
 
-#: orologic_modules/pgn_search.py:1211
+#: orologic_modules/pgn_search.py:1219
 msgid "  w = Ramo precedente (su)"
 msgstr "  w = Previous branch (up)"
 
-#: orologic_modules/pgn_search.py:1212
+#: orologic_modules/pgn_search.py:1220
 msgid "  x = Ramo successivo (giu')"
 msgstr "  x = Next branch (down)"
 
-#: orologic_modules/pgn_search.py:1213
+#: orologic_modules/pgn_search.py:1221
 msgid "  d = Scendi nel ramo selezionato"
 msgstr "  d = Go down the selected branch"
 
-#: orologic_modules/pgn_search.py:1214
+#: orologic_modules/pgn_search.py:1222
 msgid "  a = Risali di un livello"
 msgstr "  a = Go up one level"
 
-#: orologic_modules/pgn_search.py:1215
+#: orologic_modules/pgn_search.py:1223
 msgid "  1-9 = Seleziona direttamente un ramo"
 msgstr "  1-9 = Select a branch directly"
 
-#: orologic_modules/pgn_search.py:1216
+#: orologic_modules/pgn_search.py:1224
 msgid "  0 = Sfoglia le partite del ramo corrente"
 msgstr "  0 = Browse games of the current branch"
 
-#: orologic_modules/pgn_search.py:1217
+#: orologic_modules/pgn_search.py:1225
 msgid "  s = Salva PGN con le partite filtrate"
 msgstr "  s = Save PGN with filtered games"
 
-#: orologic_modules/pgn_search.py:1218
+#: orologic_modules/pgn_search.py:1226
 msgid "  t = Ripeti informazioni ramo corrente"
 msgstr "  t = Repeat current branch information"
 
-#: orologic_modules/pgn_search.py:1219
+#: orologic_modules/pgn_search.py:1227
 msgid "  ? = Questo aiuto"
 msgstr "  ? = This help"
 
-#: orologic_modules/pgn_search.py:1220
+#: orologic_modules/pgn_search.py:1228
 msgid "  . = Esci dall'albero"
 msgstr "  . = Exit the tree"
 
-#: orologic_modules/pgn_search.py:1237
+#: orologic_modules/pgn_search.py:1245
 msgid "Nessuna partita nel ramo corrente."
 msgstr "No games in the current branch."
 
-#: orologic_modules/pgn_search.py:1265
+#: orologic_modules/pgn_search.py:1273
 msgid ""
 "\n"
 "Scegli una partita (. per tornare): "
@@ -11927,19 +11968,19 @@ msgstr ""
 "\n"
 "Choose a game (. to return): "
 
-#: orologic_modules/pgn_search.py:1330
+#: orologic_modules/pgn_search.py:1338
 msgid "Desideri procedere ugualmente? (INVIO per si', ESC per annullare): "
 msgstr "Do you want to proceed anyway? (ENTER for yes, ESC to cancel): "
 
-#: orologic_modules/pgn_search.py:1335
+#: orologic_modules/pgn_search.py:1343
 msgid "Nessuna partita da salvare."
 msgstr "No game to save."
 
-#: orologic_modules/pgn_search.py:1339
+#: orologic_modules/pgn_search.py:1347
 msgid "Nome del file da salvare (senza estensione): "
 msgstr "Name of the file to save (without extension): "
 
-#: orologic_modules/pgn_search.py:1365
+#: orologic_modules/pgn_search.py:1373
 #, python-brace-format
 msgid "Il file {percorso} c'e' gia'. Lo sostituisco? (INVIO si', ESC no): "
 msgstr ""

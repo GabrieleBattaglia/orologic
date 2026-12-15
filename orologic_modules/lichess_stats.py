@@ -5,7 +5,7 @@ import datetime
 
 from GBUtils import dgt, enter_escape, menu, sonify
 
-from . import rete, storage, tempo
+from . import frequenze_dei_menu, rete, storage, tempo
 from .config import _
 
 
@@ -231,6 +231,7 @@ def run_stats(username, secrets):
             keyslist=True,
             p=_("\nScegli una variante Elo da esaminare: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("varianti", db.get("menu_numerati", False)),
         )
 
         if variant_choice == ".":
@@ -311,6 +312,7 @@ def run_stats(username, secrets):
                 keyslist=True,
                 p=_("\nScegli un'opzione: "),
                 numbered=db.get("menu_numerati", False),
+                ordered=frequenze_dei_menu.ordine("periodo_delle_statistiche", db.get("menu_numerati", False)),
             )
 
             if choix_menu_abort := (scelta == "."):

@@ -13,7 +13,7 @@ import urllib.request
 import chess.pgn
 from GBUtils import Acusticator, dgt, enter_escape, key, menu
 
-from . import config, rete, storage, strato
+from . import config, frequenze_dei_menu, rete, storage, strato
 from .config import _
 
 
@@ -678,6 +678,7 @@ def show_player_menu(username, secrets):
             keyslist=True,
             p=_("\nAzioni per {u}: ").format(u=username),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("giocatore_di_lichess", db.get("menu_numerati", False)),
         )
 
         if scelta == ".":

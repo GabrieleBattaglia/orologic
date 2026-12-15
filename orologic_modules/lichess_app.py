@@ -21,6 +21,7 @@ from . import (
     chiavi_dei_menu,
     config,
     cruscotto,
+    frequenze_dei_menu,
     lichess_board,
     lichess_eventi,
     lichess_profiler,
@@ -358,6 +359,7 @@ def menu_statistiche(db):
             keyslist=True,
             p=_("\nScegli una modalita' per le statistiche: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("statistiche_di_lichess", db.get("menu_numerati", False)),
         )
 
         # Esc, o Invio a vuoto, vale come la voce punto.
@@ -542,6 +544,7 @@ def menu_amici(db):
             keyslist=True,
             p=_("\nScegli un'azione: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("amici", db.get("menu_numerati", False)),
         )
 
         if scelta == ".":
@@ -578,6 +581,7 @@ def menu_amici(db):
                     keyslist=True,
                     p=_("\nScegli un amico per visualizzare le azioni: "),
                     numbered=db.get("menu_numerati", False),
+                    ordered=frequenze_dei_menu.ordine("elenco_degli_amici", db.get("menu_numerati", False)),
                 )
                 # Esc, o Invio a vuoto, vale come la voce punto.
                 if scelta_amico not in (".", None):
@@ -870,6 +874,7 @@ def menu_puzzle(db):
             keyslist=True,
             p=_("\nScegli un'opzione: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("puzzle", db.get("menu_numerati", False)),
         )
 
         # Esc, o Invio a vuoto, vale come la voce punto.
@@ -914,6 +919,7 @@ def menu_puzzle(db):
                 keyslist=True,
                 p=_("Seleziona il tema: "),
                 numbered=db.get("menu_numerati", False),
+                ordered=frequenze_dei_menu.ordine("temi_dei_puzzle", db.get("menu_numerati", False)),
             )
             if angle_scelto != "vuoto":
                 angle = angle_scelto
@@ -1280,6 +1286,7 @@ def menu_guarda(db):
             keyslist=True,
             p=_("\nScegli un'opzione: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("guarda", db.get("menu_numerati", False)),
         )
 
         if scelta == ".":
@@ -1343,6 +1350,7 @@ def menu_guarda(db):
                 keyslist=True,
                 p=_("\nScegli un amico da guardare: "),
                 numbered=db.get("menu_numerati", False),
+                ordered=frequenze_dei_menu.ordine("amico_da_guardare", db.get("menu_numerati", False)),
             )
             # Esc, o Invio a vuoto, vale come la voce punto.
             if amico_scelto not in (".", None):
@@ -1380,6 +1388,7 @@ def menu_guarda(db):
                 keyslist=True,
                 p=_("\nScegli canale: "),
                 numbered=db.get("menu_numerati", False),
+                ordered=frequenze_dei_menu.ordine("canali_tv", db.get("menu_numerati", False)),
             )
             # Esc, o Invio a vuoto, vale come la voce punto.
             if canale_scelto not in (".", None):
@@ -1686,7 +1695,7 @@ def get_game_params(for_seek=False, for_bot=False):
         )
 
     color_scelte = {"1": _("Bianco"), "2": _("Nero"), "3": _("Casuale")}
-    color_key = menu(color_scelte, show=True, keyslist=True, p=_("Scegli il colore: "))
+    color_key = menu(color_scelte, show=True, keyslist=True, p=_("Scegli il colore: "), ordered=frequenze_dei_menu.ordine("colore", False))
 
     color_map = {"1": "white", "2": "black", "3": "random"}
     color = color_map.get(color_key, "random")
@@ -2166,6 +2175,7 @@ def menu_gioca(db):
             keyslist=True,
             p=_("\nScegli un'opzione: "),
             numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("gioca_su_lichess", db.get("menu_numerati", False)),
         )
 
         if scelta == ".":
@@ -2225,6 +2235,7 @@ def menu_gioca(db):
                 keyslist=True,
                 p=_("\nScegli un amico da sfidare: "),
                 numbered=db.get("menu_numerati", False),
+                ordered=frequenze_dei_menu.ordine("amico_da_sfidare", db.get("menu_numerati", False)),
             )
             # Esc, o Invio a vuoto, vale come la voce punto.
             if amico_scelto in (".", None):
@@ -2511,7 +2522,7 @@ def scegli_ascoltando_le_sfide(voci, db, p):
         # interrompe l'attesa della scelta.
         lichess_eventi.sfida_arrivata.clear()
         with strato.scelta_interrompibile(lichess_eventi.sfida_arrivata):
-            scelta = menu(voci, show=False, keyslist=True, p=prompt, numbered=numerati)
+            scelta = menu(voci, show=False, keyslist=True, p=prompt, numbered=numerati, ordered=frequenze_dei_menu.ordine("lichess", numerati))
         if scelta is not strato.SCELTA_INTERROTTA:
             return scelta
         return _sfida_arrivata()
