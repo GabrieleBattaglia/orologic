@@ -58,6 +58,20 @@ def test_la_strada_verso_una_voce():
     assert albero.strada(()) == ("indietro", None)
 
 
+def test_con_i_menu_numerati_le_voci_hanno_il_numero():
+    # Prima l'impostazione c'era ma nella finestra i numeri non si vedevano.
+    albero = plancia.Albero()
+    albero.menu(None, [(".", "Esci"), ("gioca", "Partita"), ("orologi", "Orologi")], vuoto="procedi", numerati=True)
+    assert plancia.voci_del_menu(albero.adesso()) == [
+        ("1. .: Esci", ".", False),
+        ("2. gioca: Partita", "gioca", False),
+        ("3. orologi: Orologi", "orologi", False),
+        ("INVIO", "procedi", False),
+    ]
+    albero.menu(None, [(".", "Esci")])
+    assert plancia.voci_del_menu(albero.adesso()) == [(".: Esci", ".", False)]
+
+
 def test_le_voci_del_menu_hanno_il_testo_di_menu(monkeypatch):
     monkeypatch.setitem(plancia.RAMI, ("orologic.py", "Main"), {"orologi"})
     livello = plancia.Livello(("C:\\x\\orologic.py", "Main", 610), [(".", "Esci"), ("orologi", "Orologi"), ("7", "")])

@@ -84,6 +84,7 @@ from . import (
     config,
     cruscotto,
     dialoghi,
+    frequenze_dei_menu,
     plancia,
     registro,
     richedit,
@@ -1610,7 +1611,14 @@ class Finestra(wx.Frame):
         self.scritti.clear()
         self._scacchiera_e_domande(attesa)
         if attesa.tipo == "menu":
-            self.albero.menu(attesa.sito, attesa.voci, attesa.prompt, attesa.vuoto, attesa.alla_radice)
+            self.albero.menu(
+                attesa.sito,
+                attesa.voci,
+                attesa.prompt,
+                attesa.vuoto,
+                attesa.alla_radice,
+                numerati=frequenze_dei_menu.menu_numerati(),
+            )
             if self._prosegui_la_strada():
                 return
         elif attesa.tipo in ("area", "sino"):

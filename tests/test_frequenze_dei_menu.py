@@ -55,6 +55,20 @@ def test_con_i_menu_numerati_l_ordine_resta_alfabetico(contatori):
     assert frequenze_dei_menu.ordine("principale", True) is True
 
 
+def test_con_i_numeri_nelle_impostazioni_ogni_menu_resta_fermo(contatori):
+    from orologic_modules import storage
+
+    db = storage.LoadDB()
+    db["menu_numerati"] = True
+    storage.SaveDB(db)
+    assert frequenze_dei_menu.menu_numerati() is True
+    # Anche i menu che nel terminale restano a parole: la plancia li numera.
+    assert frequenze_dei_menu.ordine("colore", False) is True
+    db["menu_numerati"] = False
+    storage.SaveDB(db)
+    assert frequenze_dei_menu.ordine("colore", False) == {}
+
+
 def test_nella_finestra_arrivano_i_contatori_del_menu(contatori):
     primi = frequenze_dei_menu.ordine("principale")
     assert primi == {}

@@ -99,11 +99,14 @@ def e_un_ramo(sito, chiave, chiavi=()):
 
 
 class Livello:
-    def __init__(self, sito, voci, prompt="", vuoto=None):
+    def __init__(self, sito, voci, prompt="", vuoto=None, numerati=False):
         self.sito = sito
         self.voci = list(voci)
         self.prompt = prompt
         self.vuoto = vuoto
+        # Con i menu numerati le voci hanno il loro numero davanti, come nel
+        # terminale, e restano in ordine alfabetico (issue 89).
+        self.numerati = numerati
         # La chiave scelta in questo menu, finche' non arriva il menu dopo.
         self.scelta = None
 
@@ -119,9 +122,9 @@ class Albero:
     def __init__(self):
         self.livelli = []
 
-    def menu(self, sito, voci, prompt="", vuoto=None, alla_radice=False):
+    def menu(self, sito, voci, prompt="", vuoto=None, alla_radice=False, numerati=False):
         """Arriva il menu del sito: la pila si apre o si chiude fino a lui."""
-        nuovo = Livello(sito, voci, prompt, vuoto)
+        nuovo = Livello(sito, voci, prompt, vuoto, numerati)
         siti = [livello.sito for livello in self.livelli]
         if alla_radice or not self.livelli:
             self.livelli = [nuovo]
@@ -174,6 +177,10 @@ def voci_del_menu(livello):
 
     chiavi = livello.chiavi()
     righe = [(etichetta(nome(chiave), descrizione), chiave, e_un_ramo(livello.sito, chiave, chiavi)) for chiave, descrizione in livello.voci]
+    if livello.numerati:
+        # Prima i menu numerati non mostravano i numeri nella finestra: c'era
+        # l'impostazione e non si vedeva.
+        righe = [(f"{numero}. {testo}", valore, ramo) for numero, (testo, valore, ramo) in enumerate(righe, 1)]
     if livello.vuoto is not None and livello.vuoto not in livello.chiavi():
         righe.append((nome("INVIO"), livello.vuoto, False))
     return righe

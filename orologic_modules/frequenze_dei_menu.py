@@ -15,7 +15,8 @@ Decisioni di Gabriele del 15 dicembre 2026:
   temi dei puzzle, le varianti, i canali TV e gli amici; non negli elenchi
   di partite, non negli aiuti e non dove l'ordine e' gia' voluto;
 - con i menu numerati l'ordine resta alfabetico, cosi' i numeri non si
-  spostano;
+  spostano; dalla 9.14.1 la plancia mostra i numeri, che prima nella
+  finestra non si vedevano, e l'ordine resta alfabetico in ogni menu;
 - nelle impostazioni una voce lo spegne e lo riaccende, acceso di serie, e
   una azzera i contatori.
 
@@ -120,13 +121,26 @@ def azzera():
     salva()
 
 
+def menu_numerati():
+    """Vero se nelle impostazioni i menu sono a numeri. Nella finestra vale
+    per tutti i menu della plancia, anche per quelli che nel terminale
+    restano a parole: lì i numeri si vedono tutti o nessuno."""
+    from .storage import LoadDB
+
+    return bool(LoadDB().get("menu_numerati", False))
+
+
 def ordine(nome, numerato=False):
     """Il valore da passare a ordered di menu per il menu nome: i suoi
     contatori, che menu aggiorna sul posto, oppure True, l'ordine
     alfabetico di sempre, nel terminale, con i menu numerati e quando
     l'ordine d'uso e' spento. Prima salva le scelte del giro precedente."""
     salva()
-    if numerato or not strato.con_la_plancia():
+    if not strato.con_la_plancia():
+        return True
+    # La plancia numera ogni menu quando i menu sono a numeri: anche quelli
+    # che passano numerato falso devono restare fermi.
+    if numerato or menu_numerati():
         return True
     dati = _carica()
     if not dati["attivo"]:
