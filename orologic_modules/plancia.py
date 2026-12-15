@@ -167,16 +167,23 @@ class Albero:
         return "arrivato", None
 
 
-def voci_del_menu(livello):
+def voci_del_menu(livello, dentro_un_ramo=False):
     """Le voci di un menu come le mostra la plancia: terne (etichetta,
     valore, ramo), nell'ordine di menu. Se Invio a vuoto ha un suo valore
-    fuori dalle chiavi, ha anche lui la sua voce, INVIO."""
+    fuori dalle chiavi, ha anche lui la sua voce, INVIO.
+    dentro_un_ramo, per i menu sotto il principale: la voce punto non si
+    mostra, perche' il ramo si chiude con Esc o con freccia sinistra, che
+    la usano senza vederla (Gabriele, 16 dicembre 2026). Resta se e' l'unica
+    voce, perche' un ramo vuoto non si capisce."""
     # La chiave nella lingua di chi legge, mentre la risposta resta la
     # chiave italiana (chiavi_dei_menu, segnalazione di Yeter Orhan).
     from .chiavi_dei_menu import nome
 
     chiavi = livello.chiavi()
-    righe = [(etichetta(nome(chiave), descrizione), chiave, e_un_ramo(livello.sito, chiave, chiavi)) for chiave, descrizione in livello.voci]
+    voci = livello.voci
+    if dentro_un_ramo and len(voci) > 1:
+        voci = [(chiave, descrizione) for chiave, descrizione in voci if chiave != "."]
+    righe = [(etichetta(nome(chiave), descrizione), chiave, e_un_ramo(livello.sito, chiave, chiavi)) for chiave, descrizione in voci]
     if livello.numerati:
         # Prima i menu numerati non mostravano i numeri nella finestra: c'era
         # l'impostazione e non si vedeva.

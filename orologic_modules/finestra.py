@@ -1795,7 +1795,7 @@ class Finestra(wx.Frame):
         ultima_scelta = None
         for indice, livello in enumerate(livelli):
             dentro = None
-            for testo, valore, ramo in plancia.voci_del_menu(livello):
+            for testo, valore, ramo in plancia.voci_del_menu(livello, dentro_un_ramo=indice > 0):
                 voce = albero.AppendItem(genitore, testo)
                 self.voci_della_plancia[voce] = ("menu", indice, valore, ramo)
                 if ramo:
@@ -1926,8 +1926,16 @@ class Finestra(wx.Frame):
     def _tasto_della_plancia(self, evento):
         """Esc nella plancia vale come Esc nel menu che aspetta, e come Esc
         nella domanda Invio o Esc, su qualunque voce sia il cursore: prima
-        andava scelta la voce ESC (Gabriele, collaudo della scacchiera)."""
+        andava scelta la voce ESC (Gabriele, collaudo della scacchiera).
+        Dentro un ramo Esc lo chiude, come freccia sinistra sulla voce del
+        ramo, e il fuoco torna su quella voce: la voce punto, che prima lo
+        chiudeva, dentro i rami non si vede piu' (Gabriele, 16 dicembre
+        2026). Nel menu principale Esc resta l'Esc del menu."""
         if evento.GetKeyCode() == wx.WXK_ESCAPE and not evento.HasAnyModifiers():
+            livelli = self.albero.livelli
+            if self.attesa.tipo == "menu" and len(livelli) > 1:
+                self._esci(len(livelli) - 2, livelli[-2].scelta)
+                return
             if self.attesa.tipo == "menu":
                 self.meta = None
                 self.attesa = Attesa(None)

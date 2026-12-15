@@ -72,6 +72,16 @@ def test_con_i_menu_numerati_le_voci_hanno_il_numero():
     assert plancia.voci_del_menu(albero.adesso()) == [(".: Esci", ".", False)]
 
 
+def test_dentro_un_ramo_il_punto_non_si_vede():
+    livello = plancia.Livello(None, [(".", "Indietro"), ("crea", "Nuovo")])
+    assert plancia.voci_del_menu(livello, dentro_un_ramo=True) == [("crea: Nuovo", "crea", False)]
+    # Nel menu principale resta: li' il punto e' Esci.
+    assert plancia.voci_del_menu(livello)[0] == (".: Indietro", ".", False)
+    # Se e' l'unica voce resta anche nel ramo, che altrimenti sarebbe vuoto.
+    solo = plancia.Livello(None, [(".", "Indietro")])
+    assert plancia.voci_del_menu(solo, dentro_un_ramo=True) == [(".: Indietro", ".", False)]
+
+
 def test_le_voci_del_menu_hanno_il_testo_di_menu(monkeypatch):
     monkeypatch.setitem(plancia.RAMI, ("orologic.py", "Main"), {"orologi"})
     livello = plancia.Livello(("C:\\x\\orologic.py", "Main", 610), [(".", "Esci"), ("orologi", "Orologi"), ("7", "")])
@@ -194,21 +204,33 @@ def test_l_albero_dei_menu(finestra, monkeypatch):
     assert finestra.suonati == ["spostamento_f5"]
     # Freccia destra sul ramo: Orologic entra, e il ramo si apre.
     _apri(finestra, "orologi: Orologi")
-    assert pompa(lambda: len(rami_della_plancia(finestra)) == 6)
-    assert rami_della_plancia(finestra)[3:] == [(1, ".: Indietro"), (1, "crea: Nuovo orologio"), (1, "elimina: Elimina orologio")]
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    # Dentro il ramo la voce punto non si vede: lo chiudono Esc e freccia
+    # sinistra, che la usano senza mostrarla.
+    assert rami_della_plancia(finestra)[3:] == [(1, "crea: Nuovo orologio"), (1, "elimina: Elimina orologio")]
     assert finestra.plancia.IsExpanded(voce_della_plancia(finestra, "orologi: Orologi"))
     assert _selezionata(finestra) == "orologi: Orologi"
     # Freccia sinistra sul ramo aperto: Orologic torna su col punto.
     _chiudi(finestra, "orologi: Orologi")
     assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
     assert _selezionata(finestra) == "orologi: Orologi"
+    # Esc dentro il ramo lo chiude allo stesso modo, e il fuoco torna sulla
+    # voce del ramo.
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "elimina: Elimina orologio"))
+    evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+    evento.SetKeyCode(wx.WXK_ESCAPE)
+    finestra._tasto_della_plancia(evento)
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
+    assert _selezionata(finestra) == "orologi: Orologi"
     # Una voce dentro il ramo: Orologic entra e la sceglie.
     _apri(finestra, "orologi: Orologi")
-    assert pompa(lambda: len(rami_della_plancia(finestra)) == 6)
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
     attiva(finestra, "crea: Nuovo orologio")
     # La domanda sotto la voce, con INVIO ed ESC; il fuoco all'area.
     assert pompa(lambda: finestra.attesa.tipo == "sino")
-    assert rami_della_plancia(finestra)[4:8] == [(1, "crea: Nuovo orologio"), (2, "Confermi?"), (3, "INVIO"), (3, "ESC")]
+    assert rami_della_plancia(finestra)[3:7] == [(1, "crea: Nuovo orologio"), (2, "Confermi?"), (3, "INVIO"), (3, "ESC")]
     assert pompa(lambda: wx.Window.FindFocus() is finestra.area)
     # Il cursore sulla domanda, non sul benvenuto dove l'aveva lasciato il
     # primo menu.
@@ -218,14 +240,15 @@ def test_l_albero_dei_menu(finestra, monkeypatch):
     for tasto in "Lampo\r":
         finestra.faccia.premi(tasto)
     # Di nuovo il menu degli orologi, con la voce scelta selezionata.
-    assert pompa(lambda: finestra.attesa.tipo == "menu" and len(rami_della_plancia(finestra)) == 6)
+    assert pompa(lambda: finestra.attesa.tipo == "menu" and len(rami_della_plancia(finestra)) == 5)
     assert _selezionata(finestra) == "crea: Nuovo orologio"
     # Una voce del menu sopra: Orologic torna su e la sceglie.
     attiva(finestra, "analizza: Analisi")
     assert pompa(lambda: finestra.attesa.tipo == "menu" and len(rami_della_plancia(finestra)) == 3 and "analizza" in esiti)
     attiva(finestra, ".: Esci")
     assert pompa(lambda: not finestra.nucleo.is_alive())
-    assert esiti == ["orologi", "orologi", "crea", True, "Lampo", "analizza"]
+    # Tre volte nel ramo: freccia sinistra, Esc e la voce scelta.
+    assert esiti == ["orologi", "orologi", "orologi", "crea", True, "Lampo", "analizza"]
     assert "Fine." in finestra.area.GetValue()
 
 
@@ -351,7 +374,7 @@ def test_la_foglia_che_stampa_porta_il_fuoco_all_area(finestra, monkeypatch):
     assert pompa(lambda: finestra.attesa.tipo == "menu")
     finestra.vai_alla_plancia()
     _apri(finestra, "amici: Amici")
-    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 4)
     assert pompa(lambda: wx.Window.FindFocus() is finestra.plancia)
     # Annunci spenti: all'area, sulla prima riga stampata, saltata la vuota.
     attiva(finestra, "profilo: Profilo")

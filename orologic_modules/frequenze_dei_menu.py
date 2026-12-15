@@ -83,6 +83,15 @@ def _testo(dati):
     return json.dumps(dati, ensure_ascii=False, sort_keys=True)
 
 
+def _senza_il_punto(dati):
+    """Il punto, torna indietro o esci, non si conta: senza punteggio scende
+    sotto le voci che si usano, e resta sopra quelle mai usate, perche' a
+    parita' vale l'ordine alfabetico (Gabriele, 16 dicembre 2026). menu lo
+    conta come ogni scelta, e qui si toglie."""
+    for contatori in dati["menu"].values():
+        contatori.pop(".", None)
+
+
 def salva():
     """Scrive i contatori se sono cambiati dall'ultimo salvataggio. Un
     errore di scrittura non ferma Orologic: i contatori restano in memoria e
@@ -92,6 +101,7 @@ def salva():
     with _serratura:
         if _stato["dati"] is None:
             return False
+        _senza_il_punto(_stato["dati"])
         testo = _testo(_stato["dati"])
         if testo == _stato["salvato"]:
             return False
@@ -145,7 +155,10 @@ def ordine(nome, numerato=False):
     dati = _carica()
     if not dati["attivo"]:
         return True
-    return dati["menu"].setdefault(nome, {})
+    contatori = dati["menu"].setdefault(nome, {})
+    # Anche qui, per i conti letti da un file di prima della 9.14.3.
+    contatori.pop(".", None)
+    return contatori
 
 
 def dimentica():

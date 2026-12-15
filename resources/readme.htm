@@ -52,7 +52,7 @@ margin: 1em 0;
 </style>
 </head>
 <body>
-<h1>Guida Utente di Orologic (Versione 9.14.2 - mercoledì 16 dicembre 2026)</h1>
+<h1>Guida Utente di Orologic (Versione 9.14.4 - mercoledì 16 dicembre 2026)</h1>
 
 <div class="note">
     <p><strong>Nota sulla lingua:</strong> Benché il codice del programma sia localizzabile, questa guida verrà rilasciata soltanto in italiano. Incoraggio gli utenti ad utilizzare i numerosi strumenti online gratuiti, per tradurla automaticamente nella propria lingua madre.</p>
@@ -351,10 +351,10 @@ margin: 1em 0;
 <h4 id="cap-1-3-1">1.3.1. La plancia e la console</h4>
 <p>La finestra ha due parti. A sinistra la <strong>plancia</strong>, un albero con le voci dei menu, scritte come le scrive il menu del terminale, la chiave e la descrizione, per esempio <code>arbitra: Una partita sulla scacchiera vera, con orologio, mosse e PGN</code>, e nello stesso ordine. Nelle altre lingue anche la chiave è tradotta, in inglese per esempio <code>arbiter</code>; nel terminale invece le chiavi restano le parole italiane, perché sono i comandi da scrivere. A destra la <strong>console</strong>, una grande area di testo dove Orologic scrive tutto quello che nel terminale scriveva sullo schermo, e dove rispondi alle sue domande.</p>
 <ul>
-    <li><strong>I rami:</strong> le voci che aprono un altro menu sono rami. Freccia destra, o Invio, apre il ramo: Orologic entra in quel menu, e le sue voci compaiono dentro. Freccia sinistra su una voce del ramo ti porta al ramo stesso, e sul ramo aperto lo chiude: Orologic torna al menu di sopra, come se avessi scelto la voce punto.</li>
+    <li><strong>I rami:</strong> le voci che aprono un altro menu sono rami. Freccia destra, o Invio, apre il ramo: Orologic entra in quel menu, e le sue voci compaiono dentro. Freccia sinistra su una voce del ramo ti porta al ramo stesso, e sul ramo aperto lo chiude: Orologic torna al menu di sopra. Esc, su qualunque voce del ramo, lo chiude allo stesso modo e ti riporta sulla voce del ramo. Per questo dentro i rami la voce punto, torna indietro, non c'è: resta solo nel menu principale, dove vuol dire Esci.</li>
     <li><strong>Le foglie:</strong> le altre voci fanno qualcosa, e si scelgono con Invio. Mentre sei dentro un ramo, le voci dei menu di sopra restano attorno: Invio su una di loro fa tornare Orologic fin lì e poi la sceglie.</li>
     <li><strong>Le domande Invio o Esc:</strong> quando Orologic ti chiede un sì o un no, nella plancia compare la domanda, sotto la voce che l'ha portata, con due voci, INVIO ed ESC. Puoi scegliere da lì, oppure premere Invio o Esc nella console, come sempre.</li>
-    <li><strong>Esc nella plancia</strong> vale come Esc nel menu, e nelle domande Invio o Esc, su qualunque voce sia il cursore.</li>
+    <li><strong>Esc nella plancia</strong>, dentro un ramo, lo chiude; nel menu principale vale come Esc nel menu, e nelle domande Invio o Esc risponde Esc, su qualunque voce sia il cursore.</li>
     <li><strong>Le domande a testo</strong>, come il nome di un giocatore o una durata, si rispondono nella console, scrivendo e premendo Invio.</li>
 </ul>
 <p>Il fuoco segue la domanda: va alla plancia quando Orologic aspetta una scelta di menu, e alla console quando aspetta un testo, una mossa o un tasto. Ogni passaggio ha il suo suono. Solo all'avvio il fuoco resta nella console, all'inizio del benvenuto, così puoi leggerlo con calma; alla plancia ci vai tu, con F5. Se scrivi nella console mentre Orologic aspetta una scelta della plancia, il fuoco torna alla plancia.</p>
@@ -503,7 +503,7 @@ margin: 1em 0;
 <p>Subito dopo il saluto, la versione compilata controlla se su GitHub c'è una versione più nuova. Se c'è, te lo dice, ti legge le novità di quella versione una pagina alla volta, Invio per la pagina seguente e la lettera e per smettere, e poi ti chiede se vuoi aggiornare: Invio per sì, Esc per rimandare. Se accetti, ti annuncia lo scaricamento ogni 10%, poi si chiude e si riavvia da solo nella versione nuova. Se il controllo non riesce, per esempio senza connessione, te lo dice in una riga e prosegue.</p>
 <p>Nella finestra, ogni 30 giorni, Orologic controlla anche le aperture di Lichess, l'elenco di pubblico dominio da cui prende i nomi delle aperture, che Lichess aggiorna di tanto in tanto. Se sono cambiate, le scarica, le controlla e ti apre una finestra da leggere col riepilogo dei cambiamenti: le linee prima e dopo, le posizioni nuove e quelle tolte, i nomi e i codici ECO cambiati, e sotto i nomi, uno per riga. È solo un'informazione: la chiudi con Chiudi o con Esc. Il controllo lavora per conto suo e l'avvio lo aspetta al più tre secondi: con una rete lenta il menu arriva subito, e il riepilogo si apre quando torni al menu principale. Senza connessione il controllo tace e riprova all'avvio dopo; se i file di Lichess non passano i controlli, te lo dice in una riga e tiene le aperture di prima. Nel terminale il controllo non c'è, ma le aperture che la finestra ha aggiornato valgono anche lì.</p>
 <p>Nella finestra ti muovi nella plancia con le frecce, come in ogni albero di Windows, sezione 1.3.1. Nel terminale ti muovi scrivendo le prime lettere della voce che ti interessa: appena quello che hai scritto basta a distinguerla dalle altre, viene scelta da sola. Se preferisci i numeri, puoi passare al menu numerato dalla voce <code>stile</code> del sottomenu <code>impostazioni</code>, o nella finestra dalla voce Stile dei menu delle impostazioni.</p>
-<p>Nella finestra i menu imparano le tue abitudini: le voci che scegli più spesso salgono in cima, quelle che non usi da tempo scendono piano piano, e a parità resta l'ordine alfabetico. Contano solo le scelte vere, non Esc e non Invio a vuoto. Gli elenchi di partite e il terminale restano in ordine alfabetico, e così tutti i menu quando scegli lo stile a numeri: allora ogni voce della plancia ha il suo numero davanti, e scrivendo la cifra il fuoco va sulla voce. L'ordine d'uso si spegne, e si azzera, dalle impostazioni, sezione 2.10.6.</p>
+<p>Nella finestra i menu imparano le tue abitudini: le voci che scegli più spesso salgono in cima, quelle che non usi da tempo scendono piano piano, e a parità resta l'ordine alfabetico. Contano solo le scelte vere, non Esc, non Invio a vuoto e non la voce punto, che scende sotto le voci che usi. Gli elenchi di partite e il terminale restano in ordine alfabetico, e così tutti i menu quando scegli lo stile a numeri: allora ogni voce della plancia ha il suo numero davanti, e scrivendo la cifra il fuoco va sulla voce. L'ordine d'uso si spegne, e si azzera, dalle impostazioni, sezione 2.10.6.</p>
 
 <h4 id="cap-1-6-2">1.6.2. In che ordine configurare</h4>
 <p>Ci sono due cose da fare una volta sola, e conviene farle subito perché quasi tutto il resto le dà per scontate.</p>
@@ -561,7 +561,7 @@ margin: 1em 0;
 
 <h4 id="cap-1-8-2">1.8.2. La plancia</h4>
 <ul>
-    <li><code>Esc</code>: vale come Esc nel menu che aspetta, o nella domanda Invio o Esc, su qualunque voce sia il cursore.</li>
+    <li><code>Esc</code>: dentro un ramo lo chiude e riporta il fuoco sulla voce del ramo; nel menu principale vale come Esc nel menu, e nella domanda Invio o Esc risponde Esc, su qualunque voce sia il cursore.</li>
     <li><code>Freccia destra</code>: su un ramo di menu: Orologic entra in quel menu.</li>
     <li><code>Freccia sinistra</code>: su un ramo aperto torna al menu di sopra; su una voce del ramo porta al ramo.</li>
     <li><code>Invio</code>: su un ramo chiuso lo apre, su un ramo aperto lo chiude, su una foglia la sceglie; sulle voci INVIO ed ESC di una domanda manda quel tasto. In partita, su un comando, lo scrive nel prompt e lo manda; se il valore è libero ne scrive l'inizio e porta alla console; su un comando con dei valori apre o chiude il ramo.</li>

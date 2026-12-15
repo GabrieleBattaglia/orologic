@@ -99,6 +99,24 @@ def test_le_scelte_cambiano_l_ordine_e_si_salvano(contatori, plancia_finta):
     assert consegnate[-1][:2] == ["orologi", "gioca"]
 
 
+def test_il_punto_non_si_conta(contatori, plancia_finta):
+    # Torna indietro o esci scende sotto le voci usate, e resta sopra quelle
+    # mai usate, dove vale l'ordine alfabetico.
+    consegnate, scelte = plancia_finta
+    scelte.extend(["gioca", ".", "."])
+    for _giro in range(3):
+        menu(VOCI, ordered=frequenze_dei_menu.ordine("principale"))
+    assert consegnate[2] == ["gioca", ".", "analizza", "orologi"]
+    frequenze_dei_menu.salva()
+    salvati = json.loads(contatori.read_text(encoding="utf-8"))
+    assert list(salvati["menu"]["principale"]) == ["gioca"]
+
+
+def test_il_punto_dei_conti_di_prima_se_ne_va(contatori):
+    contatori.write_text(json.dumps({"attivo": True, "menu": {"principale": {".": 5.0, "gioca": 1.0}}}), encoding="utf-8")
+    assert frequenze_dei_menu.ordine("principale") == {"gioca": 1.0}
+
+
 def test_esc_non_conta(contatori, plancia_finta):
     _consegnate, scelte = plancia_finta
     scelte.append(None)
