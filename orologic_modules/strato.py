@@ -75,7 +75,7 @@ class FacciaTerminale:
         """Le colonne della riga, chieste al terminale."""
         return shutil.get_terminal_size(fallback=(80, 24)).columns
 
-    def cruscotto(self, fornitore, comandi=None):
+    def cruscotto(self, fornitore, comandi=None, esc=None):
         """Il terminale non ha cruscotto."""
 
     def con_la_plancia(self):
@@ -300,13 +300,15 @@ def in_partita(funzione):
     return avvolta
 
 
-def fornisci(fornitore, comandi=None):
+def fornisci(fornitore, comandi=None, esc=None):
     """Dentro una partita, chi da' i dati del cruscotto: una funzione senza
     argomenti che restituisce i dati di cruscotto.dati_di; e i comandi della
     modalita', come il dizionario dell'aiuto, chiave e descrizione, per la
-    plancia. Fuori da una partita non fa niente."""
+    plancia. esc e' il comando che Esc nella plancia scrive nel prompt,
+    come Easyfish col punto; None, e Esc li' non fa niente, come nelle
+    partite, dove il punto abbandona. Fuori da una partita non fa niente."""
     if _partite:
-        _faccia.cruscotto(fornitore, comandi)
+        _faccia.cruscotto(fornitore, comandi, esc)
 
 
 def impostazioni():

@@ -130,7 +130,7 @@ def test_la_scacchiera_lasciata_da_easyfish():
 
 def test_fuori_dalla_partita_fornisci_non_fa_niente(monkeypatch):
     chiamate = []
-    monkeypatch.setattr(strato.faccia(), "cruscotto", lambda fornitore, comandi=None: chiamate.append(fornitore))
+    monkeypatch.setattr(strato.faccia(), "cruscotto", lambda fornitore, comandi=None, esc=None: chiamate.append(fornitore))
     strato.fornisci(dict)
     assert chiamate == []
     with strato.partita():
@@ -213,3 +213,39 @@ def test_il_ciclo_d_attesa_vero_porta_il_cruscotto(finestra):
     assert pompa(lambda: not finestra.nucleo.is_alive())
     assert esito["mossa"] == "Nc6"
     assert pompa(lambda: finestra.fornitore is None)
+
+def test_esc_nella_plancia_scrive_il_comando_della_modalita(finestra):
+    """Easyfish dice a strato.fornisci che Esc vale come il punto: Esc nella
+    plancia lo scrive nel prompt e lo manda. Dove la modalita' non lo dice,
+    come nelle partite, dove il punto abbandona, Esc non fa niente."""
+    import wx
+    from GBUtils import dgt
+
+    stato = _stato_d_arbitraggio()
+    risposte = []
+
+    def nucleo():
+        with strato.partita():
+            strato.fornisci(lambda: cruscotto.dati_di(stato), {".": "Indietro", ".a": "Analizza"}, esc=".")
+            with strato.prompt_di_gioco():
+                risposte.append(dgt("Easyfish > ", kind="s"))
+            strato.fornisci(lambda: cruscotto.dati_di(stato), {".": "Abbandona la partita"})
+            with strato.prompt_di_gioco():
+                risposte.append(dgt("Partita > ", kind="s"))
+
+    def esc():
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(wx.WXK_ESCAPE)
+        finestra._tasto_della_plancia(evento)
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.esc_della_modalita == ".")
+    esc()
+    assert pompa(lambda: risposte == ["."])
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.esc_della_modalita is None)
+    esc()
+    pompa(lambda: False, 0.3)
+    assert risposte == ["."]
+    for tasto in "x\r":
+        finestra.faccia.premi(tasto)
+    assert pompa(lambda: risposte == [".", "x"])

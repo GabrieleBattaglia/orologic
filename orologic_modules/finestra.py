@@ -298,9 +298,10 @@ class CambioDiForma:
     nella stessa fila del testo perche' l'ordine non si perda: cio' che il
     nucleo scrive dopo l'inizio della partita va nel cruscotto."""
 
-    def __init__(self, fornitore, comandi=None):
+    def __init__(self, fornitore, comandi=None, esc=None):
         self.fornitore = fornitore
         self.comandi = comandi
+        self.esc = esc
 
 
 class Attesa:
@@ -597,8 +598,8 @@ class FacciaFinestra:
     def larghezza(self):
         return COLONNE
 
-    def cruscotto(self, fornitore, comandi=None):
-        self._metti(CambioDiForma(fornitore, comandi))
+    def cruscotto(self, fornitore, comandi=None, esc=None):
+        self._metti(CambioDiForma(fornitore, comandi, esc))
 
     def rinfresco(self, acceso):
         """strato.rinfresco: le scritture di adesso sono un rinfresco."""
@@ -811,6 +812,9 @@ class Finestra(wx.Frame):
         # I comandi della modalita' in gioco, per la plancia, e l'ultimo
         # scelto, come etichette dalla cima, che resta selezionato.
         self.comandi = None
+        # Il comando che Esc nella plancia scrive nel prompt della modalita',
+        # come il punto in Easyfish; None, e Esc li' non fa niente.
+        self.esc_della_modalita = None
         self.ultimo_comando = None
         # Dove sta il fuoco, e dove lo vuole la domanda: all'attivazione
         # della finestra torna li'.
@@ -1216,7 +1220,7 @@ class Finestra(wx.Frame):
                 # Il testo arrivato prima va nella forma di prima.
                 self._senza_cadere(self._mostra_nella_forma, chiuse, messaggi)
                 chiuse, messaggi = [], []
-                self._senza_cadere(self._cambia_forma, testo.fornitore, testo.comandi)
+                self._senza_cadere(self._cambia_forma, testo.fornitore, testo.comandi, testo.esc)
                 continue
             if isinstance(testo, ApriOrologi):
                 wx.CallAfter(self._orologi_dal_nucleo, testo)
@@ -1373,9 +1377,11 @@ class Finestra(wx.Frame):
 
     # Il cruscotto.
 
-    def _cambia_forma(self, fornitore, comandi=None):
+    def _cambia_forma(self, fornitore, comandi=None, esc=None):
         """Lo strato consegna chi da' i dati del cruscotto, con i comandi
-        della modalita' per la plancia, o None a fine partita."""
+        della modalita' per la plancia e il comando di Esc, o None a fine
+        partita."""
+        self.esc_della_modalita = esc if fornitore is not None else None
         nuovi = comandi if fornitore is not None else None
         if nuovi != self.comandi:
             self.comandi = nuovi
@@ -1943,6 +1949,15 @@ class Finestra(wx.Frame):
                 return
             if self.attesa.tipo == "sino":
                 self.faccia.premi("\x1b")
+                return
+            # In Easyfish Esc vale come la voce punto dei comandi: chiude la
+            # variante o esce, come Esc chiude i rami dei menu (Gabriele, 17
+            # dicembre 2026). Non dove il nucleo legge un tasto solo, come
+            # l'esploratore, che Esc lo riceve per conto suo.
+            if self.attesa.tipo == "area" and self.esc_della_modalita and not self.attesa.tasto:
+                for carattere in self.esc_della_modalita:
+                    self.premi_nel_prompt(carattere)
+                self.premi_nel_prompt("\r")
                 return
         evento.Skip()
 

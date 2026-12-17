@@ -591,7 +591,7 @@ def _esegui(partita=None):
 
         prompt = GetDynamicPrompt(board, node)
         stato.aggiorna(game, board, node)
-        strato.fornisci(lambda: cruscotto.dati_di(stato), MNMAIN)
+        strato.fornisci(lambda: cruscotto.dati_di(stato), MNMAIN, esc=".")
         with strato.prompt_di_gioco():
             key_command = dgt(prompt=prompt, kind="s", smin=1, smax=8192).strip()
 
