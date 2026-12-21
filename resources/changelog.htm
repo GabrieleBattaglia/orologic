@@ -19,6 +19,12 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.8 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Easyfish] Easyfish non apre più le partite di variante, come Crazyhouse, Atomic, Antichess, Horde, King of the Hill, Racing Kings o Three-check: lo dice, con il nome della variante, e non apre la partita. Prima la scacchiera era sempre quella degli scacchi: con Crazyhouse e Three-check l'apertura cadeva con un errore, con Atomic, Antichess e King of the Hill la partita si apriva con le regole sbagliate. Vale per le partite scelte nel profilo di Lichess, incollate con .pg o aperte da una cartella con .pa, nella finestra e nel terminale. Con .pg e .pa resta aperta la partita di prima, senza salvarla e senza chiuderla. Gli scacchi e Chess960 si aprono come sempre. Issue 91.</li>
+  <li>* [L10N] La frase nuova di Easyfish è tradotta in inglese, spagnolo, francese, portoghese e turco.</li>
+  <li>* [Manuale] Il capitolo di Easyfish dice che le partite di variante non si aprono.</li>
+</ul>
 <h4>9.14.7 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Finestra] Nella finestra anche il menu della modalità dell'analisi automatica, cioè tempo per mossa, profondità fissa o numero di nodi, va in ordine d'uso come gli altri menu dalla 9.14.0: la scelta che usi di più viene per prima. Era rimasto in ordine alfabetico perché engine.py è stato tenuto fuori dagli altri lavori fino alla tappa 8 della issue 87. Con i menu numerati, nel terminale e con l'ordine d'uso spento resta l'ordine di sempre, e Azzera nelle impostazioni dimentica anche questi conti.</li>

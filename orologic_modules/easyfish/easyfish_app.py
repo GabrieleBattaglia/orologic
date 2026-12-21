@@ -381,6 +381,21 @@ def _apri_partita(game):
     return posizione.scacchiera_del_nodo(game, nodo), nodo
 
 
+def _variante_rifiutata(game):
+    """Vero, dopo averlo detto, se la partita e' di una variante che
+    Easyfish non sa giocare, come Crazyhouse o Atomic: allora non si apre,
+    e resta aperta la partita di prima (issue 91)."""
+    variante = posizione.variante_da_non_aprire(game)
+    if variante is None:
+        return False
+    print(
+        _(
+            "Questa partita e' di {variante}. Easyfish apre solo partite di scacchi e di Chess960: non la apro."
+        ).format(variante=variante)
+    )
+    return True
+
+
 def _gioca_dalla_posizione(board, sharing_window):
     """.g: la partita libera contro il motore dalla posizione di adesso, con
     il gioco libero del menu gioca (issue 82, Gabriele, 2 dicembre 2026).
@@ -430,7 +445,12 @@ def run(partita=None):
     dopo .pg: cosi' arrivano le partite scelte nel profilatore di Lichess.
     Nella finestra Easyfish e' la zona di una partita: l'area diventa il
     cruscotto, e i prompt valgono come quello delle mosse.
+
+    Una partita di variante, come una di Crazyhouse dal profilo di Lichess,
+    non apre Easyfish: lo si dice, e si torna da dove si e' venuti.
     """
+    if partita is not None and _variante_rifiutata(partita):
+        return
     # Easyfish analizza con la forza della configurazione, anche dopo una
     # partita contro il motore indebolito.
     orologic_engine.forza_della_configurazione()
@@ -856,6 +876,8 @@ def _esegui(partita=None):
                 res = PastePGNFromClipboard()
                 if res:
                     loaded_game, is_corrected = res
+                    if _variante_rifiutata(loaded_game):
+                        continue
                     print(
                         _(
                             "ATTENZIONE: La partita corrente verrà salvata e ne inizierà una nuova."
@@ -890,7 +912,7 @@ def _esegui(partita=None):
 
             elif cmd == ".pa":
                 scelta = ScegliPartitaDallaCartella()
-                if scelta is not None:
+                if scelta is not None and not _variante_rifiutata(scelta):
                     # Come .pg: la partita modificata si salva in un file
                     # nuovo, quindi aprirne un'altra non fa perdere niente.
                     if is_modified:

@@ -117,6 +117,28 @@ def scacchiera_del_nodo(game, nodo):
     return board
 
 
+def variante_da_non_aprire(game):
+    """Il nome della variante, se la partita non e' degli scacchi o degli
+    scacchi 960, le sole regole di Easyfish; None se la partita si apre.
+
+    La scacchiera di Easyfish e' quella degli scacchi: una partita di
+    Crazyhouse o di Three-check non si costruiva, una di Atomic si apriva
+    con le regole sbagliate (issue 91). Il nome lo dice l'intestazione
+    Variant, letta da python-chess come per la sua scacchiera, con le stesse
+    regole nella 1.11 e nella 2.0, senza gli spazi intorno; un'intestazione
+    vuota non dice una variante, e un nome che python-chess non conosce e'
+    una variante anche lui."""
+    nome = game.headers.get("Variant", "").strip()
+    if not nome:
+        return None
+    try:
+        if chess.pgn.Headers({"Variant": nome}).variant() is chess.Board:
+            return None
+    except ValueError:
+        pass
+    return nome
+
+
 def mosse_del_nodo(nodo):
     """Le mosse dalla radice al nodo."""
     mosse = []
