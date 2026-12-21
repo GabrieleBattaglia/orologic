@@ -19,6 +19,10 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.9 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Orologic va con python-chess 2.0.0: nel file dei requisiti cade il tetto sotto la 2, e il pacchetto si compila con la 2.0.0. Le differenze fra le due versioni, cioè i commenti delle mosse, le frecce dei disegni, il PGN scritto, le linee che cominciano dal Nero e le percentuali del modello di vittoria, le tiene il ponte compat_chess dalla 9.13.15, provato con la 1.11.2 e con la 2.0.0. Chi usa i sorgenti può aggiornare con pip install chess==2.0.0; chi resta sulla 1.11.2 non perde niente. È la tappa 8 della issue 87.</li>
+</ul>
 <h4>9.14.8 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Easyfish] Easyfish non apre più le partite di variante, come Crazyhouse, Atomic, Antichess, Horde, King of the Hill, Racing Kings o Three-check: lo dice, con il nome della variante, e non apre la partita. Prima la scacchiera era sempre quella degli scacchi: con Crazyhouse e Three-check l'apertura cadeva con un errore, con Atomic, Antichess e King of the Hill la partita si apriva con le regole sbagliate. Vale per le partite scelte nel profilo di Lichess, incollate con .pg o aperte da una cartella con .pa, nella finestra e nel terminale. Con .pg e .pa resta aperta la partita di prima, senza salvarla e senza chiuderla. Gli scacchi e Chess960 si aprono come sempre. Issue 91.</li>

@@ -8,9 +8,10 @@
 
 # Il pacchetto degli scacchi si chiama chess: python-chess e' il nome
 # vecchio. La finestra e' wxPython (rilievo R91 della revisione 2).
-# Il tetto sotto la 2 resta finche' Orologic non e' adattato a
-# python-chess 2.0.0, che cambia i commenti dei PGN (issue 87).
-chess>=1.9.0,<2
+# Orologic va con python-chess 1.11 e con la 2.0: le differenze stanno
+# in orologic_modules/compat_chess.py fino alla pulizia della tappa 9
+# della issue 87. Il pacchetto si compila con la 2.0.0.
+chess>=1.9.0
 wxPython>=4.2
 python-dateutil
 pyperclip
