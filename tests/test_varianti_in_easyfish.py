@@ -337,14 +337,24 @@ def test_analizza_con_piu_partite_rifiuta_la_variante_scelta(monkeypatch, capsys
         '[Event "Uno"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 e5 *\n\n'
         '[Event "Due"]\n[White "C"]\n[Black "D"]\n[Result "*"]\n[Variant "Atomic"]\n\n1. e4 e5 *\n'
     )
-    _appunti(monkeypatch, testo)
-    scelte = iter(["2", "1"])
+    copiati = _appunti(monkeypatch, testo)
+    scelte = iter([None, "2", "1"])
     monkeypatch.setattr(orologic_engine, "menu", lambda *_a, **_k: next(scelte))
+    # Con Esc nel menu non si apre niente, e gli appunti restano.
     assert orologic_engine.LoadPGNFromClipboard() is None
-    assert _avviso_dell_analisi("Atomic") in capsys.readouterr().out
-    game, _corretta = orologic_engine.LoadPGNFromClipboard()
+    uscita = capsys.readouterr().out
+    assert copiati == [] and "[Info]" not in uscita
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    uscita = capsys.readouterr().out
+    assert _avviso_dell_analisi("Atomic") in uscita
+    # Revisione della 9.14.21: il PGN corretto va negli appunti solo per la
+    # partita che si apre, dopo la scelta; prima ci andava subito.
+    assert copiati == [] and "[Info]" not in uscita
+    game, corretta = orologic_engine.LoadPGNFromClipboard()
     assert game.headers["Event"] == "Uno"
-    assert _avviso_dell_analisi("Atomic") not in capsys.readouterr().out
+    uscita = capsys.readouterr().out
+    assert _avviso_dell_analisi("Atomic") not in uscita
+    assert corretta is True and len(copiati) == 1 and "[Info]" in uscita
 
 
 @pytest.mark.parametrize("variante", ["Standard", "Chess960"])
@@ -376,12 +386,18 @@ def test_la_ricerca_non_manda_la_variante_all_analisi(monkeypatch, capsys):
 # Issue 93: la partita con la FEN che non si legge non si apre.
 
 FEN_SBAGLIATA = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1"
+FEN_GIUSTA = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+MOSSE_DAL_NERO = "1... e5 2. Nf3 Nc6 *"
 AVVISO_DELLA_FEN = "L'intestazione FEN di questa partita non si legge: non la apro."
 
 
-def _con_la_fen(fen, variante=None):
+def _testo_con_la_fen(fen, variante=None, mosse=MOSSE):
     intestazioni = f'[Variant "{variante}"]\n' if variante is not None else ""
-    return chess.pgn.read_game(io.StringIO(f'[SetUp "1"]\n[FEN "{fen}"]\n{intestazioni}\n{MOSSE}'))
+    return f'[SetUp "1"]\n[FEN "{fen}"]\n{intestazioni}\n{mosse}\n'
+
+
+def _con_la_fen(fen, variante=None, mosse=MOSSE):
+    return chess.pgn.read_game(io.StringIO(_testo_con_la_fen(fen, variante, mosse)))
 
 
 @pytest.mark.parametrize("analisi", [False, True])
@@ -394,7 +410,8 @@ def test_la_fen_che_non_si_legge_non_si_apre(analisi):
 
 @pytest.mark.parametrize("analisi", [False, True])
 def test_la_fen_giusta_si_apre(analisi):
-    game = _con_la_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
+    game = _con_la_fen(FEN_GIUSTA, mosse=MOSSE_DAL_NERO)
+    assert game.errors == []
     assert posizione.scacchiera_illeggibile(game) is False
     assert posizione.avviso_della_partita(game, analisi=analisi) is None
 
@@ -450,7 +467,14 @@ def test_pa_e_pg_con_la_fen_sbagliata_lasciano_la_partita_aperta(finestra, monke
     monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g) or True)
     sbagliata = _con_la_fen(FEN_SBAGLIATA)
     monkeypatch.setattr(easyfish_app, "ScegliPartitaDallaCartella", lambda: sbagliata)
-    monkeypatch.setattr(easyfish_app, "PastePGNFromClipboard", lambda: (sbagliata, False))
+    # .pg con la lettura vera, dagli appunti finti: prima la prova dava a .pg
+    # la partita gia' letta, e .pg diceva invece che il PGN non era valido
+    # (revisione della 9.14.21).
+    from orologic_modules.easyfish import pgn_handler
+
+    monkeypatch.setattr(pgn_handler.ui, "leggi_dagli_appunti", lambda: _testo_con_la_fen(FEN_SBAGLIATA))
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda _testo: None)
+    monkeypatch.setattr(pgn_handler, "Acusticator", lambda *_a, **_k: None)
     finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
     assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
     _premi(finestra, "_Bella\r")
@@ -464,3 +488,126 @@ def test_pa_e_pg_con_la_fen_sbagliata_lasciano_la_partita_aperta(finestra, monke
     assert pompa(lambda: not finestra.nucleo.is_alive())
     assert salvate == [game]
     assert finestra.errori_mostrati == []
+
+
+# Revisione della 9.14.21.
+
+
+@pytest.mark.parametrize("testo", ["ciao a tutti", "{solo commento}", "zzz"])
+def test_analizza_con_un_testo_che_non_e_un_pgn_lo_dice(monkeypatch, capsys, testo):
+    """Con la guardia delle varianti prima del controllo dei PGN corrotti,
+    un testo che non e' un PGN faceva tornare indietro Analizza e il comando
+    l senza un suono e senza una parola."""
+    copiati = _appunti(monkeypatch, testo)
+    suoni = []
+    monkeypatch.setattr(orologic_engine, "Acusticator", lambda *a, **_k: suoni.append(a))
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    assert "PGN non valido" in capsys.readouterr().out
+    assert len(suoni) == 1 and copiati == []
+
+
+def test_analizza_apre_la_fen_giusta(monkeypatch, capsys):
+    _appunti(monkeypatch, '[Event "Prova"]\n[Result "*"]\n' + _testo_con_la_fen(FEN_GIUSTA, mosse=MOSSE_DAL_NERO))
+    res = orologic_engine.LoadPGNFromClipboard()
+    assert res is not None
+    game, _corretta = res
+    assert game.errors == [] and game.headers["FEN"] == FEN_GIUSTA
+    assert len(game.end().board().move_stack) == 3
+    assert "non si legge" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("automatica", [True, False])
+def test_la_ricerca_manda_all_analisi_la_fen_giusta_e_gli_scacchi(monkeypatch, capsys, automatica):
+    from orologic_modules import pgn_search
+
+    automatiche, manuali = [], []
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    monkeypatch.setattr(orologic_engine, "AnalisiAutomatica", lambda game, *_a, **_k: automatiche.append(game))
+    monkeypatch.setattr(orologic_engine, "AnalyzeGame", lambda game, *_a, **_k: manuali.append(game))
+    # [Variant "Standard "] letta come la leggono le chiamate vere, la
+    # ricerca e leggi_le_partite, col lettore che la ripulisce.
+    scritta_male = chess.pgn.read_game(io.StringIO('[Variant "Standard "]\n\n' + MOSSE), Visitor=lettura_pgn.LettoreRipulito)
+    partite = [_con_la_fen(FEN_GIUSTA, mosse=MOSSE_DAL_NERO), _di(None), _di("Chess960"), scritta_male]
+    for game in partite:
+        pgn_search._avvia_analisi(game, automatica=automatica)
+        assert "Partita selezionata" in capsys.readouterr().out
+    arrivate = automatiche if automatica else manuali
+    assert [g.headers.get("FEN") for g in arrivate] == [FEN_GIUSTA, None, None, None]
+    assert [g.headers.get("Variant") for g in arrivate] == [None, None, "Chess960", "Standard"]
+    assert (manuali if automatica else automatiche) == []
+
+
+def test_pg_con_la_fen_sbagliata_dice_che_la_fen_non_si_legge(monkeypatch, capsys):
+    """Con .pg la partita era rifiutata come PGN corrotto, con l'errore
+    inglese di python-chess, mentre Analizza diceva che la FEN non si
+    legge: ora lo dice anche .pg."""
+    res = _incolla(monkeypatch, _testo_con_la_fen(FEN_SBAGLIATA))
+    assert res is not None
+    game, corretta = res
+    assert corretta is False
+    assert easyfish_app._partita_rifiutata(game) is True
+    uscita = capsys.readouterr().out
+    assert AVVISO_DELLA_FEN in uscita
+    assert "PGN non valido" not in uscita
+
+
+def test_pg_con_la_fen_giusta_la_apre(monkeypatch):
+    res = _incolla(monkeypatch, _testo_con_la_fen(FEN_GIUSTA, mosse=MOSSE_DAL_NERO))
+    assert res is not None
+    game, _corretta = res
+    assert game.errors == []
+    assert easyfish_app._partita_rifiutata(game) is False
+
+
+def test_pa_con_la_fen_giusta_apre_la_partita(finestra, monkeypatch):
+    game = partita()
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    salvate = []
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g) or True)
+    giusta = _con_la_fen(FEN_GIUSTA, mosse=MOSSE_DAL_NERO)
+    monkeypatch.setattr(easyfish_app, "ScegliPartitaDallaCartella", lambda: giusta)
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, "_Bella\r")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
+    _premi(finestra, ".pa\r")
+    assert pompa(lambda: "Nuova partita caricata." in finestra.area.GetValue())
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    assert salvate == [game]
+    assert AVVISO_DELLA_FEN not in finestra.area.GetValue()
+    assert len(finestra.fornitore()["board"].move_stack) == 3
+    _premi(finestra, ".\r")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+    assert finestra.errori_mostrati == []
+
+
+def test_analizza_con_un_pgn_corrotto_lo_dice(monkeypatch, capsys):
+    """Una partita sola con una mossa illegale resta un PGN non valido: la
+    guardia delle varianti e della FEN non la copre."""
+    _appunti(monkeypatch, '[Event "Prova"]\n[Result "*"]\n\n1. e4 e5 2. Qxf7 *\n')
+    suoni = []
+    monkeypatch.setattr(orologic_engine, "Acusticator", lambda *a, **_k: suoni.append(a))
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    uscita = capsys.readouterr().out
+    assert "PGN non valido" in uscita and "non si legge" not in uscita
+    assert len(suoni) == 1
+
+
+@pytest.mark.parametrize("seconda", ["fen", "shogi"])
+def test_analizza_con_piu_partite_e_una_illeggibile_dice_che_il_pgn_non_e_valido(monkeypatch, capsys, seconda):
+    """Con piu' partite negli appunti la guardia non agisce: se una non si
+    legge, per la FEN o per una variante sconosciuta, tutto il PGN e' non
+    valido, senza il menu, come dice il manuale."""
+    intestazioni = f'[SetUp "1"]\n[FEN "{FEN_SBAGLIATA}"]\n' if seconda == "fen" else '[Variant "Shogi"]\n'
+    testo = '[Event "Uno"]\n[Result "*"]\n\n1. e4 e5 *\n\n[Event "Due"]\n[Result "*"]\n' + intestazioni + "\n1. e4 e5 *\n"
+    copiati = _appunti(monkeypatch, testo)
+
+    def mai(*_a, **_k):
+        raise AssertionError("il menu non doveva comparire")
+
+    monkeypatch.setattr(orologic_engine, "menu", mai)
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    uscita = capsys.readouterr().out
+    assert "PGN non valido" in uscita and "Partita 2" in uscita
+    assert AVVISO_DELLA_FEN not in uscita and "L'analisi apre solo" not in uscita
+    assert copiati == []

@@ -1208,6 +1208,31 @@ def test_una_partita_con_la_fen_sbagliata_non_lascia_la_ricerca(prova, tmp_path,
     assert d.uscita == (azione, 0) and len(p.avvisi) == 1
 
 
+@pytest.mark.parametrize("azione", ["easyfish", "automatica", "manuale"])
+@pytest.mark.parametrize("indice", [4, 5])
+def test_la_fen_giusta_e_la_variant_scritta_male_lasciano_la_ricerca(prova, tmp_path, azione, indice):
+    """Revisione della 9.14.21: le guardie lasciano passare una partita con
+    la FEN giusta e una con [Variant "Standard "], che la lettura ripulisce,
+    con tutti e tre i pulsanti."""
+    file = tmp_path / "buone.pgn"
+    giusta = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+    file.write_text(
+        ARCHIVIO
+        + f'\n[Event "Fen"]\n[White "Rossi"]\n[Black "Blu"]\n[Result "0-1"]\n[SetUp "1"]\n[FEN "{giusta}"]\n\n1... e5 2. Nf3 Nc6 0-1\n'
+        + '\n[Event "Scritta male"]\n[White "Verdi"]\n[Black "Neri"]\n[Result "1-0"]\n[Variant "Standard "]\n\n1. e4 e5 1-0\n',
+        encoding="utf-8",
+    )
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    letta = d.ricerca.archivio.partita_intera(indice)
+    assert letta.errors == []
+    assert (letta.headers.get("FEN"), letta.headers.get("Variant")) == ((giusta, None) if indice == 4 else (None, "Standard"))
+    p.azione = azione
+    assert d.mostra_partita(indice) is True
+    assert d.uscita == (azione, indice) and p.avvisi == [] and p.suoni == []
+
+
 def test_dal_nucleo_alla_finestra_e_ritorno(finestra, monkeypatch):
     """Il nucleo chiede la ricerca, la finestra la apre col suo stato, e la
     partita scelta torna al nucleo come uscita."""

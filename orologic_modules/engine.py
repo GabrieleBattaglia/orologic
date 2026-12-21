@@ -980,8 +980,11 @@ def LoadPGNFromClipboard():
         # com'erano: prima del controllo dei PGN corrotti, come in .pg,
         # perche' un nome di variante che python-chess non conosce lascia un
         # errore, e la partita sembrava corrotta (issue 92). Lo stesso per la
-        # FEN che non si legge, che lo dice meglio (issue 93).
-        if len(games) == 1 and _rifiutata_dall_analisi(games[0]):
+        # FEN che non si legge, che lo dice meglio (issue 93). Con un testo
+        # che non e' un PGN games e' None, e si va al messaggio dei PGN
+        # corrotti: prima della guardia lo si diceva, con la guardia si
+        # tornava indietro in silenzio (revisione della 9.14.21).
+        if games and len(games) == 1 and _rifiutata_dall_analisi(games[0]):
             return None
 
         if is_corrupted:
@@ -990,6 +993,25 @@ def LoadPGNFromClipboard():
             print(err_msg)
             return None
 
+        if not games:
+            return None
+
+        scelta = games[0]
+        if len(games) > 1:
+            partite = {
+                i + 1: f"{g.headers.get('White')} vs {g.headers.get('Black')}"
+                for i, g in enumerate(games)
+            }
+            c = menu(partite, p=_("Scegli partita: "), show=True, numbered=True)
+            if not c:
+                return None
+            scelta = games[int(c) - 1]
+            if _rifiutata_dall_analisi(scelta):
+                return None
+
+        # Il PGN corretto va negli appunti solo per una partita che si apre:
+        # con piu' partite ci andava prima della scelta, anche quando la
+        # partita scelta poi non si apriva (revisione della 9.14.21).
         if is_corrected:
             pyperclip.copy(cleaned_text)
             print(
@@ -1000,21 +1022,7 @@ def LoadPGNFromClipboard():
             Acusticator(
                 ["c5", 0.1, 0, config.VOLUME, "e5", 0.1, 0, config.VOLUME], kind=1
             )
-
-        if not games:
-            return None
-
-        if len(games) == 1:
-            return games[0], is_corrected
-
-        partite = {
-            i + 1: f"{g.headers.get('White')} vs {g.headers.get('Black')}"
-            for i, g in enumerate(games)
-        }
-        c = menu(partite, p=_("Scegli partita: "), show=True, numbered=True)
-        if not c or _rifiutata_dall_analisi(games[int(c) - 1]):
-            return None
-        return games[int(c) - 1], is_corrected
+        return scelta, is_corrected
     # Il PGN da analizzare arriva dagli appunti e puo' essere
     # qualsiasi cosa: si rinuncia e si torna al menu.
     except Exception:  # noqa: BLE001

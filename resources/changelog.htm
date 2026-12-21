@@ -19,17 +19,25 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.22 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Analisi] Con un testo negli appunti che non è un PGN, Analizza e il comando l dicono di nuovo che il PGN non è valido, col suono d'errore: nella 9.14.20 e nella 9.14.21 tornavano indietro senza dire niente.</li>
+  <li>* [Analisi] Con più partite negli appunti, il PGN corretto va negli appunti solo dopo la scelta, e solo se la partita scelta si apre: prima ci andava subito, anche quando la partita scelta era di una variante e non si apriva.</li>
+  <li>* [Easyfish] Con .pg una partita con la FEN che non si legge riceve la frase della FEN, come con .pa e con Analizza: prima era rifiutata come PGN non valido, con l'errore inglese di python-chess.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.20 dice che i pulsanti dell'analisi sono quelli della ricerca nella finestra, perché quella del terminale escludeva già le varianti, e che per Shogi la frase nuova vale con una partita sola negli appunti; il blocco 9.14.21 dice che dalla ricerca della finestra cadeva anche l'analisi, e che Analizza e il comando l, con una partita sola negli appunti, rifiutavano già la partita come PGN non valido.</li>
+  <li>* [Manuale] Il capitolo 2.3 dice che con più partite negli appunti, se una non si legge, per la FEN o per una variante che python-chess non conosce, Orologic dice che il PGN non è valido e non ne apre nessuna.</li>
+</ul>
 <h4>9.14.21 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Easyfish] Una partita con l'intestazione FEN che non si legge, per esempio per un carattere sbagliato, non fa più cadere Orologic: Easyfish lo dice e non la apre. Prima con .pa Easyfish salvava la partita aperta e poi cadeva, e dalla ricerca PGN della finestra cadeva la copia della partita. Con .pg e .pa resta aperta la partita di prima, e nella ricerca si resta nel suo elenco. Issue 93.</li>
-  <li>* [Analisi] Lo stesso per l'analisi: Analizza, il comando l e i pulsanti dell'analisi della ricerca PGN non aprono una partita con la FEN che non si legge, e lo dicono.</li>
+  <li>* [Analisi] Dalla ricerca PGN della finestra anche i pulsanti Analisi automatica e Analisi manuale cadevano con quella partita: ora lo dicono e non la aprono. Con una partita sola negli appunti, Analizza e il comando l la rifiutavano già come PGN non valido, con l'errore inglese di python-chess: ora dicono che la FEN non si legge.</li>
   <li>* [L10N] La frase nuova della FEN è tradotta in inglese, spagnolo, francese, portoghese e turco.</li>
   <li>* [Manuale] I capitoli 2.3, Analizza una partita, e 2.5, Easyfish, dicono che una partita con la FEN che non si legge non si apre.</li>
 </ul>
 <h4>9.14.20 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Analisi] L'analisi non apre più le partite di variante, come Crazyhouse, Atomic o Three-check: lo dice, con il nome della variante, e non apre la partita. Prima la partita si apriva, e il motore, che sa solo gli scacchi e Chess960, non la sapeva analizzare. Vale per Analizza e per il comando l, che leggono dagli appunti, e per i pulsanti Analisi automatica e Analisi manuale della ricerca PGN, nella finestra e nel terminale. Con Analizza si torna al menu, col comando l resta aperta la partita di prima, nella ricerca si resta nel suo elenco, e gli appunti restano come erano. Gli scacchi e Chess960 si aprono come sempre. Issue 92.</li>
-  <li>* [Analisi] Una variante che python-chess non conosce, come Shogi, negli appunti non fa più dire che il PGN non è valido: Orologic dice di quale variante si tratta.</li>
+  <li>* [Analisi] L'analisi non apre più le partite di variante, come Crazyhouse, Atomic o Three-check: lo dice, con il nome della variante, e non apre la partita. Prima la partita si apriva, e il motore, che sa solo gli scacchi e Chess960, non la sapeva analizzare. Vale per Analizza e per il comando l, che leggono dagli appunti, nella finestra e nel terminale, e per i pulsanti Analisi automatica e Analisi manuale della ricerca PGN nella finestra; la ricerca del terminale le escludeva già leggendo l'archivio. Con Analizza si torna al menu, col comando l resta aperta la partita di prima, nella ricerca si resta nel suo elenco, e gli appunti restano come erano. Gli scacchi e Chess960 si aprono come sempre. Issue 92.</li>
+  <li>* [Analisi] Una partita sola negli appunti di una variante che python-chess non conosce, come Shogi, non fa più dire che il PGN non è valido: Orologic dice di quale variante si tratta.</li>
   <li>* [L10N] La frase nuova dell'analisi è tradotta in inglese, spagnolo, francese, portoghese e turco.</li>
   <li>* [Manuale] Il capitolo 2.3, Analizza una partita, dice quali partite si aprono e che cosa succede con una partita di variante.</li>
 </ul>

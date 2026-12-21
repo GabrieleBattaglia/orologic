@@ -53,8 +53,10 @@ def PastePGNFromClipboard():
         # Una partita di variante non si apre comunque: la si restituisce
         # perche' la guardia di .pg dica di quale variante si tratta. Con un
         # nome che python-chess non conosce, come Shogi, la lettura lascia un
-        # errore, e prima arrivava l'errore inglese del PGN corrotto.
-        if games and posizione.variante_da_non_aprire(games[0]) is not None:
+        # errore, e prima arrivava l'errore inglese del PGN corrotto. Lo
+        # stesso per la FEN che non si legge, come in Analizza (revisione
+        # della 9.14.21).
+        if games and (posizione.variante_da_non_aprire(games[0]) is not None or posizione.scacchiera_illeggibile(games[0])):
             return games[0], False
 
         if is_corrupted:
