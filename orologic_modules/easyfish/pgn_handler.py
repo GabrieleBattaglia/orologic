@@ -23,6 +23,7 @@ from ..config import (
     sanitize_filename,
 )
 from ..lettura_pgn import VIETATI_NEI_TAG, RighePGN
+from . import posizione
 from .constants import (
     DEFAULT_BLACK_SURENAME,
     DEFAULT_EVENT,
@@ -46,8 +47,15 @@ def PastePGNFromClipboard():
         return None
     try:
         games, is_corrupted, is_corrected, err_msg, cleaned_text = (
-            validate_and_clean_pgn(pgn_string)
+            validate_and_clean_pgn(pgn_string, Visitor=posizione.LettoreRipulito)
         )
+
+        # Una partita di variante non si apre comunque: la si restituisce
+        # perche' la guardia di .pg dica di quale variante si tratta. Con un
+        # nome che python-chess non conosce, come Shogi, la lettura lascia un
+        # errore, e prima arrivava l'errore inglese del PGN corrotto.
+        if games and posizione.variante_da_non_aprire(games[0]) is not None:
+            return games[0], False
 
         if is_corrupted:
             from ..config import VOLUME
@@ -263,7 +271,7 @@ def ScegliPartitaDallaCartella():
         if scelta is None:
             return None
         voci = [voci[int(scelta)]]
-    return chess.pgn.read_game(RighePGN(_testo_del_file(percorso), voci[0][0]))
+    return chess.pgn.read_game(RighePGN(_testo_del_file(percorso), voci[0][0]), Visitor=posizione.LettoreRipulito)
 
 
 def InitNewPGN(board=None, tags=None):

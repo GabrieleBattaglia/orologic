@@ -19,6 +19,13 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.12 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Easyfish] Anche con .pg una partita con l'intestazione Variant vuota, o con degli spazi intorno, si apre come partita di scacchi: Easyfish la legge con l'intestazione già ripulita, e con .pa ora fa lo stesso. Prima .pg la rifiutava come PGN corrotto, con l'errore inglese di python-chess, mentre con .pa la stessa partita si apriva.</li>
+  <li>* [Easyfish] Con .pg una partita di una variante che python-chess non conosce, come Shogi, riceve la stessa frase delle varianti conosciute, e non più l'errore inglese del PGN corrotto. E per una partita di variante gli appunti restano come sono: prima Easyfish poteva riscriverli corretti, e poi rifiutava la partita.</li>
+  <li>* [Ricerca PGN] Dalla ricerca nella finestra, anche Analisi automatica e Analisi manuale su una partita con l'intestazione Variant scritta male la ripuliscono: prima la ripulitura c'era solo verso Easyfish, e le due analisi cadevano costruendo la scacchiera. Il file dell'archivio resta com'è.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.10 dice che la partita con la Variant scritta male si apriva con .pa e dalla ricerca, e il blocco 9.14.9 nomina anche .fg fra i comandi che con la 2.0.0 rifiutano lo scacco doppio di due pezzi che non scivolano.</li>
+</ul>
 <h4>9.14.11 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Core] Il file dei requisiti chiede python-chess dalla 1.11.0 in su, come Tornello: prima diceva dalla 1.9.0, ma con la 1.9 le immagini e i PDF di Easyfish cadevano, perché usano un'opzione di chess.svg che c'è dalla 1.10, e le prove girano con la 1.11.2 e con la 2.0.0. Chi ha una versione più vecchia, con pip install -r requirements.txt, la vede aggiornata.</li>
@@ -26,14 +33,14 @@ li { margin-bottom: 0.3em; }
 </ul>
 <h4>9.14.10 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Easyfish] Una partita con l'intestazione Variant vuota, o con degli spazi intorno, come [Variant "Standard "], si apre in Easyfish come partita di scacchi: l'intestazione si ripulisce. Prima, con .pa, Easyfish salvava la partita di prima e poi cadeva costruendo la scacchiera, perché python-chess legge le mosse di quelle partite ma non sa costruirne la scacchiera; dalla ricerca PGN cadeva già la copia della partita.</li>
+  <li>* [Easyfish] Una partita con l'intestazione Variant vuota, o con degli spazi intorno, come [Variant "Standard "], si apre in Easyfish come partita di scacchi, con .pa e dalla ricerca PGN: l'intestazione si ripulisce. Prima, con .pa, Easyfish salvava la partita di prima e poi cadeva costruendo la scacchiera, perché python-chess legge le mosse di quelle partite ma non sa costruirne la scacchiera; dalla ricerca PGN cadeva già la copia della partita.</li>
   <li>* [Lichess] Nel profilo di un giocatore, una partita di variante scelta dall'elenco non chiede più se aprirla in Easyfish: Orologic dice subito di quale variante si tratta, e resti nell'elenco delle partite scaricate. Prima arrivava la domanda, e dopo il no di Easyfish l'elenco si perdeva, e per un'altra partita bisognava scaricarle di nuovo.</li>
   <li>* [Ricerca PGN] Nella finestra, Passa a Easyfish su una partita di variante dice di no in un messaggio, e la ricerca resta aperta dov'eri. Prima la ricerca si chiudeva, Easyfish rifiutava la partita, e la ricerca riaperta subito copriva l'avviso.</li>
   <li>* [Manuale] La frase del capitolo di Easyfish dice dove resti quando una partita di variante non si apre: prima prometteva la partita di prima anche dal profilo di Lichess.</li>
 </ul>
 <h4>9.14.9 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Core] Orologic va con python-chess 2.0.0: nel file dei requisiti cade il tetto sotto la 2, e il pacchetto si compila con la 2.0.0. Le differenze fra le due versioni che contano per Orologic, cioè i commenti delle mosse, le frecce dei disegni, il PGN scritto, le linee che cominciano dal Nero e le percentuali del modello di vittoria, le tiene il ponte compat_chess dalla 9.13.15, provato con la 1.11.2 e con la 2.0.0. Ne restano tre piccole, accettate nella issue 87: con la 2.0.0 l'editor della scacchiera rifiuta anche lo scacco doppio di due pezzi che non scivolano, come due cavalli, più orologi nel commento di una mossa si leggono dall'ultimo invece che dal primo, e una graffa aperta dentro un commento non arriva nel PGN scritto. Chi usa i sorgenti può aggiornare con pip install chess==2.0.0; chi resta sulla 1.11.2 non perde niente. È la tappa 8 della issue 87.</li>
+  <li>* [Core] Orologic va con python-chess 2.0.0: nel file dei requisiti cade il tetto sotto la 2, e il pacchetto si compila con la 2.0.0. Le differenze fra le due versioni che contano per Orologic, cioè i commenti delle mosse, le frecce dei disegni, il PGN scritto, le linee che cominciano dal Nero e le percentuali del modello di vittoria, le tiene il ponte compat_chess dalla 9.13.15, provato con la 1.11.2 e con la 2.0.0. Ne restano tre piccole, accettate nella issue 87: con la 2.0.0 l'editor della scacchiera e .fg, la posizione da un FEN negli appunti, rifiutano anche lo scacco doppio di due pezzi che non scivolano, come due cavalli, più orologi nel commento di una mossa si leggono dall'ultimo invece che dal primo, e una graffa aperta dentro un commento non arriva nel PGN scritto. Chi usa i sorgenti può aggiornare con pip install chess==2.0.0; chi resta sulla 1.11.2 non perde niente. È la tappa 8 della issue 87.</li>
 </ul>
 <h4>9.14.8 (21 dicembre 2026)</h4>
 <ul>

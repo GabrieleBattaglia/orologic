@@ -371,13 +371,16 @@ def _nella_finestra(indirizzo):
                 return
             azione, indice = uscita
             game = ricerca.archivio.partita_intera(indice)
-            if azione == "easyfish":
-                from orologic_modules.easyfish import easyfish_app, posizione
+            from orologic_modules.easyfish import posizione
 
-                # Prima della copia, che esporta la partita: con [Variant ""]
-                # o [Variant "Standard "] python-chess non sa costruirne la
-                # scacchiera, e la copia cadeva (revisione della 9.14.8).
-                posizione.ripulisci_la_variante(game)
+            # Prima della copia, che esporta la partita, e delle analisi, che
+            # ne costruiscono le scacchiere: con [Variant ""] o [Variant
+            # "Standard "] python-chess non sa costruirle, e la copia cadeva
+            # (revisioni della 9.14.8).
+            posizione.ripulisci_la_variante(game)
+            if azione == "easyfish":
+                from orologic_modules.easyfish import easyfish_app
+
                 easyfish_app.run(partita=board_utils.CopyPgnGame(game))
             else:
                 _avvia_analisi(game, automatica=azione == "automatica")

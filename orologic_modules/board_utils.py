@@ -1169,7 +1169,9 @@ def parse_mmss_to_seconds(time_str):
     return tempo.da_mmss(time_str)
 
 
-def validate_and_clean_pgn(pgn_text):
+def validate_and_clean_pgn(pgn_text, Visitor=chess.pgn.GameBuilder):
+    """Visitor e' il lettore di python-chess: Easyfish passa il suo, che
+    ripulisce l'intestazione Variant."""
     if not pgn_text or not pgn_text.strip():
         return None, True, False, _("Il testo e' vuoto o non contiene dati."), ""
 
@@ -1177,7 +1179,7 @@ def validate_and_clean_pgn(pgn_text):
     games = []
     try:
         while True:
-            game = chess.pgn.read_game(pgn_io)
+            game = chess.pgn.read_game(pgn_io, Visitor=Visitor)
             if not game:
                 break
             games.append(game)

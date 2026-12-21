@@ -75,6 +75,67 @@ def test_la_copia_della_ricerca_va_dopo_la_ripulitura():
     assert len(list(board_utils.CopyPgnGame(game).mainline_moves())) == 4
 
 
+def _incolla(monkeypatch, testo):
+    """PastePGNFromClipboard con gli appunti finti: niente appunti veri,
+    niente suoni."""
+    from orologic_modules.easyfish import pgn_handler
+
+    monkeypatch.setattr(pgn_handler.ui, "leggi_dagli_appunti", lambda: testo)
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda _testo: None)
+    monkeypatch.setattr(pgn_handler, "Acusticator", lambda *_a, **_k: None)
+    return pgn_handler.PastePGNFromClipboard()
+
+
+@pytest.mark.parametrize("variante", ["", " ", "Standard ", " Chess960"])
+def test_pg_con_l_intestazione_scritta_male_la_apre(monkeypatch, variante):
+    """Seconda revisione della 9.14.8: con .pg la lettura di [Variant
+    "Standard "] lasciava un errore, e il PGN sembrava corrotto. Ora il
+    lettore di Easyfish ripulisce l'intestazione prima della scacchiera."""
+    res = _incolla(monkeypatch, f'[Variant "{variante}"]\n\n1. e4 e5 2. Nf3 Nc6 *\n')
+    assert res is not None
+    game, _corretta = res
+    assert game.errors == []
+    assert game.headers.get("Variant") == (variante.strip() or None)
+    assert easyfish_app._variante_rifiutata(game) is False
+    assert len(game.end().board().move_stack) == 4
+
+
+@pytest.mark.parametrize(("variante", "nome"), [("Shogi", "Shogi"), (" Atomic ", "Atomic"), ("Crazyhouse", "Crazyhouse")])
+def test_pg_con_una_variante_dice_la_variante(monkeypatch, capsys, variante, nome):
+    """Un nome che python-chess non conosce lascia un errore in lettura:
+    prima arrivava l'errore inglese del PGN corrotto, ora la frase della
+    variante, come per le varianti conosciute."""
+    res = _incolla(monkeypatch, f'[Variant "{variante}"]\n\n1. e4 e5 *\n')
+    assert res is not None
+    game, corretta = res
+    assert corretta is False
+    assert easyfish_app._variante_rifiutata(game) is True
+    uscita = capsys.readouterr().out
+    assert _avviso(nome) in uscita
+    assert "PGN non valido" not in uscita
+
+
+def test_pg_corrotto_resta_corrotto(monkeypatch, capsys):
+    """La frase della variante non copre un PGN davvero corrotto."""
+    assert _incolla(monkeypatch, "[Event \"Prova\"]\n\n1. e4 e5 2. Qxf7 *\n") is None
+    assert "PGN non valido" in capsys.readouterr().out
+
+
+def test_pa_legge_la_partita_col_lettore_che_ripulisce(monkeypatch, tmp_path):
+    """Con .pa la partita della cartella si legge col lettore di Easyfish:
+    l'intestazione e' gia' pulita, e la lettura non lascia errori."""
+    from orologic_modules.easyfish import pgn_handler
+
+    (tmp_path / "prova.pgn").write_text('[Event "Prova"]\n[Variant "Standard "]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *\n', encoding="utf-8")
+    monkeypatch.setattr(pgn_handler, "percorso_salvataggio", lambda _tipo: str(tmp_path))
+    monkeypatch.setattr(pgn_handler, "dgt", lambda *_a, **_k: "")
+    monkeypatch.setattr(pgn_handler, "menu", lambda voci, **_k: next(iter(voci)))
+    game = pgn_handler.ScegliPartitaDallaCartella()
+    assert game is not None and game.errors == []
+    assert game.headers["Variant"] == "Standard"
+    assert len(game.end().board().move_stack) == 4
+
+
 def test_ripulire_non_tocca_le_intestazioni_giuste():
     for variante in (None, "Standard", "Crazyhouse"):
         game = _di(variante)

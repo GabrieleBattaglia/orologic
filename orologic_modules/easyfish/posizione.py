@@ -156,6 +156,18 @@ def ripulisci_la_variante(game):
         game.headers["Variant"] = pulito
 
 
+class LettoreRipulito(chess.pgn.GameBuilder):
+    """Il lettore delle partite di python-chess, con l'intestazione Variant
+    ripulita prima che si scelga la scacchiera: end_headers arriva prima di
+    quella scelta, nella 1.11 e nella 2.0. Ripulire dopo la lettura non
+    basta con .pg, perche' la lettura di [Variant "Standard "] lascia un
+    errore, e il PGN sembrava corrotto (seconda revisione della 9.14.8)."""
+
+    def end_headers(self):
+        ripulisci_la_variante(self.game)
+        return super().end_headers()
+
+
 def avviso_della_variante(game):
     """La frase che dice perche' la partita non si apre in Easyfish, o None
     se si apre. La usano Easyfish, il profilo di Lichess e la ricerca nella

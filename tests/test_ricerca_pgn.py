@@ -568,6 +568,35 @@ def test_la_finestra_passa_a_easyfish_e_all_analisi(monkeypatch):
     assert len(set(map(id, stati))) == 1 and stati[0].indirizzo == "https://lichess.org/api/games/user/prova"
 
 
+def test_la_ricerca_ripulisce_la_variante_per_easyfish_e_per_l_analisi(monkeypatch):
+    """Seconda revisione della 9.14.8: con [Variant "Standard "] la
+    ripulitura c'era solo verso Easyfish, e le analisi cadevano ancora sulla
+    scacchiera. Qui le uscite fanno quello che fanno le vere: la copia della
+    partita, che la esporta."""
+    caricato = archivio(ARCHIVIO + '\n[Event "Prova"]\n[White "Neri"]\n[Black "Gialli"]\n[Result "*"]\n[Variant "Standard "]\n\n1. e4 e5 2. Nf3 Nc6 *\n')
+    indice = len(caricato.schede) - 1
+    assert caricato.partita_intera(indice).headers["White"] == "Neri"
+    uscite = [("easyfish", indice), ("automatica", indice), ("manuale", indice), None]
+
+    def apri(ricerca):
+        ricerca.archivio = caricato
+        return uscite.pop(0)
+
+    def mosse(game):
+        return len(board_utils.CopyPgnGame(game).end().board().move_stack)
+
+    passate = []
+    monkeypatch.setattr(pgn_search.strato, "ricerca_pgn", apri)
+    from orologic_modules.easyfish import easyfish_app
+
+    monkeypatch.setattr(easyfish_app, "run", lambda partita=None: passate.append(("easyfish", len(partita.end().board().move_stack))))
+    monkeypatch.setattr(pgn_search, "_avvia_analisi", lambda game, automatica=None: passate.append((automatica, mosse(game))))
+    pgn_search._nella_finestra("https://lichess.org/api/games/user/prova")
+    assert passate == [("easyfish", 4), (True, 4), (False, 4)]
+    # La ripulitura tocca la partita letta, non l'archivio.
+    assert '[Variant "Standard "]' in caricato.testo_della_partita(indice)
+
+
 class Prova:
     def __init__(self, monkeypatch, ricerca, file=None, appunti=""):
         self.suoni = []
