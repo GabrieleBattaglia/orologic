@@ -545,7 +545,8 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
     """{partita: prima uguale} per le copie di una partita gia' vista:
     stesse mosse, stessa partenza, stessi giocatori, evento, data e
     risultato, e la Variant scritta bene in tutte e due, o male in tutte e
-    due. avanzamento(percentuale) ogni tre secondi; fermato(), vero,
+    due e con lo stesso nome, senza badare alle maiuscole.
+    avanzamento(percentuale) ogni tre secondi; fermato(), vero,
     ferma la ricerca e restituisce None."""
     # La prima partita di ogni chiave, e le chiavi con piu' copie con tutti
     # i loro indici: la lista nasce alla seconda copia, e le partite uniche

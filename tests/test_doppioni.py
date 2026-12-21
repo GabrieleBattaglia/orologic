@@ -285,6 +285,9 @@ def test_le_copie_scritte_male_di_varianti_diverse_non_sono_doppie(tmp_path):
     assert _doppioni(tmp_path, _con('[Variant " Atomic "]') + _con('[Variant " Crazyhouse "]')) == {}
     assert _doppioni(tmp_path, _con('[Variant " Atomic "]') + _con('[Variant "Crazyhouse "]')) == {}
     assert _doppioni(tmp_path, _con('[Variant " Atomic "]') + _con('[Variant "Atomic "]')) == {1: 0}
+    # Le maiuscole non contano, come fra le copie scritte bene.
+    assert _doppioni(tmp_path, _con('[Variant "Atomic "]') + _con('[Variant " atomic"]')) == {1: 0}
+    assert _doppioni(tmp_path, _con('[Variant "Standard "]') + _con('[Variant "standard "]')) == {1: 0}
 
 
 def test_la_variant_conta_come_la_legge_python_chess(tmp_path):

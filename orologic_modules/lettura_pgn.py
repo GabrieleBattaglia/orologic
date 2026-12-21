@@ -459,9 +459,10 @@ def _scheda(letta, inizio, fine, fuori):
     # Solo per i doppioni, e solo nelle partite che ce l'hanno: le altre
     # non pagano una chiave in piu'. Il nome e non solo il segno: due
     # copie scritte male di varianti diverse erano doppie (revisione
-    # della 9.14.17).
+    # della 9.14.17). In minuscolo, come lo confronta python-chess:
+    # [Variant "Atomic "] e [Variant " atomic"] sono la stessa variante.
     if ripulita:
-        info["VarianteRipulita"] = game.headers.get("Variant", "")
+        info["VarianteRipulita"] = game.headers.get("Variant", "").lower()
     return scheda, info
 
 
