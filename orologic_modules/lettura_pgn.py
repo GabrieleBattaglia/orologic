@@ -294,11 +294,14 @@ def mossa(numero):
 # Le schede.
 
 
-class _Costruttore(chess.pgn.GameBuilder):
+class _Costruttore(LettoreRipulito):
     """Il costruttore di python-chess, che in piu' ricorda le intestazioni
     scritte davvero, la posizione finale della linea principale e il segno
     del risultato in fondo alle mosse. Gli errori vanno nella partita, non
-    nel registro: finiscono nel ramo Con errori.
+    nel registro: finiscono nel ramo Con errori. La Variant si ripulisce
+    come in LettoreRipulito: prima [Variant "Standard "] finiva fra le
+    mosse illegali, con l'errore inglese al posto della mossa (quarta
+    revisione della 9.14.8).
 
     La partita nasce senza le sette intestazioni d'obbligo, e a farla nascere
     cosi' e' il costruttore di python-chess, che chiama la fabbrica ricevuta.
@@ -328,9 +331,6 @@ class _Costruttore(chess.pgn.GameBuilder):
     def visit_result(self, result):
         self.segno = result
         super().visit_result(result)
-
-    def handle_error(self, error):
-        self.game.errors.append(error)
 
     def result(self):
         return self.game, self.presenti, self.scacchiera, self.segno

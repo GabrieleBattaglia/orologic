@@ -597,6 +597,40 @@ def test_la_ricerca_ripulisce_la_variante_per_easyfish_e_per_l_analisi(monkeypat
     assert '[Variant "Standard "]' in caricato.testo_della_partita(indice)
 
 
+CRAZYHOUSE = "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. P@d4 *"
+
+
+def _scheda_e_partita(variante, mosse="1. e4 e5 2. Nf3 Nc6 *"):
+    caricato = archivio(f'[Event "Prova"]\n[White "Rossi"]\n[Black "Blu"]\n[Result "*"]\n[Variant "{variante}"]\n\n{mosse}\n')
+    return caricato.schede[0], caricato.partita_intera(0)
+
+
+@pytest.mark.parametrize(
+    ("scritta_male", "scritta_bene", "mosse"),
+    [("Standard ", "Standard", None), ("", None, None), (" ", None, None), (" Chess960", "Chess960", None), (" Crazyhouse ", "Crazyhouse", CRAZYHOUSE)],
+)
+def test_l_archivio_legge_la_variante_scritta_male_come_quella_giusta(caplog, scritta_male, scritta_bene, mosse):
+    """Quarta revisione della 9.14.8: nella finestra [Variant "Standard "]
+    finiva fra le mosse illegali, con l'errore inglese al posto della
+    mossa, e Ripara non la sistemava; con " Crazyhouse " l'analisi perdeva
+    le mosse dal primo pezzo calato. Ora la scheda e la partita sono quelle
+    della Variant scritta bene, e la lettura non scrive nel registro."""
+    mosse = mosse or "1. e4 e5 2. Nf3 Nc6 *"
+    with caplog.at_level("DEBUG", logger="chess.pgn"):
+        scheda, partita = _scheda_e_partita(scritta_male, mosse)
+    bene = _scheda_e_partita(scritta_bene, mosse) if scritta_bene is not None else _scheda_e_partita_senza(mosse)
+    assert (scheda.fuori, scheda.problemi, scheda.mosse) == (bene[0].fuori, bene[0].problemi, bene[0].mosse)
+    assert "mosse" not in scheda.problemi
+    assert partita.errors == [] and partita.headers.get("Variant") == scritta_bene
+    assert len(partita.end().board().move_stack) == len(bene[1].end().board().move_stack) == (7 if mosse == CRAZYHOUSE else 4)
+    assert [r for r in caplog.records if r.name == "chess.pgn"] == []
+
+
+def _scheda_e_partita_senza(mosse):
+    caricato = archivio(f'[Event "Prova"]\n[White "Rossi"]\n[Black "Blu"]\n[Result "*"]\n\n{mosse}\n')
+    return caricato.schede[0], caricato.partita_intera(0)
+
+
 class Prova:
     def __init__(self, monkeypatch, ricerca, file=None, appunti=""):
         self.suoni = []

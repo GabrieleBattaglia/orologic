@@ -45,6 +45,7 @@ from .config import _
 from .lettura_pgn import (  # noqa: F401
     DATA,
     MASSIMI_ERRORI,
+    LettoreRipulito,
     Scheda,
     _Costruttore,
     _scheda,
@@ -296,8 +297,11 @@ class Archivio:
         return self.testo[scheda.inizio : scheda.fine]
 
     def partita_intera(self, indice):
-        """La partita come la legge python-chess, con varianti e commenti."""
-        return chess.pgn.read_game(board_utils.RighePGN(self.testo_della_partita(indice)))
+        """La partita come la legge python-chess, con varianti e commenti, e
+        con la Variant ripulita: prima la ricerca la ripuliva dopo, e la
+        lettura scriveva nel registro la riga inglese (quarta revisione della
+        9.14.8)."""
+        return chess.pgn.read_game(board_utils.RighePGN(self.testo_della_partita(indice)), Visitor=LettoreRipulito)
 
     def nell_albero(self, indice):
         scheda = self.schede[indice]

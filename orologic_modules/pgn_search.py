@@ -38,7 +38,6 @@ from orologic_modules.lettura_pgn import (  # noqa: F401
     _partita_da_tenere,
     estrai_info,
     pulita,
-    ripulisci_la_variante,
 )
 
 # Entry point
@@ -375,12 +374,10 @@ def _nella_finestra(indirizzo):
             if uscita is None:
                 return
             azione, indice = uscita
+            # partita_intera ripulisce la Variant: con [Variant ""] o [Variant
+            # "Standard "] python-chess non sa costruire le scacchiere, e la
+            # copia e le analisi cadevano (revisioni della 9.14.8).
             game = ricerca.archivio.partita_intera(indice)
-            # Prima della copia, che esporta la partita, e delle analisi, che
-            # ne costruiscono le scacchiere: con [Variant ""] o [Variant
-            # "Standard "] python-chess non sa costruirle, e la copia cadeva
-            # (revisioni della 9.14.8).
-            ripulisci_la_variante(game)
             if azione == "easyfish":
                 from orologic_modules.easyfish import easyfish_app
 
