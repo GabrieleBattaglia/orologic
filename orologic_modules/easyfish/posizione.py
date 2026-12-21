@@ -139,6 +139,35 @@ def variante_da_non_aprire(game):
     return nome
 
 
+def ripulisci_la_variante(game):
+    """L'intestazione Variant come la vuole python-chess: senza spazi
+    intorno, e via se e' vuota. Con [Variant ""] o [Variant "Standard "]
+    python-chess legge le mosse sulla scacchiera degli scacchi, ma poi non
+    sa costruirla, e con .pa Easyfish cadeva dopo aver salvato la partita
+    di prima (revisione della 9.14.8): sono partite di scacchi, e si
+    aprono."""
+    nome = game.headers.get("Variant")
+    if nome is None:
+        return
+    pulito = nome.strip()
+    if not pulito:
+        del game.headers["Variant"]
+    elif pulito != nome:
+        game.headers["Variant"] = pulito
+
+
+def avviso_della_variante(game):
+    """La frase che dice perche' la partita non si apre in Easyfish, o None
+    se si apre. La usano Easyfish, il profilo di Lichess e la ricerca nella
+    finestra, che controllano prima di lasciare il loro elenco."""
+    variante = variante_da_non_aprire(game)
+    if variante is None:
+        return None
+    return _(
+        "Questa partita e' di {variante}. Easyfish apre solo partite di scacchi e di Chess960: non la apro."
+    ).format(variante=variante)
+
+
 def mosse_del_nodo(nodo):
     """Le mosse dalla radice al nodo."""
     mosse = []

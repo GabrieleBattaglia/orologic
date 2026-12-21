@@ -1089,6 +1089,24 @@ def test_la_partita_corretta_si_perde_se_non_la_salvi(prova, tmp_path):
     assert file.read_text(encoding="utf-8") == ARCHIVIO and not d.ricerca.archivio.modificato
 
 
+def test_una_partita_di_variante_non_lascia_la_ricerca_per_easyfish(prova, tmp_path):
+    """Revisione della 9.14.8: la ricerca si chiudeva, Easyfish diceva di
+    no, e la ricerca riaperta subito copriva l'avviso. Ora l'avviso arriva
+    nella ricerca, che resta aperta; gli scacchi passano come prima."""
+    file = tmp_path / "varianti.pgn"
+    file.write_text(ARCHIVIO + '\n[Event "Varianti"]\n[White "Rossi"]\n[Black "Blu"]\n[Result "1-0"]\n[Variant "Crazyhouse"]\n\n1. e4 e5 1-0\n', encoding="utf-8")
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    assert d.ricerca.archivio.partita_intera(4).headers["Variant"] == "Crazyhouse"
+    p.azione = "easyfish"
+    assert d.mostra_partita(4) is False
+    assert p.avvisi == ["Questa partita e' di Crazyhouse. Easyfish apre solo partite di scacchi e di Chess960: non la apro."]
+    assert p.suoni == ["no"] and d.uscita is None and d.IsShown()
+    assert d.mostra_partita(0) is True
+    assert d.uscita == ("easyfish", 0) and len(p.avvisi) == 1
+
+
 def test_dal_nucleo_alla_finestra_e_ritorno(finestra, monkeypatch):
     """Il nucleo chiede la ricerca, la finestra la apre col suo stato, e la
     partita scelta torna al nucleo come uscita."""

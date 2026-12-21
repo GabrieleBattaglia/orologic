@@ -46,6 +46,90 @@ def test_una_variante_sconosciuta_non_si_apre():
     assert posizione.variante_da_non_aprire(game) == "Crazyhouse"
 
 
+@pytest.mark.parametrize("variante", ["", " ", " Standard ", "Standard ", " Chess960", "chess960 ", " wild/1"])
+def test_le_intestazioni_scritte_male_si_ripuliscono_e_si_aprono(variante):
+    """Revisione della 9.14.8: con [Variant ""] o [Variant "Standard "]
+    python-chess legge le mosse ma non sa costruire la scacchiera, e la
+    guardia le lasciava passare verso una caduta. Sono partite di scacchi:
+    l'intestazione si ripulisce, e la partita si apre."""
+    game = _di(variante)
+    with pytest.raises(ValueError):
+        game.board()
+    assert easyfish_app._variante_rifiutata(game) is False
+    assert game.headers.get("Variant") == (variante.strip() or None)
+    board = posizione.scacchiera_del_nodo(game, game.end())
+    assert len(board.move_stack) == 4
+    assert board.chess960 == ("960" in variante)
+
+
+def test_la_copia_della_ricerca_va_dopo_la_ripulitura():
+    """Dalla ricerca la partita arriva a Easyfish con CopyPgnGame, che la
+    esporta: con l'intestazione scritta male l'esportazione cade, per questo
+    pgn_search la ripulisce prima della copia."""
+    from orologic_modules import board_utils
+
+    game = _di("Standard ")
+    with pytest.raises(ValueError):
+        board_utils.CopyPgnGame(game)
+    posizione.ripulisci_la_variante(game)
+    assert len(list(board_utils.CopyPgnGame(game).mainline_moves())) == 4
+
+
+def test_ripulire_non_tocca_le_intestazioni_giuste():
+    for variante in (None, "Standard", "Crazyhouse"):
+        game = _di(variante)
+        posizione.ripulisci_la_variante(game)
+        assert game.headers.get("Variant") == variante
+
+
+def _profilo(pgn):
+    return [{"pgn": pgn, "players": {"white": {"user": {"name": "a"}}, "black": {"user": {"name": "b"}}}}]
+
+
+def test_dal_profilo_la_variante_non_chiede_e_tiene_l_elenco(monkeypatch, capsys):
+    """Revisione della 9.14.8: la domanda arrivava anche per una partita di
+    variante, e dopo il rifiuto di Easyfish l'elenco scaricato si perdeva.
+    Ora lo si dice subito, e l'elenco torna: qui lo si lascia con Esc."""
+    from orologic_modules import lichess_profiler
+
+    scelte = iter(["1", None])
+    menu_mostrati = []
+
+    def menu(*_argomenti, **_opzioni):
+        menu_mostrati.append(1)
+        return next(scelte)
+
+    def domanda(*_argomenti, **_opzioni):
+        raise AssertionError("la domanda di Easyfish per una partita di variante")
+
+    def apri(*_argomenti, **_opzioni):
+        raise AssertionError("Easyfish aperto con una partita di variante")
+
+    monkeypatch.setattr(lichess_profiler, "menu", menu)
+    monkeypatch.setattr(lichess_profiler, "enter_escape", domanda)
+    monkeypatch.setattr(easyfish_app, "run", apri)
+    import pyperclip
+
+    monkeypatch.setattr(pyperclip, "copy", lambda _testo: None)
+    lichess_profiler.choose_game_for_analysis(_profilo('[Variant "Crazyhouse"]\n\n1. e4 e5 *'))
+    assert len(menu_mostrati) == 2
+    assert _avviso("Crazyhouse") in capsys.readouterr().out
+
+
+def test_dal_profilo_gli_scacchi_si_aprono_come_prima(monkeypatch):
+    from orologic_modules import lichess_profiler
+
+    aperte = []
+    monkeypatch.setattr(lichess_profiler, "menu", lambda *_a, **_k: "1")
+    monkeypatch.setattr(lichess_profiler, "enter_escape", lambda *_a, **_k: True)
+    monkeypatch.setattr(easyfish_app, "run", aperte.append)
+    import pyperclip
+
+    monkeypatch.setattr(pyperclip, "copy", lambda _testo: None)
+    lichess_profiler.choose_game_for_analysis(_profilo("1. e4 e5 *"))
+    assert len(aperte) == 1 and [m.uci() for m in aperte[0].mainline_moves()] == ["e2e4", "e7e5"]
+
+
 def _avviso(variante):
     return f"Questa partita e' di {variante}. Easyfish apre solo partite di scacchi e di Chess960: non la apro."
 
@@ -86,3 +170,29 @@ def test_pa_e_pg_con_una_variante_lasciano_la_partita_aperta(finestra, monkeypat
     _premi(finestra, ".\r")
     assert pompa(lambda: not finestra.nucleo.is_alive())
     assert salvate == [game]
+    assert finestra.errori_mostrati == []
+
+
+def test_pa_con_l_intestazione_scritta_male_apre_la_partita(finestra, monkeypatch):
+    """Revisione della 9.14.8: con [Variant "Standard "] .pa salvava la
+    partita di prima e poi cadeva costruendo la scacchiera. Ora la partita
+    si apre, ripulita."""
+    game = partita()
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    salvate = []
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g) or True)
+    scritta_male = _di("Standard ")
+    monkeypatch.setattr(easyfish_app, "ScegliPartitaDallaCartella", lambda: scritta_male)
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, "_Bella\r")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
+    _premi(finestra, ".pa\r")
+    assert pompa(lambda: "Nuova partita caricata." in finestra.area.GetValue())
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    assert salvate == [game]
+    assert len(finestra.fornitore()["board"].move_stack) == 4
+    assert scritta_male.headers["Variant"] == "Standard"
+    _premi(finestra, ".\r")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+    assert finestra.errori_mostrati == []

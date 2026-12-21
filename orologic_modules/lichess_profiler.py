@@ -634,13 +634,22 @@ def choose_game_for_analysis(games_list):
                         "Errore durante la copia del PGN negli appunti: {error}"
                     ).format(error=e)
                 )
+            from .easyfish import easyfish_app, posizione
+
+            partita = chess.pgn.read_game(io.StringIO(pgn_str))
+            # Una partita di variante non si apre in Easyfish: lo si dice qui,
+            # senza la domanda, e l'elenco resta. Prima la domanda arrivava
+            # lo stesso, e dopo il rifiuto l'elenco scaricato si perdeva
+            # (revisione della 9.14.8).
+            avviso = posizione.avviso_della_variante(partita) if partita is not None else None
+            if avviso is not None:
+                print(avviso)
+                continue
             if not enter_escape(
                 _("Vuoi aprirla in Easyfish? (INVIO per si', ESC per no): ")
             ):
                 continue
-            from .easyfish import easyfish_app
-
-            easyfish_app.run(chess.pgn.read_game(io.StringIO(pgn_str)))
+            easyfish_app.run(partita)
             break
 
 

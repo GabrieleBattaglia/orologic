@@ -384,15 +384,14 @@ def _apri_partita(game):
 def _variante_rifiutata(game):
     """Vero, dopo averlo detto, se la partita e' di una variante che
     Easyfish non sa giocare, come Crazyhouse o Atomic: allora non si apre,
-    e resta aperta la partita di prima (issue 91)."""
-    variante = posizione.variante_da_non_aprire(game)
-    if variante is None:
+    e resta aperta la partita di prima (issue 91). Un'intestazione Variant
+    scritta male, vuota o con spazi intorno, si ripulisce, e la partita
+    degli scacchi si apre."""
+    posizione.ripulisci_la_variante(game)
+    avviso = posizione.avviso_della_variante(game)
+    if avviso is None:
         return False
-    print(
-        _(
-            "Questa partita e' di {variante}. Easyfish apre solo partite di scacchi e di Chess960: non la apro."
-        ).format(variante=variante)
-    )
+    print(avviso)
     return True
 
 
