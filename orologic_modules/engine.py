@@ -23,6 +23,7 @@ from . import (
     board_utils,
     compat_chess,
     config,
+    frequenze_dei_menu,
     localizzazione,
     storage,
     strato,
@@ -1979,6 +1980,7 @@ def _parametri_analisi_automatica(pgn_game, db):
         keyslist=True,
         ntf=_("Scelta non valida: "),
         numbered=db.get("menu_numerati", False),
+        ordered=frequenze_dei_menu.ordine("analisi_automatica", db.get("menu_numerati", False)),
     )
     limit = None
     if analysis_mode == "t":
