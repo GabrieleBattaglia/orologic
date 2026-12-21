@@ -1170,6 +1170,24 @@ def test_una_partita_di_variante_non_lascia_la_ricerca_per_easyfish(prova, tmp_p
     assert d.uscita == ("easyfish", 0) and len(p.avvisi) == 1
 
 
+@pytest.mark.parametrize("azione", ["automatica", "manuale"])
+def test_una_partita_di_variante_non_lascia_la_ricerca_per_l_analisi(prova, tmp_path, azione):
+    """Issue 92: i due pulsanti dell'analisi mandavano al motore una partita
+    di Crazyhouse, che non la sapeva analizzare. Ora l'avviso arriva nella
+    ricerca, che resta aperta; gli scacchi passano come prima."""
+    file = tmp_path / "varianti.pgn"
+    file.write_text(ARCHIVIO + '\n[Event "Varianti"]\n[White "Rossi"]\n[Black "Blu"]\n[Result "1-0"]\n[Variant "Crazyhouse"]\n\n1. e4 e5 1-0\n', encoding="utf-8")
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    p.azione = azione
+    assert d.mostra_partita(4) is False
+    assert p.avvisi == ["Questa partita e' di Crazyhouse. L'analisi apre solo partite di scacchi e di Chess960: non la apro."]
+    assert p.suoni == ["no"] and d.uscita is None and d.IsShown()
+    assert d.mostra_partita(0) is True
+    assert d.uscita == (azione, 0) and len(p.avvisi) == 1
+
+
 def test_dal_nucleo_alla_finestra_e_ritorno(finestra, monkeypatch):
     """Il nucleo chiede la ricerca, la finestra la apre col suo stato, e la
     partita scelta torna al nucleo come uscita."""

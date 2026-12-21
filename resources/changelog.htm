@@ -19,6 +19,13 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.20 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Analisi] L'analisi non apre più le partite di variante, come Crazyhouse, Atomic o Three-check: lo dice, con il nome della variante, e non apre la partita. Prima la partita si apriva, e il motore, che sa solo gli scacchi e Chess960, non la sapeva analizzare. Vale per Analizza e per il comando l, che leggono dagli appunti, e per i pulsanti Analisi automatica e Analisi manuale della ricerca PGN, nella finestra e nel terminale. Con Analizza si torna al menu, col comando l resta aperta la partita di prima, nella ricerca si resta nel suo elenco, e gli appunti restano come erano. Gli scacchi e Chess960 si aprono come sempre. Issue 92.</li>
+  <li>* [Analisi] Una variante che python-chess non conosce, come Shogi, negli appunti non fa più dire che il PGN non è valido: Orologic dice di quale variante si tratta.</li>
+  <li>* [L10N] La frase nuova dell'analisi è tradotta in inglese, spagnolo, francese, portoghese e turco.</li>
+  <li>* [Manuale] Il capitolo 2.3, Analizza una partita, dice quali partite si aprono e che cosa succede con una partita di variante.</li>
+</ul>
 <h4>9.14.19 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Ricerca PGN] Nella finestra, due copie scritte male della stessa variante con le maiuscole diverse, come [Variant "Atomic "] e [Variant " atomic"], restano doppie: il nome ripulito si confronta senza le maiuscole, come python-chess e come fra le copie scritte bene.</li>

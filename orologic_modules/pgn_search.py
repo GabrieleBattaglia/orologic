@@ -1398,7 +1398,14 @@ def _avvia_analisi(game, automatica=None):
     """Gestisce il passaggio di una partita all'analisi (automatica o manuale).
 
     Dalla finestra automatica arriva gia' scelta, coi pulsanti della
-    partita; nel terminale e' None, e la domanda la fa scegliere."""
+    partita; nel terminale e' None, e la domanda la fa scegliere. Una
+    partita di variante non si analizza, e lo si dice (issue 92)."""
+    from orologic_modules.easyfish import posizione
+
+    avviso = posizione.avviso_della_partita(game, analisi=True)
+    if avviso is not None:
+        print(avviso)
+        return
     print(_("Partita selezionata"))
     for k, v in game.headers.items():
         if v and v != "?" and v != "????.??.??":

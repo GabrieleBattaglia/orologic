@@ -397,7 +397,7 @@ def _variante_rifiutata(game):
     scritta male, vuota o con spazi intorno, si ripulisce, e la partita
     degli scacchi si apre."""
     lettura_pgn.ripulisci_la_variante(game)
-    avviso = posizione.avviso_della_variante(game)
+    avviso = posizione.avviso_della_partita(game)
     if avviso is None:
         return False
     print(avviso)

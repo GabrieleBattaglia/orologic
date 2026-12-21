@@ -301,3 +301,73 @@ def test_pa_con_l_intestazione_scritta_male_apre_la_partita(finestra, monkeypatc
     _premi(finestra, ".\r")
     assert pompa(lambda: not finestra.nucleo.is_alive())
     assert finestra.errori_mostrati == []
+
+
+# Issue 92: l'analisi non apre le partite di variante.
+
+
+def _avviso_dell_analisi(variante):
+    return f"Questa partita e' di {variante}. L'analisi apre solo partite di scacchi e di Chess960: non la apro."
+
+
+def _appunti(monkeypatch, testo):
+    copiati = []
+    monkeypatch.setattr(orologic_engine.pyperclip, "paste", lambda: testo)
+    monkeypatch.setattr(orologic_engine.pyperclip, "copy", copiati.append)
+    monkeypatch.setattr(orologic_engine, "Acusticator", lambda *_a, **_k: None)
+    return copiati
+
+
+@pytest.mark.parametrize(("intestazione", "nome"), [("Atomic", "Atomic"), (" Crazyhouse ", "Crazyhouse"), ("Shogi", "Shogi")])
+def test_analizza_e_l_rifiutano_la_variante(monkeypatch, capsys, intestazione, nome):
+    """Analizza e il comando l leggono gli appunti con LoadPGNFromClipboard:
+    la partita di variante non si apre e si dice quale variante e', anche
+    con un nome che python-chess non conosce, che prima sembrava un PGN
+    corrotto. Gli appunti restano come erano."""
+    copiati = _appunti(monkeypatch, f'[Event "Prova"]\n[Variant "{intestazione}"]\n[Result "*"]\n\n{MOSSE}\n')
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    uscita = capsys.readouterr().out
+    assert _avviso_dell_analisi(nome) in uscita
+    assert "PGN non valido" not in uscita
+    assert copiati == []
+
+
+def test_analizza_con_piu_partite_rifiuta_la_variante_scelta(monkeypatch, capsys):
+    testo = (
+        '[Event "Uno"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 e5 *\n\n'
+        '[Event "Due"]\n[White "C"]\n[Black "D"]\n[Result "*"]\n[Variant "Atomic"]\n\n1. e4 e5 *\n'
+    )
+    _appunti(monkeypatch, testo)
+    scelte = iter(["2", "1"])
+    monkeypatch.setattr(orologic_engine, "menu", lambda *_a, **_k: next(scelte))
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    assert _avviso_dell_analisi("Atomic") in capsys.readouterr().out
+    game, _corretta = orologic_engine.LoadPGNFromClipboard()
+    assert game.headers["Event"] == "Uno"
+    assert _avviso_dell_analisi("Atomic") not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("variante", ["Standard", "Chess960"])
+def test_analizza_apre_gli_scacchi_e_i_960(monkeypatch, capsys, variante):
+    _appunti(monkeypatch, f'[Event "Prova"]\n[Variant "{variante}"]\n[Result "*"]\n\n{MOSSE}\n')
+    res = orologic_engine.LoadPGNFromClipboard()
+    assert res is not None and res[0].headers["Variant"] == variante
+    assert "L'analisi apre solo" not in capsys.readouterr().out
+
+
+def test_la_ricerca_non_manda_la_variante_all_analisi(monkeypatch, capsys):
+    """La ricerca del terminale, l'esploratore e le aperture passano da
+    _avvia_analisi: con una partita di variante non parte niente."""
+    from orologic_modules import pgn_search
+
+    def mai(*_a, **_k):
+        raise AssertionError("l'analisi non doveva partire")
+
+    monkeypatch.setattr(orologic_engine, "InitEngine", mai)
+    monkeypatch.setattr(orologic_engine, "AnalisiAutomatica", mai)
+    monkeypatch.setattr(orologic_engine, "AnalyzeGame", mai)
+    for automatica in (True, False, None):
+        pgn_search._avvia_analisi(_di("Atomic"), automatica=automatica)
+        uscita = capsys.readouterr().out
+        assert _avviso_dell_analisi("Atomic") in uscita
+        assert "Partita selezionata" not in uscita

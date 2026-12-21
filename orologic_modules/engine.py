@@ -953,6 +953,18 @@ def SmartInspection(analysis_lines, board):
             print(_("\nComando non riconosciuto."))
 
 
+def _rifiutata_dall_analisi(game):
+    """Vero, dopo averlo detto, se la partita e' di una variante che il
+    motore non sa analizzare, come Atomic o Crazyhouse (issue 92)."""
+    from .easyfish import posizione
+
+    avviso = posizione.avviso_della_partita(game, analisi=True)
+    if avviso is None:
+        return False
+    print(avviso)
+    return True
+
+
 def LoadPGNFromClipboard():
     try:
         text = pyperclip.paste()
@@ -962,6 +974,13 @@ def LoadPGNFromClipboard():
         games, is_corrupted, is_corrected, err_msg, cleaned_text = (
             board_utils.validate_and_clean_pgn(text)
         )
+
+        # Una partita di variante non va all'analisi, e gli appunti restano
+        # com'erano: prima del controllo dei PGN corrotti, come in .pg,
+        # perche' un nome di variante che python-chess non conosce lascia un
+        # errore, e la partita sembrava corrotta (issue 92).
+        if len(games) == 1 and _rifiutata_dall_analisi(games[0]):
+            return None
 
         if is_corrupted:
             Acusticator(["d3", 0.5, 0, config.VOLUME], kind=3)
@@ -991,7 +1010,9 @@ def LoadPGNFromClipboard():
             for i, g in enumerate(games)
         }
         c = menu(partite, p=_("Scegli partita: "), show=True, numbered=True)
-        return (games[int(c) - 1], is_corrected) if c else None
+        if not c or _rifiutata_dall_analisi(games[int(c) - 1]):
+            return None
+        return games[int(c) - 1], is_corrected
     # Il PGN da analizzare arriva dagli appunti e puo' essere
     # qualsiasi cosa: si rinuncia e si torna al menu.
     except Exception:  # noqa: BLE001

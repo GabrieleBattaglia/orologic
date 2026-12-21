@@ -973,19 +973,19 @@ class FinestraRicerca(wx.Dialog):
             self._cerca_i_doppioni()
         if azione is None:
             return False
-        # Una partita di variante non va a Easyfish: lo si dice qui, e la
-        # ricerca resta com'e'. Prima la ricerca si chiudeva, Easyfish diceva
-        # di no, e la ricerca riaperta subito copriva l'avviso (revisione
-        # della 9.14.8).
-        if azione == "easyfish":
-            from .easyfish import posizione
+        # Una partita di variante non va a Easyfish ne' all'analisi: lo si
+        # dice qui, e la ricerca resta com'e'. Prima la ricerca si chiudeva,
+        # Easyfish diceva di no, e la ricerca riaperta subito copriva
+        # l'avviso (revisione della 9.14.8); l'analisi invece la apriva, e il
+        # motore non la sapeva analizzare (issue 92).
+        from .easyfish import posizione
 
-            partita = self.ricerca.archivio.partita_intera(indice)
-            avviso = posizione.avviso_della_variante(partita) if partita is not None else None
-            if avviso is not None:
-                suona("no")
-                self._avvisa(self, avviso)
-                return False
+        partita = self.ricerca.archivio.partita_intera(indice)
+        avviso = posizione.avviso_della_partita(partita, analisi=azione != "easyfish") if partita is not None else None
+        if avviso is not None:
+            suona("no")
+            self._avvisa(self, avviso)
+            return False
         voce, _nodo = self.selezionata()
         self.ricerca.posizione = self.chiavi(voce) if voce is not None else None
         self.uscita = (azione, indice)

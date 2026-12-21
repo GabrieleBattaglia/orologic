@@ -641,7 +641,7 @@ def choose_game_for_analysis(games_list):
             # senza la domanda, e l'elenco resta. Prima la domanda arrivava
             # lo stesso, e dopo il rifiuto l'elenco scaricato si perdeva
             # (revisione della 9.14.8).
-            avviso = posizione.avviso_della_variante(partita) if partita is not None else None
+            avviso = posizione.avviso_della_partita(partita) if partita is not None else None
             if avviso is not None:
                 print(avviso)
                 continue

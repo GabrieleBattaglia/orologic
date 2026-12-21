@@ -119,7 +119,8 @@ def scacchiera_del_nodo(game, nodo):
 
 def variante_da_non_aprire(game):
     """Il nome della variante, se la partita non e' degli scacchi o degli
-    scacchi 960, le sole regole di Easyfish; None se la partita si apre.
+    scacchi 960, le sole regole di Easyfish e del motore; None se la
+    partita si apre.
 
     La scacchiera di Easyfish e' quella degli scacchi: una partita di
     Crazyhouse o di Three-check non si costruiva, una di Atomic si apriva
@@ -139,13 +140,21 @@ def variante_da_non_aprire(game):
     return nome
 
 
-def avviso_della_variante(game):
-    """La frase che dice perche' la partita non si apre in Easyfish, o None
-    se si apre. La usano Easyfish, il profilo di Lichess e la ricerca nella
-    finestra, che controllano prima di lasciare il loro elenco."""
+def avviso_della_partita(game, analisi=False):
+    """La frase che dice perche' la partita non si apre, o None se si apre:
+    in Easyfish, o nell'analisi col motore se analisi e' vero. La usano
+    Easyfish, il profilo di Lichess, la ricerca nella finestra e nel
+    terminale, Analizza e il comando l, che controllano prima di lasciare il
+    loro elenco. Il motore, come Easyfish, sa solo gli scacchi e Chess960:
+    una partita di Atomic finiva in un'analisi vuota, data per fatta, e col
+    riepilogo negli appunti al posto del PGN (issue 92)."""
     variante = variante_da_non_aprire(game)
     if variante is None:
         return None
+    if analisi:
+        return _(
+            "Questa partita e' di {variante}. L'analisi apre solo partite di scacchi e di Chess960: non la apro."
+        ).format(variante=variante)
     return _(
         "Questa partita e' di {variante}. Easyfish apre solo partite di scacchi e di Chess960: non la apro."
     ).format(variante=variante)
