@@ -541,47 +541,11 @@ def scrivi_pgn(percorso, archivio, indici):
 # I doppioni, nel filo, mentre si naviga.
 
 
-# L'intestazione Variant nel testo di una partita, per i doppioni.
-VARIANT_NEL_TESTO = re.compile(r'^[ \t]*\[Variant[ \t]+"([^"\r\n]*)"[ \t]*\][ \t]*(?:\r?\n)?', re.M)
-
-
-def _copia_da_tenere(archivio, indici):
-    """Delle copie della stessa partita, quella che resta: la piu' lunga,
-    cioe' la piu' annotata, e a parita' la prima. Dalla 9.14.14 [Variant
-    "Standard "] e' la stessa partita di [Variant "Standard"] o della
-    partita senza Variant, e Ripara teneva la copia rotta, piu' lunga della
-    sua riga o dei suoi spazi. Cosi', quando una delle copie ha la Variant
-    scritta male, la lunghezza si conta senza la riga della Variant, in
-    tutte le copie, e a parita' resta una copia senza Variant o scritta
-    bene; fra copie scritte bene la scelta e' quella di sempre (revisioni
-    della 9.14.8)."""
-
-    def lunghezza(numero):
-        scheda = archivio.schede[numero]
-        return scheda.fine - scheda.inizio
-
-    righe = {numero: VARIANT_NEL_TESTO.search(archivio.testo_della_partita(numero)) for numero in indici}
-    rotte = set()
-    for numero, trovata in righe.items():
-        if trovata is not None:
-            valore = trovata.group(1)
-            if not valore or valore != valore.strip():
-                rotte.add(numero)
-    if not rotte:
-        return max(indici, key=lambda numero: (lunghezza(numero), -numero))
-
-    def peso(numero):
-        riga = righe[numero]
-        senza_la_riga = lunghezza(numero) - (len(riga.group(0)) if riga is not None else 0)
-        return senza_la_riga, numero not in rotte, -numero
-
-    return max(indici, key=peso)
-
-
 def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
     """{partita: prima uguale} per le copie di una partita gia' vista:
     stesse mosse, stessa partenza, stessi giocatori, evento, data e
-    risultato. avanzamento(percentuale) ogni tre secondi; fermato(), vero,
+    risultato, e la Variant scritta bene in tutte e due, o male in tutte e
+    due. avanzamento(percentuale) ogni tre secondi; fermato(), vero,
     ferma la ricerca e restituisce None."""
     # La prima partita di ogni chiave, e le chiavi con piu' copie con tutti
     # i loro indici: la lista nasce alla seconda copia, e le partite uniche
@@ -609,23 +573,26 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
             # La posizione di partenza e il turno nella chiave: due studi
             # diversi con le stesse coordinate di mossa e intestazioni
             # generiche erano dati per doppi, e Ripara gli errori li toglieva
-            # (R24).
+            # (R24). La Variant scritta male, come [Variant "Standard "],
+            # si legge come quella scritta bene dalla 9.14.14, ma le due copie
+            # non sono doppie, come prima: fra le due Ripara teneva a volte
+            # quella rotta, e a volte toglieva quella annotata (revisioni
+            # della 9.14.8).
             chiave = (
                 scheda.mosse.tobytes(), scheda.fuori, info["White"], info["Black"], info["Event"], info["Date"], info["Result"],
-                info.get("Round", "?"), info.get("FEN", ""),
+                info.get("Round", "?"), info.get("FEN", ""), info.get("VarianteRipulita", False),
             )
         primo = viste.setdefault(chiave, indice)
         if primo != indice:
             copie.setdefault(chiave, [primo]).append(indice)
     # Delle copie della stessa partita resta quella col testo piu' lungo,
-    # cioe' la piu' annotata, e a parita' la prima, con la Variant scritta
-    # male contata a parte (_copia_da_tenere): prima si toglieva la
+    # cioe' la piu' annotata, e a parita' la prima: prima si toglieva la
     # seconda, anche quando era lei ad avere i commenti (R138). Si sceglie
     # alla fine, in una passata: a ogni copia piu' lunga arrivata dopo si
     # scorrevano tutti i doppioni, e il tempo cresceva col quadrato (R152).
     doppioni = {}
     for indici in copie.values():
-        tenuta = _copia_da_tenere(archivio, indici)
+        tenuta = max(indici, key=lambda numero: (archivio.schede[numero].fine - archivio.schede[numero].inizio, -numero))
         doppioni.update({numero: tenuta for numero in indici if numero != tenuta})
     return doppioni
 

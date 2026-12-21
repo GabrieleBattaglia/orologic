@@ -247,15 +247,16 @@ def ripulisci_la_variante(game):
     python-chess legge le mosse sulla scacchiera degli scacchi, ma poi non
     sa costruirla, e con .pa Easyfish cadeva dopo aver salvato la partita
     di prima (revisione della 9.14.8): sono partite di scacchi, e si
-    aprono."""
+    aprono. Vero se l'ha cambiata: per i doppioni dell'archivio."""
     nome = game.headers.get("Variant")
     if nome is None:
-        return
+        return False
     pulito = nome.strip()
     if not pulito:
         del game.headers["Variant"]
     elif pulito != nome:
         game.headers["Variant"] = pulito
+    return not pulito or pulito != nome
 
 
 class LettoreRipulito(chess.pgn.GameBuilder):
@@ -273,7 +274,7 @@ class LettoreRipulito(chess.pgn.GameBuilder):
     partita sbagliata dell'archivio (terza revisione della 9.14.8)."""
 
     def end_headers(self):
-        ripulisci_la_variante(self.game)
+        self.variante_ripulita = ripulisci_la_variante(self.game)
         return super().end_headers()
 
     def handle_error(self, error):
@@ -317,6 +318,7 @@ class _Costruttore(LettoreRipulito):
         self.presenti = set()
         self.scacchiera = None
         self.segno = None
+        self.variante_ripulita = False
 
     def visit_header(self, tagname, tagvalue):
         self.presenti.add(tagname)
@@ -333,7 +335,7 @@ class _Costruttore(LettoreRipulito):
         super().visit_result(result)
 
     def result(self):
-        return self.game, self.presenti, self.scacchiera, self.segno
+        return self.game, self.presenti, self.scacchiera, self.segno, self.variante_ripulita
 
 
 class Scheda:
@@ -445,7 +447,7 @@ def _problemi(game, presenti, scacchiera, segno):
 
 def _scheda(letta, inizio, fine, fuori):
     """(scheda, info) di una partita letta col costruttore."""
-    game, presenti, scacchiera, segno = letta
+    game, presenti, scacchiera, segno, ripulita = letta
     mosse = array.array("H", (codice(m) for m in game.mainline_moves()))
     scheda = Scheda(inizio, fine, mosse, _linee(game), fuori, _problemi(game, presenti, scacchiera, segno))
     info = estrai_info([game.headers])[0]
@@ -454,6 +456,10 @@ def _scheda(letta, inizio, fine, fuori):
     # Per le statistiche di finale del report del PGN (9.11.0).
     info["Stallo"] = scacchiera is not None and scacchiera.is_stalemate()
     info["Promozione"] = any(numero >> 12 for numero in mosse)
+    # Solo per i doppioni, e solo nelle partite che ce l'hanno: le altre
+    # non pagano una chiave in piu'.
+    if ripulita:
+        info["VarianteRipulita"] = True
     return scheda, info
 
 

@@ -197,9 +197,6 @@ def test_i_doppioni_con_la_copia_lunga_dopo_si_cercano_in_una_passata():
         def __len__(self):
             return len(self.schede)
 
-        def testo_della_partita(self, _indice):
-            return ""
-
     inizio = time.perf_counter()
     doppioni = archivio_pgn.cerca_i_doppioni(Archivio())
     durata = time.perf_counter() - inizio
@@ -229,10 +226,12 @@ def test_due_copie_identiche_con_una_mossa_illeggibile_sono_doppie(tmp_path):
     assert archivio_pgn.cerca_i_doppioni(archivio) == {1: 0}
 
 
-# Quinta revisione della 9.14.8: dalla 9.14.14 una Variant scritta male e'
-# la stessa partita di quella scritta bene, e Ripara teneva la copia rotta,
-# piu' lunga di uno spazio.
+# Revisioni della 9.14.8: dalla 9.14.14 una Variant scritta male si legge
+# come quella scritta bene, e fra le due copie Ripara sui doppioni teneva a
+# volte quella rotta, a volte toglieva quella annotata, secondo gli a capo
+# intorno alla partita. Ora non sono doppie, come fino alla 9.14.13.
 CON_LA_VARIANT = '[Event "E"]\n[Site "?"]\n[Date "2026.12.21"]\n[Round "1"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n{variante}\n1. e4 e5 2. Nf3 Nc6 *\n\n'
+ANNOTATE = "1. e4 {Bene} e5 2. Nf3 Nc6"
 
 
 def _con(variante, mosse=None):
@@ -254,26 +253,44 @@ def _con(variante, mosse=None):
         ('[Variant "Atomic"]', '[Variant " Atomic "]'),
     ],
 )
-@pytest.mark.parametrize("prima_la_rotta", [False, True])
-def test_fra_i_doppioni_resta_la_copia_con_la_variant_scritta_bene(tmp_path, bene, male, prima_la_rotta):
-    copie = [_con(bene), _con(male)]
-    if prima_la_rotta:
-        copie.reverse()
-    rotta = 0 if prima_la_rotta else 1
-    assert _doppioni(tmp_path, "".join(copie)) == {rotta: 1 - rotta}
+@pytest.mark.parametrize("annotata", [None, "bene", "male"])
+@pytest.mark.parametrize("fondo", ["\n\n", "\n", "\n\n\n"])
+def test_la_copia_con_la_variant_scritta_male_non_e_doppia(tmp_path, bene, male, annotata, fondo):
+    """In tutti e due gli ordini, con una copia annotata o nessuna, e con il
+    file chiuso da uno, due o tre a capo: Ripara non toglie niente."""
+    for copie in ([(bene, "bene"), (male, "male")], [(male, "male"), (bene, "bene")]):
+        testo = "".join(_con(variante, ANNOTATE if annotata == quale else None) for variante, quale in copie)
+        assert _doppioni(tmp_path, testo.rstrip("\n") + fondo) == {}
 
 
-@pytest.mark.parametrize(("bene", "male"), [('[Variant "Standard"]', '[Variant "Standard "]'), ('[Variant "Standard"]', '[Variant ""]'), ("", '[Variant " "]'), ("", '[Variant "Standard "]')])
-@pytest.mark.parametrize("prima_l_annotata", [False, True])
-def test_fra_i_doppioni_la_copia_annotata_resta_anche_con_la_variant_rotta(tmp_path, bene, male, prima_l_annotata):
-    """La riga della Variant non conta, i commenti si': la copia piu'
-    annotata resta, anche con la Variant scritta male, e anche con un
-    commento breve contro una riga della Variant lunga."""
-    copie = [_con(bene), _con(male, "1. e4 {Bene} e5 2. Nf3 Nc6")]
-    if prima_l_annotata:
-        copie.reverse()
-    annotata = 0 if prima_l_annotata else 1
-    assert _doppioni(tmp_path, "".join(copie)) == {1 - annotata: annotata}
+def test_la_variant_scritta_male_negli_appunti_non_e_doppia(tmp_path):
+    """Dagli appunti carica chiude il testo con un solo a capo."""
+    testo = _con('[Variant "Standard "]') + _con("")
+    archivio, _righe = archivio_pgn.carica("appunti", testo.rstrip("\n"))
+    assert len(archivio) == 2 and archivio_pgn.cerca_i_doppioni(archivio) == {}
+
+
+@pytest.mark.parametrize("male", ['[Variant "Standard "]', '[Variant ""]', '[Variant " Atomic "]'])
+def test_le_copie_con_la_variant_scritta_male_sono_doppie_fra_loro(tmp_path, male):
+    """Due copie con la Variant scritta male restano doppie, e resta la piu'
+    annotata, poi la prima, come per tutte le altre."""
+    assert _doppioni(tmp_path, _con(male) * 2) == {1: 0}
+    assert _doppioni(tmp_path, _con(male) + _con(male, ANNOTATE)) == {0: 1}
+    assert _doppioni(tmp_path, _con(male, ANNOTATE) + _con(male)) == {1: 0}
+
+
+def test_la_variant_conta_come_la_legge_python_chess(tmp_path):
+    """La Variant scritta male si riconosce dalla lettura, non da una riga
+    del testo: un'altra intestazione sulla stessa riga, due righe Variant
+    con l'ultima rotta, che python-chess tiene, e una riga [Variant ""]
+    dentro un commento, che non e' un'intestazione."""
+    stessa_riga = _con("").replace('[Result "*"]\n', '[Result "*"] [Variant "Standard "]\n')
+    due_righe = _con('[Variant "Standard"]\n[Variant "Standard "]')
+    assert _doppioni(tmp_path, _con("") + stessa_riga) == {}
+    assert _doppioni(tmp_path, _con("") + due_righe) == {}
+    nel_commento = _con("", '1. e4 {\n[Variant ""]\n} e5 2. Nf3 Nc6')
+    assert _doppioni(tmp_path, _con("") + nel_commento) == {0: 1}
+    assert _doppioni(tmp_path, nel_commento + _con("")) == {1: 0}
 
 
 @pytest.mark.parametrize(("prima", "seconda", "attesi"), [("", '[Variant "Standard"]', {0: 1}), ('[Variant "Standard"]', "", {1: 0}), ('[Variant "Chess960"]', '[Variant "chess960"]', {1: 0})])

@@ -145,8 +145,8 @@ def test_l_archivio_legge_commenti_varianti_e_mosse_illegali():
     assert list(guasta.mosse) == [1804, 2356]
     assert guasta.problemi == {"mosse": "2. Ke3", "intestazioni": ("Site", "Date", "Round")}
     # La partita che l'archivio apre ha i suoi commenti e solo le sue intestazioni.
-    partita, presenti, scacchiera, segno = chess.pgn.read_game(io.StringIO(ARCHIVIO), Visitor=lettura_pgn._Costruttore)
-    assert presenti == {"Event", "Site", "Date", "Round", "White", "Black", "Result"} and segno == "1-0"
+    partita, presenti, scacchiera, segno, ripulita = chess.pgn.read_game(io.StringIO(ARCHIVIO), Visitor=lettura_pgn._Costruttore)
+    assert presenti == {"Event", "Site", "Date", "Round", "White", "Black", "Result"} and segno == "1-0" and not ripulita
     assert scacchiera.fen() == "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
     e4 = partita.variations[0]
     assert compat_chess.leggi_commento(partita) == "prima delle mosse"

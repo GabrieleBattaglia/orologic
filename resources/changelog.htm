@@ -19,6 +19,11 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.17 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Ricerca PGN] Nella finestra, due copie della stessa partita, una con la Variant scritta bene o senza Variant e una con la Variant vuota o con degli spazi intorno, non sono più doppie, come fino alla 9.14.13: Ripara le tiene tutte e due. La scelta della copia da tenere della 9.14.15 e della 9.14.16 contava anche le righe vuote intorno alla partita, e la riga della Variant la cercava nel testo, anche nei commenti: con la copia buona in fondo al file, o con un a capo in più, restava ancora quella rotta. Ora la Variant scritta male si riconosce da come la legge python-chess, e fra le copie doppie la scelta è tornata quella di sempre: la più lunga, e a parità la prima. Due copie con la Variant scritta male restano doppie fra loro.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.15 dice che con la Variant vuota la sua scelta toglieva dalla lunghezza tutta la riga.</li>
+</ul>
 <h4>9.14.16 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Ricerca PGN] La scelta fra due copie doppie della 9.14.15 sbagliava in due casi. Fra una copia senza Variant e una con [Variant "Standard "] restava ancora quella rotta, ed è il caso più comune, perché quasi tutti i PGN non scrivono la Variant. E una copia con [Variant ""] e un breve commento perdeva contro una con [Variant "Standard"] senza commenti, e Ripara toglieva il commento. Ora, quando una delle copie ha la Variant scritta male, la lunghezza si conta senza la riga della Variant, in tutte le copie: resta la più annotata, e a parità una copia senza Variant o scritta bene. Fra copie con la Variant scritta bene la scelta resta quella di sempre, la più lunga e a parità la prima.</li>
@@ -26,7 +31,7 @@ li { margin-bottom: 0.3em; }
 </ul>
 <h4>9.14.15 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Ricerca PGN] Nella finestra, fra due copie della stessa partita, una con la Variant scritta bene e una con degli spazi intorno o vuota, Ripara toglie quella scritta male, se non è più annotata dell'altra. Dalla 9.14.14 le due copie risultano doppie, e restava la copia rotta, perché il suo testo è più lungo: la 9.14.15 toglieva dalla lunghezza gli spazi di troppo della Variant, e a parità teneva la copia scritta bene.</li>
+  <li>* [Ricerca PGN] Nella finestra, fra due copie della stessa partita, una con la Variant scritta bene e una con degli spazi intorno o vuota, la 9.14.15 prova a far togliere a Ripara quella scritta male. Dalla 9.14.14 le due copie risultano doppie, e restava la copia rotta, perché il suo testo è più lungo: la 9.14.15 toglieva dalla lunghezza gli spazi di troppo della Variant, o tutta la sua riga se era vuota, e a parità teneva la copia scritta bene.</li>
   <li>* [Manuale] Nel changelog, il blocco 9.14.14 dice che la riga inglese del registro arrivava passando a Easyfish o alle analisi, non aprendo la partita nella ricerca.</li>
 </ul>
 <h4>9.14.14 (21 dicembre 2026)</h4>
