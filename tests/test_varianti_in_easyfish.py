@@ -14,7 +14,7 @@ import pytest
 from conftest import pompa
 from test_easyfish_finestra import _premi, partita
 
-from orologic_modules import compat_chess
+from orologic_modules import compat_chess, lettura_pgn
 from orologic_modules import engine as orologic_engine
 from orologic_modules.easyfish import easyfish_app, posizione
 
@@ -71,7 +71,7 @@ def test_la_copia_della_ricerca_va_dopo_la_ripulitura():
     game = _di("Standard ")
     with pytest.raises(ValueError):
         board_utils.CopyPgnGame(game)
-    posizione.ripulisci_la_variante(game)
+    lettura_pgn.ripulisci_la_variante(game)
     assert len(list(board_utils.CopyPgnGame(game).mainline_moves())) == 4
 
 
@@ -136,10 +136,54 @@ def test_pa_legge_la_partita_col_lettore_che_ripulisce(monkeypatch, tmp_path):
     assert len(game.end().board().move_stack) == 4
 
 
+def test_la_ricerca_nel_terminale_tiene_e_costruisce_la_partita():
+    """Terza revisione della 9.14.8: nel terminale la ricerca PGN teneva
+    [Variant "Standard "] fra le buone, e poi l'albero cadeva costruendo
+    la scacchiera, e Orologic si chiudeva."""
+    from orologic_modules import pgn_search
+
+    testo = '[Event "A"]\n[White "Neri"]\n[Result "*"]\n[Variant "Standard "]\n\n1. e4 e5 2. Nf3 Nc6 *\n\n[Event "B"]\n[Variant ""]\n[Result "*"]\n\n1. d4 d5 *\n'
+    games, escluse = pgn_search.leggi_le_partite(testo)
+    assert len(games) == 2 and escluse == 0
+    assert [g.headers.get("Variant") for g in games] == ["Standard", None]
+    assert all(g.errors == [] for g in games)
+    info = pgn_search.estrai_info(games)
+    rami = pgn_search._calcola_rami(games, [0, 1], [], info)
+    assert sorted(ramo[0] for ramo in rami) == ["d4", "e4"]
+    assert pgn_search._calcola_rami(games, [0], ["e4"], info)[0][0] == "e5"
+
+
+def test_analizza_dagli_appunti_apre_la_partita(monkeypatch):
+    """Terza revisione della 9.14.8: Analizza e il comando l leggono gli
+    appunti con lo stesso controllo di .pg, che rifiutava [Variant
+    "Standard "] come PGN corrotto."""
+    monkeypatch.setattr(orologic_engine.pyperclip, "paste", lambda: '[Event "Prova"]\n[Variant "Standard "]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *\n')
+    monkeypatch.setattr(orologic_engine.pyperclip, "copy", lambda _testo: None)
+    monkeypatch.setattr(orologic_engine, "Acusticator", lambda *_a, **_k: None)
+    res = orologic_engine.LoadPGNFromClipboard()
+    assert res is not None
+    game, _corretta = res
+    assert game.errors == [] and game.headers["Variant"] == "Standard"
+    assert len(game.end().board().move_stack) == 4
+
+
+def test_la_lettura_non_scrive_nel_registro(monkeypatch, capsys, caplog):
+    """Terza revisione della 9.14.8: con Shogi, prima della frase della
+    variante, la console riceveva la riga inglese del registro di
+    python-chess, col nome interno della partita."""
+    with caplog.at_level("DEBUG", logger="chess.pgn"):
+        res = _incolla(monkeypatch, '[Variant "Shogi"]\n\n1. e4 e5 *\n')
+        assert res is not None and easyfish_app._variante_rifiutata(res[0]) is True
+    assert [r for r in caplog.records if r.name == "chess.pgn"] == []
+    uscita = capsys.readouterr()
+    assert _avviso("Shogi") in uscita.out and uscita.err == ""
+    assert [str(e) for e in res[0].errors] == ["unsupported variant: Shogi"]
+
+
 def test_ripulire_non_tocca_le_intestazioni_giuste():
     for variante in (None, "Standard", "Crazyhouse"):
         game = _di(variante)
-        posizione.ripulisci_la_variante(game)
+        lettura_pgn.ripulisci_la_variante(game)
         assert game.headers.get("Variant") == variante
 
 

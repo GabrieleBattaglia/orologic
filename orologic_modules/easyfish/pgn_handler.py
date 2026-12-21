@@ -22,7 +22,7 @@ from ..config import (
     percorso_salvataggio,
     sanitize_filename,
 )
-from ..lettura_pgn import VIETATI_NEI_TAG, RighePGN
+from ..lettura_pgn import VIETATI_NEI_TAG, LettoreRipulito, RighePGN
 from . import posizione
 from .constants import (
     DEFAULT_BLACK_SURENAME,
@@ -47,7 +47,7 @@ def PastePGNFromClipboard():
         return None
     try:
         games, is_corrupted, is_corrected, err_msg, cleaned_text = (
-            validate_and_clean_pgn(pgn_string, Visitor=posizione.LettoreRipulito)
+            validate_and_clean_pgn(pgn_string)
         )
 
         # Una partita di variante non si apre comunque: la si restituisce
@@ -271,7 +271,7 @@ def ScegliPartitaDallaCartella():
         if scelta is None:
             return None
         voci = [voci[int(scelta)]]
-    return chess.pgn.read_game(RighePGN(_testo_del_file(percorso), voci[0][0]), Visitor=posizione.LettoreRipulito)
+    return chess.pgn.read_game(RighePGN(_testo_del_file(percorso), voci[0][0]), Visitor=LettoreRipulito)
 
 
 def InitNewPGN(board=None, tags=None):

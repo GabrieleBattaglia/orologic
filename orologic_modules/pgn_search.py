@@ -33,10 +33,12 @@ from orologic_modules import (
 from orologic_modules.config import _
 from orologic_modules.lettura_pgn import (  # noqa: F401
     OGNI_QUANTO,
+    LettoreRipulito,
     RighePGN,
     _partita_da_tenere,
     estrai_info,
     pulita,
+    ripulisci_la_variante,
 )
 
 # Entry point
@@ -281,7 +283,10 @@ def leggi_le_partite(pgn_text, avanzamento=None, interrotta=None, fermato=None):
             break
         posizione = pgn_io.tell()
         try:
-            game = chess.pgn.read_game(pgn_io)
+            # Col lettore che ripulisce la Variant: [Variant "Standard "]
+            # passava fra le buone e poi l'albero cadeva (revisioni della
+            # 9.14.8).
+            game = chess.pgn.read_game(pgn_io, Visitor=LettoreRipulito)
         # Gli archivi PGN arrivano da fuori e possono essere malformati
         # in modi imprevedibili.
         except Exception as e:  # noqa: BLE001
@@ -371,13 +376,11 @@ def _nella_finestra(indirizzo):
                 return
             azione, indice = uscita
             game = ricerca.archivio.partita_intera(indice)
-            from orologic_modules.easyfish import posizione
-
             # Prima della copia, che esporta la partita, e delle analisi, che
             # ne costruiscono le scacchiere: con [Variant ""] o [Variant
             # "Standard "] python-chess non sa costruirle, e la copia cadeva
             # (revisioni della 9.14.8).
-            posizione.ripulisci_la_variante(game)
+            ripulisci_la_variante(game)
             if azione == "easyfish":
                 from orologic_modules.easyfish import easyfish_app
 

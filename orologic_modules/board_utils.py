@@ -12,7 +12,7 @@ from GBUtils import Acusticator
 
 from . import compat_chess, config, localizzazione, modello_prompt, orologio, tempo
 from .config import _
-from .lettura_pgn import RighePGN
+from .lettura_pgn import LettoreRipulito, RighePGN
 
 LARGHEZZA_BRAILLE = 40
 
@@ -1169,9 +1169,9 @@ def parse_mmss_to_seconds(time_str):
     return tempo.da_mmss(time_str)
 
 
-def validate_and_clean_pgn(pgn_text, Visitor=chess.pgn.GameBuilder):
-    """Visitor e' il lettore di python-chess: Easyfish passa il suo, che
-    ripulisce l'intestazione Variant."""
+def validate_and_clean_pgn(pgn_text):
+    """Le partite si leggono col lettore che ripulisce l'intestazione
+    Variant: lo usano .pg di Easyfish, Analizza e il comando l."""
     if not pgn_text or not pgn_text.strip():
         return None, True, False, _("Il testo e' vuoto o non contiene dati."), ""
 
@@ -1179,7 +1179,7 @@ def validate_and_clean_pgn(pgn_text, Visitor=chess.pgn.GameBuilder):
     games = []
     try:
         while True:
-            game = chess.pgn.read_game(pgn_io, Visitor=Visitor)
+            game = chess.pgn.read_game(pgn_io, Visitor=LettoreRipulito)
             if not game:
                 break
             games.append(game)

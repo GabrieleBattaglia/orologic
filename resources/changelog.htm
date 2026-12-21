@@ -19,6 +19,12 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.13 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Ricerca PGN] Nel terminale, un archivio con una partita dall'intestazione Variant vuota o con degli spazi intorno non chiude più Orologic: la ricerca la legge con l'intestazione ripulita, come partita di scacchi. Prima la teneva fra le partite buone, e poi l'albero delle aperture cadeva costruendone la scacchiera.</li>
+  <li>* [Analisi] Analizza, nel menu principale, e il comando l dell'analisi manuale aprono anche una partita degli appunti con la Variant scritta male, come .pg di Easyfish. Prima la rifiutavano come PGN corrotto, con l'errore inglese di python-chess.</li>
+  <li>* [Core] Quando Orologic legge una partita sbagliata dagli appunti, da .pa o da un archivio della ricerca nel terminale, sulla console non arriva più la riga inglese del registro di python-chess, con il nome interno della partita. Gli errori restano nella partita, dove Orologic li legge, come già faceva la ricerca nella finestra. Con .pg e una partita di Shogi, per esempio, arriva soltanto la frase della variante.</li>
+</ul>
 <h4>9.14.12 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Easyfish] Anche con .pg una partita con l'intestazione Variant vuota, o con degli spazi intorno, si apre come partita di scacchi: Easyfish la legge con l'intestazione già ripulita, e con .pa ora fa lo stesso. Prima .pg la rifiutava come PGN corrotto, con l'errore inglese di python-chess, mentre con .pa la stessa partita si apriva.</li>

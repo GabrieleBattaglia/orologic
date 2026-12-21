@@ -238,6 +238,48 @@ def _partita_da_tenere(game):
     return "buona"
 
 
+# L'intestazione Variant scritta male.
+
+
+def ripulisci_la_variante(game):
+    """L'intestazione Variant come la vuole python-chess: senza spazi
+    intorno, e via se e' vuota. Con [Variant ""] o [Variant "Standard "]
+    python-chess legge le mosse sulla scacchiera degli scacchi, ma poi non
+    sa costruirla, e con .pa Easyfish cadeva dopo aver salvato la partita
+    di prima (revisione della 9.14.8): sono partite di scacchi, e si
+    aprono."""
+    nome = game.headers.get("Variant")
+    if nome is None:
+        return
+    pulito = nome.strip()
+    if not pulito:
+        del game.headers["Variant"]
+    elif pulito != nome:
+        game.headers["Variant"] = pulito
+
+
+class LettoreRipulito(chess.pgn.GameBuilder):
+    """Il lettore delle partite di python-chess, con l'intestazione Variant
+    ripulita prima che si scelga la scacchiera: end_headers arriva prima di
+    quella scelta, nella 1.11 e nella 2.0. Ripulire dopo la lettura non
+    basta, perche' la lettura di [Variant "Standard "] lascia un errore: il
+    PGN sembrava corrotto con .pg e con Analizza, e la ricerca nel terminale
+    cadeva costruendo l'albero (revisioni della 9.14.8).
+
+    Gli errori vanno nella partita e non nel registro di python-chess, come
+    nel costruttore dell'archivio della finestra: la riga inglese del
+    registro, col nome interno della partita, arrivava sulla console prima
+    della frase di Orologic, e nella ricerca del terminale una per ogni
+    partita sbagliata dell'archivio (terza revisione della 9.14.8)."""
+
+    def end_headers(self):
+        ripulisci_la_variante(self.game)
+        return super().end_headers()
+
+    def handle_error(self, error):
+        self.game.errors.append(error)
+
+
 # Le mosse come numeri da due byte: da, a e promozione.
 
 

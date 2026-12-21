@@ -9,7 +9,16 @@ import chess
 import chess.engine
 from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from .. import board_utils, chiavi_dei_menu, compat_chess, config, cruscotto, strato, ui
+from .. import (
+    board_utils,
+    chiavi_dei_menu,
+    compat_chess,
+    config,
+    cruscotto,
+    lettura_pgn,
+    strato,
+    ui,
+)
 from .. import engine as orologic_engine
 
 # DRY: Uso le utility di Orologic
@@ -387,7 +396,7 @@ def _variante_rifiutata(game):
     e resta aperta la partita di prima (issue 91). Un'intestazione Variant
     scritta male, vuota o con spazi intorno, si ripulisce, e la partita
     degli scacchi si apre."""
-    posizione.ripulisci_la_variante(game)
+    lettura_pgn.ripulisci_la_variante(game)
     avviso = posizione.avviso_della_variante(game)
     if avviso is None:
         return False

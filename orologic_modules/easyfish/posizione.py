@@ -139,35 +139,6 @@ def variante_da_non_aprire(game):
     return nome
 
 
-def ripulisci_la_variante(game):
-    """L'intestazione Variant come la vuole python-chess: senza spazi
-    intorno, e via se e' vuota. Con [Variant ""] o [Variant "Standard "]
-    python-chess legge le mosse sulla scacchiera degli scacchi, ma poi non
-    sa costruirla, e con .pa Easyfish cadeva dopo aver salvato la partita
-    di prima (revisione della 9.14.8): sono partite di scacchi, e si
-    aprono."""
-    nome = game.headers.get("Variant")
-    if nome is None:
-        return
-    pulito = nome.strip()
-    if not pulito:
-        del game.headers["Variant"]
-    elif pulito != nome:
-        game.headers["Variant"] = pulito
-
-
-class LettoreRipulito(chess.pgn.GameBuilder):
-    """Il lettore delle partite di python-chess, con l'intestazione Variant
-    ripulita prima che si scelga la scacchiera: end_headers arriva prima di
-    quella scelta, nella 1.11 e nella 2.0. Ripulire dopo la lettura non
-    basta con .pg, perche' la lettura di [Variant "Standard "] lascia un
-    errore, e il PGN sembrava corrotto (seconda revisione della 9.14.8)."""
-
-    def end_headers(self):
-        ripulisci_la_variante(self.game)
-        return super().end_headers()
-
-
 def avviso_della_variante(game):
     """La frase che dice perche' la partita non si apre in Easyfish, o None
     se si apre. La usano Easyfish, il profilo di Lichess e la ricerca nella
