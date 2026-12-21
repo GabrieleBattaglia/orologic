@@ -19,10 +19,15 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.15 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Ricerca PGN] Nella finestra, fra due copie della stessa partita, una con la Variant scritta bene e una con degli spazi intorno o vuota, Ripara toglie quella scritta male, se non è più annotata dell'altra. Dalla 9.14.14 le due copie risultano doppie, e restava la copia rotta, perché il suo testo è più lungo di uno spazio: ora gli spazi di troppo della Variant non contano nella lunghezza, e a parità resta la copia scritta bene.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.14 dice che la riga inglese del registro arrivava passando a Easyfish o alle analisi, non aprendo la partita nella ricerca.</li>
+</ul>
 <h4>9.14.14 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Ricerca PGN] Nella finestra, una partita con l'intestazione Variant vuota o con degli spazi intorno al nome si legge come quella scritta bene: [Variant "Standard "] è una partita di scacchi, nell'albero e senza errori, e [Variant " Crazyhouse "] è di Crazyhouse, come [Variant "Crazyhouse"]. Prima finiva fra le partite con errori, sotto le mosse illegali, con l'errore inglese di python-chess al posto della mossa, e Ripara non la sistemava; con " Crazyhouse " la partita mandata all'analisi perdeva le mosse dal primo pezzo calato.</li>
-  <li>* [Ricerca PGN] Nella finestra, aprire una partita della ricerca non scrive più nel registro la riga inglese di python-chess, che arrivava sulla console o nel file degli errori: anche la partita aperta si legge col lettore di Orologic.</li>
+  <li>* [Ricerca PGN] Nella finestra, passare da una partita della ricerca a Easyfish o alle analisi non scrive più nel registro la riga inglese di python-chess, che arrivava sulla console o nel file degli errori: anche la partita aperta si legge col lettore di Orologic.</li>
   <li>* [Manuale] Nel changelog, il blocco 9.14.13 dice che Analizza apre la partita con la Variant scritta male quando il nome è degli scacchi, e che una partita di variante resta un limite della issue 92.</li>
 </ul>
 <h4>9.14.13 (21 dicembre 2026)</h4>

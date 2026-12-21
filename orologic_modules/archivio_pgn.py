@@ -541,6 +541,32 @@ def scrivi_pgn(percorso, archivio, indici):
 # I doppioni, nel filo, mentre si naviga.
 
 
+# L'intestazione Variant nel testo di una partita, per i doppioni.
+VARIANT_NEL_TESTO = re.compile(r'^[ \t]*\[Variant[ \t]+"([^"\r\n]*)"[ \t]*\][ \t]*(?:\r?\n)?', re.M)
+
+
+def _peso_della_copia(archivio, numero):
+    """Quanto vale una copia, fra i doppioni: la lunghezza del testo, cioe'
+    quanto e' annotata, senza gli spazi di troppo della Variant; a parita'
+    la copia con la Variant scritta bene, poi la prima. Dalla 9.14.14
+    [Variant "Standard "] e' la stessa partita di [Variant "Standard"], e
+    Ripara teneva la copia rotta, piu' lunga di uno spazio (quinta
+    revisione della 9.14.8)."""
+    scheda = archivio.schede[numero]
+    lunghezza = scheda.fine - scheda.inizio
+    scritta_bene = True
+    trovata = VARIANT_NEL_TESTO.search(archivio.testo_della_partita(numero))
+    if trovata is not None:
+        valore = trovata.group(1)
+        if not valore.strip():
+            lunghezza -= len(trovata.group(0))
+            scritta_bene = False
+        elif valore != valore.strip():
+            lunghezza -= len(valore) - len(valore.strip())
+            scritta_bene = False
+    return lunghezza, scritta_bene, -numero
+
+
 def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
     """{partita: prima uguale} per le copie di una partita gia' vista:
     stesse mosse, stessa partenza, stessi giocatori, evento, data e
@@ -581,13 +607,14 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
         if primo != indice:
             copie.setdefault(chiave, [primo]).append(indice)
     # Delle copie della stessa partita resta quella col testo piu' lungo,
-    # cioe' la piu' annotata, e a parita' la prima: prima si toglieva la
+    # cioe' la piu' annotata, e a parita' quella con la Variant scritta
+    # bene, poi la prima (_peso_della_copia): prima si toglieva la
     # seconda, anche quando era lei ad avere i commenti (R138). Si sceglie
     # alla fine, in una passata: a ogni copia piu' lunga arrivata dopo si
     # scorrevano tutti i doppioni, e il tempo cresceva col quadrato (R152).
     doppioni = {}
     for indici in copie.values():
-        tenuta = max(indici, key=lambda numero: (archivio.schede[numero].fine - archivio.schede[numero].inizio, -numero))
+        tenuta = max(indici, key=lambda numero: _peso_della_copia(archivio, numero))
         doppioni.update({numero: tenuta for numero in indici if numero != tenuta})
     return doppioni
 

@@ -5,6 +5,8 @@
 """Due partite con le stesse mosse e le stesse intestazioni generiche, ma
 una posizione di partenza o un turno diversi, non sono doppioni."""
 
+import pytest
+
 from orologic_modules import archivio_pgn
 
 STUDIO = '[Event "Studi"]\n[White "?"]\n[Black "?"]\n[Date "????.??.??"]\n[Round "{turno}"]\n[Result "*"]\n{fen}\n1. Kd2 *\n\n'
@@ -195,6 +197,9 @@ def test_i_doppioni_con_la_copia_lunga_dopo_si_cercano_in_una_passata():
         def __len__(self):
             return len(self.schede)
 
+        def testo_della_partita(self, _indice):
+            return ""
+
     inizio = time.perf_counter()
     doppioni = archivio_pgn.cerca_i_doppioni(Archivio())
     durata = time.perf_counter() - inizio
@@ -222,3 +227,27 @@ def test_due_copie_identiche_con_una_mossa_illeggibile_sono_doppie(tmp_path):
     archivio = _archivio(tmp_path, partita + partita + diversa)
     assert all("mosse" in (scheda.problemi or {}) for scheda in archivio.schede)
     assert archivio_pgn.cerca_i_doppioni(archivio) == {1: 0}
+
+
+# Quinta revisione della 9.14.8: dalla 9.14.14 una Variant scritta male e'
+# la stessa partita di quella scritta bene, e Ripara teneva la copia rotta,
+# piu' lunga di uno spazio.
+CON_LA_VARIANT = '[Event "E"]\n[Site "?"]\n[Date "2026.12.21"]\n[Round "1"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n{variante}\n1. e4 e5 2. Nf3 Nc6 *\n\n'
+
+
+@pytest.mark.parametrize(("bene", "male"), [('[Variant "Standard"]', '[Variant "Standard "]'), ("", '[Variant ""]'), ('[Variant "Atomic"]', '[Variant " Atomic "]')])
+@pytest.mark.parametrize("prima_la_rotta", [False, True])
+def test_fra_i_doppioni_resta_la_copia_con_la_variant_scritta_bene(tmp_path, bene, male, prima_la_rotta):
+    copie = [CON_LA_VARIANT.format(variante=bene), CON_LA_VARIANT.format(variante=male)]
+    if prima_la_rotta:
+        copie.reverse()
+    rotta = 0 if prima_la_rotta else 1
+    assert _doppioni(tmp_path, "".join(copie)) == {rotta: 1 - rotta}
+
+
+def test_fra_i_doppioni_la_copia_annotata_resta_anche_con_la_variant_rotta(tmp_path):
+    """Gli spazi della Variant non contano, i commenti si': la copia piu'
+    annotata resta, anche con la Variant scritta male."""
+    bene = CON_LA_VARIANT.format(variante='[Variant "Standard"]')
+    annotata = CON_LA_VARIANT.format(variante='[Variant "Standard "]').replace("1. e4", "1. e4 {Il centro}")
+    assert _doppioni(tmp_path, bene + annotata) == {0: 1}
