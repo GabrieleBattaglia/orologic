@@ -140,6 +140,19 @@ def variante_da_non_aprire(game):
     return nome
 
 
+def scacchiera_illeggibile(game):
+    """Vero se la scacchiera di partenza della partita non si costruisce,
+    come con una FEN dal carattere sbagliato: python-chess legge la partita,
+    mette l'errore fra i suoi e salta le mosse, ma game.board() solleva
+    ValueError. Easyfish cadeva aprendola con .pa, dopo aver salvato la
+    partita di prima, e la ricerca nella finestra copiandola (issue 93)."""
+    try:
+        game.board()
+    except ValueError:
+        return True
+    return False
+
+
 def avviso_della_partita(game, analisi=False):
     """La frase che dice perche' la partita non si apre, o None se si apre:
     in Easyfish, o nell'analisi col motore se analisi e' vero. La usano
@@ -147,9 +160,13 @@ def avviso_della_partita(game, analisi=False):
     terminale, Analizza e il comando l, che controllano prima di lasciare il
     loro elenco. Il motore, come Easyfish, sa solo gli scacchi e Chess960:
     una partita di Atomic finiva in un'analisi vuota, data per fatta, e col
-    riepilogo negli appunti al posto del PGN (issue 92)."""
+    riepilogo negli appunti al posto del PGN (issue 92). Dopo la variante si
+    guarda la FEN: una scacchiera di partenza che non si costruisce non si
+    apre ne' qui ne' la' (issue 93)."""
     variante = variante_da_non_aprire(game)
     if variante is None:
+        if scacchiera_illeggibile(game):
+            return _("L'intestazione FEN di questa partita non si legge: non la apro.")
         return None
     if analisi:
         return _(

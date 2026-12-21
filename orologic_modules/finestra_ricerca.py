@@ -973,11 +973,13 @@ class FinestraRicerca(wx.Dialog):
             self._cerca_i_doppioni()
         if azione is None:
             return False
-        # Una partita di variante non va a Easyfish ne' all'analisi: lo si
-        # dice qui, e la ricerca resta com'e'. Prima la ricerca si chiudeva,
-        # Easyfish diceva di no, e la ricerca riaperta subito copriva
-        # l'avviso (revisione della 9.14.8); l'analisi invece la apriva, e il
-        # motore non la sapeva analizzare (issue 92).
+        # Una partita di variante, o con la FEN che non si legge, non va a
+        # Easyfish ne' all'analisi: lo si dice qui, e la ricerca resta com'e'.
+        # Prima la ricerca si chiudeva, Easyfish diceva di no, e la ricerca
+        # riaperta subito copriva l'avviso (revisione della 9.14.8);
+        # l'analisi invece la apriva, e il motore non la sapeva analizzare
+        # (issue 92); con la FEN sbagliata la copia della partita cadeva
+        # (issue 93).
         from .easyfish import posizione
 
         partita = self.ricerca.archivio.partita_intera(indice)

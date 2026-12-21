@@ -1399,7 +1399,8 @@ def _avvia_analisi(game, automatica=None):
 
     Dalla finestra automatica arriva gia' scelta, coi pulsanti della
     partita; nel terminale e' None, e la domanda la fa scegliere. Una
-    partita di variante non si analizza, e lo si dice (issue 92)."""
+    partita di variante non si analizza, e lo si dice (issue 92); neanche
+    una con la FEN che non si legge (issue 93)."""
     from orologic_modules.easyfish import posizione
 
     avviso = posizione.avviso_della_partita(game, analisi=True)

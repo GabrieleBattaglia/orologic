@@ -390,12 +390,12 @@ def _apri_partita(game):
     return posizione.scacchiera_del_nodo(game, nodo), nodo
 
 
-def _variante_rifiutata(game):
+def _partita_rifiutata(game):
     """Vero, dopo averlo detto, se la partita e' di una variante che
-    Easyfish non sa giocare, come Crazyhouse o Atomic: allora non si apre,
-    e resta aperta la partita di prima (issue 91). Un'intestazione Variant
-    scritta male, vuota o con spazi intorno, si ripulisce, e la partita
-    degli scacchi si apre."""
+    Easyfish non sa giocare, come Crazyhouse o Atomic (issue 91), o ha una
+    FEN che non si legge (issue 93): allora non si apre, e resta aperta la
+    partita di prima. Un'intestazione Variant scritta male, vuota o con
+    spazi intorno, si ripulisce, e la partita degli scacchi si apre."""
     lettura_pgn.ripulisci_la_variante(game)
     avviso = posizione.avviso_della_partita(game)
     if avviso is None:
@@ -457,7 +457,7 @@ def run(partita=None):
     Una partita di variante, come una di Crazyhouse dal profilo di Lichess,
     non apre Easyfish: lo si dice, e si torna da dove si e' venuti.
     """
-    if partita is not None and _variante_rifiutata(partita):
+    if partita is not None and _partita_rifiutata(partita):
         return
     # Easyfish analizza con la forza della configurazione, anche dopo una
     # partita contro il motore indebolito.
@@ -884,7 +884,7 @@ def _esegui(partita=None):
                 res = PastePGNFromClipboard()
                 if res:
                     loaded_game, is_corrected = res
-                    if _variante_rifiutata(loaded_game):
+                    if _partita_rifiutata(loaded_game):
                         continue
                     print(
                         _(
@@ -920,7 +920,7 @@ def _esegui(partita=None):
 
             elif cmd == ".pa":
                 scelta = ScegliPartitaDallaCartella()
-                if scelta is not None and not _variante_rifiutata(scelta):
+                if scelta is not None and not _partita_rifiutata(scelta):
                     # Come .pg: la partita modificata si salva in un file
                     # nuovo, quindi aprirne un'altra non fa perdere niente.
                     if is_modified:

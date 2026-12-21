@@ -1188,6 +1188,26 @@ def test_una_partita_di_variante_non_lascia_la_ricerca_per_l_analisi(prova, tmp_
     assert d.uscita == (azione, 0) and len(p.avvisi) == 1
 
 
+@pytest.mark.parametrize("azione", ["easyfish", "automatica", "manuale"])
+def test_una_partita_con_la_fen_sbagliata_non_lascia_la_ricerca(prova, tmp_path, azione):
+    """Issue 93: l'archivio carica la partita con la FEN che non si legge,
+    fuori dall'albero, e mandarla a Easyfish la faceva cadere nella copia.
+    Ora l'avviso arriva nella ricerca, che resta aperta."""
+    file = tmp_path / "fen.pgn"
+    sbagliata = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1"
+    file.write_text(ARCHIVIO + f'\n[Event "Fen"]\n[White "Rossi"]\n[Black "Blu"]\n[Result "1-0"]\n[SetUp "1"]\n[FEN "{sbagliata}"]\n\n1. e4 e5 1-0\n', encoding="utf-8")
+    p = prova(archivio_pgn.Ricerca(), str(file))
+    d = p.dialogo
+    assert pompa(lambda: d.ricerca.archivio is not None and not d.in_corso())
+    assert d.ricerca.archivio.partita_intera(4).headers["FEN"] == sbagliata
+    p.azione = azione
+    assert d.mostra_partita(4) is False
+    assert p.avvisi == ["L'intestazione FEN di questa partita non si legge: non la apro."]
+    assert p.suoni == ["no"] and d.uscita is None and d.IsShown()
+    assert d.mostra_partita(0) is True
+    assert d.uscita == (azione, 0) and len(p.avvisi) == 1
+
+
 def test_dal_nucleo_alla_finestra_e_ritorno(finestra, monkeypatch):
     """Il nucleo chiede la ricerca, la finestra la apre col suo stato, e la
     partita scelta torna al nucleo come uscita."""

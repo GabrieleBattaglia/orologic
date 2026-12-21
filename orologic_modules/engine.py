@@ -955,7 +955,8 @@ def SmartInspection(analysis_lines, board):
 
 def _rifiutata_dall_analisi(game):
     """Vero, dopo averlo detto, se la partita e' di una variante che il
-    motore non sa analizzare, come Atomic o Crazyhouse (issue 92)."""
+    motore non sa analizzare, come Atomic o Crazyhouse (issue 92), o ha una
+    FEN che non si legge (issue 93)."""
     from .easyfish import posizione
 
     avviso = posizione.avviso_della_partita(game, analisi=True)
@@ -978,7 +979,8 @@ def LoadPGNFromClipboard():
         # Una partita di variante non va all'analisi, e gli appunti restano
         # com'erano: prima del controllo dei PGN corrotti, come in .pg,
         # perche' un nome di variante che python-chess non conosce lascia un
-        # errore, e la partita sembrava corrotta (issue 92).
+        # errore, e la partita sembrava corrotta (issue 92). Lo stesso per la
+        # FEN che non si legge, che lo dice meglio (issue 93).
         if len(games) == 1 and _rifiutata_dall_analisi(games[0]):
             return None
 

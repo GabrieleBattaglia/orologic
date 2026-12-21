@@ -55,7 +55,7 @@ def test_le_intestazioni_scritte_male_si_ripuliscono_e_si_aprono(variante):
     game = _di(variante)
     with pytest.raises(ValueError):
         game.board()
-    assert easyfish_app._variante_rifiutata(game) is False
+    assert easyfish_app._partita_rifiutata(game) is False
     assert game.headers.get("Variant") == (variante.strip() or None)
     board = posizione.scacchiera_del_nodo(game, game.end())
     assert len(board.move_stack) == 4
@@ -96,7 +96,7 @@ def test_pg_con_l_intestazione_scritta_male_la_apre(monkeypatch, variante):
     game, _corretta = res
     assert game.errors == []
     assert game.headers.get("Variant") == (variante.strip() or None)
-    assert easyfish_app._variante_rifiutata(game) is False
+    assert easyfish_app._partita_rifiutata(game) is False
     assert len(game.end().board().move_stack) == 4
 
 
@@ -109,7 +109,7 @@ def test_pg_con_una_variante_dice_la_variante(monkeypatch, capsys, variante, nom
     assert res is not None
     game, corretta = res
     assert corretta is False
-    assert easyfish_app._variante_rifiutata(game) is True
+    assert easyfish_app._partita_rifiutata(game) is True
     uscita = capsys.readouterr().out
     assert _avviso(nome) in uscita
     assert "PGN non valido" not in uscita
@@ -173,7 +173,7 @@ def test_la_lettura_non_scrive_nel_registro(monkeypatch, capsys, caplog):
     python-chess, col nome interno della partita."""
     with caplog.at_level("DEBUG", logger="chess.pgn"):
         res = _incolla(monkeypatch, '[Variant "Shogi"]\n\n1. e4 e5 *\n')
-        assert res is not None and easyfish_app._variante_rifiutata(res[0]) is True
+        assert res is not None and easyfish_app._partita_rifiutata(res[0]) is True
     assert [r for r in caplog.records if r.name == "chess.pgn"] == []
     uscita = capsys.readouterr()
     assert _avviso("Shogi") in uscita.out and uscita.err == ""
@@ -371,3 +371,96 @@ def test_la_ricerca_non_manda_la_variante_all_analisi(monkeypatch, capsys):
         uscita = capsys.readouterr().out
         assert _avviso_dell_analisi("Atomic") in uscita
         assert "Partita selezionata" not in uscita
+
+
+# Issue 93: la partita con la FEN che non si legge non si apre.
+
+FEN_SBAGLIATA = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1"
+AVVISO_DELLA_FEN = "L'intestazione FEN di questa partita non si legge: non la apro."
+
+
+def _con_la_fen(fen, variante=None):
+    intestazioni = f'[Variant "{variante}"]\n' if variante is not None else ""
+    return chess.pgn.read_game(io.StringIO(f'[SetUp "1"]\n[FEN "{fen}"]\n{intestazioni}\n{MOSSE}'))
+
+
+@pytest.mark.parametrize("analisi", [False, True])
+def test_la_fen_che_non_si_legge_non_si_apre(analisi):
+    game = _con_la_fen(FEN_SBAGLIATA)
+    assert game.errors
+    assert posizione.scacchiera_illeggibile(game) is True
+    assert posizione.avviso_della_partita(game, analisi=analisi) == AVVISO_DELLA_FEN
+
+
+@pytest.mark.parametrize("analisi", [False, True])
+def test_la_fen_giusta_si_apre(analisi):
+    game = _con_la_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
+    assert posizione.scacchiera_illeggibile(game) is False
+    assert posizione.avviso_della_partita(game, analisi=analisi) is None
+
+
+def test_con_la_variante_e_la_fen_sbagliata_si_dice_la_variante():
+    game = _con_la_fen(FEN_SBAGLIATA, "Atomic")
+    assert posizione.avviso_della_partita(game) == _avviso("Atomic")
+    assert posizione.avviso_della_partita(game, analisi=True) == _avviso_dell_analisi("Atomic")
+
+
+def test_chess960_con_la_fen_sbagliata_non_si_apre():
+    assert posizione.avviso_della_partita(_con_la_fen(FEN_SBAGLIATA, "Chess960")) == AVVISO_DELLA_FEN
+
+
+def test_analizza_e_l_rifiutano_la_fen_che_non_si_legge(monkeypatch, capsys):
+    copiati = _appunti(monkeypatch, f'[Event "Prova"]\n[SetUp "1"]\n[FEN "{FEN_SBAGLIATA}"]\n[Result "*"]\n\n{MOSSE}\n')
+    assert orologic_engine.LoadPGNFromClipboard() is None
+    assert AVVISO_DELLA_FEN in capsys.readouterr().out
+    assert copiati == []
+
+
+def test_la_ricerca_non_manda_la_fen_sbagliata_all_analisi(monkeypatch, capsys):
+    from orologic_modules import pgn_search
+
+    def mai(*_a, **_k):
+        raise AssertionError("l'analisi non doveva partire")
+
+    monkeypatch.setattr(orologic_engine, "InitEngine", mai)
+    monkeypatch.setattr(orologic_engine, "AnalisiAutomatica", mai)
+    monkeypatch.setattr(orologic_engine, "AnalyzeGame", mai)
+    for automatica in (True, False, None):
+        pgn_search._avvia_analisi(_con_la_fen(FEN_SBAGLIATA), automatica=automatica)
+        assert AVVISO_DELLA_FEN in capsys.readouterr().out
+
+
+def test_easyfish_non_apre_la_fen_che_non_si_legge(finestra, monkeypatch):
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=_con_la_fen(FEN_SBAGLIATA)))
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+    testo = finestra.area.GetValue()
+    assert AVVISO_DELLA_FEN in testo
+    assert "Benvenuto in Easyfish" not in testo
+    assert finestra.errori_mostrati == []
+
+
+@pytest.mark.parametrize("comando", [".pa", ".pg"])
+def test_pa_e_pg_con_la_fen_sbagliata_lasciano_la_partita_aperta(finestra, monkeypatch, comando):
+    """Con .pa Easyfish salvava la partita aperta e poi cadeva costruendo la
+    scacchiera di quella nuova: ora la rifiuta prima di tutto."""
+    game = partita()
+    monkeypatch.setattr(orologic_engine, "ENGINE", object())
+    salvate = []
+    monkeypatch.setattr(easyfish_app, "SaveGameToFile", lambda g: salvate.append(g) or True)
+    sbagliata = _con_la_fen(FEN_SBAGLIATA)
+    monkeypatch.setattr(easyfish_app, "ScegliPartitaDallaCartella", lambda: sbagliata)
+    monkeypatch.setattr(easyfish_app, "PastePGNFromClipboard", lambda: (sbagliata, False))
+    finestra.avvia_il_nucleo(lambda: easyfish_app.run(partita=game))
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, "_Bella\r")
+    assert pompa(lambda: compat_chess.leggi_commento(game.end()) == "Bella")
+    _premi(finestra, comando + "\r")
+    assert pompa(lambda: AVVISO_DELLA_FEN in finestra.area.GetValue())
+    assert pompa(lambda: finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    assert salvate == []
+    assert len(finestra.fornitore()["board"].move_stack) == 5
+    _premi(finestra, ".\r")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+    assert salvate == [game]
+    assert finestra.errori_mostrati == []
