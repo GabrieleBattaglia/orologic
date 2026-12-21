@@ -19,9 +19,14 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.16 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Ricerca PGN] La scelta fra due copie doppie della 9.14.15 sbagliava in due casi. Fra una copia senza Variant e una con [Variant "Standard "] restava ancora quella rotta, ed è il caso più comune, perché quasi tutti i PGN non scrivono la Variant. E una copia con [Variant ""] e un breve commento perdeva contro una con [Variant "Standard"] senza commenti, e Ripara toglieva il commento. Ora, quando una delle copie ha la Variant scritta male, la lunghezza si conta senza la riga della Variant, in tutte le copie: resta la più annotata, e a parità una copia senza Variant o scritta bene. Fra copie con la Variant scritta bene la scelta resta quella di sempre, la più lunga e a parità la prima.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.15 dice com'era davvero la sua scelta.</li>
+</ul>
 <h4>9.14.15 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Ricerca PGN] Nella finestra, fra due copie della stessa partita, una con la Variant scritta bene e una con degli spazi intorno o vuota, Ripara toglie quella scritta male, se non è più annotata dell'altra. Dalla 9.14.14 le due copie risultano doppie, e restava la copia rotta, perché il suo testo è più lungo di uno spazio: ora gli spazi di troppo della Variant non contano nella lunghezza, e a parità resta la copia scritta bene.</li>
+  <li>* [Ricerca PGN] Nella finestra, fra due copie della stessa partita, una con la Variant scritta bene e una con degli spazi intorno o vuota, Ripara toglie quella scritta male, se non è più annotata dell'altra. Dalla 9.14.14 le due copie risultano doppie, e restava la copia rotta, perché il suo testo è più lungo: la 9.14.15 toglieva dalla lunghezza gli spazi di troppo della Variant, e a parità teneva la copia scritta bene.</li>
   <li>* [Manuale] Nel changelog, il blocco 9.14.14 dice che la riga inglese del registro arrivava passando a Easyfish o alle analisi, non aprendo la partita nella ricerca.</li>
 </ul>
 <h4>9.14.14 (21 dicembre 2026)</h4>

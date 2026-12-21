@@ -545,26 +545,37 @@ def scrivi_pgn(percorso, archivio, indici):
 VARIANT_NEL_TESTO = re.compile(r'^[ \t]*\[Variant[ \t]+"([^"\r\n]*)"[ \t]*\][ \t]*(?:\r?\n)?', re.M)
 
 
-def _peso_della_copia(archivio, numero):
-    """Quanto vale una copia, fra i doppioni: la lunghezza del testo, cioe'
-    quanto e' annotata, senza gli spazi di troppo della Variant; a parita'
-    la copia con la Variant scritta bene, poi la prima. Dalla 9.14.14
-    [Variant "Standard "] e' la stessa partita di [Variant "Standard"], e
-    Ripara teneva la copia rotta, piu' lunga di uno spazio (quinta
-    revisione della 9.14.8)."""
-    scheda = archivio.schede[numero]
-    lunghezza = scheda.fine - scheda.inizio
-    scritta_bene = True
-    trovata = VARIANT_NEL_TESTO.search(archivio.testo_della_partita(numero))
-    if trovata is not None:
-        valore = trovata.group(1)
-        if not valore.strip():
-            lunghezza -= len(trovata.group(0))
-            scritta_bene = False
-        elif valore != valore.strip():
-            lunghezza -= len(valore) - len(valore.strip())
-            scritta_bene = False
-    return lunghezza, scritta_bene, -numero
+def _copia_da_tenere(archivio, indici):
+    """Delle copie della stessa partita, quella che resta: la piu' lunga,
+    cioe' la piu' annotata, e a parita' la prima. Dalla 9.14.14 [Variant
+    "Standard "] e' la stessa partita di [Variant "Standard"] o della
+    partita senza Variant, e Ripara teneva la copia rotta, piu' lunga della
+    sua riga o dei suoi spazi. Cosi', quando una delle copie ha la Variant
+    scritta male, la lunghezza si conta senza la riga della Variant, in
+    tutte le copie, e a parita' resta una copia senza Variant o scritta
+    bene; fra copie scritte bene la scelta e' quella di sempre (revisioni
+    della 9.14.8)."""
+
+    def lunghezza(numero):
+        scheda = archivio.schede[numero]
+        return scheda.fine - scheda.inizio
+
+    righe = {numero: VARIANT_NEL_TESTO.search(archivio.testo_della_partita(numero)) for numero in indici}
+    rotte = set()
+    for numero, trovata in righe.items():
+        if trovata is not None:
+            valore = trovata.group(1)
+            if not valore or valore != valore.strip():
+                rotte.add(numero)
+    if not rotte:
+        return max(indici, key=lambda numero: (lunghezza(numero), -numero))
+
+    def peso(numero):
+        riga = righe[numero]
+        senza_la_riga = lunghezza(numero) - (len(riga.group(0)) if riga is not None else 0)
+        return senza_la_riga, numero not in rotte, -numero
+
+    return max(indici, key=peso)
 
 
 def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
@@ -607,14 +618,14 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
         if primo != indice:
             copie.setdefault(chiave, [primo]).append(indice)
     # Delle copie della stessa partita resta quella col testo piu' lungo,
-    # cioe' la piu' annotata, e a parita' quella con la Variant scritta
-    # bene, poi la prima (_peso_della_copia): prima si toglieva la
+    # cioe' la piu' annotata, e a parita' la prima, con la Variant scritta
+    # male contata a parte (_copia_da_tenere): prima si toglieva la
     # seconda, anche quando era lei ad avere i commenti (R138). Si sceglie
     # alla fine, in una passata: a ogni copia piu' lunga arrivata dopo si
     # scorrevano tutti i doppioni, e il tempo cresceva col quadrato (R152).
     doppioni = {}
     for indici in copie.values():
-        tenuta = max(indici, key=lambda numero: _peso_della_copia(archivio, numero))
+        tenuta = _copia_da_tenere(archivio, indici)
         doppioni.update({numero: tenuta for numero in indici if numero != tenuta})
     return doppioni
 

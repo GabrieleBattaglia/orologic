@@ -235,19 +235,49 @@ def test_due_copie_identiche_con_una_mossa_illeggibile_sono_doppie(tmp_path):
 CON_LA_VARIANT = '[Event "E"]\n[Site "?"]\n[Date "2026.12.21"]\n[Round "1"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n{variante}\n1. e4 e5 2. Nf3 Nc6 *\n\n'
 
 
-@pytest.mark.parametrize(("bene", "male"), [('[Variant "Standard"]', '[Variant "Standard "]'), ("", '[Variant ""]'), ('[Variant "Atomic"]', '[Variant " Atomic "]')])
+def _con(variante, mosse=None):
+    """La partita con la riga della Variant, o senza, e sempre la riga
+    vuota prima delle mosse, come nei file veri."""
+    testo = CON_LA_VARIANT.format(variante=f"{variante}\n" if variante else "")
+    return testo if mosse is None else testo.replace("1. e4 e5 2. Nf3 Nc6", mosse)
+
+
+@pytest.mark.parametrize(
+    ("bene", "male"),
+    [
+        ('[Variant "Standard"]', '[Variant "Standard "]'),
+        ("", '[Variant ""]'),
+        ("", '[Variant " "]'),
+        ("", '[Variant "Standard "]'),
+        ("", '[Variant " Chess"]'),
+        ('[Variant "Standard"]', '[Variant ""]'),
+        ('[Variant "Atomic"]', '[Variant " Atomic "]'),
+    ],
+)
 @pytest.mark.parametrize("prima_la_rotta", [False, True])
 def test_fra_i_doppioni_resta_la_copia_con_la_variant_scritta_bene(tmp_path, bene, male, prima_la_rotta):
-    copie = [CON_LA_VARIANT.format(variante=bene), CON_LA_VARIANT.format(variante=male)]
+    copie = [_con(bene), _con(male)]
     if prima_la_rotta:
         copie.reverse()
     rotta = 0 if prima_la_rotta else 1
     assert _doppioni(tmp_path, "".join(copie)) == {rotta: 1 - rotta}
 
 
-def test_fra_i_doppioni_la_copia_annotata_resta_anche_con_la_variant_rotta(tmp_path):
-    """Gli spazi della Variant non contano, i commenti si': la copia piu'
-    annotata resta, anche con la Variant scritta male."""
-    bene = CON_LA_VARIANT.format(variante='[Variant "Standard"]')
-    annotata = CON_LA_VARIANT.format(variante='[Variant "Standard "]').replace("1. e4", "1. e4 {Il centro}")
-    assert _doppioni(tmp_path, bene + annotata) == {0: 1}
+@pytest.mark.parametrize(("bene", "male"), [('[Variant "Standard"]', '[Variant "Standard "]'), ('[Variant "Standard"]', '[Variant ""]'), ("", '[Variant " "]'), ("", '[Variant "Standard "]')])
+@pytest.mark.parametrize("prima_l_annotata", [False, True])
+def test_fra_i_doppioni_la_copia_annotata_resta_anche_con_la_variant_rotta(tmp_path, bene, male, prima_l_annotata):
+    """La riga della Variant non conta, i commenti si': la copia piu'
+    annotata resta, anche con la Variant scritta male, e anche con un
+    commento breve contro una riga della Variant lunga."""
+    copie = [_con(bene), _con(male, "1. e4 {Bene} e5 2. Nf3 Nc6")]
+    if prima_l_annotata:
+        copie.reverse()
+    annotata = 0 if prima_l_annotata else 1
+    assert _doppioni(tmp_path, "".join(copie)) == {1 - annotata: annotata}
+
+
+@pytest.mark.parametrize(("prima", "seconda", "attesi"), [("", '[Variant "Standard"]', {0: 1}), ('[Variant "Standard"]', "", {1: 0}), ('[Variant "Chess960"]', '[Variant "chess960"]', {1: 0})])
+def test_fra_i_doppioni_scritti_bene_resta_la_regola_di_sempre(tmp_path, prima, seconda, attesi):
+    """Senza Variant scritte male resta la copia piu' lunga, a parita' la
+    prima: com'era prima della 9.14.15."""
+    assert _doppioni(tmp_path, _con(prima) + _con(seconda)) == attesi
