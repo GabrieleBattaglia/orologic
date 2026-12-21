@@ -1,0 +1,327 @@
+Orologic Analisi Automatica [OAA] V.9.14.4
+Generato il: giovedì 17 dicembre 2026 - 12:51
+
+Motore utilizzato:
+  Nome: Stockfish 19
+  Autore: the Stockfish developers (see AUTHORS file)
+  Configurazione: Hash=2048MB, Threads=28, Livello=20
+
+Event: rated classical game
+Site: https://lichess.org/game/j7hAo7lX
+Date: 2025.12.17
+Round: -
+White: Chessman277
+Black: Simone_skura
+Result: 1-0
+GameId: j7hAo7lX
+UTCDate: 2025.12.17
+UTCTime: 18:00:46
+WhiteElo: 1531
+BlackElo: 1520
+WhiteRatingDiff: +28
+BlackRatingDiff: -10
+Variant: Standard
+TimeControl: 6300+0
+ECO: A25
+Opening: English Opening: King's English Variation, Reversed Closed Sicilian
+Termination: Normal
+Annotator: Orologic V9.14.4 (Auto)
+Esito: Vince il Bianco
+
+Nota: Le prime 4 semimosse (apertura) sono state escluse dall'analisi.
+Durata Analisi: 1m 38s
+
+Statistiche:
+Precisione (ACPL - piu' basso e' meglio):
+  Chessman277: 13.40
+  Simone_skura: 35.46
+Precisione Stimata (0-100%):
+  Chessman277: 98.7%, Elo stimato fra 2260 e 2740
+  Simone_skura: 88.6%, Elo stimato fra 1640 e 2260
+Errori commessi:
+  Buona: Chessman277=33, Simone_skura=32
+  Inesattezza: Chessman277=3, Simone_skura=2
+  Svarione: Chessman277=0, Simone_skura=2
+Mosse come il motore:
+  Chessman277: prima scelta 52%, fra le prime tre 71%, su 42 mosse.
+  Simone_skura: prima scelta 37%, fra le prime tre 68%, su 41 mosse.
+Precisione per fase:
+  Chessman277, apertura: precisione media 97.7%, perdita media 7 centesimi, su 10 mosse.
+  Chessman277, mediogioco: precisione media 98.2%, perdita media 22 centesimi, su 10 mosse.
+  Chessman277, finale: precisione media 99.2%, perdita media 13 centesimi, su 22 mosse.
+  Simone_skura, apertura: precisione media 84.8%, perdita media 80 centesimi, su 9 mosse.
+  Simone_skura, mediogioco: precisione media 99.4%, perdita media 8 centesimi, su 11 mosse.
+  Simone_skura, finale: precisione media 98.0%, perdita media 31 centesimi, su 21 mosse.
+Momenti decisivi:
+  8... Bxc3, Simone_skura: la probabilità di vittoria del Bianco passa dal 53% al 74%.
+  9... Bxb2, Simone_skura: la probabilità di vittoria del Bianco passa dal 75% al 93%.
+  26... Rc2, Simone_skura: la probabilità di vittoria del Bianco passa dal 92% al 97%.
+
+Dettaglio Analisi:
+1. pedone in Como 4 [Teoria]
+1... pedone in Empoli 5 [Teoria]
+2. cavallo in Como 3 [Teoria]
+2... cavallo in Como 6 [Teoria]
+3. pedone in Genova 3 (Val: +0.16) [Buona]
+3... cavallo in Firenze 6 (Val: +0.26, CPL: 0.09) [Buona]
+4. alfiere in Genova 2 (Val: +0.26) [Buona]
+4... alfiere in Domodossola 6 (Val: +0.61, CPL: 0.34) [Ok]
+5. pedone in Domodossola 3 (Val: +0.33, CPL: 0.29) [Ok]
+5... arrocco corto (Val: +0.29, CPL: 0.03) [Buona]
+6. cavallo in Firenze 3 (Val: +0.27, CPL: 0.04) [Buona]
+6... alfiere in Bologna 4 (Val: +0.40, CPL: 0.09) [Buona]
+7. alfiere in Domodossola 2 (Val: +0.16, CPL: 0.34) [Ok]
+7... pedone in Domodossola 5 (Val: +0.27, CPL: 0.12) [Buona]
+8. pedone Como prende pedone in Domodossola 5 (Val: +0.23) [Buona]
+8... alfiere prende cavallo in Como 3 (Val: +2.82, CPL: 2.54) [Svarione]
+  (Variante 1):
+    8... cavallo prende pedone in Domodossola 5 [Alt: +0.28]
+    9. cavallo prende cavallo in Domodossola 5
+    9... donna prende cavallo in Domodossola 5
+    10. alfiere prende alfiere in Bologna 4
+Linea principale:
+9. pedone Domodossola prende cavallo in Como 6 (Val: +3.04) [Buona]
+9... alfiere prende pedone in Bologna 2 (Val: +7.02, CPL: 3.97) [Svarione]
+  (Variante 1):
+    9... alfiere prende alfiere in Domodossola 2 scacco [Alt: +3.05]
+    10. donna prende alfiere in Domodossola 2
+    10... donna in Domodossola 5
+    11. pedone Como prende pedone in Bologna 7
+Linea principale:
+10. torre in Bologna 1 (Val: +7.06) [Buona]
+10... pedone in Empoli 4 (Val: +7.17, CPL: 0.01) [Buona]
+11. pedone Domodossola prende pedone in Empoli 4 (Val: +7.11) [Buona]
+11... pedone Bologna prende pedone in Como 6 (Val: +7.14, CPL: 0.02) [Buona]
+12. torre prende alfiere in Bologna 2 (Val: +7.17) [Buona]
+12... cavallo prende pedone in Empoli 4 (Val: +7.05) [Buona]
+13. donna in Como 2 (Val: +6.92, CPL: 0.20) [Buona]
+13... cavallo prende alfiere in Domodossola 2 (Val: +7.01) [Buona]
+14. cavallo prende cavallo in Domodossola 2 (Val: +6.90) [Buona]
+14... alfiere in Empoli 6 (Val: +6.99, CPL: 0.01) [Buona]
+15. donna prende pedone in Como 6 (Val: +7.05, CPL: 0.04) [Buona]
+15... torre in Bologna 8 (Val: +7.01) [Buona]
+16. torre prende torre in Bologna 8 (Val: +6.98, CPL: 0.03) [Buona]
+16... donna prende torre in Bologna 8 (Val: +6.95) [Buona]
+17. donna in Como 2 (Val: +6.58, CPL: 0.20) [Buona]
+17... donna in Como 8 (Val: +7.17, CPL: 0.59) [Ok]
+18. pedone in Hotel 4 (Val: +6.95, CPL: 0.27) [Ok]
+18... pedone in Como 5 (Val: +7.06, CPL: 0.08) [Buona]
+19. pedone in Hotel 5 (Val: +6.94, CPL: 0.19) [Buona]
+19... pedone in Hotel 6 (Val: +6.88) [Buona]
+20. arrocco corto (Val: +6.96) [Buona]
+20... alfiere in Genova 4 (Val: +7.14, CPL: 0.22) [Ok]
+21. cavallo in Empoli 4 (Val: +7.03, CPL: 0.21) [Ok]
+21... alfiere prende pedone in Hotel 5 (Val: +7.06) [Buona]
+22. donna prende pedone in Como 5 (Val: +6.02, CPL: 1.05) [Ok]
+22... donna prende donna in Como 5 (Val: +6.06) [Buona]
+23. cavallo prende donna in Como 5 (Val: +5.91) [Buona]
+23... torre in Como 8 (Val: +5.91, CPL: 0.13) [Buona]
+24. cavallo in Bologna 3 (Val: +6.15) [Buona]
+24... alfiere prende pedone in Empoli 2 (Val: +6.17) [Buona]
+25. torre in Empoli 1 (Val: +6.14) [Buona]
+25... alfiere in Ancona 6 (Val: +6.54, CPL: 0.39) [Ok]
+26. torre in Empoli 7 (Val: +6.59) [Buona]
+26... torre in Como 2 (Val: +9.53, CPL: 2.96) [Inesattezza]
+  (Variante 1):
+    26... alfiere in Como 4 [Alt: +6.57]
+    27. torre prende pedone in Ancona 7
+    27... re in Firenze 8
+    28. torre in Ancona 5
+Linea principale:
+27. torre prende pedone in Ancona 7 (Val: +7.02, CPL: 2.77) [Ok]
+  (Variante 1):
+    27. torre in Empoli 8 scacco [Confutazione]
+    27... re in Hotel 7
+    28. alfiere in Empoli 4 scacco
+    28... pedone in Genova 6
+Linea principale:
+27... alfiere in Como 4 (Val: +10.86, CPL: 2.95) [Ok]
+28. torre in Ancona 8 scacco (Val: +10.89) [Buona]
+28... re in Hotel 7 (Val: +11.22) [Buona]
+29. alfiere in Empoli 4 scacco (Val: +11.42) [Buona]
+29... pedone in Genova 6 (Val: +11.67) [Buona]
+30. alfiere prende torre in Como 2 (Val: +11.72) [Buona]
+30... re in Genova 7 (Val: +11.87) [Buona]
+31. torre in Como 8 (Val: +10.57) [Buona]
+31... alfiere prende cavallo in Bologna 3 (Val: Il Bianco dà matto in 11) [Inesattezza]
+  (Variante 1):
+    31... alfiere in Ancona 6 [Alt: +10.68]
+    32. torre in Como 7
+    32... pedone in Genova 5
+    33. pedone in Ancona 4
+Linea principale:
+32. alfiere prende alfiere in Bologna 3 (Val: Il Bianco dà matto in 10) [Buona]
+32... pedone in Firenze 5 (Val: Il Bianco dà matto in 10) [Buona]
+  (Variante 1):
+    32... pedone in Hotel 5 [Segue: il Bianco dà matto in 10]
+    33. pedone in Ancona 4
+    33... re in Firenze 6
+    34. pedone in Ancona 5
+    34... re in Empoli 7
+    35. pedone in Ancona 6
+    35... re in Domodossola 7
+    36. torre in Como 3
+    36... re in Empoli 7
+    37. pedone in Ancona 7
+    37... re in Firenze 8
+    38. pedone in Ancona 8 e promuove a donna scacco
+    38... re in Genova 7
+    39. donna in Bologna 7
+    39... re in Hotel 6
+    40. donna prende pedone in Firenze 7
+    40... pedone in Hotel 4
+    41. torre in Como 6
+    41... pedone Hotel prende pedone in Genova 3
+    42. donna prende pedone in Genova 6 scacco matto!
+Linea principale:
+33. pedone in Ancona 4 (Val: Il Bianco dà matto in 9) [Buona]
+33... re in Firenze 6 (Val: Il Bianco dà matto in 9) [Buona]
+34. pedone in Ancona 5 (Val: Il Bianco dà matto in 8) [Buona]
+34... re in Genova 5 (Val: Il Bianco dà matto in 7) [Buona]
+  (Variante 1):
+    34... pedone in Hotel 5 [Segue: il Bianco dà matto in 8]
+    35. pedone in Ancona 6
+    35... pedone in Hotel 4
+    36. pedone in Ancona 7
+    36... re in Genova 5
+    37. pedone in Ancona 8 e promuove a donna
+    37... pedone Hotel prende pedone in Genova 3
+    38. pedone Firenze prende pedone in Genova 3
+    38... re in Genova 4
+    39. donna in Ancona 4 scacco
+    39... re in Firenze 3
+    40. torre in Como 3 scacco
+    40... re in Empoli 2
+    41. donna in Empoli 8 scacco
+    41... re in Domodossola 2
+    42. donna in Empoli 3 scacco matto!
+Linea principale:
+35. pedone in Ancona 6 (Val: Il Bianco dà matto in 6) [Buona]
+35... re in Genova 4 (Val: Il Bianco dà matto in 6) [Buona]
+  (Variante 1):
+    35... re in Firenze 6 [Segue: il Bianco dà matto in 6]
+    36. pedone in Ancona 7
+    36... pedone in Hotel 5
+    37. pedone in Ancona 8 e promuove a donna
+    37... pedone in Hotel 4
+    38. pedone Genova prende pedone in Hotel 4
+    38... re in Empoli 5
+    39. donna in Domodossola 5 scacco
+    39... re in Firenze 6
+    40. torre in Como 7
+    40... pedone in Firenze 4
+    41. donna in Genova 5 scacco matto!
+Linea principale:
+36. re in Genova 2 (Val: Il Bianco dà matto in 6) [Inesattezza]
+  (Variante 1):
+    36. pedone in Ancona 7 [Segue: il Bianco dà matto in 6]
+    36... re in Genova 5
+    37. pedone in Ancona 8 e promuove a donna
+    37... re in Firenze 6
+    38. donna in Domodossola 5
+    38... pedone in Hotel 5
+    39. donna in Domodossola 8 scacco
+    39... re in Empoli 5
+    40. donna in Empoli 7 scacco
+    40... re in Domodossola 4
+    41. donna in Empoli 3 scacco matto!
+Linea principale:
+36... pedone in Firenze 4 (Val: Il Bianco dà matto in 4) [Buona]
+  (Variante 1):
+    36... re in Genova 5 [Confutazione]
+    37. pedone in Ancona 7
+    37... pedone in Hotel 5
+    38. pedone in Ancona 8 e promuove a donna
+    38... pedone in Hotel 4
+    39. pedone in Firenze 4 scacco
+    39... re in Firenze 6
+    40. torre in Como 7
+    40... pedone in Hotel 3 scacco
+    41. re prende pedone in Hotel 3
+    41... pedone in Genova 5
+    42. donna in Ancona 6 scacco matto!
+Linea principale:
+37. alfiere in Empoli 6 scacco (Val: Il Bianco dà matto in 7) [Inesattezza]
+  (Variante 1):
+    37. torre in Como 5 [Segue: il Bianco dà matto in 4]
+    37... pedone in Firenze 3 scacco
+    38. re in Hotel 2
+    38... pedone in Genova 5
+    39. alfiere in Firenze 7
+    39... pedone in Hotel 5
+    40. alfiere in Empoli 6 scacco matto!
+Linea principale:
+37... re in Genova 5 (Val: Il Bianco dà matto in 7) [Buona]
+38. pedone in Ancona 7 (Val: Il Bianco dà matto in 6) [Buona]
+38... pedone Firenze prende pedone in Genova 3 (Val: Il Bianco dà matto in 5) [Buona]
+  (Variante 1):
+    38... re in Firenze 6 [Segue: il Bianco dà matto in 6]
+    39. alfiere in Bologna 3
+    39... pedone in Firenze 3 scacco
+    40. re in Genova 1
+    40... pedone in Hotel 5
+    41. pedone in Ancona 8 e promuove a donna
+    41... re in Genova 7
+    42. torre in Como 6
+    42... pedone in Hotel 4
+    43. donna in Genova 8 scacco
+    43... re in Hotel 6
+    44. donna prende pedone in Genova 6 scacco matto!
+Linea principale:
+39. pedone Firenze prende pedone in Genova 3 (Val: Il Bianco dà matto in 5) [Inesattezza]
+  (Variante 1):
+    39. pedone in Ancona 8 e promuove a donna [Segue: il Bianco dà matto in 5]
+    39... pedone Genova prende pedone in Firenze 2
+    40. donna in Domodossola 5 scacco
+    40... re in Firenze 6
+    41. torre in Firenze 8 scacco
+    41... re in Genova 7
+    42. torre in Firenze 7 scacco
+    42... re in Genova 8
+    43. donna in Ancona 8 scacco matto!
+Linea principale:
+39... re in Firenze 6 (Val: Il Bianco dà matto in 5) [Buona]
+40. alfiere in Bologna 3 (Val: Il Bianco dà matto in 4) [Buona]
+  (Variante 1):
+    40. alfiere in Ancona 2 [Segue: il Bianco dà matto in 5]
+    40... pedone in Hotel 5
+    41. pedone in Ancona 8 e promuove a donna
+    41... pedone in Genova 5
+    42. donna in Como 6 scacco
+    42... re in Empoli 5
+    43. torre in Empoli 8 scacco
+    43... re in Domodossola 4
+    44. donna in Como 4 scacco matto!
+Linea principale:
+40... re in Empoli 7 (Val: Il Bianco dà matto in 4) [Buona]
+  (Variante 1):
+    40... pedone in Hotel 5 [Segue: il Bianco dà matto in 4]
+    41. pedone in Ancona 8 e promuove a donna
+    41... pedone in Hotel 4
+    42. donna in Firenze 3 scacco
+    42... re in Genova 7
+    43. donna in Firenze 8 scacco
+    43... re in Hotel 7
+    44. torre in Como 7 scacco matto!
+Linea principale:
+41. pedone in Ancona 8 e promuove a donna (Val: Il Bianco dà matto in 3) [Buona]
+41... re in Firenze 6 (Val: Il Bianco dà matto in 3) [Buona]
+42. torre in Firenze 8 scacco (Val: Il Bianco dà matto in 2) [Buona]
+  (Variante 1):
+    42. donna in Firenze 3 scacco [Segue: il Bianco dà matto in 3]
+    42... re in Empoli 7
+    43. donna in Firenze 7 scacco
+    43... re in Domodossola 6
+    44. donna in Empoli 6 scacco matto!
+Linea principale:
+42... re in Genova 5 (Val: Il Bianco dà matto in 2) [Buona]
+43. donna in Domodossola 5 scacco (Val: Il Bianco dà matto in 1) [Buona]
+43... re in Genova 4 (Val: Il Bianco dà matto in 1) [Buona]
+44. torre in Firenze 4 scacco matto! (Val: Scacco matto) [Buona]
+  (Variante 1):
+    44. alfiere in Domodossola 1 scacco matto! [Segue: il Bianco dà matto in 1]
+
+Riepilogo Partita
+Esito Finale: Vince il Bianco
+Precisione: Chessman277 (98.7%) vs Simone_skura (88.6%)
+Fine Analisi Orologic V.9.14.4
