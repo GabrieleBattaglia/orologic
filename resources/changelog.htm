@@ -19,10 +19,15 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.18 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Ricerca PGN] Nella finestra, due copie scritte male di varianti diverse, come [Variant " Atomic "] e [Variant " Crazyhouse "], con le stesse mosse e le stesse intestazioni, non sono più doppie: per i doppioni conta il nome ripulito della Variant, non solo che fosse scritta male. Due copie di Atomic scritte male in modi diversi restano doppie.</li>
+  <li>* [Manuale] Nel changelog, la voce [Manuale] della 9.14.17 nomina tutte e due le correzioni del blocco 9.14.15.</li>
+</ul>
 <h4>9.14.17 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Ricerca PGN] Nella finestra, due copie della stessa partita, una con la Variant scritta bene o senza Variant e una con la Variant vuota o con degli spazi intorno, non sono più doppie, come fino alla 9.14.13: Ripara le tiene tutte e due. La scelta della copia da tenere della 9.14.15 e della 9.14.16 contava anche le righe vuote intorno alla partita, e la riga della Variant la cercava nel testo, anche nei commenti: con la copia buona in fondo al file, o con un a capo in più, restava ancora quella rotta. Ora la Variant scritta male si riconosce da come la legge python-chess, e fra le copie doppie la scelta è tornata quella di sempre: la più lunga, e a parità la prima. Due copie con la Variant scritta male restano doppie fra loro.</li>
-  <li>* [Manuale] Nel changelog, il blocco 9.14.15 dice che con la Variant vuota la sua scelta toglieva dalla lunghezza tutta la riga.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.15 non dice più che Ripara toglie la copia scritta male, e dice che con la Variant vuota la sua scelta toglieva dalla lunghezza tutta la riga.</li>
 </ul>
 <h4>9.14.16 (21 dicembre 2026)</h4>
 <ul>

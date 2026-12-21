@@ -580,7 +580,7 @@ def cerca_i_doppioni(archivio, avanzamento=None, fermato=None):
             # della 9.14.8).
             chiave = (
                 scheda.mosse.tobytes(), scheda.fuori, info["White"], info["Black"], info["Event"], info["Date"], info["Result"],
-                info.get("Round", "?"), info.get("FEN", ""), info.get("VarianteRipulita", False),
+                info.get("Round", "?"), info.get("FEN", ""), info.get("VarianteRipulita"),
             )
         primo = viste.setdefault(chiave, indice)
         if primo != indice:

@@ -279,6 +279,14 @@ def test_le_copie_con_la_variant_scritta_male_sono_doppie_fra_loro(tmp_path, mal
     assert _doppioni(tmp_path, _con(male, ANNOTATE) + _con(male)) == {1: 0}
 
 
+def test_le_copie_scritte_male_di_varianti_diverse_non_sono_doppie(tmp_path):
+    """Nella chiave c'e' il nome ripulito: Atomic e Crazyhouse scritte male
+    non sono doppie, due Atomic scritte male in modi diversi si'."""
+    assert _doppioni(tmp_path, _con('[Variant " Atomic "]') + _con('[Variant " Crazyhouse "]')) == {}
+    assert _doppioni(tmp_path, _con('[Variant " Atomic "]') + _con('[Variant "Crazyhouse "]')) == {}
+    assert _doppioni(tmp_path, _con('[Variant " Atomic "]') + _con('[Variant "Atomic "]')) == {1: 0}
+
+
 def test_la_variant_conta_come_la_legge_python_chess(tmp_path):
     """La Variant scritta male si riconosce dalla lettura, non da una riga
     del testo: un'altra intestazione sulla stessa riga, due righe Variant

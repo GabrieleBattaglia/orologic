@@ -457,9 +457,11 @@ def _scheda(letta, inizio, fine, fuori):
     info["Stallo"] = scacchiera is not None and scacchiera.is_stalemate()
     info["Promozione"] = any(numero >> 12 for numero in mosse)
     # Solo per i doppioni, e solo nelle partite che ce l'hanno: le altre
-    # non pagano una chiave in piu'.
+    # non pagano una chiave in piu'. Il nome e non solo il segno: due
+    # copie scritte male di varianti diverse erano doppie (revisione
+    # della 9.14.17).
     if ripulita:
-        info["VarianteRipulita"] = True
+        info["VarianteRipulita"] = game.headers.get("Variant", "")
     return scheda, info
 
 
