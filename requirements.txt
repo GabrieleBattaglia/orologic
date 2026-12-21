@@ -7,13 +7,16 @@
 # Or found at: https://github.com/GabrieleBattaglia/GBUtils.git
 
 # Il pacchetto degli scacchi si chiama chess: python-chess e' il nome
-# vecchio. La finestra e' wxPython (rilievo R91 della revisione 2).
-# Orologic va con python-chess 1.11 e con la 2.0: le differenze che
-# devono restare uguali stanno in orologic_modules/compat_chess.py, fino
-# alla pulizia della tappa 9 della issue 87. Il pacchetto si compila con
-# la 2.0.0. Sotto la 1.11 no: le immagini usano borders di chess.svg,
-# che c'e' dalla 1.10, e le prove girano con la 1.11.2 e la 2.0.0.
-chess>=1.11.0
+# vecchio, e se c'e' conviene toglierlo prima, con pip uninstall
+# python-chess, o pip avvisa di un conflitto. La finestra e' wxPython
+# (rilievo R91 della revisione 2).
+# chess e' fermo alla 2.0.0, la versione provata (decisione di Gabriele
+# del 21 dicembre 2026): pip install -r la porta anche dove c'e' ancora la
+# 1.11, e non la cambia da solo. Il codice va ancora anche con la 1.11,
+# grazie a orologic_modules/compat_chess.py, fino alla pulizia della
+# issue 94; sotto la 1.11 no, perche' le immagini usano borders di
+# chess.svg, che c'e' dalla 1.10.
+chess==2.0.0
 wxPython>=4.2
 python-dateutil
 pyperclip
