@@ -8,10 +8,12 @@
 
 # Il pacchetto degli scacchi si chiama chess: python-chess e' il nome
 # vecchio. La finestra e' wxPython (rilievo R91 della revisione 2).
-# Orologic va con python-chess 1.11 e con la 2.0: le differenze stanno
-# in orologic_modules/compat_chess.py fino alla pulizia della tappa 9
-# della issue 87. Il pacchetto si compila con la 2.0.0.
-chess>=1.9.0
+# Orologic va con python-chess 1.11 e con la 2.0: le differenze che
+# devono restare uguali stanno in orologic_modules/compat_chess.py, fino
+# alla pulizia della tappa 9 della issue 87. Il pacchetto si compila con
+# la 2.0.0. Sotto la 1.11 no: le immagini usano borders di chess.svg,
+# che c'e' dalla 1.10, e le prove girano con la 1.11.2 e la 2.0.0.
+chess>=1.11.0
 wxPython>=4.2
 python-dateutil
 pyperclip

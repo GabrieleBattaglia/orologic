@@ -19,6 +19,11 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.14</h3>
+<h4>9.14.11 (21 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Il file dei requisiti chiede python-chess dalla 1.11.0 in su, come Tornello: prima diceva dalla 1.9.0, ma con la 1.9 le immagini e i PDF di Easyfish cadevano, perché usano un'opzione di chess.svg che c'è dalla 1.10, e le prove girano con la 1.11.2 e con la 2.0.0. Chi ha una versione più vecchia, con pip install -r requirements.txt, la vede aggiornata.</li>
+  <li>* [Manuale] Nel changelog, il blocco 9.14.7 chiama la voce delle impostazioni col suo nome, Riporta i menu all'ordine alfabetico, da capo, e il blocco 9.14.9 dice anche le tre piccole differenze fra le due versioni di python-chess che restano, accettate nella issue 87.</li>
+</ul>
 <h4>9.14.10 (21 dicembre 2026)</h4>
 <ul>
   <li>* [Easyfish] Una partita con l'intestazione Variant vuota, o con degli spazi intorno, come [Variant "Standard "], si apre in Easyfish come partita di scacchi: l'intestazione si ripulisce. Prima, con .pa, Easyfish salvava la partita di prima e poi cadeva costruendo la scacchiera, perché python-chess legge le mosse di quelle partite ma non sa costruirne la scacchiera; dalla ricerca PGN cadeva già la copia della partita.</li>
@@ -28,7 +33,7 @@ li { margin-bottom: 0.3em; }
 </ul>
 <h4>9.14.9 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Core] Orologic va con python-chess 2.0.0: nel file dei requisiti cade il tetto sotto la 2, e il pacchetto si compila con la 2.0.0. Le differenze fra le due versioni, cioè i commenti delle mosse, le frecce dei disegni, il PGN scritto, le linee che cominciano dal Nero e le percentuali del modello di vittoria, le tiene il ponte compat_chess dalla 9.13.15, provato con la 1.11.2 e con la 2.0.0. Chi usa i sorgenti può aggiornare con pip install chess==2.0.0; chi resta sulla 1.11.2 non perde niente. È la tappa 8 della issue 87.</li>
+  <li>* [Core] Orologic va con python-chess 2.0.0: nel file dei requisiti cade il tetto sotto la 2, e il pacchetto si compila con la 2.0.0. Le differenze fra le due versioni che contano per Orologic, cioè i commenti delle mosse, le frecce dei disegni, il PGN scritto, le linee che cominciano dal Nero e le percentuali del modello di vittoria, le tiene il ponte compat_chess dalla 9.13.15, provato con la 1.11.2 e con la 2.0.0. Ne restano tre piccole, accettate nella issue 87: con la 2.0.0 l'editor della scacchiera rifiuta anche lo scacco doppio di due pezzi che non scivolano, come due cavalli, più orologi nel commento di una mossa si leggono dall'ultimo invece che dal primo, e una graffa aperta dentro un commento non arriva nel PGN scritto. Chi usa i sorgenti può aggiornare con pip install chess==2.0.0; chi resta sulla 1.11.2 non perde niente. È la tappa 8 della issue 87.</li>
 </ul>
 <h4>9.14.8 (21 dicembre 2026)</h4>
 <ul>
@@ -38,7 +43,7 @@ li { margin-bottom: 0.3em; }
 </ul>
 <h4>9.14.7 (21 dicembre 2026)</h4>
 <ul>
-  <li>* [Finestra] Nella finestra anche il menu della modalità dell'analisi automatica, cioè tempo per mossa, profondità fissa o numero di nodi, va in ordine d'uso come gli altri menu dalla 9.14.0: la scelta che usi di più viene per prima. Era rimasto in ordine alfabetico perché engine.py è stato tenuto fuori dagli altri lavori fino alla tappa 8 della issue 87. Con i menu numerati, nel terminale e con l'ordine d'uso spento resta l'ordine di sempre, e Azzera nelle impostazioni dimentica anche questi conti.</li>
+  <li>* [Finestra] Nella finestra anche il menu della modalità dell'analisi automatica, cioè tempo per mossa, profondità fissa o numero di nodi, va in ordine d'uso come gli altri menu dalla 9.14.0: la scelta che usi di più viene per prima. Era rimasto in ordine alfabetico perché engine.py è stato tenuto fuori dagli altri lavori fino alla tappa 8 della issue 87. Con i menu numerati, nel terminale e con l'ordine d'uso spento resta l'ordine di sempre, e la voce delle impostazioni Riporta i menu all'ordine alfabetico, da capo, dimentica anche questi conti.</li>
 </ul>
 <h4>9.14.6 (21 dicembre 2026)</h4>
 <ul>
