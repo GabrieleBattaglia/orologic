@@ -16,10 +16,6 @@ API_RELEASE = (
 # Il download del motore e' un file di parecchi megabyte: serve piu' respiro
 # della normale interrogazione di un'API.
 TIMEOUT_DOWNLOAD = 120.0
-# I secondi per cui si riprova a spostare la cartella del motore: l'antivirus
-# puo' tenere un po' l'eseguibile appena estratto, che pesa decine di
-# megabyte, e l'installazione si fermava a scaricamento fatto.
-ATTESA_DELLA_CARTELLA = 5.0
 # I pacchetti per Windows a 64 bit, in ordine di preferenza. Dalla 19
 # Stockfish pubblica un solo eseguibile universale, che riconosce da se' le
 # istruzioni del processore; fino alla 18 le varianti erano separate e si
@@ -191,12 +187,12 @@ def DownloadAndInstallEngine():
         return None, None
     try:
         if os.path.exists(destinazione):
-            storage.sposta(destinazione, vecchio, ATTESA_DELLA_CARTELLA)
-        storage.sposta(lavorazione, destinazione, ATTESA_DELLA_CARTELLA)
+            storage.sposta(destinazione, vecchio, storage.ATTESA_DELLA_CARTELLA)
+        storage.sposta(lavorazione, destinazione, storage.ATTESA_DELLA_CARTELLA)
     except OSError as e:
         print(_("Sostituzione non riuscita: {motivo}").format(motivo=e))
         if os.path.exists(vecchio) and not os.path.exists(destinazione):
-            storage.sposta(vecchio, destinazione, ATTESA_DELLA_CARTELLA)
+            storage.sposta(vecchio, destinazione, storage.ATTESA_DELLA_CARTELLA)
             print(_("Ripristinato il motore precedente."))
         shutil.rmtree(lavorazione, ignore_errors=True)
         return None, None
@@ -309,7 +305,7 @@ def _rimetti_la_cartella_rimasta(vecchio, destinazione):
                 return True
     da_parte = "{cartella}-{ora}".format(cartella=vecchio, ora=time.strftime("%Y%m%d-%H%M%S"))
     try:
-        storage.sposta(vecchio, da_parte, ATTESA_DELLA_CARTELLA)
+        storage.sposta(vecchio, da_parte, storage.ATTESA_DELLA_CARTELLA)
     except OSError:
         return False
     print(_("La cartella di un aggiornamento passato resta in {cartella}, con i file che conteneva.").format(cartella=da_parte))

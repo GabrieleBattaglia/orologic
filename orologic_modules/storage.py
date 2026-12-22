@@ -208,6 +208,10 @@ def _normalizza(db):
 ATTESA_DELLO_SPOSTAMENTO = 1.0
 PRIMA_PAUSA_DELLO_SPOSTAMENTO = 0.01
 ULTIMA_PAUSA_DELLO_SPOSTAMENTO = 0.2
+# I secondi per la cartella di un programma appena scaricato, Stockfish o
+# pgn-extract: l'antivirus puo' tenerne un po' l'eseguibile, che pesa anche
+# decine di megabyte, e l'installazione si fermava a scaricamento fatto.
+ATTESA_DELLA_CARTELLA = 5.0
 
 
 def sposta(sorgente, destinazione, attesa=None):

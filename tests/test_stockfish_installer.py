@@ -246,7 +246,7 @@ def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypat
         return vero_replace(sorgente, destinazione)
 
     monkeypatch.setattr(stockfish_installer.os, "replace", replace)
-    monkeypatch.setattr(stockfish_installer, "ATTESA_DELLA_CARTELLA", 0.05)
+    monkeypatch.setattr(stockfish_installer.storage, "ATTESA_DELLA_CARTELLA", 0.05)
     assert stockfish_installer.DownloadAndInstallEngine() == (None, None)
     assert _leggi(os.path.join(vecchia, "mio.bin")) == "il mio file"
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "vecchio"

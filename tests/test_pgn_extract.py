@@ -678,6 +678,31 @@ def test_annulla_durante_il_catalogo_ferma_l_installazione(monkeypatch, tmp_path
     assert not (tmp_path / "pgn-extract.nuovo").exists()
 
 
+def test_l_installazione_riprova_se_un_altro_programma_tiene_un_file(monkeypatch, tmp_path, windows_rifiuta_una_volta):
+    """Come per Stockfish: l'antivirus tiene per un momento un file appena
+    scritto, Windows rifiuta di spostare la cartella che lo contiene, e
+    l'installazione si fermava con Sostituzione non riuscita, a
+    scaricamento fatto (22 dicembre 2026)."""
+    cartella = tmp_path / "pgn-extract"
+    monkeypatch.setattr(pgn_extract, "cartella", lambda: str(cartella))
+    cartella.mkdir()
+    (cartella / "pgn-extract.exe").write_text("di prima", encoding="utf-8")
+    (cartella / "note.txt").write_text("le mie note", encoding="utf-8")
+
+    def scarica(_indirizzo, destinazione, _fermato):
+        with open(destinazione, "w", encoding="utf-8") as file:
+            file.write("nuovo")
+
+    monkeypatch.setattr(pgn_extract, "_scarica_un_file", scarica)
+    monkeypatch.setattr(pgn_extract, "versione", lambda _percorso: "26-04")
+    assert pgn_extract.scarica(lambda _riga: None, lambda: False) == ("26-04", None)
+    vecchia = str(cartella) + ".vecchio"
+    assert windows_rifiuta_una_volta == [str(cartella), str(cartella) + ".nuovo", os.path.join(vecchia, "note.txt")]
+    assert (cartella / "pgn-extract.exe").read_text(encoding="utf-8") == "nuovo"
+    assert (cartella / "note.txt").read_text(encoding="utf-8") == "le mie note"
+    assert not os.path.exists(vecchia)
+
+
 def _scelto(opzione, valore=None, tipo="file"):
     """Un parametro scelto, quanto basta ai controlli dei file."""
     import types

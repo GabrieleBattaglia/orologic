@@ -1549,11 +1549,11 @@ def scarica(avanzamento, fermato):
     try:
         shutil.rmtree(vecchia, ignore_errors=True)
         if os.path.exists(destinazione):
-            os.replace(destinazione, vecchia)
-        os.replace(lavorazione, destinazione)
+            storage.sposta(destinazione, vecchia, storage.ATTESA_DELLA_CARTELLA)
+        storage.sposta(lavorazione, destinazione, storage.ATTESA_DELLA_CARTELLA)
     except OSError as errore:
         if os.path.exists(vecchia) and not os.path.exists(destinazione):
-            os.replace(vecchia, destinazione)
+            storage.sposta(vecchia, destinazione, storage.ATTESA_DELLA_CARTELLA)
         shutil.rmtree(lavorazione, ignore_errors=True)
         return None, _("Sostituzione non riuscita: {motivo}").format(motivo=errore)
     # I file messi dall'utente nella cartella di pgn-extract restano: i file
