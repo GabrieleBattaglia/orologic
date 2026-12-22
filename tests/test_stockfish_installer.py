@@ -207,6 +207,27 @@ def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rim
     assert not os.path.exists(os.path.join(cartella, "stockfish", "stockfish-vecchio.exe"))
 
 
+def test_una_cartella_tenuta_un_momento_da_un_altro_programma_si_sposta(motore, capsys, windows_rifiuta_una_volta):
+    """L'antivirus tiene un file appena scritto per qualche millesimo di
+    secondo, e Windows rifiuta di spostare la cartella che lo contiene:
+    l'installazione si fermava con Sostituzione non riuscita, a scaricamento
+    fatto, e due prove di questo file cadevano una volta su molte (22
+    dicembre 2026)."""
+    cartella, scaricati, tmp_path = motore
+    vecchia = cartella + ".vecchio"
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    radice, eseguibile = stockfish_installer.DownloadAndInstallEngine()
+    assert (os.path.normcase(radice), eseguibile) == (os.path.normcase(os.path.join(cartella, "stockfish")), ESEGUIBILE)
+    assert windows_rifiuta_una_volta == [cartella, cartella + ".nuovo", os.path.join(vecchia, "note.txt")]
+    uscita = capsys.readouterr().out
+    assert "Sostituzione non riuscita" not in uscita and "Non sono riuscita a riportare" not in uscita
+    assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
+    assert _leggi(os.path.join(cartella, "note.txt")) == "le mie note"
+    assert not os.path.exists(vecchia)
+
+
 def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypatch, capsys):
     """R168: se la cartella di un aggiornamento passato non si lasciava
     mettere da parte, l'errore si ingoiava e la riga dopo la cancellava lo
@@ -225,6 +246,7 @@ def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypat
         return vero_replace(sorgente, destinazione)
 
     monkeypatch.setattr(stockfish_installer.os, "replace", replace)
+    monkeypatch.setattr(stockfish_installer, "ATTESA_DELLA_CARTELLA", 0.05)
     assert stockfish_installer.DownloadAndInstallEngine() == (None, None)
     assert _leggi(os.path.join(vecchia, "mio.bin")) == "il mio file"
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "vecchio"

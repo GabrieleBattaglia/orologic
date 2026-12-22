@@ -203,6 +203,33 @@ def _normalizza(db):
     return db, scartati, completati
 
 
+# I secondi per cui si riprova uno spostamento che Windows rifiuta, e la
+# prima pausa, che poi raddoppia fino all'ultima.
+ATTESA_DELLO_SPOSTAMENTO = 1.0
+PRIMA_PAUSA_DELLO_SPOSTAMENTO = 0.01
+ULTIMA_PAUSA_DELLO_SPOSTAMENTO = 0.2
+
+
+def sposta(sorgente, destinazione, attesa=None):
+    """os.replace, che riprova se Windows rifiuta l'accesso: un file appena
+    scritto puo' restare aperto un momento a un altro programma, di solito
+    l'antivirus che lo controlla, e intanto non si spostano ne' lui ne' la
+    cartella che lo contiene. Misurato il 22 dicembre 2026: una cartella su
+    settanta, per 8 millesimi di secondo, al massimo 25. Passati attesa
+    secondi, ATTESA_DELLO_SPOSTAMENTO se non si dice, l'errore sale."""
+    scadenza = time.monotonic() + (ATTESA_DELLO_SPOSTAMENTO if attesa is None else attesa)
+    pausa = PRIMA_PAUSA_DELLO_SPOSTAMENTO
+    while True:
+        try:
+            os.replace(sorgente, destinazione)
+            return
+        except PermissionError:
+            if time.monotonic() >= scadenza:
+                raise
+        time.sleep(pausa)
+        pausa = min(pausa * 2, ULTIMA_PAUSA_DELLO_SPOSTAMENTO)
+
+
 def metti_da_parte(percorso):
     """Sposta un file illeggibile invece di lasciarlo sovrascrivere.
 
@@ -247,7 +274,7 @@ def riporta_i_file_dell_utente(vecchia, nuova, del_programma=None, diversi_resta
                 continue
             try:
                 os.makedirs(os.path.dirname(arrivo), exist_ok=True)
-                os.replace(sorgente, arrivo)
+                sposta(sorgente, arrivo)
                 riportati.append(relativo)
             except OSError:
                 rimasti.append(relativo)

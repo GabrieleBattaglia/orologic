@@ -155,10 +155,16 @@ def test_fg_rifiuta_una_posizione_senza_re(finestra, monkeypatch):
 
 def test_chiudere_il_navigatore_non_aspetta_l_analisi(finestra, monkeypatch):
     """R85: chiudendo il navigatore mentre Analizza lavora, il filo della
-    finestra aspettava la fine dell'analisi, anche mezz'ora."""
+    finestra aspettava la fine dell'analisi, anche mezz'ora. E l'analisi
+    arrivata a navigatore chiuso si scarta: wx distrugge un dialogo solo nel
+    primo momento libero, e fino a li' l'analisi apriva lo stesso la sua
+    finestra, una modale vera, che qui fermava la prova per sempre
+    (22 dicembre 2026)."""
     import threading
     import time
 
+    letture = []
+    monkeypatch.setattr(finestra_navigatore.dialoghi, "da_leggere", lambda *dati: letture.append(dati))
     sblocca = threading.Event()
     fili = []
 
@@ -181,6 +187,38 @@ def test_chiudere_il_navigatore_non_aspetta_l_analisi(finestra, monkeypatch):
     sblocca.set()
     assert pompa(lambda: fili and not fili[0].is_alive())
     pompa(lambda: False, 0.1)
+    assert letture == []
+
+
+def test_l_analisi_che_arriva_mentre_il_navigatore_si_chiude_si_scarta(finestra, monkeypatch):
+    """Fra la chiusura e il ritorno di ShowModal il ciclo di wx smaltisce
+    ancora la coda: l'analisi che arrivava proprio li' apriva la sua finestra
+    sopra il navigatore gia' nascosto (22 dicembre 2026)."""
+    import wx
+
+    letture = []
+    monkeypatch.setattr(finestra_navigatore.dialoghi, "da_leggere", lambda *dati: letture.append(dati))
+    arrivi = []
+    vera = finestra_navigatore.Navigatore.ShowModal
+
+    def modale(dialogo):
+        def arriva():
+            arrivi.append((dialogo.IsModal(), dialogo.IsShown()))
+            dialogo._analizzata((["1. +0.30 e5"], None, None))
+
+        def chiudi():
+            dialogo.EndModal(wx.ID_CANCEL)
+            wx.CallAfter(arriva)
+
+        wx.CallLater(20, chiudi)
+        return vera(dialogo)
+
+    monkeypatch.setattr(finestra_navigatore.Navigatore, "ShowModal", modale)
+    game = partita()
+    assert finestra_navigatore.naviga(finestra, game, game.end(), lambda *_a: True, lambda *_a, **_k: None, lambda _righe: None) == (None, False)
+    # Arrivata col navigatore ancora modale, e gia' nascosto.
+    assert arrivi == [(True, False)]
+    assert letture == []
 
 
 def test_i_comandi_con_lo_spazio_arrivano_al_loro_ramo(finestra, monkeypatch):
