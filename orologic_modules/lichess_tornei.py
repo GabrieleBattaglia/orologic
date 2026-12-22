@@ -143,6 +143,22 @@ def riga_elenco(torneo, segna=False):
     return ", ".join(parti)
 
 
+def voci_per_riga(tornei, riga):
+    """Le voci di un elenco di tornei per la finestra, e il torneo di ognuna.
+    La chiave e' la riga intera, che cosi' comincia dal nome: con
+    l'identificativo per chiave voce e braille partivano da otto lettere a
+    caso (Gabriele, 22 dicembre 2026). Due righe uguali si distinguono
+    dall'identificativo, in fondo."""
+    voci, scelti = {}, {}
+    for torneo in tornei:
+        chiave = riga(torneo)
+        if chiave in voci:
+            chiave = f"{chiave}, {torneo['id']}"
+        voci[chiave] = ""
+        scelti[chiave] = torneo
+    return voci, scelti
+
+
 def tornei_da_elencare(dati, scelta):
     """I tornei della cadenza scelta, o di tutte con scelta None: prima
     quelli in corso, per ora di fine, poi quelli in arrivo, per ora
@@ -799,7 +815,11 @@ def menu_tornei(db, token=None, username=None):
             if len(tornei) > 1
             else _("1 torneo.")
         )
-        elenco = {t["id"]: riga_elenco(t, segna=strato.con_la_plancia()) for t in tornei}
+        if strato.con_la_plancia():
+            elenco, scelti = voci_per_riga(tornei, lambda t: riga_elenco(t, segna=True))
+        else:
+            elenco = {t["id"]: riga_elenco(t) for t in tornei}
+            scelti = {t["id"]: t for t in tornei}
         # Dalla scheda si torna all'elenco, e da qui con ESC alle cadenze.
         while True:
             if len(tornei) == 1:
@@ -818,4 +838,4 @@ def menu_tornei(db, token=None, username=None):
             )
             if scelto is None:
                 break
-            _scheda(next(t for t in tornei if t["id"] == scelto), token, db, username)
+            _scheda(scelti[scelto], token, db, username)

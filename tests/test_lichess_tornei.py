@@ -250,14 +250,30 @@ def test_nella_finestra_di_partenza_solo_le_arene_che_si_giocano(monkeypatch):
     cadenze, elenco, _di_nuovo = _elenco_ufficiale(monkeypatch, True, False, "tutte", None)
     assert list(cadenze) == ["rapid", "classical", "tutte", "."]
     assert cadenze["tutte"] == "Rapid e classiche insieme"
-    assert list(elenco) == ["t600", "t1800"]
-    assert not any("non si gioca" in riga for riga in elenco.values())
+    # La riga intera e' la chiave: la prima cosa che si legge e' il nome.
+    assert [riga.split(", ")[:2] for riga in elenco] == [["Arena di prova", "10+0"], ["Arena di prova", "30+0"]]
+    assert set(elenco.values()) == {""} and not any("non si gioca" in riga for riga in elenco)
 
 
 def test_nella_finestra_tutte_le_arene_segnate(monkeypatch):
     cadenze, elenco, _di_nuovo = _elenco_ufficiale(monkeypatch, True, True, "tutte", None)
     assert list(cadenze) == ["bullet", "blitz", "rapid", "classical", "tutte", "."]
-    assert [riga.endswith(", non si gioca su Orologic") for riga in elenco.values()] == [True, True, False, False]
+    assert [riga.endswith(", non si gioca su Orologic") for riga in elenco] == [True, True, False, False]
+
+
+def test_dalla_riga_si_apre_la_scheda_del_suo_torneo(monkeypatch):
+    """Anche fra due arene con la stessa riga, che si distinguono in fondo."""
+    gemelle = [{**_arena(), "id": nome, "startsAt": 1800000000000, "status": 10} for nome in ("prima", "seconda")]
+    voci, scelti = lichess_tornei.voci_per_riga(gemelle, lichess_tornei.riga_elenco)
+    prima, seconda = voci
+    assert seconda == f"{prima}, seconda"
+    assert [scelti[prima]["id"], scelti[seconda]["id"]] == ["prima", "seconda"]
+    aperte = []
+    monkeypatch.setattr(lichess_tornei, "_scheda", lambda torneo, *_a: aperte.append(torneo["id"]))
+    riga = lichess_tornei.riga_elenco({**_arena(limite=1800), "startsAt": 1800000001800, "status": 10}, segna=True)
+    _elenco_ufficiale(monkeypatch, True, False, "tutte", riga, None)
+    _elenco_ufficiale(monkeypatch, False, False, "tutte", "t600", None)
+    assert aperte == ["t1800", "t600"]
 
 
 def test_nel_terminale_l_elenco_resta_com_era(monkeypatch):
@@ -265,7 +281,7 @@ def test_nel_terminale_l_elenco_resta_com_era(monkeypatch):
     cadenze, elenco, _di_nuovo = _elenco_ufficiale(monkeypatch, False, False, "tutte", None)
     assert list(cadenze) == ["bullet", "blitz", "rapid", "classical", "tutte", "."]
     assert cadenze["tutte"] == "Senza filtro di cadenza"
-    assert len(elenco) == 4 and not any("non si gioca" in riga for riga in elenco.values())
+    assert list(elenco) == ["t60", "t180", "t600", "t1800"] and not any("non si gioca" in riga for riga in elenco.values())
 
 
 def test_un_cambio_dell_impostazione_vale_subito(monkeypatch):

@@ -69,7 +69,6 @@ PROPOSTE = (
     ("taller-ciegos-ulp", "Taller ciegos ULP"),
     ("chess-exclusive-for-the-blind-philippines", "Chess Exclusive For The Blind"),
     ("sharp-chess-federation-for-blind", "Sharp Chess Federation for Blind"),
-    ("the-blind-bishops", "The Blind Bishops"),
 )
 # Le chiavi degli elenchi che non sono squadre.
 VOCI_DELL_ELENCO = ("avanti", "indietro", ".")
@@ -263,16 +262,10 @@ def _di_l_ingresso(squadra, connesso):
 
 
 def _scegli_un_torneo(tornei, tipo, squadra, db, token, username):
-    """L'elenco dei tornei, da cui si apre la scheda. La chiave di una voce e'
-    la riga intera, che cosi' comincia dal nome del torneo; due righe uguali
-    si distinguono dall'identificativo."""
-    voci, scelti = {}, {}
-    for torneo in tornei:
-        riga = lichess_svizzeri.riga_elenco(torneo) if tipo == "svizzeri" else lichess_tornei.riga_elenco(torneo, segna=True)
-        if riga in voci:
-            riga = f"{riga}, {torneo['id']}"
-        voci[riga] = ""
-        scelti[riga] = torneo
+    """L'elenco dei tornei, da cui si apre la scheda."""
+    voci, scelti = lichess_tornei.voci_per_riga(
+        tornei, lichess_svizzeri.riga_elenco if tipo == "svizzeri" else lambda torneo: lichess_tornei.riga_elenco(torneo, segna=True)
+    )
     voci["."] = _("Torna indietro")
     print(_("1 torneo.") if len(tornei) == 1 else _("{n} tornei.").format(n=len(tornei)))
     while True:

@@ -276,7 +276,9 @@ def test_le_proposte_si_leggono_senza_token(lichess, scelte, capsys):
     scelte += ["proposte", "Lichess Swiss", ".", "TNBCA"]
     lichess_squadre.menu_squadre({}, None, None)
     elenco = list(scelte.menu[1])
-    assert elenco[0] == "Lichess Swiss" and len(elenco) == 11
+    # Le otto di giocatori ciechi dopo Lichess Swiss: The Blind Bishops non
+    # lo e' (Gabriele, 22 dicembre 2026).
+    assert elenco[0] == "Lichess Swiss" and len(elenco) == 10
     assert lichess.richieste == [("api/team/lichess-swiss", None), ("api/team/tnbca", None)]
     detto = capsys.readouterr().out
     assert "Fai parte" not in detto
