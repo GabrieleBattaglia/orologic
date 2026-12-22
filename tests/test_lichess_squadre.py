@@ -343,6 +343,7 @@ def domande(monkeypatch):
         def __init__(self):
             super().__init__()
             self.chieste = []
+            self.suoni = []
 
         def dgt(self, prompt, smax=256, **_opzioni):
             self.chieste.append(prompt)
@@ -355,7 +356,8 @@ def domande(monkeypatch):
     domande = Domande()
     monkeypatch.setattr(lichess_squadre, "dgt", domande.dgt)
     monkeypatch.setattr(lichess_squadre, "enter_escape", domande.conferma)
-    monkeypatch.setattr(lichess_squadre, "Acusticator", lambda *_a, **_o: None)
+    muto = type("Muto", (), {"__call__": lambda *_a, **_o: domande.suoni.append("rifiuto"), "play": staticmethod(lambda nome, **_o: domande.suoni.append(nome))})
+    monkeypatch.setattr(lichess_squadre, "Acusticator", muto())
     return domande
 
 
@@ -371,6 +373,7 @@ def test_si_entra_subito_in_una_squadra_aperta(lichess, scelte, domande, capsys)
     assert domande.chieste == []
     detto = capsys.readouterr().out
     assert "Sei entrato nella squadra Squadra di prova." in detto
+    assert domande.suoni == ["orologic_squadra_ingresso"]
     # La scheda non si ridice, e il menu adesso offre di uscire.
     assert detto.count("12 membri.") == 1
     assert [list(voci) for voci in scelte.menu] == [["entra", *SEMPRE], ["esci", *SEMPRE]]
@@ -394,6 +397,7 @@ def test_la_squadra_chiusa_vuole_un_messaggio(lichess, scelte, domande, capsys):
     assert "Il messaggio ha 15 caratteri: ne servono almeno 30." in detto
     assert f"Il messaggio ha {len(lungo.strip())} caratteri: al massimo sono 2000." in detto
     assert "Richiesta inviata: decide chi guida la squadra." in detto and "Sei entrato" not in detto
+    assert domande.suoni == ["orologic_squadra_richiesta"]
     assert scelte.menu[1]["esci"] == "Cancella la richiesta d'ingresso"
 
 
@@ -477,6 +481,7 @@ def test_la_richiesta_si_cancella_senza_domande(lichess, scelte, domande, capsys
     _apri_la_scheda(lichess, scelte, _squadra(open=False, requested=True), "esci")
     assert lichess.moduli == [("quit", {})] and domande.chieste == []
     assert "Richiesta cancellata." in capsys.readouterr().out
+    assert domande.suoni == ["orologic_squadra_uscita"]
     assert list(scelte.menu[1]) == ["entra", *SEMPRE]
 
 
@@ -486,6 +491,7 @@ def test_il_solo_amministratore_non_puo_uscire(lichess, scelte, domande, capsys)
     domande += [True]
     _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci")
     assert f"Uscita non riuscita. Lichess ha rifiutato la richiesta: {frase}" in capsys.readouterr().out
+    assert domande.suoni == ["rifiuto"]
     assert list(scelte.menu[1]) == ["esci", *SEMPRE]
 
 
@@ -499,6 +505,18 @@ def test_senza_il_permesso_non_si_manda_niente(lichess, scelte, domande, capsys)
     domande += [True]
     _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci", chi="sola_lettura")
     assert lichess.moduli == [] and "Uscita non riuscita. Al tuo token manca il permesso team:write" in capsys.readouterr().out
+
+
+def test_i_tre_suoni_sono_diversi_da_tutti_e_firmati():
+    """Approvati da Gabriele all'ascolto il 22 dicembre 2026."""
+    from GBUtils import Acusticator
+
+    nomi = ["orologic_squadra_ingresso", "orologic_squadra_richiesta", "orologic_squadra_uscita"]
+    impronte = {repr(Acusticator.preset(nome)) for nome in nomi}
+    assert len(impronte) == 3 and repr((None, None, None)) not in impronte
+    altri = {repr(Acusticator.preset(nome)) for nome in Acusticator.usati_da("orologic") if nome not in nomi}
+    assert altri and not impronte & altri
+    assert all("orologic" in Acusticator.usato_da(nome) for nome in nomi)
 
 
 # Tappa 4: i tornei della squadra.

@@ -228,6 +228,7 @@ def esci(squadra, token):
     _esito, errore = rete.leggi_json(URL_USCITA.format(id=squadra["id"]), token=token, metodo="POST")
     if errore:
         return _non_riuscito(non_riuscito, errore)
+    Acusticator.play("orologic_squadra_uscita", volume=config.VOLUME)
     print(_("Hai lasciato la squadra {nome}.").format(nome=nome) if membro else _("Richiesta cancellata."))
     return True
 
@@ -253,7 +254,9 @@ def voci_scheda(squadra, token=None, connesso=False):
 
 def _di_l_ingresso(squadra, connesso):
     """Dopo un ingresso accettato, quello che si sa dalla scheda riletta."""
-    if connesso and squadra.get("joined"):
+    entrato = connesso and squadra.get("joined")
+    Acusticator.play("orologic_squadra_ingresso" if entrato else "orologic_squadra_richiesta", volume=config.VOLUME)
+    if entrato:
         print(_("Sei entrato nella squadra {nome}.").format(nome=squadra.get("name") or squadra["id"]))
     elif connesso and squadra.get("requested"):
         print(_("Richiesta inviata: decide chi guida la squadra."))
