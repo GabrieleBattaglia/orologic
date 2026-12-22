@@ -28,6 +28,7 @@ from . import (
     frequenze_dei_menu,
     lichess_eventi,
     rete,
+    storage,
     strato,
     tempo,
     ui,
@@ -748,19 +749,37 @@ def _cadenze_del_menu():
     }
 
 
+def _tutte_le_arene():
+    """Vero se l'elenco ufficiale mostra anche bullet e blitz: nel terminale
+    sempre, nella finestra se lo dice l'impostazione. Si rilegge ogni volta,
+    perche' le impostazioni si aprono anche da dentro Orolichess."""
+    return not strato.con_la_plancia() or bool(storage.LoadDB().get("arene_tutte"))
+
+
+def _voci_delle_cadenze(tutte_le_arene):
+    voci = _cadenze_del_menu()
+    if tutte_le_arene:
+        voci["tutte"] = _("Senza filtro di cadenza")
+    else:
+        voci = {chiave: voci[chiave] for chiave in CADENZE_GIOCABILI}
+        voci["tutte"] = _("Rapid e classiche insieme")
+    voci["."] = _("Torna al menu di Orolichess")
+    return voci
+
+
 def menu_tornei(db, token=None, username=None):
     """Voce Tornei di Orolichess: cadenza, elenco, scheda e classifica; con il
-    token anche iscrizione, ritiro e gioco."""
+    token anche iscrizione, ritiro e gioco. Nella finestra un'impostazione
+    dice se mostrare anche bullet e blitz, che si guardano soltanto e lo
+    dicono nella loro riga (issue 57)."""
     dati, errore = rete.leggi_json(URL_ELENCO, token=token)
     if errore:
         print(_("Elenco dei tornei non scaricato. {motivo}").format(motivo=errore))
         return
-    voci = _cadenze_del_menu()
-    voci["tutte"] = _("Senza filtro di cadenza")
-    voci["."] = _("Torna al menu di Orolichess")
     while True:
+        tutte_le_arene = _tutte_le_arene()
         scelta = menu(
-            voci,
+            _voci_delle_cadenze(tutte_le_arene),
             show=True,
             keyslist=True,
             p=_("\nTornei arena, scegli la cadenza: "),
@@ -770,6 +789,8 @@ def menu_tornei(db, token=None, username=None):
         if scelta in (".", None):
             return
         tornei = tornei_da_elencare(dati, None if scelta == "tutte" else scelta)
+        if not tutte_le_arene:
+            tornei = [t for t in tornei if cadenza(t) in CADENZE_GIOCABILI]
         if not tornei:
             print(_("Nessun torneo di questa cadenza in corso o in arrivo."))
             continue
@@ -778,7 +799,7 @@ def menu_tornei(db, token=None, username=None):
             if len(tornei) > 1
             else _("1 torneo.")
         )
-        elenco = {t["id"]: riga_elenco(t) for t in tornei}
+        elenco = {t["id"]: riga_elenco(t, segna=strato.con_la_plancia()) for t in tornei}
         # Dalla scheda si torna all'elenco, e da qui con ESC alle cadenze.
         while True:
             if len(tornei) == 1:

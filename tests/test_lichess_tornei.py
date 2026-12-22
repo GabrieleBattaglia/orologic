@@ -223,3 +223,55 @@ def test_un_token_senza_il_permesso_dei_tornei_si_riconosce_prima(monkeypatch, c
     assert lichess_tornei.iscriviti({**_arena(), "private": True}, "vecchio") is False
     detto = capsys.readouterr().out
     assert "Iscrizione non riuscita. Al tuo token manca il permesso tournament:write" in detto
+
+
+def _elenco_ufficiale(monkeypatch, plancia, tutte, *scelte):
+    """menu_tornei con quattro arene, una per cadenza: i menu mostrati."""
+    arene = [{**_arena(limite=limite), "id": f"t{limite}", "startsAt": 1800000000000 + limite, "status": 10} for limite in (60, 180, 600, 1800)]
+    mostrati = []
+    risposte = list(scelte)
+
+    def menu(voci, **_opzioni):
+        mostrati.append(dict(voci))
+        return risposte.pop(0) if risposte else None
+
+    monkeypatch.setattr(lichess_tornei.rete, "leggi_json", lambda *_a, **_o: ({"started": [], "created": arene}, None))
+    monkeypatch.setattr(lichess_tornei.strato, "con_la_plancia", lambda: plancia)
+    impostazione = {"arene_tutte": tutte}
+    monkeypatch.setattr(lichess_tornei.storage, "LoadDB", lambda: impostazione)
+    monkeypatch.setattr(lichess_tornei.frequenze_dei_menu, "ordine", lambda *_a: True)
+    monkeypatch.setattr(lichess_tornei, "menu", menu)
+    lichess_tornei.menu_tornei({})
+    return mostrati
+
+
+def test_nella_finestra_di_partenza_solo_le_arene_che_si_giocano(monkeypatch):
+    """Issue 57, tappa 5: bullet e blitz non ci sono, neanche sotto tutte."""
+    cadenze, elenco, _di_nuovo = _elenco_ufficiale(monkeypatch, True, False, "tutte", None)
+    assert list(cadenze) == ["rapid", "classical", "tutte", "."]
+    assert cadenze["tutte"] == "Rapid e classiche insieme"
+    assert list(elenco) == ["t600", "t1800"]
+    assert not any("non si gioca" in riga for riga in elenco.values())
+
+
+def test_nella_finestra_tutte_le_arene_segnate(monkeypatch):
+    cadenze, elenco, _di_nuovo = _elenco_ufficiale(monkeypatch, True, True, "tutte", None)
+    assert list(cadenze) == ["bullet", "blitz", "rapid", "classical", "tutte", "."]
+    assert [riga.endswith(", non si gioca su Orologic") for riga in elenco.values()] == [True, True, False, False]
+
+
+def test_nel_terminale_l_elenco_resta_com_era(monkeypatch):
+    """Le novita' sono solo della finestra: niente filtro e niente nota."""
+    cadenze, elenco, _di_nuovo = _elenco_ufficiale(monkeypatch, False, False, "tutte", None)
+    assert list(cadenze) == ["bullet", "blitz", "rapid", "classical", "tutte", "."]
+    assert cadenze["tutte"] == "Senza filtro di cadenza"
+    assert len(elenco) == 4 and not any("non si gioca" in riga for riga in elenco.values())
+
+
+def test_un_cambio_dell_impostazione_vale_subito(monkeypatch):
+    """Le impostazioni si aprono anche da dentro Orolichess: il menu delle
+    cadenze rilegge il valore a ogni giro."""
+    valori = iter([False, True])
+    monkeypatch.setattr(lichess_tornei, "_tutte_le_arene", lambda: next(valori))
+    prima, _elenco, dopo = _elenco_ufficiale(monkeypatch, True, False, "tutte", None)
+    assert "bullet" not in prima and "bullet" in dopo

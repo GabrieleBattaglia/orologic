@@ -62,6 +62,7 @@ def test_le_righe_coi_testi_di_orologic(gestore):
     assert righe["nomi"] == "Nomi dei pezzi, delle colonne e delle mosse"
     assert righe["scacchiera_attesa"] == "Tempo di attesa dei comandi della scacchiera (ms): 700"
     assert righe["salvataggio"] == "Salvataggio automatico: non attivo"
+    assert righe["arene"] == "Arene ufficiali di Lichess: solo quelle che Orologic gioca, rapid e classiche"
     # Lo stile dei menu torna nella finestra, che ora mostra i numeri, con
     # l'ordine d'uso e il suo azzeramento (issue 89).
     assert righe["stile"] == "Stile dei menu: parole"
@@ -110,6 +111,23 @@ def test_stile_ordine_e_azzeramento_dei_menu(gestore, monkeypatch, tmp_path):
         assert domande[0].startswith("Azzero l'ordine d'uso")
     finally:
         frequenze_dei_menu.dimentica()
+
+
+def test_quali_arene_ufficiali_mostrare(gestore):
+    """Issue 57: di partenza solo quelle che Orologic gioca."""
+    assert storage.DEFAULT_DB["arene_tutte"] is False
+    gestore.risposte.extend([0, 0, None, 1])
+    gestore.cambia("arene", None)
+    tutte, giocabili = "tutte, anche bullet e blitz", "solo quelle che Orologic gioca, rapid e classiche"
+    assert gestore.chieste == [("scelta", "Arene ufficiali di Lichess", [tutte, giocabili], 1)]
+    assert storage.LoadDB()["arene_tutte"] is True
+    assert gestore.riga("arene") == f"Arene ufficiali di Lichess: {tutte}"
+    # Lo stesso valore, ed Esc, non cambiano niente.
+    gestore.cambia("arene", None)
+    gestore.cambia("arene", None)
+    assert storage.LoadDB()["arene_tutte"] is True
+    gestore.cambia("arene", None)
+    assert storage.LoadDB()["arene_tutte"] is False
 
 
 def test_analisi_e_soglie(gestore):
