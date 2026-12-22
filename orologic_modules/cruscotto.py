@@ -1,5 +1,5 @@
 # Orologic: il cruscotto delle partite nella finestra.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """Il cruscotto, tappa T2 della GUI (Piano della GUI.txt, decisione C1).
 
@@ -20,7 +20,7 @@ come %bp e %np del prompt (Gabriele, 20 novembre 2026).
 
 import chess
 
-from . import board_utils, tempo
+from . import board_utils, tempo, varianti
 from .config import _
 
 MOSSE_MOSTRATE = 6
@@ -213,6 +213,11 @@ def _righe_delle_informazioni(dati):
         parti.append(_("Mosse al controllo: {n}.").format(n=dati["mosse_al_controllo"]))
     if parti:
         righe.append(("info", " ".join(parti)))
+    # La variante, con le tasche di Crazyhouse e gli scacchi dati di
+    # Three-check, una riga per colore (issue 77).
+    if board is not None and varianti.nome(board):
+        righe.append(("info", _("Variante: {variante}.").format(variante=varianti.nome(board))))
+        righe.extend(("info", testo) for testo in varianti.stato(board))
     return righe
 
 
@@ -247,7 +252,7 @@ def righe(dati, messaggi):
     risultato = _righe_delle_informazioni(dati)
     risultato.extend(("info", testo) for testo in dati.get("in_piu", ()))
     if dati["board"] is not None:
-        risultato.extend(("scacchiera", riga) for riga in scacchiera(dati["board"], dati["mio"] == chess.BLACK))
+        risultato.extend(("scacchiera", riga) for riga in scacchiera(dati["board"], varianti.dal_lato_del_nero(dati["board"], dati["mio"] == chess.BLACK)))
     risultato.extend(_riga_degli_orologi(dati))
     risultato.extend(_righe_delle_mosse(dati))
     risultato.append(("messaggi", _("Messaggi:")))

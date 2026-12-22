@@ -1,18 +1,23 @@
 # Orologic, prove della plancia (tappa T4 della GUI).
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La plancia: l'albero dei menu senza finestra, poi la finestra vera sul
 desktop nascosto di conftest.py, con un nucleo finto che usa menu,
 enter_escape e dgt di GBUtils, e la voce e i suoni sostituiti da registri."""
 
+import queue
+
+import pytest
 import wx
 from conftest import attiva, pompa, rami_della_plancia, voce_della_plancia
 from GBUtils import dgt, enter_escape, menu
 
 from orologic_modules import (
+    board_utils,
     config,
     game_flow,
     lichess_app,
+    lichess_board,
     lichess_eventi,
     plancia,
     strato,
@@ -292,6 +297,86 @@ def test_i_comandi_della_partita_nella_plancia(finestra):
     assert pompa(lambda: esiti[-1] == "fine")
     assert esiti == [".3", "/e", "fine"]
     assert pompa(lambda: finestra.comandi is None and ".3: Entrambi gli orologi" not in [r for _p, r in rami_della_plancia(finestra)])
+
+
+PARTITE_CHE_ARRIVANO = {"variante": ("crazyhouse", None, ".v"), "torneo": ("standard", "abcd", ".berserk"), "guardata": ("threeCheck", None, ".v")}
+
+
+def _gioca_su_lichess(finestra, nella_plancia, quale):
+    """La partita di Lichess, prima e dopo l'arrivo: una variante aggiunge .v
+    ai comandi, un torneo arena il berserk."""
+    chiave, torneo, comando = PARTITE_CHE_ARRIVANO[quale]
+    coda = queue.Queue()
+    guarda = quale == "guardata"
+    stato = lichess_board.SpectatorGameState(board_utils.CustomBoard()) if guarda else lichess_board.GamePlayState(board_utils.CustomBoard(), "prova")
+    ciclo = lichess_board.async_spectator_loop if guarda else lichess_board.async_play_loop
+
+    def nucleo():
+        with strato.partita():
+            ciclo(coda, stato)
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.comandi and finestra.attesa.tipo == "area")
+    if nella_plancia:
+        finestra.plancia.SetFocus()
+        finestra.plancia.SelectItem(voce_della_plancia(finestra, ".4 : Confronto tempi"))
+    coda.put(
+        {"tipo": "variante", "chiave": chiave}
+        if guarda
+        else {
+            "type": "gameFull",
+            "id": "abcd1234",
+            "white": {"id": "prova", "name": "Prova", "rating": 1500},
+            "black": {"id": "rossi", "name": "Rossi", "rating": 1500},
+            "variant": {"key": chiave, "name": chiave},
+            "tournamentId": torneo,
+            "clock": {"initial": 600000, "increment": 0},
+            "initialFen": "startpos",
+            "state": {"type": "gameState", "moves": "", "wtime": 600000, "btime": 600000, "status": "started"},
+        }
+    )
+    assert pompa(lambda: comando in dict(finestra.comandi or []))
+    pompa(lambda: False, 0.2)
+    return coda, comando
+
+
+@pytest.mark.parametrize("rifatto", [False, True], ids=["voce aggiunta", "albero rifatto"])
+@pytest.mark.parametrize("nella_plancia", [False, True], ids=["area", "plancia"])
+@pytest.mark.parametrize("quale", list(PARTITE_CHE_ARRIVANO))
+def test_i_comandi_che_cambiano_non_spostano_il_fuoco(finestra, monkeypatch, quale, nella_plancia, rifatto):
+    """Issue 77: con una variante, o in un torneo, i comandi cambiano quando
+    la partita arriva, e il fuoco passava dall'area alla plancia: d4 e Invio
+    sceglievano draw, e proponevano patta. La voce nuova si aggiunge senza
+    rifare l'albero; e anche rifatto, il fuoco resta dov'era."""
+    if rifatto:
+        monkeypatch.setattr(finestra, "_aggiungi_i_comandi", lambda: False)
+    coda, comando = _gioca_su_lichess(finestra, nella_plancia, quale)
+    try:
+        assert wx.Window.FindFocus() is (finestra.plancia if nella_plancia else finestra.area)
+        assert finestra.fuoco_voluto == ("plancia" if nella_plancia else "console")
+        if nella_plancia:
+            assert _selezionata(finestra) == ".4 : Confronto tempi"
+        # La voce nuova sta dove la mette l'elenco dei comandi, e lo manda.
+        in_cima = [riga for livello, riga in rami_della_plancia(finestra) if livello == 0]
+        attesi = [nodo.etichetta for nodo in plancia.comandi_della_partita(finestra.comandi)]
+        assert in_cima[-len(attesi) :] == attesi
+        riga = next(riga for riga in in_cima if riga.startswith(comando))
+        assert finestra.voci_della_plancia[voce_della_plancia(finestra, riga)][1].testo == comando
+    finally:
+        coda.put({"tipo": "fine"} if quale == "guardata" else {"type": "eof"})
+        assert pompa(lambda: not finestra.nucleo.is_alive())
+
+
+def test_la_voce_nuova_non_rifa_l_albero(finestra, monkeypatch):
+    """Rifarlo manda a NVDA gli eventi di fuoco dell'albero, anche col fuoco
+    nell'area."""
+    rifatti = []
+    vera = finestra._riscrivi_la_plancia
+    monkeypatch.setattr(finestra, "_riscrivi_la_plancia", lambda: rifatti.append(".v" in dict(finestra.comandi or [])) or vera())
+    coda, _comando = _gioca_su_lichess(finestra, False, "variante")
+    assert True not in rifatti
+    coda.put({"type": "eof"})
+    assert pompa(lambda: not finestra.nucleo.is_alive())
 
 
 def test_la_sfida_che_arriva_interrompe_il_menu_di_orolichess(finestra, monkeypatch):

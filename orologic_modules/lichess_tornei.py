@@ -1,5 +1,5 @@
 # Orologic, Orolichess: i tornei arena di Lichess, da consultare.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """I tornei arena di Lichess: elenco, scheda, classifica, iscrizione e gioco.
 
@@ -23,7 +23,16 @@ import time
 
 from GBUtils import Acusticator, dgt, menu
 
-from . import config, frequenze_dei_menu, lichess_eventi, rete, strato, tempo, ui
+from . import (
+    config,
+    frequenze_dei_menu,
+    lichess_eventi,
+    rete,
+    strato,
+    tempo,
+    ui,
+    varianti,
+)
 from .config import _
 
 URL_ELENCO = "https://lichess.org/api/tournament"
@@ -140,7 +149,7 @@ def _variante(torneo, dall_elenco=None):
         return variante.get("key", "standard"), variante.get("name", "?")
     if dall_elenco:
         return _variante(dall_elenco)
-    return variante, variante.capitalize()
+    return variante, varianti.nome_della_chiave(variante) or variante.capitalize()
 
 
 def righe_scheda(torneo, dall_elenco=None, connesso=False):
@@ -220,7 +229,7 @@ def perche_non_si_gioca(torneo):
         )
     chiave, nome = _variante(torneo)
     if not lichess_board.variante_giocabile(chiave):
-        return _("Su Orologic si giocano solo i tornei di scacchi standard e Chess960: questo e' in {variante}, e si gioca sul sito.").format(variante=nome)
+        return _("Orologic non conosce la variante {variante}: questo torneo si gioca sul sito.").format(variante=nome)
     return None
 
 

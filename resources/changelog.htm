@@ -18,6 +18,20 @@ li { margin-bottom: 0.3em; }
 <body>
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
+<h3>Versione 9.15</h3>
+<h4>9.15.0 (22 dicembre 2026)</h4>
+<ul>
+  <li>+ [Orolichess] Le varianti di Lichess: issue 77. Oltre a Chess960 si giocano e si seguono Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings e Three-check, ognuna con le sue regole: contro un avversario, contro il computer di Lichess, nelle sfide che mandi e che ricevi, nei tornei arena rapid e classici, e nelle partite che guardi. Prima queste partite si rifiutavano, perché la scacchiera era sempre quella degli scacchi.</li>
+  <li>+ [Orolichess] Nelle partite di variante il comando <code>.v</code> dice la regola, le tasche di Crazyhouse e gli scacchi già dati di Three-check. In Crazyhouse si lancia un pezzo dalla tasca scrivendo <code>N@f3</code>, o <code>@e4</code> per il pedone. Le mosse dicono anche quello che la variante aggiunge: chi esplode in Atomic, quale scacco è dei tre, il Re arrivato al centro o al traguardo, il pedone promosso che torna in tasca come pedone.</li>
+  <li>+ [Orolichess] Una mossa che la variante non permette dice perché: la presa obbligatoria di Antichess, lo scacco vietato di Racing Kings, il Re che esploderebbe in Atomic, il lancio che non si può fare. A fine partita Orologic dice come è finita: terzo scacco, re al centro, re al traguardo, re esploso, o chi è rimasto senza pezzi o senza mosse.</li>
+  <li>+ [Scacchiera interattiva] In Crazyhouse <code>t</code> prende un pezzo dalla tasca, Invio lo lancia sulla casa scelta, e <code>T</code> dice le due tasche; in Three-check <code>T</code> dice gli scacchi già dati. In Antichess un pedone promuove anche a Re. Racing Kings si guarda sempre dal Bianco.</li>
+  <li>* [Orolichess] Alla domanda se vuoi una partita standard, Esc apre l'elenco delle varianti, e da lì Esc e il punto tornano alla domanda: prima, detto di no, si giocava Chess960.</li>
+  <li>* [Orolichess] Nei tornei arena il comando del berserk è nella plancia da quando la partita arriva, e non più soltanto dopo il primo comando. Il fuoco resta nell'area, dove si scrive la mossa.</li>
+  <li>* [Orolichess] Fra i canali TV e nella scheda di un torneo le varianti hanno il loro nome, come King of the Hill, e non più Kingofthehill.</li>
+  <li>* [Ricerca PGN] Una partita di Antichess vinta da chi resta senza mosse non è più fra quelle col risultato sbagliato, e Ripara non la cambia più in una patta. Una partita di Three-check finita col terzo scacco non conta più fra i matti, se matto non era.</li>
+  <li>* [L10N] Le frasi nuove sono tradotte in inglese, spagnolo, francese, portoghese e turco.</li>
+  <li>* [Manuale] La nuova sezione 2.2.8 racconta le varianti di Lichess, e il capitolo della scacchiera interattiva dice i tasti <code>t</code> e <code>T</code>.</li>
+</ul>
 <h3>Versione 9.14</h3>
 <h4>9.14.23 (21 dicembre 2026)</h4>
 <ul>

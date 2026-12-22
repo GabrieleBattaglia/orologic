@@ -1,5 +1,5 @@
 # Orologic, scacchiera: descrizione delle mosse, materiale, aperture.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 import dataclasses
 import io
@@ -10,9 +10,17 @@ import chess
 import chess.pgn
 from GBUtils import Acusticator
 
-from . import compat_chess, config, localizzazione, modello_prompt, orologio, tempo
+from . import (
+    compat_chess,
+    config,
+    localizzazione,
+    modello_prompt,
+    orologio,
+    tempo,
+    varianti,
+)
 from .config import _
-from .lettura_pgn import LettoreRipulito, RighePGN
+from .lettura_pgn import LettoreRipulito, RighePGN, matto
 
 LARGHEZZA_BRAILLE = 40
 
@@ -52,7 +60,12 @@ def risultato_per_tempo(board, bianco_scaduto):
 
 
 def CalculateMaterial(board):
-    w, b = 0, 0
+    """Il materiale del Bianco e del Nero. In Crazyhouse contano anche i
+    pezzi in tasca, che tornano in gioco quando si vuole (issue 77)."""
+    w, b = (
+        sum(config.PIECE_VALUES.get(chess.piece_symbol(tipo).upper(), 0) * quanti for tipo, quanti in varianti.tasca(board, colore))
+        for colore in (chess.WHITE, chess.BLACK)
+    )
     for sq in chess.SQUARES:
         p = board.piece_at(sq)
         if p:
@@ -76,10 +89,12 @@ def inchiodatura(board, casa):
     lasciare la linea. Relativa quando dietro c'e' una donna o una torre che
     vale piu' del pezzo inchiodato e piu' di chi lo inchioda: muovendosi, il
     pezzo la scoprirebbe a una cattura che guadagna materiale. Le assolute
-    vengono prima, perche' sono una regola e non una minaccia.
+    vengono prima, perche' sono una regola e non una minaccia. Dove uno
+    scacco non conta, come in Antichess, il re non inchioda nessuno, e in
+    Antichess chi si fa prendere ci guadagna: niente inchiodature.
     """
     pezzo = board.piece_at(casa)
-    if pezzo is None or pezzo.piece_type == chess.KING:
+    if pezzo is None or pezzo.piece_type == chess.KING or varianti.senza_scacco(board):
         return None
     trovate = []
     for attaccante in board.attackers(not pezzo.color, casa):
@@ -117,12 +132,15 @@ def inchiodatura(board, casa):
 def bloccato_da_inchiodatura(board, casa, verso):
     """Vero se il pezzo nella casa e' inchiodato e l'inchiodatura gli impedisce
     di raggiungere la casa verso: lungo la linea dell'inchiodatura, compresa
-    la cattura di chi inchioda, puo' ancora muovere."""
+    la cattura di chi inchioda, puo' ancora muovere. In Atomic puo' anche
+    prendere, se l'esplosione toglie lo scacco."""
     trovata = inchiodatura(board, casa)
     if trovata is None:
         return False
     attaccante, dietro = trovata
-    return verso not in chess.SquareSet.ray(attaccante, dietro)
+    if verso in chess.SquareSet.ray(attaccante, dietro):
+        return False
+    return board.piece_type_at(dietro) != chess.KING or not varianti.presa_che_libera(board, casa, verso)
 
 
 # L'arrocco come lo scrive la gente: due o tre segni fra o, O e zero, con o
@@ -146,6 +164,10 @@ def NormalizeMove(m):
         return forma + m[arrocco.end() :]
     if m and m[0] in "rnkq" and m[0].islower():
         return m[0].upper() + m[1:]
+    # I lanci di Crazyhouse, n@f3 o p@e4: con la chiocciola anche b e p sono
+    # l'alfiere e il pedone, e non la colonna.
+    if m[1:2] == "@":
+        return m[0].upper() + m[1:]
     return m
 
 
@@ -153,7 +175,9 @@ def NormalizeMove(m):
 # quanto quello che il proprio turno accetta, l'arrocco e le coordinate
 # (R121, R162).
 _FORMA_ARROCCO = re.compile(r"^O-O(?:-O)?[+#]?$")
-_FORMA_UCI = re.compile(r"^[a-h][1-8][a-h][1-8][nbrqNBRQ]?$")
+_FORMA_UCI = re.compile(r"^[a-h][1-8][a-h][1-8][nbrqkNBRQK]?$")
+# Il lancio di Crazyhouse: N@f3, e @e4 o P@e4 per il pedone (issue 77).
+_FORMA_LANCIO = re.compile(r"^[PNBRQ]?@[a-h][1-8][+#]?$")
 _SEGNI = re.compile(r"[!?]{1,2}$")
 
 
@@ -166,7 +190,7 @@ def ha_la_forma_di_una_mossa(testo):
     turno accetta, e e8q, ed5, e7e8Q e b2-b4 ricevevano Mossa non valida
     (R162)."""
     mossa = senza_i_segni(testo)
-    return bool(chess.SAN_REGEX.match(mossa) or _FORMA_ARROCCO.match(mossa) or _FORMA_UCI.match(mossa))
+    return bool(chess.SAN_REGEX.match(mossa) or _FORMA_ARROCCO.match(mossa) or _FORMA_UCI.match(mossa) or _FORMA_LANCIO.match(mossa))
 
 
 def senza_i_segni(testo):
@@ -229,7 +253,13 @@ def DescribeMove(move, board, annotation=None):
     ai dati che si avevano gia' in partenza.
     """
     L10N = localizzazione.L10N
-    if board.is_castling(move):
+    if move.drop:
+        # Il lancio di Crazyhouse, dalla tasca alla casa (issue 77).
+        arrivo = chess.square_name(move.to_square)
+        base_descr = _("lancia {pezzo} in {colonna} {traversa}").format(
+            pezzo=_nome_pezzo(move.drop), colonna=L10N["columns"].get(arrivo[0], arrivo[0]), traversa=arrivo[1]
+        )
+    elif board.is_castling(move):
         corto = chess.square_file(move.to_square) > chess.square_file(move.from_square)
         base_descr = L10N["moves"]["short_castle" if corto else "long_castle"]
     else:
@@ -267,6 +297,8 @@ def DescribeMove(move, board, annotation=None):
                 catturato = _pezzo_catturato(board, move)
                 if catturato:
                     descr += f" {_nome_pezzo(catturato.piece_type)}"
+                    if varianti.e_un_pedone_promosso(board, move.to_square):
+                        descr += " " + _("(pedone promosso)")
                 if board.is_en_passant(move):
                     descr += " {ep}".format(ep=L10N["moves"]["en_passant"])
                 preposizione = L10N["moves"]["capture_on"]
@@ -288,11 +320,18 @@ def DescribeMove(move, board, annotation=None):
 
     dopo = board.copy()
     dopo.push(move)
-    finale = base_descr
-    if dopo.is_checkmate():
-        finale += " {checkmate}".format(checkmate=L10N["moves"]["checkmate"])
+    # In Atomic chi esplode viene prima dello scacco: e' quello che la mossa
+    # ha fatto; lo scacco dei tre e il re arrivato dopo (issue 77).
+    esplosi = varianti.esplosione(board, move)
+    finale = base_descr + esplosi
+    # Dopo l'elenco di chi esplode ci vuole una pausa: Donna bianca in Como 3
+    # scacco si capirebbe come lo scacco di una donna che non c'e' piu'.
+    stacco = ", " if esplosi else " "
+    if matto(dopo):
+        finale += stacco + L10N["moves"]["checkmate"]
     elif dopo.is_check():
-        finale += " {check}".format(check=L10N["moves"]["check"])
+        finale += stacco + L10N["moves"]["check"]
+    finale += varianti.coda(board, move, dopo)
     if annotation and annotation in L10N["annotations"]:
         finale += " ({a})".format(a=L10N["annotations"][annotation])
     return finale
@@ -449,6 +488,9 @@ def scacchiera_iniziale(scacchiera, mosse):
     pila = getattr(scacchiera, "move_stack", None)
     if pila is not None and len(pila) == len(mosse):
         return scacchiera.root()
+    # In una variante la partenza standard non e' quella degli scacchi.
+    if varianti.nome(scacchiera):
+        return type(scacchiera)()
     return None
 
 
@@ -594,26 +636,30 @@ def format_pgn_comments(pgn_str):
 _RIGA_DEL_TAG = re.compile(r'^\[[A-Za-z0-9_]+\s+".*"\]\s*$')
 
 
+def disegno(board):
+    """La scacchiera a caratteri di .s, dal lato di chi ha il tratto: vale
+    per ogni variante, che il FEN di Crazyhouse e di Three-check la
+    CustomBoard non lo legge (issue 77)."""
+    dal_nero = varianti.dal_lato_del_nero(board, board.turn == chess.BLACK)
+    res = ""
+    rs = range(1, 9) if dal_nero else range(8, 0, -1)
+    fs = range(7, -1, -1) if dal_nero else range(8)
+    for r in rs:
+        res += str(r)
+        for f in fs:
+            p = board.piece_at(chess.square(f, r - 1))
+            if p:
+                res += p.symbol()
+            else:
+                res += "-" if (r + f) % 2 == 0 else "+"
+        res += "\n"
+    res += " hgfedcba" if dal_nero else " abcdefgh"
+    return res
+
+
 class CustomBoard(chess.Board):
     def __str__(self):
-        res = ""
-        rs = range(8, 0, -1) if self.turn == chess.WHITE else range(1, 9)
-        fs = range(8) if self.turn == chess.WHITE else range(7, -1, -1)
-        for r in rs:
-            res += str(r)
-            for f in fs:
-                p = self.piece_at(chess.square(f, r - 1))
-                if p:
-                    res += (
-                        p.symbol().upper()
-                        if p.color == chess.WHITE
-                        else p.symbol().lower()
-                    )
-                else:
-                    res += "-" if (r + f) % 2 == 0 else "+"
-            res += "\n"
-        res += " abcdefgh" if self.turn == chess.WHITE else " hgfedcba"
-        return res
+        return disegno(self)
 
     def copy(self, stack=True):
         nb = super().copy(stack=stack)

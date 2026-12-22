@@ -1,5 +1,5 @@
 # Orologic, prove della rete con l'apertura vera (rilievo R165 della seconda verifica).
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """Le prove di rete sostituivano rete.apri_richiesta, l'apertura di
 Orologic, e non la provavano mai (R165). Qui un server finto di Lichess sul
@@ -159,7 +159,9 @@ def test_la_partita_vera_con_la_premossa_e_l_annullamento(lichess_finto, monkeyp
 
     passi = [
         ("drwa\r", lambda: getattr(aperta.get("stato"), "started", False)),
-        ("Nf3!\r", detto("Mossa non valida")),
+        # Un lancio, fuori da Crazyhouse, non e' una mossa (issue 77).
+        ("N@f3\r", detto("Mossa non valida")),
+        ("Nf3!\r", lambda: uscita.getvalue().count("Mossa non valida") == 2),
         ("abort\r", detto("Premove impostata: Nf3")),
         (".\r", detto("This game cannot be aborted")),
     ]
@@ -187,6 +189,7 @@ def test_la_partita_vera_con_la_premossa_e_l_annullamento(lichess_finto, monkeyp
             tasti[:] = list(".\r")
             filo.join(5)
     # La premossa senza i segni: Nf3! si dichiarava poi non piu' valida (R177).
-    assert "Mossa non valida" in testo and "Premove impostata: Nf3. " in testo
+    assert testo.count("Mossa non valida") == 2 and "Premove impostata: Nf3. " in testo
+    assert "N@f3." not in testo
     assert "Lichess ha rifiutato la richiesta: This game cannot be aborted" in testo
     assert ("POST", "/api/board/game/abcd1234/abort", "Bearer token") in lichess_finto.ricevute

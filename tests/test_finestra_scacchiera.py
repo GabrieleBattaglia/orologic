@@ -1,5 +1,5 @@
 # Orologic, prove della scacchiera interattiva, la finestra.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La finestra della scacchiera interattiva sul desktop nascosto: lo spazio
 che la apre solo al prompt delle mosse vuoto, i tasti, gli annunci alla
@@ -10,6 +10,7 @@ riapertura, e una partita con il ciclo d'attesa vero."""
 import threading
 
 import chess
+import chess.variant
 import pytest
 import wx
 from conftest import pompa
@@ -251,6 +252,130 @@ def test_la_promozione_chiede_il_pezzo(finestra, aperta, monkeypatch):
     _tasto(dialogo, wx.WXK_RETURN)
     assert domande == [("Promozione", ["Donna", "Torre", "Alfiere", "Cavallo"])]
     assert _mandati(aperta) == "e8=N\r"
+
+
+def test_i_lanci_dalla_tasca(finestra, aperta, monkeypatch):
+    """Crazyhouse (issue 77): t prende il pezzo dalla tasca, Invio lo lancia
+    sulla casa scelta, lo spazio su una casa vuota lo rimette in tasca."""
+    aperta["dati"]["board"] = chess.variant.CrazyhouseBoard("4k3/8/8/8/8/8/8/4K3[NPq] w - - 0 30")
+    domande = []
+
+    def scegli(genitore, titolo, voci, scelta):
+        domande.append((titolo, voci))
+        return 0
+
+    monkeypatch.setattr(finestra, "scegli", scegli)
+    dialogo = aperta["apri"]()
+    _scrivi(dialogo, "T")
+    assert _ultimo_detto(finestra, "Tasca del Bianco: cavallo, pedone. Tasca del Nero: donna.")
+    _scrivi(dialogo, "t")
+    assert domande == [("Pezzo da lanciare", ["Cavallo, 1", "Pedone, 1"])]
+    assert _ultimo_detto(finestra, "In mano: Cavallo bianco, dalla tasca.")
+    _scrivi(dialogo, "f3")
+    _tasto(dialogo, wx.WXK_SPACE)
+    assert _ultimo_detto(finestra, "Rimesso in tasca: Cavallo bianco")
+    _tasto(dialogo, wx.WXK_RETURN)
+    assert _mandati(aperta) == ""
+    # Su una casa occupata non si lancia, e il pezzo resta in mano.
+    _scrivi(dialogo, "te1")
+    _tasto(dialogo, wx.WXK_RETURN)
+    assert _ultimo_detto(finestra, "Si lancia solo su una casa vuota, e in Empoli 1 c'è un pezzo.")
+    _scrivi(dialogo, "f3")
+    _tasto(dialogo, wx.WXK_RETURN)
+    assert _mandati(aperta) == "N@f3\r"
+    assert dialogo.scacchiera.dalla_tasca is None
+    aiuto = dialogo.righe_d_aiuto()
+    assert [riga for riga in aiuto if riga.startswith("t: ")] and aiuto[-1].startswith("?: ")
+
+
+@pytest.mark.parametrize("tasche", ["Nn", "N", "Pp"])
+def test_a_tratto_altrui_la_tasca_non_lancia(finestra, aperta, tasche):
+    """Come per i pezzi della scacchiera. Con lo stesso pezzo nelle due
+    tasche il lancio era fra le mosse legali dell'avversario, passava, e
+    diventava una premossa."""
+    aperta["dati"]["board"] = chess.variant.CrazyhouseBoard(f"4k3/8/8/8/8/8/8/4K3[{tasche}] b - - 0 30")
+    aperta["dati"]["mio"] = chess.WHITE
+    dialogo = aperta["apri"]()
+    _scrivi(dialogo, "tf4")
+    _tasto(dialogo, wx.WXK_RETURN)
+    assert _ultimo_detto(finestra, "Tocca al Nero.")
+    assert aperta["suonati"][-1] == "mossa_non_vale"
+    assert _mandati(aperta) == ""
+    assert dialogo.scacchiera.dalla_tasca is not None
+
+
+def test_la_tasca_che_cambia_con_l_elenco_aperto(finestra, aperta, monkeypatch):
+    """Una mossa ritirata mentre si sceglie il pezzo: quello che non c'e'
+    piu' non si prende in mano."""
+    aperta["dati"]["board"] = chess.variant.CrazyhouseBoard("4k3/8/8/8/8/8/8/4K3[NP] w - - 0 30")
+    dialogo = aperta["apri"]()
+
+    def scegli(*_argomenti):
+        dialogo.scacchiera.board = chess.variant.CrazyhouseBoard("4k3/8/8/8/8/8/8/4K3[P] w - - 0 30")
+        return 0
+
+    monkeypatch.setattr(finestra, "scegli", scegli)
+    _scrivi(dialogo, "t")
+    assert _ultimo_detto(finestra, "Non hai questo pezzo in tasca: cavallo.")
+    assert aperta["suonati"][-1] == "mossa_non_vale"
+    assert dialogo.scacchiera.dalla_tasca is None
+
+
+def test_la_tasca_di_un_tipo_solo_e_quella_vuota(finestra, aperta, monkeypatch):
+    monkeypatch.setattr(finestra, "scegli", lambda *_argomenti: pytest.fail("un pezzo solo non si sceglie"))
+    aperta["dati"]["board"] = chess.variant.CrazyhouseBoard("4k3/8/8/8/8/8/8/4K3[PP] w - - 0 30")
+    dialogo = aperta["apri"]()
+    _scrivi(dialogo, "te4")
+    _tasto(dialogo, wx.WXK_RETURN)
+    # La notazione del nucleo: il lancio del pedone e' @e4.
+    assert _mandati(aperta) == "@e4\r"
+    aperta["dati"]["mio"] = chess.BLACK
+    _scrivi(dialogo, "t")
+    assert _ultimo_detto(finestra, "La tua tasca è vuota.")
+    assert dialogo.scacchiera.dalla_tasca is None
+
+
+def test_fuori_dalle_varianti_la_tasca_non_c_e(finestra, aperta):
+    dialogo = aperta["apri"]()
+    _scrivi(dialogo, "tT")
+    assert aperta["suonati"][-2:] == ["comando_assente", "comando_assente"]
+    assert not [riga for riga in dialogo.righe_d_aiuto() if riga.startswith(("t: ", "T: "))]
+    aperta["dati"]["board"] = chess.variant.ThreeCheckBoard()
+    dialogo = aperta["apri"]()
+    _scrivi(dialogo, "T")
+    assert _ultimo_detto(finestra, "Scacchi dati su tre: Bianco 0, Nero 0.")
+    assert [riga for riga in dialogo.righe_d_aiuto() if riga.startswith("T: ")]
+
+
+def test_racing_kings_dal_bianco_e_il_motivo_della_variante(finestra, aperta):
+    aperta["dati"]["board"] = chess.variant.RacingKingsBoard("8/8/8/8/8/k7/1r6/7K b - - 0 5")
+    aperta["dati"]["mio"] = chess.BLACK
+    dialogo = aperta["apri"]()
+    assert not dialogo.scacchiera.dal_nero
+    _scrivi(dialogo, "b2")
+    _tasto(dialogo, wx.WXK_SPACE)
+    _scrivi(dialogo, "b1")
+    _tasto(dialogo, wx.WXK_RETURN)
+    assert _ultimo_detto(finestra, "In Racing Kings non si può dare scacco.")
+    assert _mandati(aperta) == ""
+
+
+def test_in_antichess_si_promuove_anche_a_re(finestra, aperta, monkeypatch):
+    aperta["dati"]["board"] = chess.variant.AntichessBoard("8/4P2k/8/8/8/8/8/4K3 w - - 0 1")
+    domande = []
+
+    def scegli(genitore, titolo, voci, scelta):
+        domande.append(voci)
+        return 4
+
+    monkeypatch.setattr(finestra, "scegli", scegli)
+    dialogo = aperta["apri"]()
+    _scrivi(dialogo, "e7")
+    _tasto(dialogo, wx.WXK_SPACE)
+    _scrivi(dialogo, "e8")
+    _tasto(dialogo, wx.WXK_RETURN)
+    assert domande == [["Donna", "Torre", "Alfiere", "Cavallo", "Re"]]
+    assert _mandati(aperta) == "e8=K\r"
 
 
 def test_i_comandi(finestra, aperta, monkeypatch):

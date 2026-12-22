@@ -1,5 +1,5 @@
 # Orologic, interfaccia: comandi comuni, prompt e riepiloghi.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 import datetime
 import os
@@ -19,6 +19,7 @@ from . import (
     storage,
     strato,
     tempo,
+    varianti,
     version,
 )
 from .board_utils import stampa_elenco
@@ -616,6 +617,8 @@ def read_square(origine, square_str):
             piece_desc=extended_piece_description(piece),
         )
         final_parts.append(base_msg)
+        if varianti.e_un_pedone_promosso(board, square):
+            final_parts.append(_("E' un pedone promosso."))
         trovata = board_utils.inchiodatura(board, square)
         if trovata:
             chi_inchioda, dietro = trovata
@@ -627,7 +630,8 @@ def read_square(origine, square_str):
                 )
                 + "."
             )
-        defenders_squares = board.attackers(piece.color, square)
+        # Gli attacchi veri della variante, se la partita ne gioca una.
+        defenders_squares = varianti.difensori(board, piece.color, square)
         if defenders_squares:
             defender_descs = _get_piece_descriptions_from_squareset(
                 board, defenders_squares, verso=square
@@ -635,7 +639,7 @@ def read_square(origine, square_str):
             final_parts.append(
                 _("difesa da: {defenders}").format(defenders=", ".join(defender_descs))
             )
-        attackers_squares = board.attackers(not piece.color, square)
+        attackers_squares = varianti.attaccanti(board, not piece.color, square)
         if attackers_squares:
             attacker_descs = _get_piece_descriptions_from_squareset(
                 board, attackers_squares, verso=square
@@ -650,7 +654,7 @@ def read_square(origine, square_str):
             square=square_str.upper(), color=color_descr
         )
         final_parts.append(base_msg)
-        white_attackers_squares = board.attackers(chess.WHITE, square)
+        white_attackers_squares = varianti.attaccanti(board, chess.WHITE, square)
         if white_attackers_squares:
             attacker_descs = _get_piece_descriptions_from_squareset(
                 board, white_attackers_squares, verso=square
@@ -660,7 +664,7 @@ def read_square(origine, square_str):
                     attackers=", ".join(attacker_descs)
                 )
             )
-        black_attackers_squares = board.attackers(chess.BLACK, square)
+        black_attackers_squares = varianti.attaccanti(board, chess.BLACK, square)
         if black_attackers_squares:
             attacker_descs = _get_piece_descriptions_from_squareset(
                 board, black_attackers_squares, verso=square
@@ -920,7 +924,10 @@ def comandi_lettura(comando, game_state, board=None, mosse=None):
             kind=1,
             adsr=[1, 5, 90, 4],
         )
-        print("\n" + str(board_utils.CustomBoard(scacchiera.fen())))
+        print("\n" + board_utils.disegno(scacchiera))
+        # Le tasche di Crazyhouse e gli scacchi dati di Three-check (issue 77).
+        for riga in varianti.stato(scacchiera):
+            print(riga)
         _ferma_la_vista(game_state)
         return True
 

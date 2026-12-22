@@ -1,6 +1,6 @@
 # Orologic, prove dei tornei di Lichess (seconda verifica della revisione 2,
 # 29 novembre 2026).
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La scheda di un torneo e la sua giocabilita', e l'attesa del torneo,
 con Lichess finto: la rete non si tocca."""
@@ -20,16 +20,20 @@ def _arena(variante="standard", nome="Standard", limite=600):
     }
 
 
-def test_un_torneo_in_una_variante_non_offre_l_iscrizione():
+def test_un_torneo_in_una_variante_sconosciuta_non_offre_l_iscrizione():
     """R154: la giocabilita' di un torneo guardava solo la cadenza, e
     un'arena rapid in una variante offriva l'iscrizione: a ogni abbinamento
     Orologic diceva che la partita si segue sul sito e rimetteva in attesa,
     con partite perse a tempo in un torneo classificato. Ora conta anche la
-    variante, e la scheda dice perche'."""
-    variante = _arena("crazyhouse", "Crazyhouse")
+    variante, e la scheda dice perche'. Dalla 9.15.0 le sette varianti di
+    Lichess si giocano, e restano fuori quelle che nasceranno (issue 77)."""
+    variante = _arena("nuovissima", "Nuovissima")
     assert not lichess_tornei.giocabile(variante)
     assert "iscriviti" not in lichess_tornei.voci_scheda(variante, connesso=True)
-    assert "Crazyhouse" in lichess_tornei.perche_non_si_gioca(variante)
+    assert "Nuovissima" in lichess_tornei.perche_non_si_gioca(variante)
+    crazyhouse = _arena("crazyhouse", "Crazyhouse")
+    assert lichess_tornei.giocabile(crazyhouse)
+    assert "iscriviti" in lichess_tornei.voci_scheda(crazyhouse, connesso=True)
     standard = _arena()
     assert lichess_tornei.giocabile(standard)
     assert "iscriviti" in lichess_tornei.voci_scheda(standard, connesso=True)

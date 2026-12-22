@@ -1,5 +1,5 @@
 # Orologic: la finestra della scacchiera interattiva.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La finestra della scacchiera interattiva (Piano della GUI.txt, specifiche
 di Gabriele del 21 novembre 2026): la apre lo spazio su un prompt di gioco
@@ -39,6 +39,7 @@ from . import (
     storage,
     strato,
     ui,
+    varianti,
 )
 from .config import _
 from .scacchiera import (
@@ -70,6 +71,8 @@ GIRO_DELLA_POSIZIONE = 150
 # finestra principale la riaprira'.
 CHIUSA_PER_UNA_DOMANDA = wx.ID_HIGHEST + 71
 PROMOZIONI = (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
+# In Antichess un pedone puo' promuovere anche a re (issue 77).
+PROMOZIONI_DI_ANTICHESS = (*PROMOZIONI, chess.KING)
 # L'esploratore di Easyfish legge un tasto solo: dalla scacchiera i suoi
 # comandi di una lettera vanno con Alt davanti (Piano della GUI.txt, scelte
 # di Gabriele del 21 novembre 2026); r e t chiedono prima il valore.
@@ -113,19 +116,19 @@ GIRI = {SU: "giro_su", GIU: "giro_giu", SINISTRA: "giro_sinistra", DESTRA: "giro
 # l'elenco che Gabriele usa con Acu_Maker: lo scrive strumenti/elenco_suoni.py.
 AZIONI = {
     "apri": "La scacchiera interattiva si apre, con lo spazio al prompt delle mosse a riga vuota",
-    "solleva": "Lo spazio solleva il pezzo della casa, o, con un pezzo già in mano, rimette quello a posto e solleva questo",
-    "posa": "Invio posa il pezzo sollevato sulla casa scelta, e la mossa va a Orologic",
-    "rimetti": "Lo spazio sulla casa del pezzo sollevato lo rimette giù, senza muovere",
+    "solleva": "Lo spazio solleva il pezzo della casa, o, con un pezzo già in mano, rimette quello a posto e solleva questo; in Crazyhouse, t prende un pezzo dalla tasca",
+    "posa": "Invio posa il pezzo sollevato, o quello preso dalla tasca, sulla casa scelta, e la mossa va a Orologic",
+    "rimetti": "Lo spazio sulla casa del pezzo sollevato lo rimette giù, senza muovere; con un pezzo della tasca in mano, lo spazio su una casa vuota lo rimette in tasca",
     "bordo": "Una freccia al bordo della scacchiera: il cursore si ferma",
     "giro_su": "Alt e freccia su, oltre il bordo di sopra: il cursore passa in fondo",
     "giro_giu": "Alt e freccia giù, oltre il bordo di sotto: il cursore passa in cima",
     "giro_sinistra": "Alt e freccia sinistra, oltre il bordo sinistro: il cursore passa a destra",
     "giro_destra": "Alt e freccia destra, oltre il bordo destro: il cursore passa a sinistra",
     "mossa_non_vale": "Invio con una mossa che non vale, o una promozione impossibile: si dice perché",
-    "casa_vuota": "Lo spazio su una casa vuota, senza niente da sollevare",
+    "casa_vuota": "Lo spazio su una casa vuota, o t con la tasca vuota: non c'è niente da sollevare",
     "niente_in_mano": "Invio senza un pezzo in mano",
-    "comando_assente": "Un tasto per un comando che la modalità non ha: da F1 a F5 senza orologi, C senza commenti, Backspace senza comandi",
-    "da_guardare": "Spazio o Invio nella partita osservata su Lichess, dove la scacchiera è solo da guardare",
+    "comando_assente": "Un tasto per un comando che la modalità non ha: da F1 a F5 senza orologi, C senza commenti, Backspace senza comandi, t e T senza tasche né scacchi da contare",
+    "da_guardare": "Spazio, Invio o t nella partita osservata su Lichess, dove la scacchiera è solo da guardare",
     "nessuna_mossa": "u quando non c'è ancora nessuna mossa giocata",
     "risultato": "1 e 0, 0 e 1, 1 e 2, o l'asterisco, dove si assegna il risultato: si apre la conferma",
     "metti": "Nell'editor della scacchiera di Easyfish, la lettera di un pezzo lo mette sulla casa",
@@ -257,6 +260,19 @@ def righe_d_aiuto(contesto=None):
     ]
 
 
+def righe_della_variante(board):
+    """Le righe dell'aiuto coi tasti della variante della scacchiera; vuote
+    per gli scacchi (issue 77)."""
+    if varianti.nome(board) == varianti.nome_della_chiave("crazyhouse"):
+        return [
+            _("t: prende un pezzo dalla tua tasca; Invio lo lancia sulla casa scelta, lo spazio su una casa vuota lo rimette in tasca."),
+            _("T: le due tasche."),
+        ]
+    if varianti.stato(board):
+        return [_("T: gli scacchi già dati.")]
+    return []
+
+
 def _righe_comuni():
     """Le righe dell'aiuto che valgono in Easyfish come nelle partite."""
     return [
@@ -358,7 +374,7 @@ class FinestraScacchiera(wx.Dialog):
         self.finestra = finestra
         dati = self._dati() or {}
         board = dati.get("board") or chess.Board()
-        self.scacchiera = Scacchiera(board, dal_nero=_e_nero(dati.get("mio")))
+        self.scacchiera = Scacchiera(board, dal_nero=varianti.dal_lato_del_nero(board, _e_nero(dati.get("mio"))))
         self._vista = self._impronta(board)
         self._lettera = None
         self._attesa_della_lettera = None
@@ -712,13 +728,65 @@ class FinestraScacchiera(wx.Dialog):
             self.annuncia(self.scacchiera.mosse_possibili())
         elif carattere == "C":
             self.commento()
+        elif carattere == "t":
+            self.tasca()
+        elif carattere == "T":
+            self.stato_della_variante()
         elif carattere == "?":
             with Aiuto(self, self.righe_d_aiuto()) as aiuto:
                 aiuto.ShowModal()
             self.area.SetFocus()
 
     def righe_d_aiuto(self):
-        return righe_d_aiuto(self.contesto())
+        righe = righe_d_aiuto(self.contesto())
+        # I tasti delle varianti, solo dove servono, prima delle ultime due
+        # righe, Backspace e questo aiuto (issue 77).
+        return [*righe[:-2], *righe_della_variante(self.scacchiera.board), *righe[-2:]]
+
+    # Le varianti.
+
+    def stato_della_variante(self):
+        """T: le tasche di Crazyhouse, o gli scacchi dati di Three-check."""
+        righe = varianti.stato(self.scacchiera.board)
+        if not righe:
+            suona("comando_assente")
+            return
+        self.annuncia(" ".join(righe))
+
+    def tasca(self):
+        """t: un pezzo della propria tasca in mano, da lanciare con Invio
+        sulla casa scelta. Con piu' tipi di pezzi in tasca si sceglie quale."""
+        board = self.scacchiera.board
+        if varianti.nome(board) != varianti.nome_della_chiave("crazyhouse"):
+            suona("comando_assente")
+            return
+        if self.da_guardare():
+            return
+        mio = (self._dati() or {}).get("mio")
+        colore = board.turn if mio is None else chess.BLACK if _e_nero(mio) else chess.WHITE
+        pezzi = varianti.tasca(board, colore)
+        if not pezzi:
+            suona("casa_vuota")
+            self.annuncia(_("La tua tasca è vuota."))
+            return
+        indice = 0
+        if len(pezzi) > 1:
+            nomi = [f"{localizzazione.nome_pezzo(tipo).capitalize()}, {quanti}" for tipo, quanti in pezzi]
+            indice = self.finestra.scegli(self, _("Pezzo da lanciare"), nomi, 0)
+            self.area.SetFocus()
+            if indice is None:
+                return
+        tipo = pezzi[indice][0]
+        # Con l'elenco aperto la posizione puo' cambiare, per esempio per una
+        # mossa ritirata, e il pezzo non esserci piu'.
+        if tipo not in dict(varianti.tasca(self.scacchiera.board, colore)):
+            suona("mossa_non_vale")
+            self.annuncia(varianti.non_in_tasca(tipo))
+            return
+        self.scacchiera.prendi_dalla_tasca(tipo, colore)
+        suona("solleva")
+        self.annuncia(self.scacchiera.in_mano())
+        self.disegna()
 
     def alt(self, lettera):
         """Alt e una lettera: nell'esploratore di Easyfish i suoi comandi di
@@ -742,7 +810,12 @@ class FinestraScacchiera(wx.Dialog):
     def spazio(self):
         if self.da_guardare():
             return
+        in_mano = self.scacchiera.dalla_tasca
         esito = self.scacchiera.spazio()
+        if esito == "in_tasca":
+            suona("rimetti")
+            self.annuncia(_("Rimesso in tasca: {pezzo}").format(pezzo=nome_pezzo(in_mano)))
+            return
         if esito == "vuota":
             suona("casa_vuota")
             self.annuncia(self.scacchiera.descrivi())
@@ -771,19 +844,20 @@ class FinestraScacchiera(wx.Dialog):
                 suona("mossa_non_vale")
                 self.annuncia(motivo)
                 return
-            nomi = [localizzazione.nome_pezzo(pezzo).capitalize() for pezzo in PROMOZIONI]
+            promozioni = PROMOZIONI_DI_ANTICHESS if varianti.nome(self.scacchiera.board) == varianti.nome_della_chiave("antichess") else PROMOZIONI
+            nomi = [localizzazione.nome_pezzo(pezzo).capitalize() for pezzo in promozioni]
             indice = self.finestra.scegli(self, _("Promozione"), nomi, 0)
             self.area.SetFocus()
             if indice is None:
                 return
-            mossa = self.scacchiera.mossa(PROMOZIONI[indice])
+            mossa = self.scacchiera.mossa(promozioni[indice])
         motivo = self.scacchiera.giudica(mossa)
         if motivo:
             suona("mossa_non_vale")
             self.annuncia(motivo)
             return
         san = self.scacchiera.san(mossa)
-        self.scacchiera.sollevato = None
+        self.scacchiera.posa_tutto()
         suona("posa")
         # Nell'esploratore la mossa entra col suo comando, i.
         self.scrivi("i" + san if self.contesto() == "esploratore" else san)

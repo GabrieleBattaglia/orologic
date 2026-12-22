@@ -1,5 +1,5 @@
 # Orologic: il prompt di gioco componibile, issue 61.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """Il prompt delle partite, composto da un modello che l'utente scrive.
 
@@ -417,9 +417,9 @@ def _materiale(board):
 
 def _scacchiera(board):
     """La scacchiera in caratteri, la stessa di .s, fra due a capo."""
-    from .board_utils import CustomBoard
+    from .board_utils import disegno
 
-    return "\n" + str(CustomBoard(board.fen())) + "\n"
+    return "\n" + disegno(board) + "\n"
 
 
 def _percentuale(residuo, iniziale):

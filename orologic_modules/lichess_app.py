@@ -1,5 +1,5 @@
 # Orologic, Orolichess: menu, profilo e sfide.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 import contextlib
 import glob
@@ -30,6 +30,7 @@ from . import (
     storage,
     strato,
     ui,
+    varianti,
 )
 from .config import _, percorso_salvataggio
 
@@ -1378,7 +1379,7 @@ def menu_guarda(db):
                 user_name = v.get("user", {}).get("name", _("Anonimo"))
                 rating = v.get("rating", "?")
                 scelte_tv[k] = _("{channel} ({user} - Elo: {rating})").format(
-                    channel=_(k.capitalize()), user=user_name, rating=rating
+                    channel=varianti.nome_della_chiave(k) or _(k.capitalize()), user=user_name, rating=rating
                 )
             scelte_tv["."] = _("Indietro")
 
@@ -1615,14 +1616,14 @@ def voce_delle_sfide(ricevute, inviate):
 
 def perche_non_si_gioca(sfida):
     """(frase, motivo per Lichess) se Orologic non sa giocare la sfida
-    ricevuta, o None: una variante diversa dallo standard e da Chess960
-    (R20), o una cadenza che la Board API non gioca, come il bullet (R75).
+    ricevuta, o None: una variante che Orologic non conosce (R20), o una
+    cadenza che la Board API non gioca, come il bullet (R75).
     Prima le sfide ricevute si accettavano senza guardare, e la partita
     partiva su una scacchiera che non la sapeva giocare (R125)."""
     variante = sfida.get("variant") or {}
     if not lichess_board.variante_giocabile(variante.get("key")):
         nome = variante.get("name") or variante.get("key")
-        return _("Orologic su Lichess gioca solo gli scacchi standard e Chess960: la sfida in {variante} non si puo' accettare.").format(variante=nome), "variant"
+        return _("Orologic non conosce la variante {variante}: la sfida non si può accettare.").format(variante=nome), "variant"
     controllo = sfida.get("timeControl") or {}
     if controllo.get("type") == "clock":
         motivo = motivo_della_cadenza(controllo.get("limit") or 0, controllo.get("increment") or 0, False)
@@ -1643,6 +1644,39 @@ def motivo_della_cadenza(limite, incremento, pubblica):
     if stimato < 180:
         return _("Lichess, con le app come Orologic, non gioca il bullet: almeno 3 minuti, contando la base piu' 40 incrementi.")
     return None
+
+
+def scegli_la_variante():
+    """La chiave della variante da giocare, fuori dagli scacchi standard:
+    Chess960 e le sette di varianti.py (issue 77). None con Esc o col punto,
+    che tornano alla domanda di prima."""
+    voci = {
+        "chess960": _("I pezzi della prima traversa in un ordine a caso"),
+        "crazyhouse": _("I pezzi presi si rimettono in gioco"),
+        "antichess": _("Vince chi perde tutti i pezzi"),
+        "atomic": _("Ogni presa esplode"),
+        "horde": _("Trentasei pedoni bianchi contro l'esercito nero"),
+        "kingofthehill": _("Vince anche il re al centro"),
+        "racingkings": _("Vince il re che arriva in ottava traversa"),
+        "threecheck": _("Vince anche il terzo scacco"),
+        ".": _("Indietro"),
+    }
+    # Le chiavi del menu sono minuscole, perche' si possano scrivere cosi'.
+    chiavi = {chiave.lower(): chiave for chiave in lichess_board.VARIANTI_GIOCABILI}
+    numerati = storage.LoadDB().get("menu_numerati", False)
+    scelta = menu(
+        voci,
+        show=True,
+        keyslist=True,
+        p=_("\nScegli la variante: "),
+        numbered=numerati,
+        ordered=frequenze_dei_menu.ordine("varianti_da_giocare", numerati),
+    )
+    if scelta in (None, "."):
+        return None
+    chiave = chiavi[scelta]
+    print(_("Variante: {variante}.").format(variante=varianti.nome_della_chiave(chiave) or _("Chess960")))
+    return chiave
 
 
 def get_game_params(for_seek=False, for_bot=False):
@@ -1677,16 +1711,16 @@ def get_game_params(for_seek=False, for_bot=False):
                 continue
         print(_("Formato non valido. Usa minuti+secondi, ad esempio 10+0 o 5+3."))
 
-    # Fuori dallo standard c'e' solo Chess960: le altre varianti si giocano
-    # con regole che la scacchiera di Orologic non conosce, e la partita
-    # cadeva alla prima mossa (R20, scelta di Gabriele del 26 novembre 2026).
-    if enter_escape(
-        _("\nVuoi giocare una partita Standard? (Invio = Si', Esc = No): ")
-    ):
-        variant = "standard"
-    else:
-        variant = "chess960"
-        print(_("Variante: {variante}.").format(variante=_("Chess960")))
+    # Dall'elenco delle varianti si torna alla domanda: chi ci ripensa non
+    # si ritrova una partita che non ha scelto.
+    variant = None
+    while variant is None:
+        if enter_escape(
+            _("\nVuoi giocare una partita Standard? (Invio = Si', Esc = No): ")
+        ):
+            variant = "standard"
+        else:
+            variant = scegli_la_variante()
 
     rated = False
     if not for_bot:

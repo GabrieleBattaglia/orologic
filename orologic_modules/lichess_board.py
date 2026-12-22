@@ -1,5 +1,5 @@
 # Orologic, Orolichess: partite giocate e osservate.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 import contextlib
 import datetime
@@ -24,6 +24,7 @@ from . import (
     strato,
     tempo,
     ui,
+    varianti,
 )
 from .config import _
 
@@ -81,22 +82,28 @@ def mossa_dallo_stream(board, uci, fen=None):
     python-chess la rifiutava facendo cadere Orologic. Il pezzo si ricava
     dalla posizione che arriva insieme alla mossa, e se manca si prende la
     donna. Restituisce None per una mossa che non si riconosce.
+
+    I lanci di Crazyhouse arrivano allo stesso modo, con la casa ripetuta,
+    h6h6, e senza il pezzo: anche lui si ricava dalla posizione. a1a1 non si
+    prova nemmeno a leggere, perche' per python-chess e' la mossa nulla
+    (issue 77, visto il 22 dicembre 2026 su una partita vera).
     """
-    try:
-        return board.parse_uci(uci)
-    except ValueError:
-        pass
+    if uci[:2] != uci[2:4]:
+        try:
+            return board.parse_uci(uci)
+        except ValueError:
+            pass
     try:
         da, a = chess.parse_square(uci[:2]), chess.parse_square(uci[2:4])
     except (ValueError, TypeError):
         return None
     candidate = [m for m in board.legal_moves if m.from_square == da and m.to_square == a]
     if fen:
-        disposizione = fen.split(" ")[0]
+        disposizione = _pezzi_del_fen(board, fen)
         for mossa in candidate:
             prova = board.copy(stack=False)
             prova.push(mossa)
-            if prova.board_fen() == disposizione:
+            if prova.piece_map() == disposizione:
                 return mossa
     for mossa in candidate:
         if mossa.promotion == chess.QUEEN:
@@ -104,11 +111,23 @@ def mossa_dallo_stream(board, uci, fen=None):
     return candidate[0] if candidate else None
 
 
+def _pezzi_del_fen(board, fen):
+    """I pezzi di un FEN di Lichess, letti dalla scacchiera della stessa
+    variante: quello di Crazyhouse ha in fondo le tasche, e la tilde sui
+    pezzi promossi. None se non si legge."""
+    try:
+        return type(board)(fen).piece_map()
+    except ValueError:
+        return None
+
+
 # Le varianti di Lichess che la scacchiera di Orologic gioca: lo standard,
-# anche da una posizione data, e Chess960. Le altre hanno regole che la
-# scacchiera non conosce, e la partita cadeva alla prima mossa: per scelta
-# di Gabriele del 26 novembre 2026 Orologic non le gioca (R20).
-VARIANTI_GIOCABILI = ("standard", "chess960", "fromPosition")
+# anche da una posizione data, Chess960, e dalla 9.15.0 le sette di
+# varianti.py, ognuna con la sua scacchiera (issue 77). Prima le sette
+# restavano fuori, perche' la scacchiera era sempre quella degli scacchi, e
+# la partita cadeva alla prima mossa (R20). Una chiave che non e' qui e' una
+# variante nata dopo.
+VARIANTI_GIOCABILI = ("standard", "chess960", "fromPosition", *varianti.CLASSI)
 
 
 def variante_giocabile(chiave):
@@ -121,7 +140,52 @@ def _variante_non_giocabile(game_state, variante):
     dice, e la partita si lascia al sito (R20)."""
     game_state.variante_non_giocabile = True
     nome = variante.get("name") or variante.get("key")
-    sys.stdout.write("\n" + _("Orologic su Lichess gioca solo gli scacchi standard e Chess960: questa partita in {variante} si segue sul sito.").format(variante=nome) + "\n")
+    sys.stdout.write("\n" + _("Orologic non conosce la variante {variante}: questa partita si segue sul sito.").format(variante=nome) + "\n")
+
+
+def prepara_la_variante(game_state, chiave):
+    """La scacchiera della variante al posto di quella di partenza, che e'
+    degli scacchi: la chiave arriva da Lichess solo con la partita (issue
+    77). Restituisce vero se la scacchiera e' cambiata: Lichess ridice la
+    variante nel riepilogo che chiude il flusso degli spettatori e a ogni
+    riconnessione, e rifarla porterebbe la partita alla partenza."""
+    game_state.variant = chiave
+    classe = varianti.classe(chiave)
+    if classe is None:
+        if chiave == "chess960":
+            game_state.board.chess960 = True
+        return False
+    if isinstance(game_state.board, classe):
+        return False
+    game_state.board = classe()
+    game_state.initial_fen = game_state.board.fen()
+    return True
+
+
+def prepara_la_partenza(game_state, fen):
+    """La posizione di partenza che manda Lichess: il FEN, o start e
+    startpos, che vuol dire quella solita della variante."""
+    if fen in (None, "start", "startpos"):
+        game_state.board.reset()
+        game_state.initial_fen = game_state.board.fen()
+        return
+    game_state.board.set_fen(fen)
+    # In una variante si tiene il FEN come lo scrive python-chess: quello di
+    # Lichess, per le tasche e gli scacchi dati, ha un'altra forma, e la
+    # partenza solita non si riconoscerebbe.
+    game_state.initial_fen = game_state.board.fen() if varianti.classe(game_state.variant) else fen
+
+
+def comando_della_variante(comando, game_state):
+    """Il comando .v: il nome della variante, le tasche o gli scacchi dati, e
+    la regola. Vero se il comando e' lui e la partita e' di una variante."""
+    if comando != ".v" or not varianti.nome(game_state.board):
+        return False
+    print(_("Variante: {variante}.").format(variante=varianti.nome(game_state.board)))
+    for riga in varianti.stato(game_state.board):
+        print(riga)
+    print(varianti.regola(game_state.board))
+    return True
 
 
 def save_lichess_game(game_state, result_str="*"):
@@ -259,13 +323,20 @@ def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
 
     if variant == "chess960":
         game.headers["Variant"] = "Chess960"
+    elif varianti.classe(variant):
+        game.headers["Variant"] = varianti.nome_della_chiave(variant)
 
-    if initial_fen != chess.STARTING_FEN:
+    # La partenza di Horde e di Racing Kings si scrive, come fa Lichess, per
+    # i programmi che leggono solo il FEN; quella di Crazyhouse, di
+    # Three-check e di Antichess la dice gia' il nome della variante.
+    classe = varianti.classe(variant) or chess.Board
+    solita = classe().fen()
+    if initial_fen != solita or variant in ("horde", "racingKings"):
         game.headers["SetUp"] = "1"
         game.headers["FEN"] = initial_fen
 
     node = game
-    temp_board = chess.Board(initial_fen, chess960=(variant == "chess960"))
+    temp_board = classe(initial_fen, chess960=(variant == "chess960"))
     for numero, san in enumerate(game_state.move_history, start=1):
         try:
             move = temp_board.parse_san(san)
@@ -347,15 +418,18 @@ def _stato_a_parole(stato):
         "cheat": _("Vittoria a tavolino (Cheat)"),
         "noStart": _("Partita non iniziata"),
         "unknownFinish": _("Fine sconosciuta"),
+        "insufficientMaterialClaim": _("Patta per materiale insufficiente"),
         "variantEnd": _("Fine variante"),
         "aborted": _("Partita annullata"),
     }.get(stato, stato)
 
 
-def _dici_la_fine(stato, vincitore):
+def _dici_la_fine(stato, vincitore, board=None):
     """La riga della fine della partita, con lo stato e il vincitore in
     parole, e il suono di tutte le fini: la usano la partita e
-    l'osservazione, che ne teneva una copia sua (R162, R177)."""
+    l'osservazione, che ne teneva una copia sua (R162, R177). Con la
+    scacchiera di una variante, anche il perche': terzo scacco, re al
+    centro (issue 77)."""
     if vincitore == "white":
         chi = _("Il Bianco vince")
     elif vincitore == "black":
@@ -363,7 +437,11 @@ def _dici_la_fine(stato, vincitore):
     else:
         chi = _("Nessun vincitore")
     ui.pulisci_riga()
-    sys.stdout.write(_("\nPartita terminata: {s}. {w}.\n").format(s=_stato_a_parole(stato), w=chi))
+    parole = _stato_a_parole(stato)
+    motivo = varianti.fine(board) if board is not None and stato in ("variantEnd", "draw") else None
+    if motivo:
+        parole = f"{parole}, {motivo}"
+    sys.stdout.write(_("\nPartita terminata: {s}. {w}.\n").format(s=parole, w=chi))
     board_utils.suona_la_fine()
 
 
@@ -373,7 +451,7 @@ def _annuncia_la_fine(game_state, msg):
     vincitore resta in game_state.winner, anche per la patta (R157, R162)."""
     stato = msg.get("status")
     vincitore = msg.get("winner")
-    _dici_la_fine(stato, vincitore)
+    _dici_la_fine(stato, vincitore, game_state.board)
     game_state.winner = esito_della_fine(stato, vincitore)
 
 
@@ -521,15 +599,28 @@ def _righe_comuni():
     ]
 
 
-def _righe_dell_osservazione():
+def _righe_della_variante(game_state):
+    """La riga del comando .v, solo in una partita di variante (issue 77)."""
+    nome = varianti.nome(game_state.board) if game_state is not None else None
+    if nome is None:
+        return []
+    if varianti.classe("crazyhouse").aliases[0] == nome:
+        return [_(".v : Le tasche e la regola di {variante}").format(variante=nome)]
+    if varianti.stato(game_state.board):
+        return [_(".v : Gli scacchi dati e la regola di {variante}").format(variante=nome)]
+    return [_(".v : La regola di {variante}").format(variante=nome)]
+
+
+def _righe_dell_osservazione(game_state=None):
     """Le righe dell'aiuto della partita osservata, chiave : descrizione."""
-    return [*_righe_comuni(), _(".  : Esci")]
+    return [*_righe_comuni(), *_righe_della_variante(game_state), _(".  : Esci")]
 
 
 def _righe_del_gioco(game_state):
     """Le righe dell'aiuto della partita giocata, chiave : descrizione."""
     righe = [
         *_righe_comuni(),
+        *_righe_della_variante(game_state),
         _("draw : Proponi patta"),
         _("nodraw : Rifiuta la patta offerta dall'avversario"),
         _("resign : Abbandona la partita"),
@@ -561,7 +652,10 @@ def _comandi_delle_righe(righe):
 
 
 def async_spectator_loop(q, game_state):
-    strato.fornisci(lambda: cruscotto.dati_di(game_state), _comandi_delle_righe(_righe_dell_osservazione()))
+    def fornisci():
+        strato.fornisci(lambda: cruscotto.dati_di(game_state), _comandi_delle_righe(_righe_dell_osservazione(game_state)))
+
+    fornisci()
     buf = []
 
     def get_prompt():
@@ -697,20 +791,17 @@ def async_spectator_loop(q, game_state):
                 refresh_line()
             elif tipo == "variante":
                 variant_name = msg["chiave"]
-                game_state.variant = variant_name
                 if not variante_giocabile(variant_name):
                     _variante_non_giocabile(game_state, {"key": variant_name, "name": msg.get("nome")})
                     return None
-                if variant_name == "chess960":
-                    game_state.board.chess960 = True
+                if prepara_la_variante(game_state, variant_name):
+                    # La plancia prende il comando .v (issue 77).
+                    fornisci()
+                    ui.pulisci_riga()
+                    sys.stdout.write(_("Variante: {variante}.").format(variante=varianti.nome(game_state.board)) + "\n")
+                    refresh_line()
             elif tipo == "inizio":
-                fen = msg["fen"]
-                if fen == "start":
-                    game_state.board.reset()
-                    game_state.initial_fen = chess.STARTING_FEN
-                else:
-                    game_state.board.set_fen(fen)
-                    game_state.initial_fen = fen
+                prepara_la_partenza(game_state, msg["fen"])
                 if not game_state.started:
                     game_state.started = True
                 game_state.last_clock_sync = time.time()
@@ -732,7 +823,7 @@ def async_spectator_loop(q, game_state):
                 winner = msg.get("vincitore")
                 # Le frasi e il suono della partita: prima l'osservazione ne
                 # teneva una copia sua (R167, R177).
-                _dici_la_fine(status_name, winner)
+                _dici_la_fine(status_name, winner, game_state.board)
                 # Una volta sola: all'uscita dall'osservazione non si salva
                 # di nuovo, e nemmeno dopo "Salto il salvataggio" (R78).
                 game_state.salvataggio_fatto = True
@@ -841,11 +932,11 @@ def spectate_game(game_id, token=None):
         if ui.comandi_orologio(cmd, game_state):
             if cmd == ".6":
                 continue
-        elif ui.comandi_lettura(cmd, game_state):
+        elif ui.comandi_lettura(cmd, game_state) or comando_della_variante(cmd, game_state):
             pass
         elif cmd == ".?":
             print(_("\nComandi disponibili:"))
-            for riga in chiavi_dei_menu.righe_dell_aiuto(_righe_dell_osservazione()):
+            for riga in chiavi_dei_menu.righe_dell_aiuto(_righe_dell_osservazione(game_state)):
                 print(riga)
         else:
             print(_("\nComando non riconosciuto. Usa .? per l'aiuto."))
@@ -955,10 +1046,10 @@ def mie_mosse(game_state):
     aveva il tratto nella posizione di partenza, che in un torneo tematico o
     da FEN puo' essere il Nero."""
     totali = len(game_state.move_history)
-    try:
-        primo = chess.Board(game_state.initial_fen).turn
-    except ValueError:
-        primo = chess.WHITE
+    # Il tratto e' il secondo campo del FEN, in ogni variante: chess.Board
+    # quello di Crazyhouse non lo legge (issue 77).
+    campi = game_state.initial_fen.split()
+    primo = chess.BLACK if campi[1:2] == ["b"] else chess.WHITE
     if game_state.my_color == primo:
         return (totali + 1) // 2
     return totali // 2
@@ -1317,7 +1408,10 @@ def _invia(q, game_id, token, azione, uci, testo, riuscita, fallita):
 
 
 def async_play_loop(q, game_state):
-    strato.fornisci(lambda: cruscotto.dati_di(game_state), _comandi_delle_righe(_righe_del_gioco(game_state)))
+    def fornisci():
+        strato.fornisci(lambda: cruscotto.dati_di(game_state), _comandi_delle_righe(_righe_del_gioco(game_state)))
+
+    fornisci()
     buf = []
 
     def get_prompt():
@@ -1440,20 +1534,15 @@ def async_play_loop(q, game_state):
                     game_state.berserk_avversario = True
 
                 variant = msg.get("variant", {}).get("key", "standard")
-                game_state.variant = variant
                 if not variante_giocabile(variant):
                     _variante_non_giocabile(game_state, msg.get("variant", {}))
                     return None
-                if variant == "chess960":
-                    game_state.board.chess960 = True
-
-                fen = msg.get("initialFen", "startpos")
-                if fen == "startpos":
-                    game_state.board.reset()
-                    game_state.initial_fen = chess.STARTING_FEN
-                else:
-                    game_state.board.set_fen(fen)
-                    game_state.initial_fen = fen
+                prepara_la_variante(game_state, variant)
+                prepara_la_partenza(game_state, msg.get("initialFen", "startpos"))
+                # La plancia prende i comandi che dipendono dalla partita: .v
+                # nelle varianti, e il berserk nei tornei arena, che prima
+                # arrivava solo dopo il primo comando (issue 77).
+                fornisci()
 
                 state = msg.get("state", {})
                 moves = state.get("moves", "").strip()
@@ -1477,6 +1566,8 @@ def async_play_loop(q, game_state):
                     _("Bianco") if game_state.my_color == chess.WHITE else _("Nero")
                 )
                 sys.stdout.write(_("Tu sei il {c}!\n").format(c=col_str))
+                if varianti.nome(game_state.board):
+                    sys.stdout.write(_("Variante: {variante}.").format(variante=varianti.nome(game_state.board)) + "\n")
                 game_state.started = True
                 avviso = avviso_della_prima_mossa(game_state, state)
                 if avviso:
@@ -1680,6 +1771,10 @@ def async_play_loop(q, game_state):
                                 m=game_state.premove
                             )
                         )
+                        # Il motivo della variante, come al proprio turno.
+                        motivo = varianti.perche_non_vale(game_state.board, game_state.premove)
+                        if motivo:
+                            sys.stdout.write(motivo + "\n")
                     game_state.premove = None
 
                 refresh_line()
@@ -1767,6 +1862,18 @@ def async_play_loop(q, game_state):
         time.sleep(0.02)
 
 
+def _stessa_categoria(nome, chiave):
+    """Vero se il nome di una categoria della storia Elo, come King of the
+    Hill o Three-check, e' quello della chiave della partita, kingOfTheHill o
+    threeCheck: prima si confrontavano com'erano, e in queste varianti il
+    resoconto usciva senza le statistiche dell'Elo (issue 77)."""
+
+    def lettere(testo):
+        return "".join(carattere for carattere in testo.lower() if carattere.isalnum())
+
+    return lettere(nome) == lettere(chiave)
+
+
 def show_post_game_report(game_id, token, username):
     print(_("Recupero Report Partita da Lichess (Attendi...)"))
     time.sleep(2)
@@ -1819,7 +1926,7 @@ def show_post_game_report(game_id, token, username):
                             (
                                 item
                                 for item in history_data
-                                if item.get("name", "").lower() == perf_name.lower()
+                                if _stessa_categoria(item.get("name", ""), perf_name)
                             ),
                             None,
                         )
@@ -2050,7 +2157,7 @@ def _gioca_partita(game_id, token, username, aperta=None):
         if ui.comandi_orologio(cmd, game_state):
             if cmd == ".6":
                 continue
-        elif ui.comandi_lettura(cmd, game_state):
+        elif ui.comandi_lettura(cmd, game_state) or comando_della_variante(cmd, game_state):
             pass
         elif cmd == ".?":
             print(_("\nComandi disponibili per giocare:"))
@@ -2069,7 +2176,9 @@ def _gioca_partita(game_id, token, username, aperta=None):
             # sbagliato diventava premossa, senza il suono d'errore (R121).
             if game_state.board.turn != game_state.my_color:
                 premossa = board_utils.NormalizeMove(user_input)
-                if not board_utils.ha_la_forma_di_una_mossa(premossa):
+                # Fuori da Crazyhouse la chiocciola non e' di nessuna mossa.
+                fuori_dalla_tasca = "@" in premossa and varianti.nome(game_state.board) != varianti.nome_della_chiave("crazyhouse")
+                if fuori_dalla_tasca or not board_utils.ha_la_forma_di_una_mossa(premossa):
                     Acusticator([600.0, 0.6, 0, config.VOLUME], adsr=[5, 0, 35, 90])
                     print(_("Mossa non valida. Digita .? per l'aiuto."))
                     continue
@@ -2100,3 +2209,7 @@ def _gioca_partita(game_id, token, username, aperta=None):
             else:
                 Acusticator([600.0, 0.6, 0, config.VOLUME], adsr=[5, 0, 35, 90])
                 print(_("Mossa non valida. Digita .? per l'aiuto."))
+                # Il perche', quando e' la variante a vietarla (issue 77).
+                motivo = varianti.perche_non_vale(game_state.board, raw_input)
+                if motivo:
+                    print(motivo)

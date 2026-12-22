@@ -1,5 +1,5 @@
 # Orologic: la lettura delle partite PGN, anche con tutti i processori.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La lettura delle partite PGN per la ricerca: le schede dell'archivio e
 le righe di testo che python-chess legge, senza le impostazioni, i suoni e
@@ -400,13 +400,27 @@ def elo_valido(valore):
     return valore in ("", "?", "-") or ELO.match(valore) is not None
 
 
+def matto(scacchiera):
+    """Vero se chi ha il tratto e' sotto scacco matto. A variante finita, col
+    terzo scacco di Three-check o col re al centro, python-chess non da' piu'
+    mosse, e is_checkmate direbbe matto per qualunque scacco: li' si guarda
+    se il re sarebbe rimasto sotto scacco con ogni mossa (issue 77)."""
+    if not scacchiera.is_variant_end():
+        return scacchiera.is_checkmate()
+    return scacchiera.is_check() and all(scacchiera.is_into_check(mossa) for mossa in scacchiera.generate_pseudo_legal_moves())
+
+
 def risultato_della_posizione(scacchiera):
-    """Il risultato che la posizione finale impone: il matto o lo stallo."""
+    """Il risultato che la posizione finale impone: il matto, lo stallo, o la
+    fine della variante. In Antichess chi non ha mosse ha vinto: fino alla
+    9.14 contava come patta, e la riparazione la scriveva nel PGN."""
     if scacchiera is None:
         return None
-    if scacchiera.is_checkmate():
+    if scacchiera.is_checkmate() or scacchiera.is_variant_loss():
         return "0-1" if scacchiera.turn == chess.WHITE else "1-0"
-    if scacchiera.is_stalemate():
+    if scacchiera.is_variant_win():
+        return "1-0" if scacchiera.turn == chess.WHITE else "0-1"
+    if scacchiera.is_stalemate() or scacchiera.is_variant_draw():
         return "1/2-1/2"
     return None
 
@@ -452,9 +466,10 @@ def _scheda(letta, inizio, fine, fuori):
     scheda = Scheda(inizio, fine, mosse, _linee(game), fuori, _problemi(game, presenti, scacchiera, segno))
     info = estrai_info([game.headers])[0]
     info["Mosse"] = (len(mosse) + 1) // 2
-    info["Matto"] = scacchiera is not None and scacchiera.is_checkmate()
-    # Per le statistiche di finale del report del PGN (9.11.0).
-    info["Stallo"] = scacchiera is not None and scacchiera.is_stalemate()
+    info["Matto"] = scacchiera is not None and matto(scacchiera)
+    # Per le statistiche di finale del report del PGN (9.11.0). Senza mosse
+    # in Antichess si vince: non e' uno stallo.
+    info["Stallo"] = scacchiera is not None and scacchiera.is_stalemate() and risultato_della_posizione(scacchiera) == "1/2-1/2"
     info["Promozione"] = any(numero >> 12 for numero in mosse)
     # Solo per i doppioni, e solo nelle partite che ce l'hanno: le altre
     # non pagano una chiave in piu'. Il nome e non solo il segno: due

@@ -1,5 +1,5 @@
 # Orologic: la finestra, con l'area unica che fa da console.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La finestra di Orologic, tappe T2, T3 e T4 della GUI (Piano della GUI.txt).
 
@@ -1384,8 +1384,9 @@ class Finestra(wx.Frame):
         self.esc_della_modalita = esc if fornitore is not None else None
         nuovi = comandi if fornitore is not None else None
         if nuovi != self.comandi:
-            self.comandi = nuovi
-            self._riscrivi_la_plancia()
+            prima, self.comandi = self.comandi, nuovi
+            if not (prima and nuovi and self._aggiungi_i_comandi()):
+                self._riscrivi_la_plancia()
         if fornitore is None:
             # A partita finita la scacchiera si chiude, e non si riapre.
             self.scacchiera_da_riaprire = False
@@ -1754,15 +1755,54 @@ class Finestra(wx.Frame):
 
     # L'albero.
 
+    def _aggiungi_i_comandi(self):
+        """A partita aperta i comandi in piu', come .v quando arriva una
+        variante, o il berserk di un torneo, si mettono al loro posto senza
+        rifare l'albero: rifarlo gli dava il fuoco, e chi stava per scrivere
+        la mossa sceglieva un comando, d4 il draw (issue 77). Falso se le
+        aggiunte non bastano, e l'albero si deve rifare."""
+        albero = self.plancia
+        radice = albero.GetRootItem()
+        if self.attesa.tipo == "menu" or not radice.IsOk():
+            return False
+        presenti = {}
+        prima = None
+        voce, segno = albero.GetFirstChild(radice)
+        while voce.IsOk():
+            dati = self.voci_della_plancia.get(voce)
+            if dati is None or dati[0] != "comando":
+                return False
+            if dati[1].testo == APRI_LA_SCACCHIERA:
+                prima = voce
+            else:
+                presenti[dati[1].etichetta] = voce
+            voce, segno = albero.GetNextChild(radice, segno)
+        nodi = plancia.comandi_della_partita(self.comandi)
+        nuovi = [nodo for nodo in nodi if nodo.etichetta not in presenti]
+        if len(presenti) + len(nuovi) != len(nodi) or any(nodo.figli for nodo in nuovi) or (prima is None and self._scacchiera_disponibile()):
+            return False
+        for nodo in nodi:
+            voce = presenti.get(nodo.etichetta)
+            if voce is None:
+                voce = albero.InsertItem(radice, prima, nodo.etichetta) if prima else albero.PrependItem(radice, nodo.etichetta)
+                self.voci_della_plancia[voce] = ("comando", nodo, (nodo.etichetta,))
+            prima = voce
+        return True
+
     def _riscrivi_la_plancia(self):
         """Fuori dal gioco i menu: le voci del menu principale in cima, e
         dentro ogni ramo aperto le voci del suo menu; una domanda di
         enter_escape sotto la voce scelta, con INVIO ed ESC. In gioco i
         comandi della modalita'."""
         albero = self.plancia
+        scelta = albero.GetSelection()
+        dati = self.voci_della_plancia.get(scelta) if scelta.IsOk() else None
         self.ricostruendo = True
         albero.Freeze()
         try:
+            # Senza una voce scelta, svuotare l'albero non gli porta il fuoco
+            # di chi sta nell'area (issue 77).
+            albero.Unselect()
             albero.DeleteAllItems()
             self.voci_della_plancia = {}
             radice = albero.AddRoot("")
@@ -1774,6 +1814,9 @@ class Finestra(wx.Frame):
                     # del 23 novembre 2026).
                     nodi.insert(0, plancia.Nodo(_("Spazio: per accedere alla scacchiera interattiva"), APRI_LA_SCACCHIERA))
                 selezionata = self._metti_i_comandi(radice, nodi, ())
+                # Il cursore sul comando di prima, se c'e' ancora.
+                di_prima = [voce for voce, nuovi in self.voci_della_plancia.items() if dati and dati[0] == nuovi[0] == "comando" and dati[2] == nuovi[2]]
+                selezionata = di_prima[0] if di_prima else selezionata
             else:
                 selezionata = self._metti_i_menu(radice)
             if selezionata is not None and selezionata.IsOk():

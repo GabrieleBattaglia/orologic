@@ -1,11 +1,11 @@
 # Orologic, prove delle sfide e delle varianti di Lichess (rilievi R20 e
 # R125 della revisione 2).
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
-"""Orologic su Lichess gioca solo gli scacchi standard e Chess960, per
-scelta di Gabriele del 26 novembre 2026 (R20): le altre varianti escono dal
-menu, e la scacchiera, che e' quella standard, non le riceve mai. Una sfida
-ricevuta in una di quelle varianti, o con una cadenza che la Board API non
+"""Orologic su Lichess gioca gli scacchi standard, Chess960 e, dalla 9.15.0,
+le sette varianti di varianti.py (issue 77): prima, per scelta di Gabriele
+del 26 novembre 2026 (R20), restavano fuori. Una sfida ricevuta in una
+variante che Orologic non conosce, o con una cadenza che la Board API non
 gioca, si rifiuta con un messaggio prima di accettarla (R125). La rete non
 si tocca: le risposte di Lichess sono finte."""
 
@@ -29,15 +29,17 @@ def test_le_sfide_che_orologic_non_gioca():
     perche = lichess_app.perche_non_si_gioca
     assert perche(_sfida()) is None
     assert perche(_sfida("chess960", 300, 3)) is None
-    frase, motivo = perche(_sfida("crazyhouse", nome="Crazyhouse"))
-    assert motivo == "variant" and "Crazyhouse" in frase
+    for variante in ("crazyhouse", "antichess", "atomic", "horde", "kingOfTheHill", "racingKings", "threeCheck"):
+        assert perche(_sfida(variante)) is None
+    frase, motivo = perche(_sfida("nuovissima", nome="Nuovissima"))
+    assert motivo == "variant" and "Nuovissima" in frase
     frase, motivo = perche(_sfida(limite=60))
     assert motivo == "tooFast" and "bullet" in frase
     corrispondenza = {"id": "x", "variant": {"key": "standard"}, "timeControl": {"type": "correspondence", "daysPerTurn": 2}}
     assert perche(corrispondenza) is None
 
 
-@pytest.mark.parametrize(("sfida", "motivo"), [(_sfida("atomic", nome="Atomic"), "variant"), (_sfida(limite=30), "tooFast")])
+@pytest.mark.parametrize(("sfida", "motivo"), [(_sfida("nuovissima", nome="Nuovissima"), "variant"), (_sfida(limite=30), "tooFast")])
 def test_la_sfida_che_non_si_gioca_si_rifiuta_prima_di_accettarla(monkeypatch, sfida, motivo):
     monkeypatch.setattr(lichess_app, "get_challenges", lambda *_argomenti, **_opzioni: ([sfida], []))
     scelte = iter(["1", "."])
@@ -58,9 +60,9 @@ def test_il_rifiuto_dice_il_motivo_a_lichess(monkeypatch):
     assert mandate == [("https://lichess.org/api/challenge/abcd1234/decline", {"reason": "variant"})]
 
 
-def test_fuori_dallo_standard_c_e_solo_chess960(monkeypatch):
+def test_la_partita_standard_non_chiede_la_variante(monkeypatch):
     monkeypatch.setattr(lichess_app, "dgt", lambda *_argomenti, **_opzioni: "10+0")
-    risposte = iter([False, False])
+    risposte = iter([True, False])
     monkeypatch.setattr(lichess_app, "enter_escape", lambda *_argomenti, **_opzioni: next(risposte))
     menu_mostrati = []
 
@@ -70,18 +72,21 @@ def test_fuori_dallo_standard_c_e_solo_chess960(monkeypatch):
 
     monkeypatch.setattr(lichess_app, "menu", menu)
     parametri = lichess_app.get_game_params()
-    assert parametri["variant"] == "chess960"
-    # L'unico menu e' quello del colore: nessun elenco di varianti.
+    assert parametri["variant"] == "standard"
+    # L'unico menu e' quello del colore: l'elenco delle varianti esce solo a
+    # chi non vuole una partita standard.
     assert len(menu_mostrati) == 1 and "chess960" not in menu_mostrati[0]
 
 
-def test_una_partita_in_una_variante_non_si_gioca_sulla_scacchiera_standard():
+def test_una_partita_in_una_variante_sconosciuta_non_si_gioca():
     """R20: una partita aperta da Lichess in una variante, per esempio
-    cominciata dal sito, faceva cadere Orologic alla prima mossa: la
-    scacchiera e' sempre quella standard."""
+    cominciata dal sito, faceva cadere Orologic alla prima mossa, perche' la
+    scacchiera era sempre quella standard. Ora ogni variante di Lichess ha
+    la sua, e la guardia resta per quelle che nasceranno."""
     assert lichess_board.variante_giocabile("standard")
     assert lichess_board.variante_giocabile("chess960")
-    assert not lichess_board.variante_giocabile("crazyhouse")
+    assert lichess_board.variante_giocabile("crazyhouse")
+    assert not lichess_board.variante_giocabile("nuovissima")
     # Da una posizione data le regole sono quelle standard.
     assert lichess_board.variante_giocabile("fromPosition")
     assert lichess_app.perche_non_si_gioca(_sfida("fromPosition")) is None

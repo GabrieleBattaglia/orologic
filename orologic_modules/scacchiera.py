@@ -1,5 +1,5 @@
 # Orologic: la scacchiera interattiva, la logica.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto).
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
 """La scacchiera interattiva della finestra (Piano della GUI.txt, specifiche
 di Gabriele del 21 novembre 2026), senza wx: la posizione, il cursore, il
@@ -22,7 +22,7 @@ lo gira.
 
 import chess
 
-from . import board_utils, localizzazione
+from . import board_utils, localizzazione, varianti
 from .config import _
 
 # Le coppie di spostamento delle frecce e delle diagonali, in colonne e righe
@@ -47,12 +47,14 @@ def nome_pezzo(pezzo):
 class Scacchiera:
     """La scacchiera interattiva: board e' la posizione, di python-chess,
     dal_nero il verso. cursore e' la casa scelta, sollevato quella del pezzo
-    in mano, o None."""
+    in mano, o None; dalla_tasca il pezzo di Crazyhouse preso dalla tasca,
+    che non viene da nessuna casa, o None (issue 77)."""
 
     def __init__(self, board, dal_nero=False):
         self.board = board.copy()
         self.dal_nero = dal_nero
         self.sollevato = None
+        self.dalla_tasca = None
         ultima = self.board.peek() if self.board.move_stack else None
         if ultima is not None:
             self.cursore = ultima.to_square
@@ -69,6 +71,8 @@ class Scacchiera:
         self.board = board.copy()
         if self.sollevato is not None and self.board.piece_at(self.sollevato) != prima:
             self.sollevato = None
+        if self.dalla_tasca is not None and self.dalla_tasca.piece_type not in dict(varianti.tasca(self.board, self.dalla_tasca.color)):
+            self.dalla_tasca = None
 
     def gira(self):
         self.dal_nero = not self.dal_nero
@@ -128,6 +132,8 @@ class Scacchiera:
         return _("{casa}, {pezzo}").format(casa=nome_casa(casa), pezzo=nome_pezzo(pezzo) if pezzo else _("vuota"))
 
     def in_mano(self):
+        if self.dalla_tasca is not None:
+            return _("In mano: {pezzo}, dalla tasca.").format(pezzo=nome_pezzo(self.dalla_tasca))
         if self.sollevato is None:
             return _("Nessun pezzo in mano.")
         return _("In mano: {pezzo}, da {casa}.").format(pezzo=nome_pezzo(self.board.piece_at(self.sollevato)), casa=nome_casa(self.sollevato))
@@ -146,7 +152,10 @@ class Scacchiera:
 
     def mosse_possibili(self, casa=None):
         """Le case dove puo' andare il pezzo sollevato, o quello della casa
-        scelta; anche dell'avversario, che si studia."""
+        scelta; anche dell'avversario, che si studia. Del pezzo preso dalla
+        tasca, le case dove si lancia."""
+        if self.dalla_tasca is not None:
+            return self._lanci_possibili()
         casa = self.sollevato if self.sollevato is not None else (self.cursore if casa is None else casa)
         pezzo = self.board.piece_at(casa)
         if pezzo is None:
@@ -162,6 +171,17 @@ class Scacchiera:
         if not arrivi:
             return _("{pezzo} in {casa} non ha mosse.").format(pezzo=nome_pezzo(pezzo), casa=nome_casa(casa))
         return _("{pezzo} in {casa}: {mosse}.").format(pezzo=nome_pezzo(pezzo), casa=nome_casa(casa), mosse=", ".join(arrivi))
+
+    def _lanci_possibili(self):
+        prova = self.board.copy(stack=False)
+        prova.turn = self.dalla_tasca.color
+        case = sorted(
+            {mossa.to_square for mossa in prova.legal_moves if mossa.drop == self.dalla_tasca.piece_type},
+            key=lambda arrivo: (chess.square_file(arrivo), chess.square_rank(arrivo)),
+        )
+        if not case:
+            return _("{pezzo} dalla tasca non ha case dove andare.").format(pezzo=nome_pezzo(self.dalla_tasca))
+        return _("{pezzo} dalla tasca: {mosse}.").format(pezzo=nome_pezzo(self.dalla_tasca), mosse=", ".join(nome_casa(casa) for casa in case))
 
     # Gli spostamenti.
 
@@ -195,7 +215,14 @@ class Scacchiera:
         """Lo spazio: solleva il pezzo della casa scelta, qualunque; con un
         pezzo gia' in mano, sulla sua casa lo posa, su un'altra piena lo
         rimette a posto e solleva quello. Restituisce sollevato, posato,
-        scambiato o vuota."""
+        scambiato o vuota; con un pezzo preso dalla tasca, su una casa vuota
+        lo rimette in tasca, e restituisce in_tasca."""
+        if self.dalla_tasca is not None:
+            self.dalla_tasca = None
+            if self.board.piece_at(self.cursore) is None:
+                return "in_tasca"
+            self.sollevato = self.cursore
+            return "scambiato"
         if self.sollevato == self.cursore:
             self.sollevato = None
             return "posato"
@@ -208,7 +235,10 @@ class Scacchiera:
     def mossa(self, promozione=None):
         """La mossa del pezzo in mano verso la casa scelta, come Move; per
         il Re che va in colonna g o c dalla sua casa, l'arrocco, anche negli
-        scacchi 960. None se non c'e' un pezzo in mano."""
+        scacchi 960; per il pezzo preso dalla tasca, il lancio. None se non
+        c'e' un pezzo in mano."""
+        if self.dalla_tasca is not None:
+            return chess.Move(self.cursore, self.cursore, drop=self.dalla_tasca.piece_type)
         if self.sollevato is None:
             return None
         partenza, arrivo = self.sollevato, self.cursore
@@ -222,6 +252,17 @@ class Scacchiera:
                 ):
                     return candidata
         return chess.Move(partenza, arrivo, promotion=promozione)
+
+    def prendi_dalla_tasca(self, tipo, colore):
+        """Il pezzo della tasca in mano: quello sollevato dalla scacchiera,
+        se c'era, torna al suo posto."""
+        self.sollevato = None
+        self.dalla_tasca = chess.Piece(tipo, colore)
+
+    def posa_tutto(self):
+        """Niente piu' in mano, a mossa mandata."""
+        self.sollevato = None
+        self.dalla_tasca = None
 
     def promozione(self):
         """Vero se la mossa del pezzo in mano porta un pedone in fondo."""
@@ -237,8 +278,16 @@ class Scacchiera:
 
     def giudica(self, mossa):
         """None se la mossa e' legale, altrimenti perche' non lo e'."""
+        # Prima il colore del pezzo della tasca: il lancio non lo dice, e con
+        # lo stesso pezzo nella tasca avversaria sarebbe fra le mosse legali.
+        if self.dalla_tasca is not None and self.dalla_tasca.color != self.board.turn:
+            return _("Tocca al Bianco.") if self.board.turn == chess.WHITE else _("Tocca al Nero.")
         if mossa in self.board.legal_moves:
             return None
+        # Il motivo della variante, se e' lei a vietare la mossa (issue 77).
+        della_variante = varianti.perche_no(self.board, mossa)
+        if della_variante:
+            return della_variante
         pezzo = self.board.piece_at(mossa.from_square)
         if mossa.from_square == mossa.to_square:
             return _("Il pezzo e' gia' su quella casa.")
