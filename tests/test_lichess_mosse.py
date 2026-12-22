@@ -297,6 +297,11 @@ def test_gli_orologi_e_la_prima_mossa():
     avviso = lichess_board.avviso_della_prima_mossa(stato, {"expiration": {"idleMillis": 5000, "millisToMove": 30000}})
     assert avviso == "Hai 25 secondi per la prima mossa: dopo, Lichess annulla la partita."
     assert lichess_board.avviso_della_prima_mossa(stato, {"expiration": {"idleMillis": 6000, "millisToMove": 30000}}) is None
+    # In un'arena la partita non si annulla: si perde (issue 57).
+    stato.prima_mossa_detta = False
+    stato.tournament_id = "t1"
+    avviso = lichess_board.avviso_della_prima_mossa(stato, {"expiration": {"idleMillis": 5000, "millisToMove": 30000}})
+    assert avviso == "Hai 25 secondi per la prima mossa: dopo, perdi la partita."
     lichess_board.ricostruisci_le_mosse(stato, ["e2e4", "e7e5"])
     bianco, nero = stato.get_clocks()
     assert bianco < 60 and nero == 60

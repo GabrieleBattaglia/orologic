@@ -234,21 +234,24 @@ def perche_non_si_gioca(torneo):
 
 
 def spiega_errore(errore):
-    """Il rifiuto di Lichess in parole. Senza il permesso tournament:write il
-    token non basta per iscriversi: lo si dice, e si dice come rimediare."""
-    if errore == _("Il tuo token non ha i permessi necessari per questa operazione."):
-        return _(
-            "Il tuo token non ha il permesso di iscriverti ai tornei. Fai logout "
-            "e poi login in Orolichess: la pagina di Lichess si apre coi permessi "
-            "giusti gia' spuntati, compreso quello dei tornei, tournament:write."
-        )
+    """Il rifiuto di Lichess in parole. Quando Lichess nomina il permesso
+    che manca, lo dice gia' la rete; un 403 senza motivo, su un torneo, e' di
+    tournament:write. Guarda codice e motivo, non la frase (issue 57)."""
+    if getattr(errore, "codice", None) == 403 and not getattr(errore, "motivo", ""):
+        return rete.frase_del_permesso("tournament:write")
     return errore
 
 
 def iscriviti(torneo, token):
     """Iscrive al torneo, o lo riprende dopo una pausa, chiedendo a Lichess
     di abbinare subito. Chiede la password ai tornei privati e la squadra
-    alle battaglie a squadre. Restituisce vero se Lichess ha accettato."""
+    alle battaglie a squadre. Restituisce vero se Lichess ha accettato. Un
+    token senza il permesso si riconosce prima delle domande (issue 57)."""
+    manca = rete.manca_il_permesso(token, "tournament:write")
+    if manca:
+        Acusticator([400.0, 0.2, 0, config.VOLUME], kind=1)
+        print(_("Iscrizione non riuscita. {motivo}").format(motivo=manca))
+        return False
     dati = {"pairMeAsap": "true"}
     if torneo.get("private"):
         password = dgt(

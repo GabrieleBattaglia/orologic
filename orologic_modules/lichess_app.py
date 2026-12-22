@@ -133,7 +133,9 @@ def format_ratings(perfs):
 
 
 # I permessi che Orologic usa, uno per ogni cosa che fa su Lichess: sfide,
-# partite, problemi, amici, messaggi e tornei. La pagina di creazione del
+# partite, problemi, amici, messaggi, tornei e, dalla issue 57, squadre.
+# team:lead, che serve solo a chi organizza, qui non c'e': permette anche di
+# allontanare i membri (Gabriele, 22 dicembre 2026). La pagina di creazione del
 # token li riceve gia' spuntati, con la descrizione Orologic (Gabriele, 4
 # dicembre 2026): prima si apriva l'elenco dei token, e le caselle si
 # cercavano a mano fra una ventina.
@@ -147,6 +149,8 @@ PERMESSI_DEL_TOKEN = (
     "follow:write",
     "msg:write",
     "tournament:write",
+    "team:read",
+    "team:write",
 )
 
 
@@ -205,6 +209,12 @@ def menu_login(db):
             secrets["lichess_username"] = username
             save_secrets(secrets)
             print(_("Token valido! Benvenuto, {username}!").format(username=username))
+            # Un token creato a mano, o prima che la pagina chiedesse tutto:
+            # quello che non potra' fare si sa subito (issue 57).
+            permessi, _errore = rete.permessi_del_token(token)
+            mancanti = [p for p in PERMESSI_DEL_TOKEN if p not in permessi] if permessi is not None else []
+            if mancanti:
+                print(_("A questo token mancano dei permessi: {elenco}.").format(elenco=", ".join(mancanti)))
             # Ritorniamo il profile per aggiornare l'interfaccia subito
             return profile
         else:

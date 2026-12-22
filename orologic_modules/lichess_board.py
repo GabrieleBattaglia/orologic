@@ -1000,7 +1000,8 @@ def avviso_della_prima_mossa(game_state, stato):
     """Il tempo per la prima mossa, da dire una volta, se tocca a chi usa
     Orologic e Lichess lo manda nel campo expiration; altrimenti None.
     Prima non si diceva, e la partita poteva essere annullata senza che
-    l'utente lo sapesse (R76)."""
+    l'utente lo sapesse (R76). In un torneo arena non si annulla: si perde
+    (issue 57)."""
     scadenza = (stato or {}).get("expiration") or {}
     if not scadenza or game_state.board.turn != game_state.my_color or len(game_state.move_history) >= 2:
         return None
@@ -1008,6 +1009,8 @@ def avviso_della_prima_mossa(game_state, stato):
         return None
     game_state.prima_mossa_detta = True
     secondi = max(0, int((scadenza.get("millisToMove", 0) - scadenza.get("idleMillis", 0)) / 1000))
+    if game_state.tournament_id:
+        return _("Hai {s} secondi per la prima mossa: dopo, perdi la partita.").format(s=secondi)
     return _("Hai {s} secondi per la prima mossa: dopo, Lichess annulla la partita.").format(s=secondi)
 
 

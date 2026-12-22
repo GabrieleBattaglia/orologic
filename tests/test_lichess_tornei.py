@@ -5,6 +5,8 @@
 """La scheda di un torneo e la sua giocabilita', e l'attesa del torneo,
 con Lichess finto: la rete non si tocca."""
 
+import pytest
+
 from orologic_modules import lichess_tornei
 
 
@@ -195,3 +197,29 @@ def test_i_punti_di_prima_restano_se_la_seconda_lettura_manca():
     spostato = {"me": {"rank": 22}, "standing": {"players": [{"name": "Altro", "score": 30}]}}
     lichess_tornei._con_i_punti_di_prima(spostato, vecchio, "prova")
     assert lichess_tornei.punti_dell_utente(spostato, "prova") is None
+
+
+def test_il_rifiuto_di_un_torneo_guarda_codice_e_motivo():
+    """Issue 57: spiega_errore confrontava la frase intera della rete, e una
+    parola cambiata li' la spegneva."""
+    from orologic_modules import rete
+
+    senza_motivo = rete.ErroreDiRete("respinto", 403)
+    assert "tournament:write, che serve per iscriverti ai tornei" in lichess_tornei.spiega_errore(senza_motivo)
+    password = rete.ErroreDiRete("Lichess non ti permette questa operazione: Wrong entry code", 403, "Wrong entry code")
+    assert lichess_tornei.spiega_errore(password) is password
+    assert lichess_tornei.spiega_errore("Senza rete.") == "Senza rete."
+
+
+def test_un_token_senza_il_permesso_dei_tornei_si_riconosce_prima(monkeypatch, capsys):
+    """Issue 57: prima si chiedeva la password del torneo, si mandava
+    l'iscrizione, e solo allora Lichess la rifiutava."""
+    from orologic_modules import rete
+
+    monkeypatch.setattr(lichess_tornei, "Acusticator", lambda *_a, **_o: None)
+    monkeypatch.setattr(lichess_tornei, "dgt", lambda *_a, **_o: pytest.fail("la password non si chiede"))
+    monkeypatch.setattr(rete, "invia", lambda *_a, **_o: pytest.fail("non si manda niente"))
+    monkeypatch.setattr(rete, "permessi_del_token", lambda _token: (frozenset({"board:play"}), None))
+    assert lichess_tornei.iscriviti({**_arena(), "private": True}, "vecchio") is False
+    detto = capsys.readouterr().out
+    assert "Iscrizione non riuscita. Al tuo token manca il permesso tournament:write" in detto

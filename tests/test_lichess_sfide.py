@@ -173,8 +173,28 @@ def test_la_pagina_del_token_gia_compilata():
     assert indirizzo.startswith("https://lichess.org/account/oauth/token/create?")
     assert indirizzo.endswith("&description=Orologic")
     for permesso in ("challenge:read", "challenge:write", "board:play", "puzzle:read", "puzzle:write",
-                     "follow:read", "follow:write", "msg:write", "tournament:write"):
+                     "follow:read", "follow:write", "msg:write", "tournament:write", "team:read", "team:write"):
         assert f"scopes%5B%5D={permesso}&" in indirizzo
+    # Permette anche di allontanare i membri: lo chiedera' solo chi
+    # organizza (Gabriele, 22 dicembre 2026).
+    assert "team:lead" not in indirizzo
+
+
+@pytest.mark.parametrize("mancante", [None, "team:read"])
+def test_il_login_dice_i_permessi_che_mancano_al_token(monkeypatch, tmp_path, capsys, mancante):
+    """Issue 57: un token creato a mano puo' avere meno permessi di quelli
+    che Orologic usa, e si scopriva solo al primo rifiuto."""
+    permessi = frozenset(p for p in lichess_app.PERMESSI_DEL_TOKEN if p != mancante)
+    monkeypatch.setattr(lichess_app, "SECRETS_FILE", str(tmp_path / "secrets.json"))
+    monkeypatch.setattr(lichess_app, "key", lambda *_a, **_o: "\r")
+    monkeypatch.setattr(lichess_app.webbrowser, "open", lambda _indirizzo: True)
+    monkeypatch.setattr(lichess_app, "dgt", lambda *_a, **_o: "finto")
+    monkeypatch.setattr(lichess_app, "fetch_profile_info", lambda _token: {"username": "io"})
+    monkeypatch.setattr(lichess_app.rete, "permessi_del_token", lambda _token: (permessi, None))
+    assert lichess_app.menu_login({}) == {"username": "io"}
+    detto = capsys.readouterr().out
+    assert "Benvenuto, io" in detto
+    assert ("A questo token mancano dei permessi: team:read." in detto) == (mancante is not None)
 
 
 def test_la_voce_delle_sfide_non_ripete_la_chiave():
