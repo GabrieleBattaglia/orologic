@@ -489,6 +489,55 @@ def test_i_rami_del_censimento():
     assert plancia.e_un_ramo(amici, "gabry", ["gabry", "."]) and not plancia.e_un_ramo(amici, ".", ["gabry", "."])
     statistiche = ("C:\\o\\lichess_stats.py", "run_stats", 1)
     assert plancia.e_un_ramo(statistiche, "blitz", ["blitz", "."]) and not plancia.e_un_ramo(statistiche, "1", ["1", "2", "3", "."])
+    # Le squadre di Lichess (issue 57): cerca chiede prima il nome.
+    squadre = ("C:\\o\\lichess_squadre.py", "menu_squadre", 1)
+    assert [chiave for chiave in ("mie", "cerca", "proposte", ".") if plancia.e_un_ramo(squadre, chiave)] == ["mie", "proposte"]
+    elenco = ("C:\\o\\lichess_squadre.py", "_elenco", 1)
+    voci = ["Lichess Swiss", "avanti", "indietro", "."]
+    assert [chiave for chiave in voci if plancia.e_un_ramo(elenco, chiave, voci)] == ["Lichess Swiss"]
+
+
+# I menu con sole foglie: nessuna loro voce apre un altro menu senza fare
+# prima un'azione.
+SOLO_FOGLIE = {
+    ("orologic.py", "menu_impostazioni"),
+    ("clock.py", "SelectClock"),
+    ("engine.py", "LoadPGNFromClipboard"),
+    ("engine.py", "_parametri_analisi_automatica"),
+    ("gioca.py", "_scegli_il_modello"),
+    ("lichess_app.py", "get_game_params"),
+    ("lichess_app.py", "menu_puzzle"),
+    ("lichess_app.py", "menu_statistiche"),
+    ("lichess_app.py", "rispondi_alle_sfide"),
+    ("lichess_app.py", "run"),
+    ("lichess_app.py", "scegli_la_variante"),
+    ("lichess_profiler.py", "choose_game_for_analysis"),
+    ("lichess_squadre.py", "_scheda"),
+    ("lichess_tornei.py", "_scheda"),
+    ("lichess_tornei.py", "iscriviti"),
+    ("memoboard_app.py", "show_leaderboard"),
+    ("pgn_search.py", "_sfoglia_partite"),
+}
+
+
+def test_nessun_menu_resta_fuori_dal_censimento():
+    """Un menu nuovo che non sta ne' in RAMI ne' fra quelli di sole foglie
+    e' stato dimenticato: le sue voci che aprono altri menu nella plancia non
+    si aprirebbero con freccia destra (issue 57)."""
+    import ast
+    import pathlib
+
+    radice = pathlib.Path(plancia.__file__).parent.parent
+    siti = set()
+    for file in [radice / "orologic.py", *(radice / "orologic_modules").glob("*.py")]:
+        for funzione in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
+            if not isinstance(funzione, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for nodo in ast.walk(funzione):
+                if isinstance(nodo, ast.Call) and getattr(nodo.func, "id", None) == "menu" and not any(k.arg == "show_only" for k in nodo.keywords):
+                    siti.add((file.name, funzione.name))
+    assert siti == set(plancia.RAMI) | SOLO_FOGLIE
+    assert not set(plancia.RAMI) & SOLO_FOGLIE
 
 
 def test_esc_risponde_alla_domanda_invio_o_esc_dalla_plancia_e_dall_area(finestra):

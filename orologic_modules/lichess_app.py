@@ -2409,6 +2409,7 @@ def run():
         if strato.con_la_plancia():
             MENU_CHOICES["consulta"] = _("Le mosse e le partite dei Maestri e di tutto Lichess")
             MENU_CHOICES["broadcast"] = _("I tornei veri trasmessi da Lichess, scaricati sul tuo computer")
+            MENU_CHOICES["squadre"] = _("Le tue squadre e i loro tornei")
 
         if is_logged:
             MENU_CHOICES["messaggi"] = _("La tua posta su Lichess")
@@ -2508,6 +2509,10 @@ def run():
             from . import broadcast
 
             broadcast.run()
+        elif scelta == "squadre":
+            from . import lichess_squadre
+
+            lichess_squadre.menu_squadre(db, token, secrets.get("lichess_username"))
         elif scelta == "messaggi":
             print(_("Apertura della casella postale nel browser..."))
             try:
