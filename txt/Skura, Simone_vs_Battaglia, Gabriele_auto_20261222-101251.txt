@@ -1,0 +1,191 @@
+Orologic Analisi Automatica [OAA] V.9.15.0
+Generato il: martedì 22 dicembre 2026 - 10:12
+
+Motore utilizzato:
+  Nome: Stockfish 19
+  Autore: the Stockfish developers (see AUTHORS file)
+  Configurazione: Hash=2048MB, Threads=28, Livello=20
+
+Event: Open d'Aurec 34A
+Site: lichess
+Date: 2026.12.17
+Round: 4
+White: Skura, Simone
+Black: Battaglia, Gabriele
+Result: 1-0
+WhiteElo: 1458
+BlackElo: 1657
+TimeControl: 6300+0
+ECO: B08
+Opening: Pirc Defense: Classical Variation, Schlechter Variation
+Annotator: Orologic V9.15.0 (Auto)
+Esito: Vince il Bianco
+
+Nota: Le prime 9 semimosse (apertura) sono state escluse dall'analisi.
+Durata Analisi: 1m 41s
+
+Statistiche:
+Precisione (ACPL - piu' basso e' meglio):
+  Skura, Simone: 22.80
+  Battaglia, Gabriele: 44.63
+Precisione Stimata (0-100%):
+  Skura, Simone: 96.6%, Elo stimato fra 2120 e 2740
+  Battaglia, Gabriele: 84.1%, Elo stimato fra 1400 e 1950
+Errori commessi:
+  Buona: Skura, Simone=20, Battaglia, Gabriele=21
+  Inesattezza: Skura, Simone=1, Battaglia, Gabriele=0
+  Errore: Skura, Simone=0, Battaglia, Gabriele=1
+  Svarione: Skura, Simone=0, Battaglia, Gabriele=2
+Mosse come il motore:
+  Skura, Simone: prima scelta 26%, fra le prime tre 51%, su 35 mosse.
+  Battaglia, Gabriele: prima scelta 34%, fra le prime tre 60%, su 35 mosse.
+Precisione per fase:
+  Skura, Simone, apertura: precisione media 87.0%, perdita media 38 centesimi, su 5 mosse.
+  Skura, Simone, mediogioco: precisione media 99.2%, perdita media 20 centesimi, su 30 mosse.
+  Battaglia, Gabriele, apertura: precisione media 75.8%, perdita media 85 centesimi, su 5 mosse.
+  Battaglia, Gabriele, mediogioco: precisione media 96.7%, perdita media 38 centesimi, su 30 mosse.
+Momenti decisivi:
+  9... Bxf3, Battaglia, Gabriele: la probabilità di vittoria del Bianco passa dal 52% al 72%.
+  10... d5, Battaglia, Gabriele: la probabilità di vittoria del Bianco passa dal 72% al 90%.
+  7... Bd7, Battaglia, Gabriele: la probabilità di vittoria del Bianco passa dal 51% al 63%.
+
+Dettaglio Analisi:
+1. pedone in Empoli 4 [Teoria]
+1... pedone in Domodossola 6 [Teoria]
+2. pedone in Domodossola 4 [Teoria]
+2... cavallo in Firenze 6 [Teoria]
+3. cavallo in Como 3 [Teoria]
+3... pedone in Genova 6 [Teoria]
+4. cavallo in Firenze 3 [Teoria]
+4... alfiere in Genova 7 [Teoria]
+5. pedone in Hotel 3 [Teoria]
+5... arrocco corto (Val: +0.42) [Buona]
+6. alfiere in Como 4 (Val: +0.00, CPL: 0.35) [Ok]
+6... pedone in Empoli 6 (Val: +0.42, CPL: 0.44) [Ok]
+7. alfiere in Empoli 3 (Val: +0.07, CPL: 0.32) [Ok]
+7... alfiere in Domodossola 7 (Val: +1.40, CPL: 1.33) [Errore]
+  (Variante 1):
+    7... pedone in Domodossola 5 [Alt: +0.07]
+    8. alfiere in Domodossola 3
+    8... pedone Domodossola prende pedone in Empoli 4
+    9. cavallo prende pedone in Empoli 4
+    9... cavallo di Bologna in Domodossola 7
+  (Variante 2):
+    7... pedone in Ancona 6 [Alt: +0.20]
+    8. pedone in Ancona 4
+    8... pedone in Domodossola 5
+    9. alfiere in Domodossola 3
+    9... pedone Domodossola prende pedone in Empoli 4
+Linea principale:
+8. arrocco corto (Val: +0.64, CPL: 0.72) [Inesattezza]
+  (Variante 1):
+    8. pedone in Empoli 5 [Confutazione]
+    8... cavallo in Empoli 8
+    9. pedone in Hotel 4
+    9... cavallo in Como 6
+    10. alfiere in Firenze 4
+  (Variante 2):
+    8. pedone in Ancona 4 [Alt: +0.68]
+    8... alfiere in Como 6
+    9. alfiere in Domodossola 3
+    9... pedone in Ancona 5
+    10. alfiere in Genova 5
+Linea principale:
+8... alfiere in Como 6 (Val: +0.66, CPL: 0.19) [Buona]
+  (Variante 1):
+    8... pedone in Bologna 5 [Confutazione]
+    9. alfiere in Domodossola 3
+    9... alfiere in Como 6
+    10. pedone in Empoli 5
+    10... pedone Domodossola prende pedone in Empoli 5
+Linea principale:
+9. pedone in Empoli 5 (Val: +0.24, CPL: 0.49) [Ok]
+9... alfiere prende cavallo in Firenze 3 (Val: +2.56, CPL: 2.30) [Svarione]
+  (Variante 1):
+    9... pedone Domodossola prende pedone in Empoli 5 [Alt: +0.26]
+    10. cavallo prende pedone in Empoli 5
+    10... cavallo in Domodossola 5
+    11. cavallo prende alfiere in Como 6
+    11... pedone Bologna prende cavallo in Como 6
+  (Variante 2):
+    9... cavallo in Domodossola 5 [Alt: +0.44]
+Linea principale:
+10. donna prende alfiere in Firenze 3 (Val: +2.55) [Buona]
+10... pedone in Domodossola 5 (Val: +6.05, CPL: 3.45) [Svarione]
+  (Variante 1):
+    10... cavallo di Firenze in Domodossola 7 [Alt: +2.60]
+    11. donna prende pedone in Bologna 7
+    11... cavallo in Bologna 6
+    12. alfiere in Empoli 2
+    12... donna in Como 8
+  (Variante 2):
+    10... cavallo in Empoli 8 [Alt: +3.47]
+    11. donna prende pedone in Bologna 7
+    11... cavallo in Domodossola 7
+    12. pedone in Firenze 4
+    12... torre in Como 8
+Linea principale:
+11. pedone Empoli prende cavallo in Firenze 6 (Val: +6.06) [Buona]
+11... pedone Domodossola prende alfiere in Como 4 (Val: +7.73, CPL: 1.79) [Ok]
+12. pedone Firenze prende alfiere in Genova 7 (Val: +7.82) [Buona]
+12... re prende pedone in Genova 7 (Val: +7.96, CPL: 0.19) [Buona]
+13. donna prende pedone in Bologna 7 (Val: +8.17) [Buona]
+13... cavallo in Domodossola 7 (Val: +8.06) [Buona]
+14. donna in Ancona 6 (Val: +7.76, CPL: 0.42) [Ok]
+14... cavallo in Bologna 6 (Val: +7.78) [Buona]
+15. cavallo in Bologna 5 (Val: +7.34, CPL: 0.48) [Ok]
+15... cavallo in Como 8 (Val: +8.24, CPL: 0.89) [Ok]
+16. cavallo in Ancona 3 (Val: +7.66, CPL: 0.38) [Ok]
+16... torre in Empoli 8 (Val: +8.27, CPL: 0.45) [Ok]
+17. donna in Como 6 (Val: +7.48, CPL: 0.76) [Ok]
+17... cavallo in Empoli 7 (Val: +7.88, CPL: 0.19) [Buona]
+18. donna in Como 5 (Val: +7.64, CPL: 0.23) [Ok]
+18... cavallo in Domodossola 5 (Val: +7.81, CPL: 0.22) [Ok]
+19. cavallo prende pedone in Como 4 (Val: +7.91) [Buona]
+19... donna in Domodossola 7 (Val: +7.84) [Buona]
+20. cavallo in Empoli 5 (Val: +7.84) [Buona]
+20... donna in Como 8 (Val: +8.41, CPL: 0.48) [Ok]
+21. pedone in Como 4 (Val: +8.21) [Buona]
+21... cavallo in Firenze 6 (Val: +8.50, CPL: 0.31) [Ok]
+22. cavallo in Como 6 (Val: +8.35, CPL: 0.13) [Buona]
+22... donna in Bologna 7 (Val: +8.93, CPL: 0.55) [Ok]
+23. cavallo in Ancona 5 (Val: +8.37, CPL: 0.58) [Ok]
+23... donna in Como 8 (Val: +9.03, CPL: 0.76) [Ok]
+24. alfiere in Firenze 4 (Val: +8.54, CPL: 0.50) [Ok]
+24... cavallo in Domodossola 7 (Val: +8.76) [Buona]
+25. donna prende pedone in Como 7 (Val: +8.50, CPL: 0.17) [Buona]
+25... cavallo in Bologna 6 (Val: +9.00, CPL: 0.53) [Ok]
+26. pedone in Como 5 (Val: +8.68, CPL: 0.50) [Ok]
+26... cavallo in Domodossola 5 (Val: +8.70) [Buona]
+27. donna prende donna in Como 8 (Val: +8.70, CPL: 0.03) [Buona]
+27... torre di Empoli prende donna in Como 8 (Val: +8.75, CPL: 0.09) [Buona]
+28. alfiere in Domodossola 6 (Val: +8.46, CPL: 0.20) [Buona]
+28... torre in Domodossola 8 (Val: +8.57) [Buona]
+29. cavallo in Como 6 (Val: +8.55) [Buona]
+29... torre in Domodossola 7 (Val: +8.41) [Buona]
+30. cavallo in Empoli 5 (Val: +8.31, CPL: 0.20) [Buona]
+30... torre in Bologna 7 (Val: +8.29) [Buona]
+31. torre di Ancona in Bologna 1 (Val: +8.32, CPL: 0.05) [Buona]
+31... torre in Bologna 4 (Val: +8.35, CPL: 0.08) [Buona]
+32. cavallo in Como 6 (Val: +8.21, CPL: 0.09) [Buona]
+32... torre in Bologna 7 (Val: +8.38, CPL: 0.14) [Buona]
+33. cavallo in Empoli 5 (Val: +8.43, CPL: 0.14) [Buona]
+33... torre in Bologna 4 (Val: +8.42) [Buona]
+34. pedone in Ancona 3 (Val: +8.01, CPL: 0.48) [Ok]
+34... torre prende pedone in Domodossola 4 (Val: +8.18) [Buona]
+35. cavallo in Firenze 3 (Val: +8.06, CPL: 0.23) [Ok]
+35... torre in Como 4 (Val: +7.93) [Buona]
+36. pedone in Bologna 3 (Val: +8.04, CPL: 0.17) [Buona]
+36... torre in Como 2 (Val: +8.03) [Buona]
+37. cavallo in Domodossola 4 (Val: +8.09, CPL: 0.25) [Ok]
+37... torre in Domodossola 2 (Val: +8.17) [Buona]
+38. torre di Bologna in Domodossola 1 (Val: +8.20, CPL: 0.11) [Buona]
+38... torre in Ancona 2 (Val: +8.43, CPL: 0.19) [Buona]
+39. pedone in Como 6 (Val: +8.61) [Buona]
+39... torre prende pedone in Ancona 3 (Val: +9.65, CPL: 1.05) [Ok]
+40. alfiere prende torre in Ancona 3 (Val: +9.59) [Buona]
+
+Riepilogo Partita
+Esito Finale: Vince il Bianco
+Precisione: Skura, Simone (96.6%) vs Battaglia, Gabriele (84.1%)
+Fine Analisi Orologic V.9.15.0
