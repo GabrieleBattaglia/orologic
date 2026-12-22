@@ -9,9 +9,18 @@ import urllib.parse
 
 import pytest
 
-from orologic_modules import lichess_app, lichess_squadre, rete, strato
+from orologic_modules import (
+    lichess_app,
+    lichess_squadre,
+    lichess_svizzeri,
+    lichess_tornei,
+    rete,
+    strato,
+)
 
 TUTTI = frozenset(lichess_app.PERMESSI_DEL_TOKEN)
+# Le voci della scheda di una squadra che ci sono per tutti.
+SEMPRE = ["svizzeri", "arene", "link", "."]
 
 
 def _squadra(identificativo="prova", nome="Squadra di prova", **altro):
@@ -45,6 +54,18 @@ class Lichess:
         self.codice_del_modulo = 400
         self.rifiuto = None
         self.moduli = []
+        # I tornei delle squadre, per tipo e stato, e le schede dei tornei.
+        self.tornei = {}
+        self.schede = {}
+
+    def leggi_righe_json(self, url, token=None, timeout=None):
+        """I tornei di una squadra come li manda Lichess: dal piu' lontano al
+        piu' vicino, e non piu' di max."""
+        self.richieste.append((url.removeprefix("https://lichess.org/"), token))
+        parti = urllib.parse.urlsplit(url)
+        domanda = urllib.parse.parse_qs(parti.query)
+        tornei = self.tornei.get((parti.path.rsplit("/", 1)[1], domanda["status"][0]), [])
+        return sorted(tornei, key=lambda t: t["startsAt"], reverse=True)[: int(domanda["max"][0])], None
 
     def permessi_del_token(self, token):
         return self.permessi[token], None
@@ -75,6 +96,8 @@ class Lichess:
         if metodo == "POST":
             _vuoto, _team, identificativo, azione = parti.path.split("/")
             return self._manda(identificativo, azione, dati)
+        if parti.path in self.schede:
+            return self.schede[parti.path], None
         if token and "team:read" not in self.permessi[token]:
             return None, rete.ErroreDiRete("respinto", 403, "Missing scope: team:read")
         if parti.path == "/api/team/search":
@@ -98,6 +121,7 @@ class Lichess:
 def lichess(monkeypatch):
     finto = Lichess()
     monkeypatch.setattr(rete, "leggi_json", finto.leggi_json)
+    monkeypatch.setattr(rete, "leggi_righe_json", finto.leggi_righe_json)
     monkeypatch.setattr(rete, "permessi_del_token", finto.permessi_del_token)
     return finto
 
@@ -119,7 +143,8 @@ def scelte(monkeypatch):
             return scelta
 
     scelte = Scelte()
-    monkeypatch.setattr(lichess_squadre, "menu", scelte.risponde)
+    for modulo in (lichess_squadre, lichess_svizzeri, lichess_tornei):
+        monkeypatch.setattr(modulo, "menu", scelte.risponde)
     monkeypatch.setattr(lichess_squadre.frequenze_dei_menu, "ordine", lambda *_a: True)
     return scelte
 
@@ -346,13 +371,13 @@ def test_si_entra_subito_in_una_squadra_aperta(lichess, scelte, domande, capsys)
     assert "Sei entrato nella squadra Squadra di prova." in detto
     # La scheda non si ridice, e il menu adesso offre di uscire.
     assert detto.count("12 membri.") == 1
-    assert [list(voci) for voci in scelte.menu] == [["entra", "link", "."], ["esci", "link", "."]]
+    assert [list(voci) for voci in scelte.menu] == [["entra", *SEMPRE], ["esci", *SEMPRE]]
     assert scelte.menu[1]["esci"] == "Lascia la squadra"
 
 
 def test_senza_login_non_si_entra(lichess, scelte, domande):
     _apri_la_scheda(lichess, scelte, _squadra(), chi=None)
-    assert list(scelte.menu[0]) == ["link", "."]
+    assert list(scelte.menu[0]) == SEMPRE
 
 
 def test_la_squadra_chiusa_vuole_un_messaggio(lichess, scelte, domande, capsys):
@@ -373,7 +398,7 @@ def test_la_squadra_chiusa_vuole_un_messaggio(lichess, scelte, domande, capsys):
 def test_si_rinuncia_al_messaggio(lichess, scelte, domande):
     domande += [""]
     _apri_la_scheda(lichess, scelte, _squadra(open=False), "entra")
-    assert lichess.moduli == [] and list(scelte.menu[1]) == ["entra", "link", "."]
+    assert lichess.moduli == [] and list(scelte.menu[1]) == ["entra", *SEMPRE]
 
 
 @pytest.mark.parametrize("codice", [400, 403])
@@ -443,14 +468,14 @@ def test_uscire_chiede_conferma_e_dice_le_conseguenze(lichess, scelte, domande, 
     assert domande.chieste[0].startswith("\r") and domande.chieste[0].endswith("\r")
     assert lichess.moduli == [("quit", {})]
     assert capsys.readouterr().out.count("Hai lasciato la squadra Squadra di prova.") == 1
-    assert list(scelte.menu[1]) == ["esci", "link", "."] and list(scelte.menu[2]) == ["entra", "link", "."]
+    assert list(scelte.menu[1]) == ["esci", *SEMPRE] and list(scelte.menu[2]) == ["entra", *SEMPRE]
 
 
 def test_la_richiesta_si_cancella_senza_domande(lichess, scelte, domande, capsys):
     _apri_la_scheda(lichess, scelte, _squadra(open=False, requested=True), "esci")
     assert lichess.moduli == [("quit", {})] and domande.chieste == []
     assert "Richiesta cancellata." in capsys.readouterr().out
-    assert list(scelte.menu[1]) == ["entra", "link", "."]
+    assert list(scelte.menu[1]) == ["entra", *SEMPRE]
 
 
 def test_il_solo_amministratore_non_puo_uscire(lichess, scelte, domande, capsys):
@@ -459,7 +484,7 @@ def test_il_solo_amministratore_non_puo_uscire(lichess, scelte, domande, capsys)
     domande += [True]
     _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci")
     assert f"Uscita non riuscita. Lichess ha rifiutato la richiesta: {frase}" in capsys.readouterr().out
-    assert list(scelte.menu[1]) == ["esci", "link", "."]
+    assert list(scelte.menu[1]) == ["esci", *SEMPRE]
 
 
 def test_senza_il_permesso_non_si_manda_niente(lichess, scelte, domande, capsys):
@@ -472,3 +497,116 @@ def test_senza_il_permesso_non_si_manda_niente(lichess, scelte, domande, capsys)
     domande += [True]
     _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci", chi="sola_lettura")
     assert lichess.moduli == [] and "Uscita non riuscita. Al tuo token manca il permesso team:write" in capsys.readouterr().out
+
+
+# Tappa 4: i tornei della squadra.
+
+
+def _svizzero(numero, limite=600, **altro):
+    """Uno svizzero del 2027: il numero dice il giorno di gennaio e l'ora."""
+    return {
+        "id": f"s{numero}",
+        "startsAt": f"2027-01-{1 + numero // 24:02}T{numero % 24:02}:00:00Z",
+        "name": "Rapid",
+        "clock": {"limit": limite, "increment": 0},
+        "variant": "standard",
+        "round": 0,
+        "nbRounds": 7,
+        "nbPlayers": 2,
+        "status": "created",
+        "rated": True,
+        **altro,
+    }
+
+
+def _arena(stato=10, limite=600):
+    return {
+        "id": "a1",
+        "fullName": "Arena di prova",
+        "clock": {"limit": limite, "increment": 0},
+        "variant": {"key": "standard", "name": "Standard"},
+        "minutes": 60,
+        "nbPlayers": 3,
+        "rated": True,
+        "status": stato,
+        "startsAt": 1800000000000,
+        "finishesAt": 1800003600000,
+    }
+
+
+def test_gli_svizzeri_in_arrivo_dal_piu_vicino(lichess, scelte, capsys):
+    lichess.tornei["swiss", "created"] = [_svizzero(2), _svizzero(1, limite=180), _svizzero(3)]
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", chi=None)
+    assert ("api/team/prova/swiss?status=created&max=300", None) in lichess.richieste
+    detto = capsys.readouterr().out
+    assert "Leggo i tornei della squadra, aspetta qualche secondo." in detto and "3 tornei." in detto
+    righe = list(scelte.menu[2])
+    # Pochi tornei: niente cadenze. La riga e' la chiave, e comincia dal nome.
+    assert len(righe) == 4 and righe[-1] == "." and set(scelte.menu[2].values()) == {"", "Torna indietro"}
+    assert all(riga.startswith("Rapid, ") for riga in righe[:3])
+    assert righe[0].endswith("non si gioca su Orologic") and "non si gioca" not in righe[1] + righe[2]
+
+
+def test_dall_elenco_si_apre_la_scheda_col_nome_della_squadra(lichess, scelte, capsys):
+    torneo = _svizzero(1, nextRound={"in": 7200})
+    lichess.tornei["swiss", "created"] = [torneo]
+    lichess.schede["/api/swiss/s1"] = torneo
+    riga = lichess_svizzeri.riga_elenco(torneo)
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", riga)
+    detto = capsys.readouterr().out
+    assert "1 torneo." in detto and "Torneo svizzero della squadra Squadra di prova." in detto and "fra 2 ore." in detto
+    assert list(scelte.menu[3]) == ["classifica", "link", "."]
+
+
+def test_quando_sono_tanti_prima_la_cadenza(lichess, scelte, capsys):
+    """Duecento in arrivo, come in Lichess Swiss: si leggono tutti, e fra le
+    cadenze ci sono solo quelle presenti."""
+    lichess.tornei["swiss", "created"] = [_svizzero(n, limite=(180, 600)[n % 4 == 0]) for n in range(200)]
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", "rapid", ".", "tutte")
+    assert list(scelte.menu[2]) == ["blitz", "rapid", "tutte", "."]
+    assert len(scelte.menu[3]) == 51 and len(scelte.menu[5]) == 201
+    assert "50 tornei." in capsys.readouterr().out
+    vicini = [lichess_svizzeri.riga_elenco(_svizzero(n)) for n in (0, 4, 8)]
+    assert list(scelte.menu[3])[:3] == vicini
+
+
+def test_due_tornei_uguali_restano_due(lichess, scelte):
+    primo = _svizzero(1)
+    lichess.tornei["swiss", "created"] = [primo, {**primo, "id": "gemello"}]
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo")
+    righe = list(scelte.menu[2])
+    assert len(righe) == 3 and righe[1] == f"{righe[0]}, gemello"
+
+
+def test_nessun_torneo_e_nessuna_rete(lichess, scelte, capsys, monkeypatch):
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_corso", "finiti")
+    assert capsys.readouterr().out.count("Nessun torneo di questo tipo.") == 2
+    assert [list(voci) for voci in scelte.menu[1:4]] == [["in_corso", "in_arrivo", "finiti", "."]] * 3
+    monkeypatch.setattr(rete, "leggi_righe_json", lambda *_a, **_o: (None, "Senza rete."))
+    _apri_la_scheda(lichess, scelte, _squadra(), "arene", "finiti")
+    assert "Elenco dei tornei non scaricato. Senza rete." in capsys.readouterr().out
+
+
+def test_l_arena_di_una_squadra_si_apre_con_la_sua_scheda(lichess, scelte, capsys):
+    """Chi trova un'arena rapid la gioca con la scheda di sempre."""
+    arena = _arena()
+    lichess.tornei["arena", "created"] = [arena, {**_arena(limite=180), "id": "a2"}]
+    lichess.schede["/api/tournament/a1"] = {**arena, "secondsToStart": 300}
+    riga = lichess_tornei.riga_elenco(arena)
+    _apri_la_scheda(lichess, scelte, _squadra(), "arene", "in_arrivo", riga)
+    assert ("api/team/prova/arena?status=created&max=300", None) in lichess.richieste
+    righe = list(scelte.menu[2])
+    assert [riga.endswith("non si gioca su Orologic") for riga in righe[:2]] == [False, True]
+    assert "Inizia fra 5 minuti." in capsys.readouterr().out
+    assert "iscriviti" in scelte.menu[3]
+
+
+def test_l_arena_finita(lichess, scelte, capsys):
+    arena = _arena(stato=30)
+    lichess.tornei["arena", "finished"] = [arena]
+    lichess.schede["/api/tournament/a1"] = {**arena, "isFinished": True}
+    riga = lichess_tornei.riga_elenco(arena, segna=True)
+    assert ", 3 giocatori, finito " in riga and "inizia" not in riga
+    _apri_la_scheda(lichess, scelte, _squadra(), "arene", "finiti", riga)
+    assert "Finito." in capsys.readouterr().out
+    assert list(scelte.menu[3]) == ["classifica", "link", "."]

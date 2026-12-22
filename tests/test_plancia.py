@@ -492,6 +492,10 @@ def test_i_rami_del_censimento():
     # Le squadre di Lichess (issue 57): cerca chiede prima il nome.
     squadre = ("C:\\o\\lichess_squadre.py", "menu_squadre", 1)
     assert [chiave for chiave in ("mie", "cerca", "proposte", ".") if plancia.e_un_ramo(squadre, chiave)] == ["mie", "proposte"]
+    scheda = ("C:\\o\\lichess_squadre.py", "_scheda", 1)
+    assert [chiave for chiave in ("entra", "esci", "svizzeri", "arene", "link", ".") if plancia.e_un_ramo(scheda, chiave)] == ["svizzeri", "arene"]
+    tornei = ("C:\\o\\lichess_squadre.py", "_scegli_un_torneo", 1)
+    assert plancia.e_un_ramo(tornei, "Blitz, 5+0") and not plancia.e_un_ramo(tornei, ".")
     elenco = ("C:\\o\\lichess_squadre.py", "_elenco", 1)
     voci = ["Lichess Swiss", "avanti", "indietro", "."]
     assert [chiave for chiave in voci if plancia.e_un_ramo(elenco, chiave, voci)] == ["Lichess Swiss"]
@@ -512,7 +516,7 @@ SOLO_FOGLIE = {
     ("lichess_app.py", "run"),
     ("lichess_app.py", "scegli_la_variante"),
     ("lichess_profiler.py", "choose_game_for_analysis"),
-    ("lichess_squadre.py", "_scheda"),
+    ("lichess_svizzeri.py", "scheda"),
     ("lichess_tornei.py", "_scheda"),
     ("lichess_tornei.py", "iscriviti"),
     ("memoboard_app.py", "show_leaderboard"),

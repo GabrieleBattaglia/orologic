@@ -77,6 +77,12 @@ RAMI = {
     # la loro scheda, e le voci che cambiano pagina.
     ("lichess_squadre.py", "menu_squadre"): {"mie", "proposte"},
     ("lichess_squadre.py", "_elenco"): lambda chiave, chiavi: chiave not in ("avanti", "indietro", "."),
+    # Dalla scheda di una squadra i suoi tornei: lo stato, la cadenza quando
+    # sono tanti, l'elenco e la scheda del torneo.
+    ("lichess_squadre.py", "_scheda"): {"svizzeri", "arene"},
+    ("lichess_squadre.py", "_tornei"): {"in_corso", "in_arrivo", "finiti"},
+    ("lichess_squadre.py", "_scegli_la_cadenza"): lambda chiave, chiavi: chiave != ".",
+    ("lichess_squadre.py", "_scegli_un_torneo"): lambda chiave, chiavi: chiave != ".",
     ("memoboard_app.py", "main"): {"classifiche"},
     ("pgn_search.py", "_menu_filtri"): {"risultato"},
 }

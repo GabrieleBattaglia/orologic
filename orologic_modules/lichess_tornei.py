@@ -4,8 +4,8 @@
 """I tornei arena di Lichess: elenco, scheda, classifica, iscrizione e gioco.
 
 Dalla 8.31.0 si consultano; dalla 8.35.0, issue 57, ci si iscrive, ci si
-ritira e si gioca. I tornei svizzeri restano per dopo: Lichess non li elenca
-da soli, ma solo attraverso le squadre.
+ritira e si gioca. Le arene di una squadra si aprono dalla sua scheda, in
+lichess_squadre, e i tornei svizzeri stanno in lichess_svizzeri.
 
 Due vincoli di Lichess decidono come si gioca. Le API di Orologic sono quelle
 delle scacchiere elettroniche, che nei tornei ammettono soltanto le cadenze
@@ -36,6 +36,7 @@ from . import (
 from .config import _
 
 URL_ELENCO = "https://lichess.org/api/tournament"
+URL_DELLA_SQUADRA = "https://lichess.org/api/team/{id}/arena?status={stato}&max={quanti}"
 URL_TORNEO = "https://lichess.org/api/tournament/{id}"
 URL_CLASSIFICA = "https://lichess.org/api/tournament/{id}/results?nb={nb}"
 URL_PAGINA = "https://lichess.org/tournament/{id}"
@@ -101,8 +102,10 @@ def _giocatori(n):
     return _("1 giocatore") if n == 1 else _("{n} giocatori").format(n=n)
 
 
-def riga_elenco(torneo):
-    """Una riga dell'elenco: nome, tempo, variante, giocatori e orario."""
+def riga_elenco(torneo, segna=False):
+    """Una riga dell'elenco: nome, tempo, variante, giocatori e orario. Con
+    segna dice anche se un torneo non finito non si gioca su Orologic. Quelli
+    finiti stanno solo negli elenchi delle squadre."""
     parti = [torneo.get("fullName", "?"), _orologio(torneo)]
     chiave, nome = _variante(torneo)
     if chiave != "standard":
@@ -118,6 +121,14 @@ def riga_elenco(torneo):
                 _("in corso fino a {giorno} alle {ora}"),
             )
         )
+    elif torneo.get("status") == FINITO:
+        parti.append(
+            _quando(
+                torneo.get("finishesAt", 0),
+                _("finito alle {ora}"),
+                _("finito {giorno} alle {ora}"),
+            )
+        )
     else:
         parti.append(
             _quando(
@@ -126,6 +137,8 @@ def riga_elenco(torneo):
                 _("inizia {giorno} alle {ora}"),
             )
         )
+    if segna and torneo.get("status") != FINITO and not giocabile(torneo):
+        parti.append(_("non si gioca su Orologic"))
     return ", ".join(parti)
 
 

@@ -1,7 +1,7 @@
 # Orologic, Orolichess: le squadre di Lichess.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, modalita' auto).
 
-"""Le squadre di Lichess: elenchi, ricerca, scheda, ingresso e uscita.
+"""Le squadre di Lichess: elenchi, ricerca, scheda, ingresso, uscita, tornei.
 
 Issue 57: Lichess non elenca i tornei svizzeri da soli, ma solo attraverso
 le squadre che li organizzano. Qui si trova una squadra e se ne legge la
@@ -16,6 +16,11 @@ Si entra e si esce da due indirizzi del sito, fuori da /api, col permesso
 team:write: si legge la risposta JSON, perche' una pagina qualunque
 passerebbe per una riuscita. Se una squadra ha una password la scheda non lo
 dice: si scopre dal rifiuto, e allora la si chiede e si riprova.
+
+I tornei di una squadra, svizzeri e arene, si leggono senza token, per stato.
+Lichess li manda dal piu' lontano al piu' vicino e ne scrive una ventina al
+secondo: quelli in arrivo si chiedono tutti e si riordinano qui, con l'attesa
+detta prima.
 """
 
 import re
@@ -23,7 +28,14 @@ import urllib.parse
 
 from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from . import config, frequenze_dei_menu, rete, ui
+from . import (
+    config,
+    frequenze_dei_menu,
+    lichess_svizzeri,
+    lichess_tornei,
+    rete,
+    ui,
+)
 from .config import _
 
 URL_SQUADRA = "https://lichess.org/api/team/{id}"
@@ -34,6 +46,13 @@ URL_INGRESSO = "https://lichess.org/team/{id}/join"
 URL_USCITA = "https://lichess.org/team/{id}/quit"
 # Il messaggio per chi guida una squadra chiusa, contato da Lichess.
 MESSAGGIO_MINIMO, MESSAGGIO_MASSIMO = 30, 2000
+# Gli stati dei tornei: il nome che hanno per Lichess e quanti chiederne. Di
+# quelli in arrivo Lichess manda prima i piu' lontani, e fermarsi presto
+# perderebbe i piu' vicini: Lichess Swiss ne ha fra 140 e 190. Dei finiti
+# bastano gli ultimi.
+STATI = {"in_corso": ("started", 100), "in_arrivo": ("created", 300), "finiti": ("finished", 50)}
+# Oltre questo numero di tornei si sceglie prima la cadenza.
+TANTI_TORNEI = 20
 # Oltre questa pagina la ricerca di Lichess non va.
 PAGINE_DELLA_RICERCA = 40
 # Per prima la squadra ufficiale degli svizzeri, poi nove squadre di
@@ -226,6 +245,8 @@ def voci_scheda(squadra, token=None, connesso=False):
         voci["esci"] = _("Cancella la richiesta d'ingresso")
     elif token:
         voci["entra"] = _("Entra nella squadra")
+    voci["svizzeri"] = _("I tornei svizzeri della squadra")
+    voci["arene"] = _("I tornei arena della squadra")
     voci["link"] = _("L'indirizzo della squadra negli appunti")
     voci["."] = _("Torna all'elenco")
     return voci
@@ -241,7 +262,82 @@ def _di_l_ingresso(squadra, connesso):
         print(_("Lichess ha ricevuto la richiesta."))
 
 
-def _scheda(id_squadra, db, token=None):
+def _scegli_un_torneo(tornei, tipo, squadra, db, token, username):
+    """L'elenco dei tornei, da cui si apre la scheda. La chiave di una voce e'
+    la riga intera, che cosi' comincia dal nome del torneo; due righe uguali
+    si distinguono dall'identificativo."""
+    voci, scelti = {}, {}
+    for torneo in tornei:
+        riga = lichess_svizzeri.riga_elenco(torneo) if tipo == "svizzeri" else lichess_tornei.riga_elenco(torneo, segna=True)
+        if riga in voci:
+            riga = f"{riga}, {torneo['id']}"
+        voci[riga] = ""
+        scelti[riga] = torneo
+    voci["."] = _("Torna indietro")
+    print(_("1 torneo.") if len(tornei) == 1 else _("{n} tornei.").format(n=len(tornei)))
+    while True:
+        scelta = menu(voci, show=True, keyslist=True, ordered=False, p=_("\nScegli un torneo: "))
+        if scelta in (".", None):
+            return
+        if tipo == "svizzeri":
+            lichess_svizzeri.scheda(scelti[scelta]["id"], db, squadra.get("name"))
+        else:
+            lichess_tornei._scheda(scelti[scelta], token, db, username)
+
+
+def _scegli_la_cadenza(tornei, tipo, squadra, db, token, username):
+    """Quando i tornei sono tanti, prima la cadenza, fra quelle che ci sono."""
+    presenti = {lichess_tornei.cadenza(torneo) for torneo in tornei}
+    voci = {chiave: testo for chiave, testo in lichess_tornei._cadenze_del_menu().items() if chiave in presenti}
+    voci["tutte"] = _("Senza filtro di cadenza")
+    voci["."] = _("Torna indietro")
+    while True:
+        scelta = menu(
+            voci,
+            show=True,
+            keyslist=True,
+            p=_("\nScegli la cadenza: "),
+            numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("tornei", db.get("menu_numerati", False)),
+        )
+        if scelta in (".", None):
+            return
+        scelti = [torneo for torneo in tornei if scelta in ("tutte", lichess_tornei.cadenza(torneo))]
+        _scegli_un_torneo(scelti, tipo, squadra, db, token, username)
+
+
+def _tornei(tipo, squadra, db, token, username):
+    """I tornei della squadra, svizzeri o arene, divisi per stato."""
+    voci = {
+        "in_corso": _("Tornei in corso"),
+        "in_arrivo": _("Tornei in arrivo"),
+        "finiti": _("Tornei finiti"),
+        ".": _("Torna alla scheda della squadra"),
+    }
+    modulo = lichess_svizzeri if tipo == "svizzeri" else lichess_tornei
+    while True:
+        scelta = menu(voci, show=True, keyslist=True, ordered=False, p=_("\nScegli: "), numbered=db.get("menu_numerati", False))
+        if scelta in (".", None):
+            return
+        print(_("Leggo i tornei della squadra, aspetta qualche secondo."))
+        stato, quanti = STATI[scelta]
+        tornei, errore = rete.leggi_righe_json(modulo.URL_DELLA_SQUADRA.format(id=squadra["id"], stato=stato, quanti=quanti))
+        if errore:
+            print(_("Elenco dei tornei non scaricato. {motivo}").format(motivo=errore))
+            continue
+        if not tornei:
+            print(_("Nessun torneo di questo tipo."))
+            continue
+        # Quelli in arrivo dal piu' vicino; gli altri dal piu' recente, com'e'
+        # l'ordine di Lichess. startsAt e' un numero nelle arene e una data
+        # ISO negli svizzeri: si ordinano bene tutti e due.
+        if scelta == "in_arrivo":
+            tornei.sort(key=lambda torneo: torneo["startsAt"])
+        sfoglia = _scegli_la_cadenza if len(tornei) > TANTI_TORNEI else _scegli_un_torneo
+        sfoglia(tornei, tipo, squadra, db, token, username)
+
+
+def _scheda(id_squadra, db, token=None, username=None):
     """La scheda di una squadra e il suo menu. Si rilegge dopo un ingresso o
     un'uscita, che la cambiano, senza ridirla: lo dice gia' la conferma."""
     squadra, connesso, errore = _leggi_squadra(id_squadra, token)
@@ -265,6 +361,8 @@ def _scheda(id_squadra, db, token=None):
             return
         if scelta == "link":
             ui.copia_negli_appunti(URL_PAGINA.format(id=id_squadra), _("Link della squadra copiato negli appunti."))
+        elif scelta in ("svizzeri", "arene"):
+            _tornei(scelta, squadra, db, token, username)
         elif scelta == "entra":
             if entra(squadra, token):
                 squadra, connesso = _riletta(squadra, connesso, token)
@@ -287,7 +385,7 @@ def voci_elenco(squadre):
     return voci, identificativi
 
 
-def _elenco(squadre, db, token, pagina=1, pagine=1):
+def _elenco(squadre, db, token, username, pagina=1, pagine=1):
     """L'elenco delle squadre, da cui si apre la scheda. Restituisce di
     quante pagine spostarsi, o 0 per tornare al menu delle squadre."""
     voci, identificativi = voci_elenco(squadre)
@@ -304,7 +402,7 @@ def _elenco(squadre, db, token, pagina=1, pagine=1):
             return 1
         if scelta == "indietro":
             return -1
-        _scheda(identificativi[scelta], db, token)
+        _scheda(identificativi[scelta], db, token, username)
 
 
 def _mie(db, token, username):
@@ -322,10 +420,10 @@ def _mie(db, token, username):
     if not squadre:
         print(_("Non fai parte di nessuna squadra: guarda in cerca o in proposte."))
         return
-    _elenco(sorted(squadre, key=lambda s: s.get("name", "").casefold()), db, token)
+    _elenco(sorted(squadre, key=lambda s: s.get("name", "").casefold()), db, token, username)
 
 
-def _cerca(db, token):
+def _cerca(db, token, username):
     nome = dgt(_("Nome della squadra da cercare, INVIO per rinunciare: "), kind="s", default="").strip()
     if not nome:
         return
@@ -343,7 +441,7 @@ def _cerca(db, token):
         pagine = min(dati.get("nbPages") or 1, PAGINE_DELLA_RICERCA)
         if pagine > 1:
             print(_("Pagina {p} di {n}").format(p=pagina, n=pagine))
-        spostamento = _elenco(squadre, db, token, pagina, pagine)
+        spostamento = _elenco(squadre, db, token, username, pagina, pagine)
         if not spostamento:
             return
         pagina += spostamento
@@ -372,6 +470,6 @@ def menu_squadre(db, token=None, username=None):
         if scelta == "mie":
             _mie(db, token, username)
         elif scelta == "cerca":
-            _cerca(db, token)
+            _cerca(db, token, username)
         elif scelta == "proposte":
-            _elenco([{"id": identificativo, "name": nome} for identificativo, nome in PROPOSTE], db, token)
+            _elenco([{"id": identificativo, "name": nome} for identificativo, nome in PROPOSTE], db, token, username)
