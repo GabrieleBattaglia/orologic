@@ -40,13 +40,41 @@ class Lichess:
         self.pagine_dette = None
         self.permessi = {"nuovo": TUTTI, "vecchio": TUTTI - {"team:read", "team:write"}}
         self.richieste = []
+        # Le squadre con la password, i rifiuti da dare e i moduli arrivati.
+        self.password = {}
+        self.codice_del_modulo = 400
+        self.rifiuto = None
+        self.moduli = []
 
     def permessi_del_token(self, token):
         return self.permessi[token], None
 
+    def _modulo_rifiutato(self, campo, testo):
+        return None, rete.ErroreDiRete(f"Lichess ha rifiutato la richiesta: {campo}: {testo}", self.codice_del_modulo, f"{campo}: {testo}", {campo: testo})
+
+    def _manda(self, identificativo, azione, dati):
+        """L'ingresso e l'uscita, come li decide il sorgente di Lichess."""
+        dati = dati or {}
+        self.moduli.append((azione, dict(dati)))
+        squadra = self.squadre[identificativo]
+        if self.rifiuto:
+            return None, self.rifiuto
+        if azione == "quit":
+            squadra.update(joined=False, requested=False)
+            return {"ok": True}, None
+        if not squadra["open"] and not 30 <= len(dati.get("message", "")) <= 2000:
+            return self._modulo_rifiutato("message", "Request message required")
+        if identificativo in self.password and dati.get("password") != self.password[identificativo]:
+            return self._modulo_rifiutato("password", "Codice d'ingresso errato")
+        squadra["joined" if squadra["open"] else "requested"] = True
+        return {"ok": True}, None
+
     def leggi_json(self, url, token=None, metodo="GET", dati=None, timeout=None):
         self.richieste.append((url.removeprefix("https://lichess.org/"), token))
         parti = urllib.parse.urlsplit(url)
+        if metodo == "POST":
+            _vuoto, _team, identificativo, azione = parti.path.split("/")
+            return self._manda(identificativo, azione, dati)
         if token and "team:read" not in self.permessi[token]:
             return None, rete.ErroreDiRete("respinto", 403, "Missing scope: team:read")
         if parti.path == "/api/team/search":
@@ -63,7 +91,7 @@ class Lichess:
         if squadra is None:
             return None, rete.ErroreDiRete("Lichess ha rifiutato la richiesta: Not found", 404, "Not found")
         # Senza token Lichess non sa chi legge.
-        return (squadra if token else {**squadra, "joined": False, "requested": False}), None
+        return (dict(squadra) if token else {**squadra, "joined": False, "requested": False}), None
 
 
 @pytest.fixture
@@ -274,3 +302,173 @@ def test_la_voce_squadre_solo_nella_finestra(monkeypatch, finestra_aperta):
     lichess_app.run()
     assert ("squadre" in visti[0]) == finestra_aperta
     assert aperte == ([(None, None)] if finestra_aperta else [])
+
+
+# Tappa 3: entrare e uscire.
+
+
+@pytest.fixture
+def domande(monkeypatch):
+    """Le risposte alle domande, coi loro prompt e il tetto dei caratteri; le
+    conferme sono vero o falso."""
+
+    class Domande(list):
+        def __init__(self):
+            super().__init__()
+            self.chieste = []
+
+        def dgt(self, prompt, smax=256, **_opzioni):
+            self.chieste.append(prompt)
+            return self.pop(0)[:smax]
+
+        def conferma(self, prompt):
+            self.chieste.append(prompt)
+            return self.pop(0)
+
+    domande = Domande()
+    monkeypatch.setattr(lichess_squadre, "dgt", domande.dgt)
+    monkeypatch.setattr(lichess_squadre, "enter_escape", domande.conferma)
+    monkeypatch.setattr(lichess_squadre, "Acusticator", lambda *_a, **_o: None)
+    return domande
+
+
+def _apri_la_scheda(lichess, scelte, squadra, *voci, chi="nuovo"):
+    lichess.squadre = {squadra["id"]: squadra}
+    scelte += voci
+    lichess_squadre._scheda(squadra["id"], {}, chi)
+
+
+def test_si_entra_subito_in_una_squadra_aperta(lichess, scelte, domande, capsys):
+    _apri_la_scheda(lichess, scelte, _squadra(), "entra")
+    assert lichess.moduli == [("join", {})]
+    assert domande.chieste == []
+    detto = capsys.readouterr().out
+    assert "Sei entrato nella squadra Squadra di prova." in detto
+    # La scheda non si ridice, e il menu adesso offre di uscire.
+    assert detto.count("12 membri.") == 1
+    assert [list(voci) for voci in scelte.menu] == [["entra", "link", "."], ["esci", "link", "."]]
+    assert scelte.menu[1]["esci"] == "Lascia la squadra"
+
+
+def test_senza_login_non_si_entra(lichess, scelte, domande):
+    _apri_la_scheda(lichess, scelte, _squadra(), chi=None)
+    assert list(scelte.menu[0]) == ["link", "."]
+
+
+def test_la_squadra_chiusa_vuole_un_messaggio(lichess, scelte, domande, capsys):
+    """Il messaggio si conta prima di mandarlo, e uno di 2000 caratteri passa
+    intero: dgt di serie taglia a 256."""
+    lungo = "Vorrei giocare con voi. " * 100
+    giusto = lungo[:2000].strip().ljust(2000, "!")
+    domande += ["Fatemi entrare.", lungo, giusto]
+    _apri_la_scheda(lichess, scelte, _squadra(open=False), "entra")
+    assert lichess.moduli == [("join", {"message": giusto})]
+    detto = capsys.readouterr().out
+    assert "Il messaggio ha 15 caratteri: ne servono almeno 30." in detto
+    assert f"Il messaggio ha {len(lungo.strip())} caratteri: al massimo sono 2000." in detto
+    assert "Richiesta inviata: decide chi guida la squadra." in detto and "Sei entrato" not in detto
+    assert scelte.menu[1]["esci"] == "Cancella la richiesta d'ingresso"
+
+
+def test_si_rinuncia_al_messaggio(lichess, scelte, domande):
+    domande += [""]
+    _apri_la_scheda(lichess, scelte, _squadra(open=False), "entra")
+    assert lichess.moduli == [] and list(scelte.menu[1]) == ["entra", "link", "."]
+
+
+@pytest.mark.parametrize("codice", [400, 403])
+def test_la_password_si_scopre_dal_rifiuto(lichess, scelte, domande, capsys, codice):
+    """La specifica dice 403, il sorgente 400: valgono tutti e due. Il testo
+    del rifiuto e' tradotto da Lichess, il campo no."""
+    lichess.password = {"prova": "scacco"}
+    lichess.codice_del_modulo = codice
+    domande += ["matto", " scacco "]
+    _apri_la_scheda(lichess, scelte, _squadra(), "entra")
+    assert [dati for _azione, dati in lichess.moduli] == [{}, {"password": "matto"}, {"password": "scacco"}]
+    detto = capsys.readouterr().out
+    assert detto.count("La password non e' giusta.") == 1 and "Sei entrato" in detto
+    # Con Invio si rinuncia.
+    lichess.moduli.clear()
+    domande += [""]
+    _apri_la_scheda(lichess, scelte, _squadra(), "entra")
+    assert len(lichess.moduli) == 1 and "Ingresso non riuscito" not in capsys.readouterr().out
+
+
+def test_messaggio_e_password_insieme_si_chiedono_una_volta(lichess, scelte, domande):
+    lichess.password = {"prova": "scacco"}
+    messaggio = "Buongiorno, vorrei entrare nella vostra squadra."
+    domande += [messaggio, "scacco"]
+    _apri_la_scheda(lichess, scelte, _squadra(open=False), "entra")
+    assert lichess.moduli[-1] == ("join", {"message": messaggio, "password": "scacco"})
+    assert len(domande.chieste) == 2
+
+
+def test_la_squadra_che_si_e_chiusa_nel_frattempo(lichess, domande):
+    lichess.squadre = {"prova": _squadra(open=False)}
+    messaggio = "Buongiorno, vorrei entrare nella vostra squadra."
+    domande += [messaggio]
+    assert lichess_squadre.entra(_squadra(), "nuovo")
+    assert lichess.moduli == [("join", {}), ("join", {"message": messaggio})]
+
+
+@pytest.mark.parametrize("frase", ["You have joined too many teams", "You cannot join this team."])
+def test_un_altro_rifiuto_si_dice(lichess, scelte, domande, capsys, frase):
+    lichess.rifiuto = rete.ErroreDiRete(f"Lichess ha rifiutato la richiesta: {frase}", 400, frase)
+    _apri_la_scheda(lichess, scelte, _squadra(), "entra")
+    assert f"Ingresso non riuscito. Lichess ha rifiutato la richiesta: {frase}" in capsys.readouterr().out
+    assert len(lichess.moduli) == 1
+
+
+def test_dopo_l_ingresso_si_dice_solo_quello_che_si_sa(lichess, scelte, domande, capsys, monkeypatch):
+    """Se la scheda non si rilegge, non si sa se si e' entrati o se la
+    richiesta aspetta."""
+    vera = lichess.leggi_json
+
+    def senza_rete_dopo(url, **opzioni):
+        if lichess.moduli and opzioni.get("metodo") != "POST":
+            return None, "Senza rete."
+        return vera(url, **opzioni)
+
+    monkeypatch.setattr(rete, "leggi_json", senza_rete_dopo)
+    _apri_la_scheda(lichess, scelte, _squadra(), "entra")
+    detto = capsys.readouterr().out
+    assert "Lichess ha ricevuto la richiesta." in detto and "Sei entrato" not in detto
+
+
+def test_uscire_chiede_conferma_e_dice_le_conseguenze(lichess, scelte, domande, capsys):
+    domande += [False, True]
+    _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci", "esci")
+    assert "Sarai ritirato anche dai suoi tornei svizzeri" in domande.chieste[0]
+    # Il fuoco del display braille resta sulla domanda.
+    assert domande.chieste[0].startswith("\r") and domande.chieste[0].endswith("\r")
+    assert lichess.moduli == [("quit", {})]
+    assert capsys.readouterr().out.count("Hai lasciato la squadra Squadra di prova.") == 1
+    assert list(scelte.menu[1]) == ["esci", "link", "."] and list(scelte.menu[2]) == ["entra", "link", "."]
+
+
+def test_la_richiesta_si_cancella_senza_domande(lichess, scelte, domande, capsys):
+    _apri_la_scheda(lichess, scelte, _squadra(open=False, requested=True), "esci")
+    assert lichess.moduli == [("quit", {})] and domande.chieste == []
+    assert "Richiesta cancellata." in capsys.readouterr().out
+    assert list(scelte.menu[1]) == ["entra", "link", "."]
+
+
+def test_il_solo_amministratore_non_puo_uscire(lichess, scelte, domande, capsys):
+    frase = "Nomina un altro amministratore prima di uscire."
+    lichess.rifiuto = rete.ErroreDiRete(f"Lichess ha rifiutato la richiesta: {frase}", 400, frase)
+    domande += [True]
+    _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci")
+    assert f"Uscita non riuscita. Lichess ha rifiutato la richiesta: {frase}" in capsys.readouterr().out
+    assert list(scelte.menu[1]) == ["esci", "link", "."]
+
+
+def test_senza_il_permesso_non_si_manda_niente(lichess, scelte, domande, capsys):
+    """Col token vecchio non si sa se si fa parte della squadra: la voce
+    entra c'e', e dice quale permesso manca prima di fare domande."""
+    _apri_la_scheda(lichess, scelte, _squadra(open=False), "entra", chi="vecchio")
+    assert lichess.moduli == [] and domande.chieste == []
+    assert "Ingresso non riuscito. Al tuo token manca il permesso team:write, che serve per entrare nelle squadre e uscirne." in capsys.readouterr().out
+    lichess.permessi["sola_lettura"] = TUTTI - {"team:write"}
+    domande += [True]
+    _apri_la_scheda(lichess, scelte, _squadra(joined=True), "esci", chi="sola_lettura")
+    assert lichess.moduli == [] and "Uscita non riuscita. Al tuo token manca il permesso team:write" in capsys.readouterr().out

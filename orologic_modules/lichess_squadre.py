@@ -1,7 +1,7 @@
 # Orologic, Orolichess: le squadre di Lichess.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, modalita' auto).
 
-"""Le squadre di Lichess: le proprie, la ricerca, le proposte e la scheda.
+"""Le squadre di Lichess: elenchi, ricerca, scheda, ingresso e uscita.
 
 Issue 57: Lichess non elenca i tornei svizzeri da soli, ma solo attraverso
 le squadre che li organizzano. Qui si trova una squadra e se ne legge la
@@ -11,20 +11,29 @@ La ricerca e la scheda di una squadra sono pubbliche. Per dire se si fa
 parte di una squadra, e per l'elenco delle proprie, Lichess vuole un token
 col permesso team:read; un token che non ce l'ha viene respinto anche dalla
 scheda, che allora si legge senza token e non dice niente di chi la legge.
+
+Si entra e si esce da due indirizzi del sito, fuori da /api, col permesso
+team:write: si legge la risposta JSON, perche' una pagina qualunque
+passerebbe per una riuscita. Se una squadra ha una password la scheda non lo
+dice: si scopre dal rifiuto, e allora la si chiede e si riprova.
 """
 
 import re
 import urllib.parse
 
-from GBUtils import dgt, menu
+from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from . import frequenze_dei_menu, rete, ui
+from . import config, frequenze_dei_menu, rete, ui
 from .config import _
 
 URL_SQUADRA = "https://lichess.org/api/team/{id}"
 URL_DELL_UTENTE = "https://lichess.org/api/team/of/{utente}"
 URL_RICERCA = "https://lichess.org/api/team/search?{domanda}"
 URL_PAGINA = "https://lichess.org/team/{id}"
+URL_INGRESSO = "https://lichess.org/team/{id}/join"
+URL_USCITA = "https://lichess.org/team/{id}/quit"
+# Il messaggio per chi guida una squadra chiusa, contato da Lichess.
+MESSAGGIO_MINIMO, MESSAGGIO_MASSIMO = 30, 2000
 # Oltre questa pagina la ricerca di Lichess non va.
 PAGINE_DELLA_RICERCA = 40
 # Per prima la squadra ufficiale degli svizzeri, poi nove squadre di
@@ -112,16 +121,129 @@ def _leggi_squadra(id_squadra, token):
     return squadra, False, errore
 
 
-def voci_scheda():
-    """Le voci della scheda di una squadra."""
-    return {
-        "link": _("L'indirizzo della squadra negli appunti"),
-        ".": _("Torna all'elenco"),
-    }
+def _riletta(squadra, connesso, token):
+    """La squadra riletta e se la lettura sa chi legge; se la lettura non
+    riesce, quello che si sapeva."""
+    nuova, sa_chi_legge, errore = _leggi_squadra(squadra["id"], token)
+    return (squadra, connesso) if errore else (nuova, sa_chi_legge)
+
+
+def _non_riuscito(frase, errore):
+    Acusticator([400.0, 0.2, 0, config.VOLUME], kind=1)
+    print(frase.format(motivo=errore))
+    return False
+
+
+def _chiedi_il_messaggio():
+    """Il messaggio per chi guida la squadra, o None se si rinuncia."""
+    while True:
+        # Il tetto di dgt e' piu' largo di quello di Lichess: dgt taglia senza
+        # dirlo, e di serie si ferma a 256 caratteri.
+        messaggio = dgt(
+            _("Questa squadra chiede un messaggio per chi la guida, da 30 a 2000 caratteri, INVIO per rinunciare: "),
+            kind="s",
+            smax=MESSAGGIO_MASSIMO * 5,
+            default="",
+        ).strip()
+        if not messaggio:
+            return None
+        if len(messaggio) < MESSAGGIO_MINIMO:
+            print(_("Il messaggio ha {n} caratteri: ne servono almeno 30.").format(n=len(messaggio)))
+        elif len(messaggio) > MESSAGGIO_MASSIMO:
+            print(_("Il messaggio ha {n} caratteri: al massimo sono 2000.").format(n=len(messaggio)))
+        else:
+            return messaggio
+
+
+def _chiede(errore, campo, frase):
+    """Vero se Lichess ha rifiutato per quel campo del modulo, o con la frase
+    che usa quando il campo manca del tutto."""
+    return campo in getattr(errore, "campi", {}) or getattr(errore, "motivo", "").lower().startswith(frase)
+
+
+def entra(squadra, token):
+    """Chiede di entrare nella squadra. Restituisce vero se Lichess ha
+    accettato la richiesta: risponde allo stesso modo a chi entra subito e a
+    chi dovra' aspettare, e lo dice soltanto la scheda riletta."""
+    non_riuscito = _("Ingresso non riuscito. {motivo}")
+    manca = rete.manca_il_permesso(token, "team:write")
+    if manca:
+        return _non_riuscito(non_riuscito, manca)
+    dati = {}
+    serve_il_messaggio = not squadra.get("open")
+    while True:
+        if serve_il_messaggio:
+            dati["message"] = _chiedi_il_messaggio()
+            if not dati["message"]:
+                return False
+            serve_il_messaggio = False
+        _esito, errore = rete.leggi_json(URL_INGRESSO.format(id=squadra["id"]), token=token, metodo="POST", dati=dati)
+        if not errore:
+            return True
+        if _chiede(errore, "password", "this team requires a password"):
+            if "password" in dati:
+                print(_("La password non e' giusta."))
+            dati["password"] = dgt(_("Password della squadra, INVIO per rinunciare: "), kind="s", default="").strip()
+            if not dati["password"]:
+                return False
+        elif "message" not in dati and _chiede(errore, "message", "this team requires confirmation"):
+            # La squadra si e' chiusa dopo che la scheda e' stata letta.
+            serve_il_messaggio = True
+        else:
+            return _non_riuscito(non_riuscito, errore)
+
+
+def esci(squadra, token):
+    """Lascia la squadra, dopo una conferma, o cancella la richiesta
+    d'ingresso, che poi si puo' rifare. Restituisce vero se Lichess ha
+    accettato: rifiuta chi e' il solo ad amministrare la squadra."""
+    nome = squadra.get("name") or squadra["id"]
+    membro = squadra.get("joined")
+    if membro and not enter_escape(
+        _("\rVuoi lasciare la squadra {nome}? Sarai ritirato anche dai suoi tornei svizzeri (Invio = Si', Esc = No)\r").format(nome=nome)
+    ):
+        return False
+    non_riuscito = _("Uscita non riuscita. {motivo}")
+    manca = rete.manca_il_permesso(token, "team:write")
+    if manca:
+        return _non_riuscito(non_riuscito, manca)
+    _esito, errore = rete.leggi_json(URL_USCITA.format(id=squadra["id"]), token=token, metodo="POST")
+    if errore:
+        return _non_riuscito(non_riuscito, errore)
+    print(_("Hai lasciato la squadra {nome}.").format(nome=nome) if membro else _("Richiesta cancellata."))
+    return True
+
+
+def voci_scheda(squadra, token=None, connesso=False):
+    """Le voci della scheda di una squadra. Entrare e uscire solo a chi ha
+    fatto il login; se il token non puo' leggere le squadre non si sa se ne
+    fa parte, e la voce entra dira' quale permesso manca."""
+    voci = {}
+    if token and connesso and squadra.get("joined"):
+        voci["esci"] = _("Lascia la squadra")
+    elif token and connesso and squadra.get("requested"):
+        # Con una richiesta gia' fatta, rifarla non cambia niente.
+        voci["esci"] = _("Cancella la richiesta d'ingresso")
+    elif token:
+        voci["entra"] = _("Entra nella squadra")
+    voci["link"] = _("L'indirizzo della squadra negli appunti")
+    voci["."] = _("Torna all'elenco")
+    return voci
+
+
+def _di_l_ingresso(squadra, connesso):
+    """Dopo un ingresso accettato, quello che si sa dalla scheda riletta."""
+    if connesso and squadra.get("joined"):
+        print(_("Sei entrato nella squadra {nome}.").format(nome=squadra.get("name") or squadra["id"]))
+    elif connesso and squadra.get("requested"):
+        print(_("Richiesta inviata: decide chi guida la squadra."))
+    else:
+        print(_("Lichess ha ricevuto la richiesta."))
 
 
 def _scheda(id_squadra, db, token=None):
-    """La scheda di una squadra e il suo menu."""
+    """La scheda di una squadra e il suo menu. Si rilegge dopo un ingresso o
+    un'uscita, che la cambiano, senza ridirla: lo dice gia' la conferma."""
     squadra, connesso, errore = _leggi_squadra(id_squadra, token)
     if errore:
         if getattr(errore, "codice", None) == 404:
@@ -132,7 +254,7 @@ def _scheda(id_squadra, db, token=None):
         print(riga)
     while True:
         scelta = menu(
-            voci_scheda(),
+            voci_scheda(squadra, token, connesso),
             show=True,
             keyslist=True,
             p=_("\nScegli: "),
@@ -143,6 +265,12 @@ def _scheda(id_squadra, db, token=None):
             return
         if scelta == "link":
             ui.copia_negli_appunti(URL_PAGINA.format(id=id_squadra), _("Link della squadra copiato negli appunti."))
+        elif scelta == "entra":
+            if entra(squadra, token):
+                squadra, connesso = _riletta(squadra, connesso, token)
+                _di_l_ingresso(squadra, connesso)
+        elif scelta == "esci" and esci(squadra, token):
+            squadra, connesso = _riletta({**squadra, "joined": False, "requested": False}, connesso, token)
 
 
 def voci_elenco(squadre):

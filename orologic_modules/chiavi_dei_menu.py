@@ -77,7 +77,7 @@ MENU = {
     "scheda_del_torneo": ("iscriviti", "attesa", "ritirati", "classifica", "link"),
     "squadre": ("mie", "cerca", "proposte"),
     "elenco_delle_squadre": ("avanti", "indietro"),
-    "scheda_della_squadra": ("link",),
+    "scheda_della_squadra": ("entra", "esci", "link"),
     "domanda": ("INVIO",),
 }
 
@@ -126,6 +126,8 @@ def _nomi():
         "easyfish": pgettext("chiave di menu", "easyfish"),
         "eco": pgettext("chiave di menu", "eco"),
         "elimina": pgettext("chiave di menu", "elimina"),
+        "entra": pgettext("chiave di menu", "entra"),
+        "esci": pgettext("chiave di menu", "esci"),
         "evento": pgettext("chiave di menu", "evento"),
         "gioca": pgettext("chiave di menu", "gioca"),
         "giocatore": pgettext("chiave di menu", "giocatore"),
