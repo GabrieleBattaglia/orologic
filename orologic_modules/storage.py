@@ -798,13 +798,17 @@ def LoadEngine():
         return _leggi_il_motore() or {}
 
 
-def UpdateEngine(valori):
+def UpdateEngine(valori, solo_i_mancanti=False):
     """Scrive i valori dati nelle impostazioni del motore; gli altri restano.
+    Con solo_i_mancanti, per i valori di partenza, vincono quelli che ci
+    sono gia': LoadEngine puo' averne dati di vuoti perche' il file era
+    tenuto da un altro programma, che intanto lo ha lasciato.
     Restituisce vero se sono salvate, e lo ricorda per salvataggio_riuscito."""
     _ULTIMO_SALVATAGGIO.riuscito = False
     with _LUCCHETTO:
         attuali = _leggi_il_motore()
-        errore = _("il file non si lascia leggere") if attuali is None else _scrivi_riprovando(file_del_motore(), {**attuali, **valori})
+        nuovi = {**valori, **(attuali or {})} if solo_i_mancanti else {**(attuali or {}), **valori}
+        errore = _("il file non si lascia leggere") if attuali is None else _scrivi_riprovando(file_del_motore(), nuovi)
         if errore is not None:
             print(_("Impostazioni del motore non salvate: {errore}").format(errore=errore))
             return False

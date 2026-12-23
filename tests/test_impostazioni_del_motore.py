@@ -10,6 +10,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import threading
 
 import pytest
 
@@ -105,6 +106,8 @@ def test_un_file_tenuto_al_primo_avvio_non_fa_perdere_niente(tenuto, monkeypatch
     if tenuto == "database":
         _nel_database(engine_config=GIGANTE)
     else:
+        # Il pull ha portato la voce di un altro computer.
+        _nel_database(engine_config=ALTRO)
         with open(percorso, "w", encoding="utf-8") as f:
             json.dump({"engine_config": GIGANTE}, f)
     vera = storage._leggi
@@ -168,6 +171,28 @@ def test_se_non_si_scrive_la_voce_resta(monkeypatch):
     assert "engine_config" not in storage.LoadDB()
 
 
+def test_se_non_si_scrive_valgono_quelle_di_qui(monkeypatch):
+    """motore.json non si scrive, e il database ha la voce di un altro
+    computer: valgono quelle della riserva, e un salvataggio non le perde."""
+    with open(storage.copia_di_riserva(), "w", encoding="utf-8") as f:
+        json.dump({"engine_config": GIGANTE}, f)
+    _nel_database(engine_config=ALTRO)
+    vera = storage.scrivi_json
+
+    def scrivi(percorso, dati, indent=4):
+        if percorso == storage.file_del_motore():
+            raise PermissionError("vietato")
+        return vera(percorso, dati, indent)
+
+    with monkeypatch.context() as guasto:
+        guasto.setattr(storage, "PAUSA_FRA_I_TENTATIVI", 0)
+        guasto.setattr(storage, "scrivi_json", scrivi)
+        assert storage.LoadEngine() == GIGANTE
+        storage.SetValue("launch_count", 5)
+        assert storage.LoadEngine() == GIGANTE
+    assert storage.LoadEngine() == GIGANTE == _su_disco(storage.file_del_motore())
+
+
 def test_si_aggiorna_un_valore_per_volta():
     storage.UpdateEngine(GIGANTE)
     assert storage.UpdateEngine({"num_cores": 4}) is True and storage.salvataggio_riuscito()
@@ -183,6 +208,105 @@ def test_guasto_si_mette_da_parte(contenuto, capsys):
     copie = glob.glob(storage.file_del_motore() + ".danneggiato-*")
     assert len(copie) == 1
     assert storage.UpdateEngine(GIGANTE) and storage.LoadEngine() == GIGANTE
+
+
+def test_guasto_che_non_si_sposta_non_si_copre(monkeypatch):
+    with open(storage.file_del_motore(), "w", encoding="utf-8") as f:
+        f.write("{ a meta'")
+    monkeypatch.setattr(storage, "metti_da_parte", lambda _percorso: None)
+    assert storage.LoadEngine() == {}
+    assert storage.UpdateEngine({"num_cores": 1}) is False
+    with open(storage.file_del_motore(), encoding="utf-8") as f:
+        assert f.read() == "{ a meta'"
+
+
+def test_i_valori_di_partenza_non_coprono_quelli_veri(monkeypatch, tmp_path):
+    """Il file si libera mentre InitEngine cerca il motore: i valori di
+    partenza riempiono solo quello che manca."""
+    storage.UpdateEngine(GIGANTE)
+    vera, tenuto = storage._leggi, [True]
+
+    def leggi(file):
+        if tenuto[0] and file == storage.file_del_motore():
+            raise PermissionError("occupato")
+        return vera(file)
+
+    def cerca():
+        tenuto[0] = False
+        (tmp_path / "finto.exe").write_bytes(b"")
+        return str(tmp_path), "finto.exe", False
+
+    def popen(*_a, **_k):
+        raise OSError("finto")
+
+    monkeypatch.setattr(storage, "_leggi", leggi)
+    monkeypatch.setattr(engine, "SearchForEngine", cerca)
+    monkeypatch.setattr(engine.chess.engine.SimpleEngine, "popen_uci", popen)
+    monkeypatch.setattr(engine, "ENGINE", None)
+    engine.InitEngine()
+    assert not tenuto[0] and storage.LoadEngine() == GIGANTE
+
+
+def test_una_scrittura_rifiutata_una_volta_si_riprova(monkeypatch):
+    vero, rifiutati = os.replace, []
+
+    def replace(sorgente, destinazione):
+        if not rifiutati:
+            rifiutati.append(sorgente)
+            raise PermissionError("occupato")
+        return vero(sorgente, destinazione)
+
+    monkeypatch.setattr(storage.os, "replace", replace)
+    assert storage.UpdateEngine(GIGANTE) is True
+    assert rifiutati and storage.LoadEngine() == GIGANTE
+
+
+def test_due_fili_non_si_coprono():
+    """La finestra e il filo del motore scrivono insieme voci diverse."""
+    storage.UpdateEngine(GIGANTE)
+    partenza = threading.Barrier(2)
+
+    def scrivi(voce):
+        for n in range(1, 21):
+            partenza.wait(10)
+            storage.UpdateEngine({voce: n})
+
+    fili = [threading.Thread(target=scrivi, args=(voce,)) for voce in ("hash_size", "move_overhead")]
+    for filo in fili:
+        filo.start()
+    for filo in fili:
+        filo.join(30)
+    assert storage.LoadEngine() == {**GIGANTE, "hash_size": 20, "move_overhead": 20}
+
+
+def test_chi_le_usa_le_riceve(monkeypatch):
+    """Il livello con cui si analizza, e i dati del rapporto."""
+    storage.UpdateEngine({**GIGANTE, "skill_level": 7})
+    dati = []
+
+    class Motore:
+        def __init__(self):
+            self.options = {"Skill Level": None}
+            self.id = {"name": "Finto", "author": "Nessuno"}
+
+        def configure(self, opzioni):
+            dati.append(opzioni)
+
+    monkeypatch.setattr(engine, "ENGINE", Motore())
+    prima = dict(engine.forza)
+    try:
+        engine.forza_della_configurazione()
+        assert dati == [{"Skill Level": 7}] and engine.forza["valore"] == 7
+    finally:
+        engine.forza.clear()
+        engine.forza.update(prima)
+    assert engine._dati_motore()["options"] == {"Hash": 2048, "Threads": 28, "Skill Level": 7}
+
+
+def test_il_motore_accanto_a_orologic_si_salva_relativo():
+    engine.scegli_il_motore(config.percorso_salvataggio(os.path.join("engine", "stockfish", "s.exe")))
+    cfg = storage.LoadEngine()
+    assert cfg == {"engine_path": os.path.join("engine", "stockfish", "s.exe"), "engine_is_relative": True}
 
 
 def test_illeggibile_non_si_copre(monkeypatch, capsys):

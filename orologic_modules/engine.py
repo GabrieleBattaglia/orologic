@@ -400,7 +400,7 @@ def InitEngine():
         # salvava sempre assoluto, e spostando la cartella il motore non si
         # trovava piu' (R49).
         cfg["engine_path"], cfg["engine_is_relative"] = percorso_da_salvare(percorso_assoluto(os.path.join(p, e)))
-        storage.UpdateEngine(cfg)
+        storage.UpdateEngine(cfg, solo_i_mancanti=True)
 
     percorso_configurato = cfg.get("engine_path", "")
     path = (
@@ -425,9 +425,7 @@ def InitEngine():
             ENGINE_NAME = "Nessuno"
             return False
         path = percorso_assoluto(os.path.join(p, e))
-        cfg = dict(cfg)
-        cfg["engine_path"], cfg["engine_is_relative"] = percorso_da_salvare(path)
-        storage.UpdateEngine(cfg)
+        scegli_il_motore(path)
     try:
         # Senza la sua finestra: dal pacchetto senza console, su Windows,
         # Stockfish ne aprirebbe una nera tutta sua.

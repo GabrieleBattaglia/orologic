@@ -6,6 +6,8 @@ cambi voce per voce, con le scelte e i campi sostituiti da risposte scritte.
 Il motore non parte mai: InitEngine e CloseEngine si segnano. I file delle
 impostazioni della cartella delle prove si rimettono com'erano."""
 
+import shutil
+from pathlib import Path
 
 import pytest
 import wx
@@ -208,12 +210,38 @@ def test_la_cartella_del_motore_con_un_altro_eseguibile(gestore, tmp_path):
     # Piu' d'uno: si chiede quale, e annullando non cambia niente.
     gestore.risposte.extend([str(tmp_path / "due"), None])
     gestore.cambia_il_motore("percorso", None)
-    assert gestore.chieste[-1][1] == "Eseguibile del motore"
+    # La domanda propone un nome che nella cartella c'e'.
+    assert gestore.chieste[-1][1] == "Eseguibile del motore" and gestore.chieste[-1][3] == "lc0.exe"
     assert scelto() == str(tmp_path / "nuova" / "stockfish-universal.exe")
     gestore.risposte.extend([str(tmp_path / "due"), "stockfish.exe"])
     gestore.cambia_il_motore("percorso", None)
     gestore.lavoro.join(5)
     assert scelto() == str(tmp_path / "due" / "stockfish.exe")
+    # Una cartella scritta male: lo si dice, e non cambia niente.
+    gestore.risposte.append(str(tmp_path / "non c'e'"))
+    gestore.cambia_il_motore("percorso", None)
+    assert gestore.chieste[-1] == ("avviso", "Il file specificato non esiste. Verifica il percorso e il nome dell'eseguibile.")
+    assert scelto() == str(tmp_path / "due" / "stockfish.exe")
+    # Una relativa alla cartella di Orologic, e lo stesso nome fra altri:
+    # nessuna domanda sull'eseguibile.
+    vicina = Path(config.percorso_salvataggio("motori di prova"))
+    vicina.mkdir(exist_ok=True)
+    try:
+        for nome in ("altro.exe", "STOCKFISH.EXE"):
+            (vicina / nome).write_bytes(b"")
+        gestore.risposte.append("motori di prova")
+        gestore.cambia_il_motore("percorso", None)
+        gestore.lavoro.join(5)
+        assert scelto().lower() == str(vicina / "stockfish.exe").lower() and not gestore.risposte
+        (vicina / "STOCKFISH.EXE").unlink()
+        gestore.salva_il_motore(str(tmp_path / "due" / "stockfish.exe"))
+        gestore.lavoro.join(5)
+        gestore.risposte.append("motori di prova")
+        gestore.cambia_il_motore("percorso", None)
+        gestore.lavoro.join(5)
+        assert scelto() == str(vicina / "altro.exe")
+    finally:
+        shutil.rmtree(vicina, ignore_errors=True)
 
 
 def test_il_motore_in_uso_non_si_cambia(gestore, monkeypatch):
