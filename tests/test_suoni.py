@@ -188,7 +188,12 @@ def test_il_motore(registro, gestore, monkeypatch, tmp_path):
     vero = tmp_path / "stockfish.exe"
     vero.write_bytes(b"")
     monkeypatch.setattr(engine, "dgt", _risposte(str(tmp_path), "stockfish.exe", 64, 1, 10, 30))
+    from orologic_modules import storage
+
     engine.EditEngineConfig()
+    cfg = storage.LoadEngine()
+    assert engine.percorso_assoluto(cfg["engine_path"]) == str(vero)
+    assert [cfg[v] for v in ("hash_size", "num_cores", "skill_level", "move_overhead")] == [64, 1, 10, 30]
     terminale = registro.prendi()
     temi.suona("motore")
     tema = registro.prendi()

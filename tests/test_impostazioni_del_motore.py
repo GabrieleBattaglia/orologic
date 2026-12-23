@@ -7,6 +7,7 @@ mai nel database, e un database arrivato da un altro computer non lo tocca."""
 import glob
 import json
 import os
+import pathlib
 import shutil
 import subprocess
 
@@ -21,6 +22,7 @@ ALTRO = {**GIGANTE, "engine_path": "engine\\stockfish\\avx2.exe", "num_cores": 8
 @pytest.fixture(autouse=True)
 def _pulite(impostazioni_rimesse, monkeypatch):
     monkeypatch.setattr(storage.os, "cpu_count", lambda: 28)
+    monkeypatch.setitem(storage._MOTORE, "scrittura_fallita", float("-inf"))
     for percorso in (storage.file_del_motore(), storage.copia_di_riserva()):
         if os.path.exists(percorso):
             os.remove(percorso)
@@ -82,6 +84,70 @@ def test_sugli_altri_computer_nasce_dalla_loro_copia_di_riserva(prima, monkeypat
         assert "engine_config" not in _su_disco(storage.copia_di_riserva())
     # I core del computer grande non arrivano su quello piccolo.
     assert storage.LoadEngine() == ALTRO
+
+
+def test_la_copia_di_riserva_vince_sul_database():
+    """Il pull porta il programma nuovo insieme alla voce di un altro
+    computer: valgono le impostazioni di qui, che sono nella riserva."""
+    with open(storage.copia_di_riserva(), "w", encoding="utf-8") as f:
+        json.dump({"engine_config": GIGANTE}, f)
+    _nel_database(engine_config=ALTRO)
+    storage.SetValue("launch_count", 5)
+    assert storage.LoadEngine() == GIGANTE
+
+
+@pytest.mark.parametrize("tenuto", ["database", "riserva"])
+def test_un_file_tenuto_al_primo_avvio_non_fa_perdere_niente(tenuto, monkeypatch, capsys):
+    """Un altro programma tiene il database, o la riserva, durante il primo
+    avvio: il motore si cerca, ma i valori di partenza non si scrivono, e le
+    impostazioni vere arrivano appena il file si libera."""
+    percorso = config.DB_FILE if tenuto == "database" else storage.copia_di_riserva()
+    if tenuto == "database":
+        _nel_database(engine_config=GIGANTE)
+    else:
+        with open(percorso, "w", encoding="utf-8") as f:
+            json.dump({"engine_config": GIGANTE}, f)
+    vera = storage._leggi
+
+    def leggi(file):
+        if file == percorso:
+            raise PermissionError("occupato")
+        return vera(file)
+
+    with monkeypatch.context() as guasto:
+        guasto.setattr(storage, "_leggi", leggi)
+        assert storage.LoadEngine() == {}
+        assert storage.UpdateEngine({"hash_size": 128}) is False
+        storage.SetValue("launch_count", 5)
+        assert not os.path.exists(storage.file_del_motore())
+    assert "Impostazioni del motore non salvate" in capsys.readouterr().out
+    assert storage.LoadEngine() == GIGANTE
+
+
+def test_la_scrittura_fallita_non_rallenta_ogni_lettura(monkeypatch):
+    """Una cartella che non si lascia scrivere: solo la prima lettura del
+    database riprova, le altre provano una volta."""
+    _nel_database(engine_config=GIGANTE)
+    tentativi = []
+
+    def scrivi(percorso, dati, indent=4):
+        tentativi.append(percorso)
+        raise PermissionError("vietato")
+
+    monkeypatch.setattr(storage, "PAUSA_FRA_I_TENTATIVI", 0)
+    monkeypatch.setattr(storage, "scrivi_json", scrivi)
+    storage.LoadDB()
+    assert len(tentativi) == storage.TENTATIVI_DI_SCRITTURA
+    storage.LoadDB()
+    assert len(tentativi) == storage.TENTATIVI_DI_SCRITTURA + 1
+
+
+def test_nessuno_cerca_il_motore_nel_database():
+    """La voce vecchia la conosce soltanto storage: chi la leggesse ancora
+    dal database troverebbe sempre i valori di partenza."""
+    radice = pathlib.Path(config.__file__).parent
+    chi = {file.name for file in radice.rglob("*.py") if '"engine_config"' in file.read_text(encoding="utf-8")}
+    assert chi == {"storage.py"}
 
 
 def test_senza_niente_e_vuoto():

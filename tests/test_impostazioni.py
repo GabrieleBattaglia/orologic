@@ -253,6 +253,18 @@ def test_quando_il_motore_e_in_uso(finestra):
         finestra.impostazioni_del_nucleo = False
 
 
+def test_lo_stockfish_scaricato_diventa_il_motore(gestore, monkeypatch, tmp_path):
+    from orologic_modules import stockfish_installer
+
+    storage.UpdateEngine({"hash_size": 512})
+    monkeypatch.setattr(stockfish_installer, "DownloadAndInstallEngine", lambda: (str(tmp_path), "stockfish-20.exe"))
+    gestore.cambia_il_motore("scarica", None)
+    gestore.lavoro.join(5)
+    cfg = storage.LoadEngine()
+    assert engine.percorso_assoluto(cfg["engine_path"]) == str(tmp_path / "stockfish-20.exe")
+    assert cfg["hash_size"] == 512
+
+
 def test_scaricare_stockfish_chiude_prima_il_motore(gestore, monkeypatch):
     from orologic_modules import stockfish_installer
 

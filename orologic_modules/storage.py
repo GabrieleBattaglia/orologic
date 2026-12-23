@@ -631,15 +631,15 @@ def salvataggio_riuscito():
     return getattr(_ULTIMO_SALVATAGGIO, "riuscito", False)
 
 
-def _scrivi_riprovando(percorso, dati):
+def _scrivi_riprovando(percorso, dati, tentativi=TENTATIVI_DI_SCRITTURA):
     """scrivi_json, che riprova se la scrittura fallisce (R136). Restituisce
     l'errore, o None se il file e' scritto."""
-    for tentativo in range(TENTATIVI_DI_SCRITTURA):
+    for tentativo in range(tentativi):
         try:
             scrivi_json(percorso, dati)
             return None
         except OSError as e:
-            if tentativo == TENTATIVI_DI_SCRITTURA - 1:
+            if tentativo == tentativi - 1:
                 return e
             time.sleep(PAUSA_FRA_I_TENTATIVI)
         except (TypeError, ValueError) as e:
@@ -664,8 +664,10 @@ def SaveDB(db):
         if errore is not None:
             print(_("Errore nel salvataggio del database: {errore}").format(errore=errore))
             return False
-        # Un database nato dai predefiniti non copre la riserva (R108).
-        if not isinstance(db, DatabasePredefinito):
+        # Un database nato dai predefiniti non copre la riserva (R108), e
+        # nessuno la copre finche' ha dentro le sole impostazioni del motore
+        # di questo computer e non si lascia leggere (issue 95).
+        if not isinstance(db, DatabasePredefinito) and not _MOTORE["riserva_illeggibile"]:
             with contextlib.suppress(OSError, TypeError, ValueError):
                 scrivi_json(copia_di_riserva(), db)
         _ULTIMO_SALVATAGGIO.riuscito = True
@@ -720,25 +722,39 @@ def file_del_motore():
     return os.path.join(os.path.dirname(config.DB_FILE), "motore.json")
 
 
+# Finche' motore.json non e' nato: se la copia di riserva c'e' ma non si
+# lascia leggere, e quando la scrittura di motore.json e' fallita. Dopo un
+# fallimento recente si prova una volta sola, come nelle letture (R136): i
+# tentativi dormivano a ogni lettura del database, col lucchetto preso.
+_MOTORE = {"riserva_illeggibile": False, "scrittura_fallita": float("-inf")}
+
+
 def _porta_fuori_il_motore(db):
     """La voce engine_config di un database della 9.15.3 o di prima: se il
     computer non ha ancora il suo motore.json, nasce da li'; poi la voce se
     ne va. Se il file non si lascia scrivere resta, per la prossima volta.
 
-    Sugli altri computer il database arriva col pull gia' senza la voce, ma
-    la copia di riserva non viaggia, e tiene ancora la loro: si prende da
-    quella, prima che il primo salvataggio la copra."""
+    Prima si guarda la copia di riserva, che non viaggia e tiene le
+    impostazioni di questo computer: il database puo' essere arrivato col
+    pull con quelle di un altro, o gia' senza. Si prende prima che il primo
+    salvataggio la copra; se non si lascia leggere si aspetta."""
+    _MOTORE["riserva_illeggibile"] = False
     if not os.path.exists(file_del_motore()):
-        vecchie = db.get("engine_config")
-        if not vecchie:
-            with contextlib.suppress(OSError):
-                vecchie = (_dalla_riserva() or {}).get("engine_config")
+        try:
+            vecchie = (_dalla_riserva() or {}).get("engine_config")
+        except OSError:
+            _MOTORE["riserva_illeggibile"] = True
+            return
+        if not (isinstance(vecchie, dict) and vecchie):
+            vecchie = db.get("engine_config")
         if isinstance(vecchie, dict) and vecchie:
             core = vecchie.get("num_cores")
             if isinstance(core, int):
                 # Anche i core arrivavano da un altro computer.
                 vecchie = {**vecchie, "num_cores": min(core, os.cpu_count() or 1)}
-            if _scrivi_riprovando(file_del_motore(), vecchie) is not None:
+            di_recente = time.monotonic() - _MOTORE["scrittura_fallita"] < FALLITA_DI_RECENTE
+            if _scrivi_riprovando(file_del_motore(), vecchie, 1 if di_recente else TENTATIVI_DI_SCRITTURA) is not None:
+                _MOTORE["scrittura_fallita"] = time.monotonic()
                 db["engine_config"] = vecchie
                 return
     db.pop("engine_config", None)
@@ -747,12 +763,17 @@ def _porta_fuori_il_motore(db):
 def _leggi_il_motore():
     """Le impostazioni del motore dal file; vuote se manca, o se e' guasto e
     si e' messo da parte; None se c'e' ma non si lascia leggere, e allora non
-    va coperto."""
+    va coperto. None anche se il file manca e il database, o la sua copia di
+    riserva, da cui deve nascere, non si lasciano leggere: un file nato coi
+    valori di partenza faceva perdere quelli veri."""
     nel_database = None
     if not os.path.exists(file_del_motore()):
         # Da un database di prima nasce alla prima lettura; se non si e'
         # lasciato scrivere, la voce e' ancora li'.
-        nel_database = LoadDB().get("engine_config")
+        db = LoadDB()
+        if isinstance(db, DatabaseNonLetto) or _MOTORE["riserva_illeggibile"]:
+            return None
+        nel_database = db.get("engine_config")
     try:
         dati = _leggi(file_del_motore())
     except FileNotFoundError:

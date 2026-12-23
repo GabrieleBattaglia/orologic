@@ -306,3 +306,25 @@ def test_le_righe_col_numero_hanno_la_forma_per_uno(motore, capsys):
     assert stockfish_installer._in_breve([f"f{numero}" for numero in range(10)]).endswith(" e altri 2")
     assert stockfish_installer._riga_dei_non_riportati(["uno.bin"], "vecchia") == "Non sono riuscita a riportare un file: uno.bin. La cartella di prima resta in vecchia."
     assert config.con_gli_altri("a, b", 0) == "a, b" and config.con_gli_altri("a, b", 3) == "a, b e altri 3"
+
+
+def test_l_aggiornamento_accettato_diventa_il_motore(impostazioni_rimesse, monkeypatch, tmp_path):
+    """La proposta all'avvio: accettata, il motore configurato e' quello
+    nuovo, e memoria e core restano quelli scelti."""
+    import GBUtils
+
+    from orologic_modules import engine, storage
+
+    storage.UpdateEngine({"engine_path": "engine/stockfish/stockfish-18.exe", "engine_is_relative": True, "hash_size": 512})
+    monkeypatch.setattr(engine, "ENGINE", object())
+    monkeypatch.setattr(engine, "ENGINE_NAME", "Stockfish 18")
+    monkeypatch.setattr(engine, "CloseEngine", lambda: None)
+    monkeypatch.setattr(engine, "InitEngine", lambda: None)
+    monkeypatch.setattr(GBUtils, "enter_escape", lambda *_a, **_k: True)
+    monkeypatch.setattr(stockfish_installer.rete, "leggi_json", lambda *_a, **_k: ({"tag_name": "sf_19", "name": "Stockfish 19"}, None))
+    monkeypatch.setattr(stockfish_installer, "_asset_windows", lambda _dati: ("https://esempio.invalid/x.zip", "x.zip"))
+    monkeypatch.setattr(stockfish_installer, "DownloadAndInstallEngine", lambda: (str(tmp_path), "stockfish-19.exe"))
+    stockfish_installer.CheckForStockfishUpdatesSilent()
+    cfg = storage.LoadEngine()
+    assert engine.percorso_assoluto(cfg["engine_path"]) == str(tmp_path / "stockfish-19.exe")
+    assert cfg["hash_size"] == 512

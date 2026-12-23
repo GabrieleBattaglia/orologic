@@ -101,6 +101,20 @@ def test_il_motore_spostato_si_dice_e_si_cerca(motore_finto, monkeypatch, capsys
     assert cfg["engine_is_relative"] is True and cfg["engine_path"].endswith("finto.exe")
 
 
+def test_il_primo_motore_trovato_si_salva(motore_finto, monkeypatch):
+    import os
+
+    from orologic_modules import storage
+
+    monkeypatch.setattr(engine, "_configura_opzioni", lambda cfg: None)
+    if os.path.exists(storage.file_del_motore()):
+        os.remove(storage.file_del_motore())
+    assert storage.LoadEngine() == {}
+    assert engine.InitEngine()
+    cfg = storage.LoadEngine()
+    assert cfg["engine_path"].endswith("finto.exe") and (cfg["hash_size"], cfg["num_cores"]) == (128, 1)
+
+
 def test_la_configurazione_fallita_chiude_il_motore(motore_finto, monkeypatch):
     def guasta(_cfg):
         raise chess.engine.EngineError("opzione rifiutata")
