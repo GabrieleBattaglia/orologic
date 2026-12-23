@@ -40,7 +40,6 @@ DEFAULT_DB = {
         "calo_errore": 10,
         "calo_svarione": 15,
     },
-    "engine_config": {},
     "localization": {},
     "image_settings": {},
     "default_pgn": {},
@@ -50,7 +49,8 @@ DEFAULT_DB = {
 # lichess_username vivono solo in settings/secrets.json, che resta locale e
 # fuori dal repository: il database invece viene condiviso fra le macchine,
 # quindi qui dentro un token non deve mai comparire. engine_path alla radice
-# e' l'antenato di engine_config e nessuno la legge piu'.
+# e' l'antenato di engine_config, che dalla 9.15.4 sta in motore.json, e
+# nessuno la legge piu'.
 CHIAVI_OBSOLETE = ("engine_path", "lichess_token", "lichess_username")
 
 # Valori minimi garantiti per ogni fase di un orologio.
@@ -162,12 +162,13 @@ def _normalizza(db):
         return copy.deepcopy(DEFAULT_DB), 0, 0
     for chiave in CHIAVI_OBSOLETE:
         db.pop(chiave, None)
+    _porta_fuori_il_motore(db)
     for chiave, ripiego in DEFAULT_DB.items():
         if chiave not in db:
             db[chiave] = (
                 ripiego.copy() if isinstance(ripiego, (dict, list)) else ripiego
             )
-    for chiave in ("engine_config", "localization", "image_settings", "default_pgn"):
+    for chiave in ("localization", "image_settings", "default_pgn"):
         if not isinstance(db[chiave], dict):
             db[chiave] = {}
     soglie = db.get("analysis_thresholds")
@@ -630,6 +631,22 @@ def salvataggio_riuscito():
     return getattr(_ULTIMO_SALVATAGGIO, "riuscito", False)
 
 
+def _scrivi_riprovando(percorso, dati):
+    """scrivi_json, che riprova se la scrittura fallisce (R136). Restituisce
+    l'errore, o None se il file e' scritto."""
+    for tentativo in range(TENTATIVI_DI_SCRITTURA):
+        try:
+            scrivi_json(percorso, dati)
+            return None
+        except OSError as e:
+            if tentativo == TENTATIVI_DI_SCRITTURA - 1:
+                return e
+            time.sleep(PAUSA_FRA_I_TENTATIVI)
+        except (TypeError, ValueError) as e:
+            return e
+    return None
+
+
 def SaveDB(db):
     """Salva il database in modo atomico.
 
@@ -643,18 +660,10 @@ def SaveDB(db):
         print(_("Modifica non salvata: il database delle impostazioni non si e' potuto leggere."))
         return False
     with _LUCCHETTO:
-        for tentativo in range(TENTATIVI_DI_SCRITTURA):
-            try:
-                scrivi_json(config.DB_FILE, db)
-                break
-            except OSError as e:
-                if tentativo == TENTATIVI_DI_SCRITTURA - 1:
-                    print(_("Errore nel salvataggio del database: {errore}").format(errore=e))
-                    return False
-                time.sleep(PAUSA_FRA_I_TENTATIVI)
-            except (TypeError, ValueError) as e:
-                print(_("Errore nel salvataggio del database: {errore}").format(errore=e))
-                return False
+        errore = _scrivi_riprovando(config.DB_FILE, db)
+        if errore is not None:
+            print(_("Errore nel salvataggio del database: {errore}").format(errore=errore))
+            return False
         # Un database nato dai predefiniti non copre la riserva (R108).
         if not isinstance(db, DatabasePredefinito):
             with contextlib.suppress(OSError, TypeError, ValueError):
@@ -693,3 +702,90 @@ def SetValue(chiave, valore):
         db[chiave] = valore
 
     return UpdateDB(modifica)
+
+
+# ---------------------------------------------------------------------------
+# Le impostazioni del motore, in settings/motore.json: dove sta, la memoria, i
+# core, il livello e il ritardo della mossa. Valgono per un computer solo, e
+# il file resta fuori dal repository. Fino alla 9.15.3 stavano nel database,
+# che i computer di Gabriele si scambiano: il 23 dicembre 2026 il percorso
+# arrivato da un altro non c'era, e Orologic ha preso uno Stockfish piu'
+# vecchio (issue 95).
+# ---------------------------------------------------------------------------
+
+
+def file_del_motore():
+    """Accanto al database: si calcola a ogni chiamata, cosi' segue la
+    cartella delle impostazioni in uso."""
+    return os.path.join(os.path.dirname(config.DB_FILE), "motore.json")
+
+
+def _porta_fuori_il_motore(db):
+    """La voce engine_config di un database della 9.15.3 o di prima: se il
+    computer non ha ancora il suo motore.json, nasce da li'; poi la voce se
+    ne va. Se il file non si lascia scrivere resta, per la prossima volta.
+
+    Sugli altri computer il database arriva col pull gia' senza la voce, ma
+    la copia di riserva non viaggia, e tiene ancora la loro: si prende da
+    quella, prima che il primo salvataggio la copra."""
+    if not os.path.exists(file_del_motore()):
+        vecchie = db.get("engine_config")
+        if not vecchie:
+            with contextlib.suppress(OSError):
+                vecchie = (_dalla_riserva() or {}).get("engine_config")
+        if isinstance(vecchie, dict) and vecchie:
+            core = vecchie.get("num_cores")
+            if isinstance(core, int):
+                # Anche i core arrivavano da un altro computer.
+                vecchie = {**vecchie, "num_cores": min(core, os.cpu_count() or 1)}
+            if _scrivi_riprovando(file_del_motore(), vecchie) is not None:
+                db["engine_config"] = vecchie
+                return
+    db.pop("engine_config", None)
+
+
+def _leggi_il_motore():
+    """Le impostazioni del motore dal file; vuote se manca, o se e' guasto e
+    si e' messo da parte; None se c'e' ma non si lascia leggere, e allora non
+    va coperto."""
+    nel_database = None
+    if not os.path.exists(file_del_motore()):
+        # Da un database di prima nasce alla prima lettura; se non si e'
+        # lasciato scrivere, la voce e' ancora li'.
+        nel_database = LoadDB().get("engine_config")
+    try:
+        dati = _leggi(file_del_motore())
+    except FileNotFoundError:
+        return nel_database or {}
+    except OSError:
+        return None
+    except ValueError:
+        dati = None
+    if isinstance(dati, dict):
+        return dati
+    copia = metti_da_parte(file_del_motore())
+    if copia is None:
+        return None
+    _di(_("Le impostazioni del motore non sono leggibili. Ne ho messo da parte una copia in {percorso}").format(percorso=copia))
+    return {}
+
+
+def LoadEngine():
+    """Le impostazioni del motore di questo computer, vuote se non ce ne
+    sono o se non si leggono."""
+    with _LUCCHETTO:
+        return _leggi_il_motore() or {}
+
+
+def UpdateEngine(valori):
+    """Scrive i valori dati nelle impostazioni del motore; gli altri restano.
+    Restituisce vero se sono salvate, e lo ricorda per salvataggio_riuscito."""
+    _ULTIMO_SALVATAGGIO.riuscito = False
+    with _LUCCHETTO:
+        attuali = _leggi_il_motore()
+        errore = _("il file non si lascia leggere") if attuali is None else _scrivi_riprovando(file_del_motore(), {**attuali, **valori})
+        if errore is not None:
+            print(_("Impostazioni del motore non salvate: {errore}").format(errore=errore))
+            return False
+        _ULTIMO_SALVATAGGIO.riuscito = True
+        return True

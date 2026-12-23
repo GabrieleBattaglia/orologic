@@ -118,7 +118,7 @@ def test_senza_elenco_l_eseguibile_configurato_non_resta(motore, impostazioni_ri
     vecchio = os.path.join(cartella, "stockfish", "stockfish-vecchio.exe")
     _scrivi(vecchio, "vecchio")
     _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
-    storage.SetValue("engine_config", {"engine_path": os.path.join("engine", "stockfish", "stockfish-vecchio.exe"), "engine_is_relative": True})
+    storage.UpdateEngine({"engine_path": os.path.join("engine", "stockfish", "stockfish-vecchio.exe"), "engine_is_relative": True})
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert not os.path.exists(vecchio)
@@ -196,7 +196,7 @@ def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rim
     _scrivi(lc0, "un altro motore")
     _scrivi(os.path.join(cartella, "lc0", "pesi.pb.gz"), "i suoi pesi")
     _scrivi(os.path.join(cartella, "stockfish", "stockfish-vecchio.exe"), "vecchio")
-    storage.SetValue("engine_config", {"engine_path": os.path.join("engine", "lc0", "lc0.exe"), "engine_is_relative": True})
+    storage.UpdateEngine({"engine_path": os.path.join("engine", "lc0", "lc0.exe"), "engine_is_relative": True})
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert _leggi(lc0) == "un altro motore"
@@ -277,13 +277,13 @@ def test_uno_scaricamento_troncato_non_fa_cadere(monkeypatch, tmp_path):
 
 
 def test_un_percorso_del_motore_che_non_e_testo_non_fa_cadere(motore, impostazioni_rimesse):
-    """R168: un engine_path che non e' testo, da un database ritoccato,
+    """R168: un engine_path che non e' testo, da un file ritoccato,
     faceva cadere l'installazione a scaricamento fatto."""
     from orologic_modules import storage
 
     cartella, scaricati, tmp_path = motore
     _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
-    storage.SetValue("engine_config", {"engine_path": 5, "engine_is_relative": True})
+    storage.UpdateEngine({"engine_path": 5, "engine_is_relative": True})
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"

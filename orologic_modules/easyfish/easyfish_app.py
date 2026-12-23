@@ -535,10 +535,9 @@ def _esegui(partita=None):
 
     # Init Engine
     if not orologic_engine.ENGINE:
-        from ..storage import LoadDB
+        from ..storage import LoadEngine
 
-        db = LoadDB()
-        cfg = db.get("engine_config", {})
+        cfg = LoadEngine()
         if not cfg or not cfg.get("engine_path"):
             if enter_escape(
                 _(

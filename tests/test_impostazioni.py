@@ -166,7 +166,7 @@ def test_il_motore(gestore, tmp_path):
     gestore.risposte.extend([256, str(tmp_path), "manca.exe"])
     gestore.cambia_il_motore("hash", None)
     gestore.lavoro.join(5)
-    assert storage.LoadDB()["engine_config"]["hash_size"] == 256
+    assert storage.LoadEngine()["hash_size"] == 256
     assert gestore.motore == ["avviato"]
     # Un percorso senza l'eseguibile non si salva: lo dice l'avviso originale.
     gestore.cambia_il_motore("percorso", None)
@@ -176,7 +176,7 @@ def test_il_motore(gestore, tmp_path):
     vero.write_bytes(b"")
     gestore.salva_il_motore(str(vero))
     gestore.lavoro.join(5)
-    cfg = storage.LoadDB()["engine_config"]
+    cfg = storage.LoadEngine()
     assert engine.percorso_assoluto(cfg["engine_path"]) == str(vero)
     assert gestore.riga_del_motore("eseguibile") == "Eseguibile del motore: stockfish.exe"
     assert [gestore.riga_del_motore(v) for v in ("cerca", "scarica", "manuale")] == [
@@ -186,15 +186,45 @@ def test_il_motore(gestore, tmp_path):
     ]
 
 
+def test_la_cartella_del_motore_con_un_altro_eseguibile(gestore, tmp_path):
+    """Issue 95: fino alla 9.15.5 cambiare cartella si rifiutava, se nella
+    nuova l'eseguibile aveva un altro nome, e lo stesso cambiare prima il
+    nome."""
+    for cartella, nomi in (("vecchia", ["stockfish-avx2.exe"]), ("nuova", ["stockfish-universal.exe", "leggimi.txt"]), ("due", ["lc0.exe", "stockfish.exe"])):
+        (tmp_path / cartella).mkdir()
+        for nome in nomi:
+            (tmp_path / cartella / nome).write_bytes(b"")
+
+    def scelto():
+        return engine.percorso_assoluto(storage.LoadEngine()["engine_path"])
+
+    gestore.salva_il_motore(str(tmp_path / "vecchia" / "stockfish-avx2.exe"))
+    gestore.lavoro.join(5)
+    # Uno solo: e' quello, senza domande.
+    gestore.risposte.append(str(tmp_path / "nuova"))
+    gestore.cambia_il_motore("percorso", None)
+    gestore.lavoro.join(5)
+    assert scelto() == str(tmp_path / "nuova" / "stockfish-universal.exe")
+    # Piu' d'uno: si chiede quale, e annullando non cambia niente.
+    gestore.risposte.extend([str(tmp_path / "due"), None])
+    gestore.cambia_il_motore("percorso", None)
+    assert gestore.chieste[-1][1] == "Eseguibile del motore"
+    assert scelto() == str(tmp_path / "nuova" / "stockfish-universal.exe")
+    gestore.risposte.extend([str(tmp_path / "due"), "stockfish.exe"])
+    gestore.cambia_il_motore("percorso", None)
+    gestore.lavoro.join(5)
+    assert scelto() == str(tmp_path / "due" / "stockfish.exe")
+
+
 def test_il_motore_in_uso_non_si_cambia(gestore, monkeypatch):
-    prima = storage.LoadDB().get("engine_config")
+    prima = storage.LoadEngine()
     monkeypatch.setattr(gestore.finestra, "motore_in_uso", lambda: True)
     for voce in ("cerca", "scarica", "manuale", "percorso", "eseguibile", "hash", "core", "skill", "overhead"):
         gestore.cambia_il_motore(voce, None)
     avviso = ("avviso", "Il motore e' in uso: si puo' cambiare da un menu, a partita o analisi finita.")
     assert gestore.chieste == [avviso] * 9
     assert gestore.lavoro is None and gestore.motore == []
-    assert storage.LoadDB().get("engine_config") == prima
+    assert storage.LoadEngine() == prima
     # Le righe del motore si guardano lo stesso.
     assert gestore.riga_del_motore("hash").startswith("Hash table (MB): ")
 

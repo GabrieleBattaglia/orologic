@@ -952,8 +952,7 @@ def _finalizza_partita(game_state, autosave_is_on):
         if ui.enter_escape(
             _("Vuoi analizzare la partita? (INVIO per si', ESC per no): ")
         ):
-            db = storage.LoadDB()
-            engine_config = db.get("engine_config", {})
+            engine_config = storage.LoadEngine()
             if not engine_config or not engine_config.get("engine_path"):
                 if ui.enter_escape(
                     _(
@@ -963,7 +962,7 @@ def _finalizza_partita(game_state, autosave_is_on):
                     engine.MenuMotore()
                 # MenuMotore salva su disco: rileggo, altrimenti userei la
                 # copia caricata prima della configurazione appena fatta.
-                engine_config = storage.LoadDB().get("engine_config", {})
+                engine_config = storage.LoadEngine()
                 if not engine_config or not engine_config.get("engine_path"):
                     print(_("Motore non configurato. Ritorno al menu'."))
                     return

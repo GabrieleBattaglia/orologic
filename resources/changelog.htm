@@ -19,6 +19,18 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.15</h3>
+<h4>9.15.6 (23 dicembre 2026)</h4>
+<ul>
+  <li>* [Motore] Issue 95. Dalle impostazioni si passa a una cartella in cui l'eseguibile del motore ha un altro nome: se è uno solo Orologic prende quello, altrimenti chiede quale. Prima rispondeva che il file non esiste, sia cambiando prima la cartella sia cambiando prima il nome.</li>
+</ul>
+<h4>9.15.5 (23 dicembre 2026)</h4>
+<ul>
+  <li>* [Motore] Issue 95. Cercando un motore, Orologic guarda prima nella sua cartella engine, e per ultima in quella delle versioni vecchie, in AppData: uno Stockfish 18 rimasto lì vinceva sul 19 scaricato.</li>
+</ul>
+<h4>9.15.4 (23 dicembre 2026)</h4>
+<ul>
+  <li>* [Motore] Issue 95. Le impostazioni del motore, cioè percorso, memoria, core, livello e move overhead, stanno in un file loro, settings\motore.json, che resta su ogni computer e non va su GitHub. Prima stavano nel database: passando da un computer all'altro arrivava il percorso dell'altro, il motore non si trovava più, e i core di un computer grande finivano su uno piccolo. Il file nasce da sé, al primo avvio, dalle impostazioni che c'erano; sugli altri computer, dalla loro copia di riserva del database. I core non superano mai quelli del computer.</li>
+</ul>
 <h4>9.15.3 (22 dicembre 2026)</h4>
 <ul>
   <li>* [pgn-extract] L'installazione di pgn-extract non si arrende più se un altro programma, di solito l'antivirus, tiene per un momento un file appena scaricato: riprova, fino a cinque secondi. Prima si fermava con Sostituzione non riuscita, a scaricamento fatto.</li>
