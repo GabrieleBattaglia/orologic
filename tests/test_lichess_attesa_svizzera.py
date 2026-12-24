@@ -80,10 +80,8 @@ class Lichess:
         self.scheda = _scheda()
         self.classifica = _classifica()
         self.in_corso = []
-        self.foglio = []
         self.partite = []
         self.mie = []
-        self.assente = False
         self.muto = False
         self.richieste = []
         self.mandate = []
@@ -102,8 +100,7 @@ class Lichess:
             return self._risposta({"nowPlaying": self.in_corso})
         if percorso == "api/swiss/s1":
             return self._risposta(self.scheda)
-        if percorso == "swiss/s1/player/prova":
-            return self._risposta({"rank": 5, "points": 0.5, "absent": self.assente, "sheet": self.foglio[::-1]})
+        # Fuori da /api Cloudflare a volte ferma i programmi: niente altro.
         raise AssertionError(percorso)
 
     def leggi_righe_json(self, url, token=None, timeout=None):
@@ -135,6 +132,15 @@ def suoni(monkeypatch):
 
 def _torneo(orologio=None, **scheda):
     return lichess_attesa_svizzera.Torneo(_scheda(**scheda), "token", "Prova", orologio or Orologio())
+
+
+def _mia_partita(identificativo, colore="white", elo=1645, variazione=None, vince=None, nata=0):
+    altro = "black" if colore == "white" else "white"
+    mio = {"user": {"name": "Prova", "id": "prova"}, "rating": elo}
+    if variazione is not None:
+        mio["ratingDiff"] = variazione
+    partita = {"id": identificativo, "status": "mate", "createdAt": nata, "players": {colore: mio, altro: {"user": {"name": "Rossi", "id": "rossi"}, "rating": 1500}}}
+    return partita if vince is None else {**partita, "winner": colore if vince else altro}
 
 
 def _righe(torneo):
@@ -287,12 +293,12 @@ def test_il_turno_della_partita_con_la_scheda_in_ritardo():
 
 def test_le_letture_partono_dalla_propria_partita(lichess):
     lichess.in_corso = [{"gameId": "altra"}, {"gameId": "mia", "swissId": "s1"}]
-    lichess.foglio = ["late", {"g": "g2", "w": True, "c": True}, {"g": "mia", "o": True}]
+    lichess.mie = [_mia_partita("g1"), _mia_partita("g2"), _mia_partita("mia")]
     orologio = Orologio()
     torneo = _torneo(orologio)
     _leggi_tutto(torneo)
     assert lichess.richieste[0].startswith("api/account/playing")
-    assert torneo.partita["gameId"] == "mia" and torneo.giocate == {2: "g2", 3: "mia"} and torneo.saltati == {1: "late"}
+    assert torneo.partita["gameId"] == "mia" and torneo.giocate == {1: "g1", 2: "g2", 3: "mia"}
     assert torneo.mia["rank"] == 5 and not torneo.novita
     # Niente si rilegge prima del tempo, e la scheda non piu' di ogni venti secondi.
     lichess.richieste.clear()
@@ -302,8 +308,8 @@ def test_le_letture_partono_dalla_propria_partita(lichess):
     for _volta in range(60):
         orologio.avanti(1)
         _leggi_tutto(torneo)
-    quante = {nome: sum(nome in richiesta for richiesta in lichess.richieste) for nome in ("playing", "results", "player")}
-    assert quante["playing"] <= 7 and quante["results"] == 1 and quante["player"] == 0
+    quante = {nome: sum(nome in richiesta for richiesta in lichess.richieste) for nome in ("playing", "results", "player=")}
+    assert quante["playing"] <= 7 and quante["results"] == 1 and quante["player="] == 0
     assert lichess.richieste.count("api/swiss/s1") <= 4
 
 
@@ -317,37 +323,75 @@ def test_attorno_al_turno_la_partita_si_cerca_ogni_tre_secondi(lichess):
     assert sum("playing" in richiesta for richiesta in lichess.richieste) == 5
 
 
-def test_un_turno_nuovo_senza_partita_e_il_riposo(lichess, suoni, capsys):
-    """La classifica non basta, perche' il punto del riposo somiglia a quello
-    di una vittoria arrivata tardi: lo dice la scheda del giocatore."""
-    orologio = Orologio()
-    torneo = _torneo(orologio)
-    lichess.foglio = [{"g": "g1"}, {"g": "g2"}, {"g": "g3"}]
+def _comincia_il_quarto(lichess, torneo, orologio, **mio):
+    """Il turno 4 comincia sotto gli occhi, dopo aver letto i punti di fine
+    turno 3; passano i secondi dell'abbinamento."""
+    lichess.scheda = _scheda(nbOngoing=0)
+    orologio.avanti(21)
+    _leggi_tutto(torneo)
+    orologio.avanti(3)
     _leggi_tutto(torneo)
     lichess.scheda = _scheda(round=4)
-    lichess.foglio.append("bye")
+    lichess.classifica = _classifica(**mio)
     orologio.avanti(21)
     _leggi_tutto(torneo)
     assert torneo.turno == 4 and not torneo.novita
     orologio.avanti(31)
     _leggi_tutto(torneo)
-    assert torneo.novita == [("bye", 4)]
-    lichess_attesa_svizzera._di_le_novita(torneo)
-    assert "Turno 4: riposi, e prendi un punto." in capsys.readouterr().out
-    assert suoni == ["orologic_svizzero_riposo"] and not torneo.novita
 
 
 @pytest.mark.parametrize(
-    ("assente", "frase"),
-    [(True, "Turno 3: sei in pausa, e non giochi."), (False, "Turno 3: non giochi, perche' sei entrato a turno cominciato.")],
+    ("mio", "motivo", "frase"),
+    [
+        ({"points": 1.5}, "bye", "Turno 4: riposi, e prendi un punto."),
+        ({"absent": True}, "mia_pausa", "Turno 4: sei in pausa, e non giochi."),
+        ({}, "nessuna", "Turno 4: Lichess non ti ha abbinato."),
+    ],
 )
-def test_chi_entra_a_turno_cominciato_o_in_pausa_lo_sa(lichess, suoni, capsys, assente, frase):
-    lichess.foglio = ["late", "absent", "absent"]
-    lichess.assente = assente
-    torneo = _torneo()
+def test_un_turno_nuovo_senza_la_propria_partita(lichess, suoni, capsys, mio, motivo, frase):
+    """Chi c'era, non e' in pausa e non ha una partita riposa: il punto in
+    piu' lo conferma."""
+    orologio = Orologio()
+    torneo = _torneo(orologio)
     _leggi_tutto(torneo)
+    _comincia_il_quarto(lichess, torneo, orologio, **mio)
+    novita = [cosa for cosa in torneo.novita if cosa[0] != "in_pausa"]
+    assert novita == [(motivo, 4)] and torneo.saltati == {4: motivo}
     lichess_attesa_svizzera._di_le_novita(torneo)
-    assert frase in capsys.readouterr().out and not suoni
+    assert frase in capsys.readouterr().out
+    assert suoni == (["orologic_svizzero_riposo"] if motivo == "bye" else []) and not torneo.novita
+
+
+def test_senza_aver_letto_le_partite_in_corso_non_si_parla_di_riposo(lichess):
+    """Un riposo falso farebbe perdere la partita a tempo."""
+    orologio = Orologio()
+    torneo = _torneo(orologio)
+    _leggi_tutto(torneo)
+    vera = lichess.leggi_json
+
+    def senza_partite(url, **opzioni):
+        return (None, "senza rete") if "account/playing" in url else vera(url, **opzioni)
+
+    rete.leggi_json = senza_partite
+    _comincia_il_quarto(lichess, torneo, orologio, points=1.5)
+    assert not torneo.novita
+    rete.leggi_json = vera
+    lichess.in_corso = [_abbinata()]
+    orologio.avanti(31)
+    _leggi_tutto(torneo)
+    assert torneo.partita["gameId"] == "g4" and not torneo.novita
+
+
+def test_entrando_non_si_indovina_perche_non_si_gioca(lichess):
+    """Chi entra a turno cominciato puo' aver gia' finito la sua partita."""
+    for fase in ({}, {"nbOngoing": 0}):
+        orologio = Orologio()
+        torneo = _torneo(orologio, **fase)
+        lichess.scheda = _scheda(**fase)
+        for _volta in range(4):
+            _leggi_tutto(torneo)
+            orologio.avanti(31)
+        assert not torneo.novita
 
 
 def test_la_pausa_messa_da_lichess_si_dice_una_volta(lichess, suoni, capsys):
@@ -380,7 +424,7 @@ def test_l_ultima_partita_si_cerca_quando_ne_resta_una(lichess):
     orologio.avanti(2)
     _leggi_tutto(torneo)
     ultima = torneo.ultima
-    assert ultima.id == "ultima01" and sum("games?" in richiesta for richiesta in lichess.richieste) == 1
+    assert ultima.id == "ultima01" and sum("ongoing" in richiesta for richiesta in lichess.richieste) == 1
     # Finisce: il turno e' finito, anche se la scheda dice ancora di no.
     ultima.finita = True
     _leggi_tutto(torneo)
@@ -481,15 +525,6 @@ def test_la_classifica_che_cambia_mentre_si_legge(lichess):
     assert lichess_attesa_svizzera.righe_dei_vicini(torneo)[1] == "2. Prova, mezzo punto, Elo 1645"
     torneo.classifica = [g for g in _classifica(2) if g["username"] != "Prova"]
     assert lichess_attesa_svizzera.righe_dei_vicini(torneo) == []
-
-
-def test_entrando_nell_intervallo_non_si_parla_del_turno_finito(lichess):
-    """Chi rientrava dalla pausa fra due turni sentiva di non giocare."""
-    for motivo in ("absent", "bye"):
-        lichess.foglio = ["late", "absent", motivo]
-        torneo = _torneo(nbOngoing=0)
-        _leggi_tutto(torneo)
-        assert not torneo.novita and torneo.saltati[3] == motivo
 
 
 # Le righe.
@@ -785,7 +820,6 @@ def test_a_ogni_turno_la_partita_si_apre_da_sola(ciclo, capsys):
     ciclo.passi = ["", lambda: ciclo.lichess.in_corso.append(_abbinata()), *[""] * 12]
     ciclo.passi += [lambda: lichess_eventi._partita_iniziata(_abbinata()), "", ""]
     ciclo.risposte = [False]
-    ciclo.lichess.foglio = [{"g": "g1"}, {"g": "g2"}, {"g": "g3"}]
     lichess_eventi.entra_in_attesa("s1")
     try:
         assert ciclo.aspetta(nbOngoing=0) == "uscito"
@@ -1139,27 +1173,19 @@ def test_i_tasti_cambiano_la_vista(ciclo, capsys):
 # La fine del torneo.
 
 
-def _mia_partita(identificativo, colore, elo, variazione=None):
-    altro = "black" if colore == "white" else "white"
-    mio = {"user": {"name": "Prova", "id": "prova"}, "rating": elo}
-    if variazione is not None:
-        mio["ratingDiff"] = variazione
-    return {"id": identificativo, "status": "mate", "players": {colore: mio, altro: {"user": {"name": "Rossi", "id": "rossi"}, "rating": 1500}}}
+def _finito(orologio=None, **scheda):
+    return _torneo(orologio, **{"status": "finished", "round": 5, "nbOngoing": 0, **scheda})
 
 
 def test_il_riepilogo_dice_elo_punti_e_ogni_turno(lichess, capsys):
     """Le richieste di Gabriele del 23 dicembre 2026: l'Elo come a fine
     partita, coi punti fatti sul totale. Una vittoria contro chi non ha mai
-    mosso vale il punto e non cambia l'Elo."""
-    torneo = _torneo(status="finished", round=5, nbOngoing=0)
+    mosso vale il punto e non cambia l'Elo; e l'Elo scritto nelle partite
+    resta quello dell'iscrizione, come nella tappa 0."""
+    torneo = _finito()
+    torneo.giocate = {2: "g2", 3: "g3", 4: "g4"}
     lichess.classifica = _classifica(points=3, tieBreak=4.25)
-
-    def voce(partita, bianco, **esito):
-        return {"g": partita, "user": {"name": "Rossi", "id": "rossi"}, "rating": 1500, **({"c": True} if bianco else {}), **esito}
-
-    lichess.foglio = ["late", voce("g2", True, w=True), voce("g3", False, w=False), voce("g4", False), "bye"]
-    # L'Elo nelle partite resta quello dell'iscrizione, come nella tappa 0.
-    lichess.mie = [_mia_partita("g2", "white", 1645), _mia_partita("g3", "black", 1645, -6), _mia_partita("g4", "black", 1645, 2)]
+    lichess.mie = [_mia_partita("g2", vince=True), _mia_partita("g3", "black", variazione=-6, vince=False), _mia_partita("g4", "black", variazione=2)]
     lichess_attesa_svizzera.riepilogo(torneo)
     assert capsys.readouterr().out.splitlines() == [
         "Leggo i risultati del torneo, aspetta qualche secondo.",
@@ -1171,15 +1197,54 @@ def test_il_riepilogo_dice_elo_punti_e_ogni_turno(lichess, capsys):
         "Turno 4: patta col Nero contro Rossi, Elo +2.",
         "Turno 5: riposo, 1 punto.",
     ]
+    # I turni si sapevano dall'attesa: l'elenco intero non serve.
+    assert not any("ongoing" in richiesta for richiesta in lichess.richieste)
+
+
+def test_i_turni_delle_proprie_partite_dall_elenco_del_torneo(lichess, capsys):
+    """Chi e' entrato nell'attesa a torneo avanzato: le partite di un turno
+    nascono insieme, e Lichess le manda in ordine di turno."""
+    minuto = 60000
+    torneo = _finito(rated=False)
+    lichess.partite = [
+        {"id": identificativo, "createdAt": nata}
+        for turno in range(5)
+        for identificativo, nata in ((f"a{turno}", turno * 40 * minuto), (f"g{turno + 1}", turno * 40 * minuto + 3000))
+        if identificativo not in ("g1", "g3")
+    ]
+    lichess.mie = [_mia_partita("g2", vince=True), _mia_partita("g4", vince=True), _mia_partita("g5", vince=False)]
+    lichess.classifica = _classifica(points=2)
+    lichess_attesa_svizzera.riepilogo(torneo)
+    assert [riga.split(" ", 3)[2] for riga in capsys.readouterr().out.splitlines()[2:]] == ["non", "vinta", "non", "vinta", "persa"]
+    # Un torneo enorme non si scarica per questo, e il turno non si inventa.
+    torneo = _finito(rated=False, nbPlayers=3000)
+    lichess.richieste.clear()
+    lichess_attesa_svizzera.riepilogo(torneo)
+    uscita = capsys.readouterr().out
+    assert uscita.count("Turno ?: ") == 3 and "non hai giocato" not in uscita
+    assert not any("ongoing" in richiesta for richiesta in lichess.richieste)
+
+
+def test_i_turni_non_giocati_dai_punti_che_avanzano():
+    def motivi(mancanti, avanzano, **saltati):
+        torneo = _finito()
+        torneo.saltati = {int(turno[1:]): motivo for turno, motivo in saltati.items()}
+        return lichess_attesa_svizzera._perche_non_giocati(torneo, mancanti, avanzano)
+
+    assert motivi([1], 0.5) == {1: "late"} and motivi([1], 1) == {1: "bye"} and motivi([4], 1) == {4: "bye"}
+    assert motivi([1, 4], 1.5) == {1: "late", 4: "bye"} and motivi([2, 4], 2) == {2: "bye", 4: "bye"}
+    # Un punto e due turni: quale dei due e' il riposo non si sa.
+    assert motivi([2, 4], 1) == {} and motivi([2, 4], 1, t4="bye") == {4: "bye"} and motivi([3], 0) == {}
 
 
 def test_il_riepilogo_senza_elo_e_senza_rete(lichess, capsys):
-    torneo = _torneo(status="finished", rated=False)
-    lichess.foglio = ["absent"]
-    lichess.mie = [_mia_partita("g2", "white", 1645, 5)]
+    torneo = _finito(rated=False)
+    lichess.mie = [_mia_partita("g5", variazione=5, vince=True)]
+    torneo.giocate = {5: "g5"}
+    lichess.classifica = _classifica(points=1)
     lichess_attesa_svizzera.riepilogo(torneo)
     uscita = capsys.readouterr().out
-    assert "Elo" not in uscita and "Turno 1: non hai giocato." in uscita
+    assert "Elo: " not in uscita and "Turno 1: non hai giocato." in uscita
     # Senza la classifica finale non si dicono il posto e i punti di prima.
     lichess.muto = True
     assert torneo.mia is not None
@@ -1189,15 +1254,15 @@ def test_il_riepilogo_senza_elo_e_senza_rete(lichess, capsys):
         "Il torneo e' finito.",
         "La classifica finale non e' arrivata. senza rete",
         "I tuoi turni non sono arrivati. senza rete",
-        "Le variazioni dell'Elo non sono arrivate. senza rete",
     ]
 
 
 def test_il_riepilogo_aspetta_i_punti_ricalcolati(lichess, monkeypatch, capsys):
-    """Lichess dice finito prima di aver ricalcolato: si riprova finche' i
-    punti sono quelli dei propri turni."""
-    torneo = _torneo(status="finished", rated=False)
-    lichess.foglio = [{"g": "g1", "w": True}, {"g": "g2", "w": True}]
+    """Lichess dice finito prima di aver ricalcolato: si riprova finche' ci
+    sono almeno i punti delle proprie partite."""
+    torneo = _finito(rated=False)
+    torneo.giocate = {4: "g4", 5: "g5"}
+    lichess.mie = [_mia_partita("g4", vince=True), _mia_partita("g5", vince=True)]
     lichess.classifica = _classifica(points=1)
     attese = []
 
@@ -1212,8 +1277,9 @@ def test_il_riepilogo_aspetta_i_punti_ricalcolati(lichess, monkeypatch, capsys):
 
 
 def test_il_turno_interrotto_da_chi_organizza(lichess, capsys):
-    torneo = _torneo(status="finished", rated=False)
-    lichess.foglio = [{"g": "g1", "w": True}, "absent", "absent"]
+    torneo = _finito(rated=False, round=3, nbRounds=3)
+    lichess.mie = [_mia_partita("g1", vince=True)]
+    lichess.classifica = _classifica(points=1)
     torneo.giocate = {1: "g1", 3: "g3"}
     lichess_attesa_svizzera.riepilogo(torneo)
     uscita = capsys.readouterr().out

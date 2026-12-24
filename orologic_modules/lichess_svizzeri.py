@@ -8,8 +8,10 @@ del torneo, lichess_attesa_svizzera. Lichess non ha un elenco di tutti gli
 svizzeri: stanno dentro le squadre, e da li' si aprono (lichess_squadre). La
 scheda che Lichess manda non dice di quale squadra e' il torneo, ne' quanto
 passa fra un turno e l'altro: la squadra la passa chi apre la scheda. Non dice
-nemmeno se chi la legge e' iscritto, e a che posto: lo dice la scheda del
-giocatore nel torneo, che sta sul sito, fuori da /api, ed e' pubblica.
+nemmeno se chi la legge e' iscritto, e a che posto: lo si cerca nella
+classifica, che ha anche gli iscritti prima dell'inizio. La scheda del
+giocatore sul sito, fuori da /api, lo direbbe con una richiesta sola, ma li'
+Cloudflare a volte ferma i programmi, con un 403 (24 dicembre 2026).
 
 La forma e' diversa da quella delle arene: il nome sta in name, l'inizio e'
 una data ISO e non i millisecondi, lo stato e' una parola, la variante e' la
@@ -31,7 +33,9 @@ URL_CLASSIFICA = "https://lichess.org/api/swiss/{id}/results?nb={nb}"
 URL_PAGINA = "https://lichess.org/swiss/{id}"
 URL_ISCRIZIONE = "https://lichess.org/api/swiss/{id}/join"
 URL_RITIRO = "https://lichess.org/api/swiss/{id}/withdraw"
-URL_DEL_GIOCATORE = "https://lichess.org/swiss/{id}/player/{utente}"
+URL_RISULTATI = "https://lichess.org/api/swiss/{id}/results"
+# Lichess manda cinquanta giocatori al secondo: oltre questi l'attesa si dice.
+TANTI_GIOCATORI = 100
 
 
 def _inizio(torneo, oggi, altro_giorno):
@@ -223,13 +227,19 @@ def _classifica(torneo):
     menu(righe, show_only=True, ordered=False)
 
 
-def scheda_del_giocatore(id_torneo, username):
-    """Il giocatore nel torneo, con (dati, errore): posto, punti, pausa e i
-    suoi turni. (None, None) se non e' iscritto."""
-    dati, errore = rete.leggi_json(URL_DEL_GIOCATORE.format(id=id_torneo, utente=username.lower()))
-    if errore:
-        return None, None if getattr(errore, "codice", None) == 404 else errore
-    return (dati, None) if isinstance(dati, dict) else (None, None)
+def il_giocatore(giocatori, username):
+    """La riga di un giocatore in classifica, o None."""
+    nome = str(username).lower()
+    return next((g for g in giocatori or () if str(g.get("username", "")).lower() == nome), None)
+
+
+def _il_giocatore_nel_torneo(torneo, username):
+    """Il giocatore nel torneo, con (riga della classifica, errore): posto,
+    punti e pausa. (None, None) se non e' iscritto."""
+    if torneo.get("nbPlayers", 0) > TANTI_GIOCATORI:
+        print(_("Cerco la tua iscrizione, aspetta qualche secondo."))
+    giocatori, errore = rete.leggi_righe_json(URL_RISULTATI.format(id=torneo["id"]))
+    return (None, errore) if errore else (il_giocatore(giocatori, username), None)
 
 
 def _non_riuscito(frase, errore):
@@ -388,14 +398,16 @@ def _dopo_la_scelta(scelta, torneo, io, squadra, token, username, db):
         # Lo dice l'attesa, fra i suoi messaggi: stampato prima, spariva
         # dall'area appena lei la prende.
         detto = _("Sei iscritto al torneo svizzero {nome}.").format(nome=torneo.get("name", "?"))
+        if torneo.get("nbOngoing") and torneo.get("round", 0) < torneo.get("nbRounds", 0):
+            detto += " " + _("Il turno {t} e' gia' cominciato: giochi dal prossimo.").format(t=torneo["round"])
     _in_attesa(torneo, token, username, db, detto)
     return True
 
 
 def _dopo_il_ritiro(torneo, io):
-    """La scheda del giocatore dopo un ritiro riuscito. Non si rilegge:
-    Lichess ne tiene una copia per cinque secondi, e quella di prima offriva
-    ancora l'attesa a chi non e' piu' iscritto."""
+    """Il giocatore dopo un ritiro riuscito. Non si rilegge: Lichess ci mette
+    un attimo a rifare la classifica, e quella di prima offrirebbe ancora
+    l'attesa a chi non e' piu' iscritto."""
     return {**(io or {}), "ignoto": False, "absent": True} if _cominciato(torneo) else None
 
 
@@ -409,7 +421,7 @@ def _leggi_scheda(id_torneo, squadra, token, username, dilla=True):
     io = None
     connesso = bool(token and username)
     if connesso and torneo.get("status") != "finished":
-        io, errore = scheda_del_giocatore(id_torneo, username)
+        io, errore = _il_giocatore_nel_torneo(torneo, username)
         if errore:
             io = NON_SI_SA
             print(_("Non so se sei iscritto. {motivo}").format(motivo=errore))

@@ -196,20 +196,24 @@ class _Lichess:
             if motivo:
                 return None, rete.ErroreDiRete(f"Lichess ha rifiutato la richiesta: {motivo}", 400, motivo)
             return {"ok": True}, None
-        if "/player/" in url:
-            assert url == "https://lichess.org/swiss/s1/player/prova" and token is None
-            if isinstance(self.giocatore, str):
-                return None, rete.ErroreDiRete(self.giocatore)
-            return (self.giocatore, None) if self.giocatore else (None, rete.ErroreDiRete("non trovato", 404))
+        assert url.startswith("https://lichess.org/api/"), url
         if "account/playing" in url:
             return {"nowPlaying": self.in_corso}, None
         return dict(self.torneo), None
+
+    def leggi_righe_json(self, url, token=None, timeout=None):
+        """La classifica: gli altri, e il giocatore se e' iscritto."""
+        assert url == "https://lichess.org/api/swiss/s1/results"
+        if isinstance(self.giocatore, str):
+            return None, rete.ErroreDiRete(self.giocatore)
+        return [{"rank": 1, "username": "Altro"}, *([{"username": "Prova", **self.giocatore}] if self.giocatore else [])], None
 
 
 @pytest.fixture
 def lichess(monkeypatch):
     finto = _Lichess()
     monkeypatch.setattr(rete, "leggi_json", finto.leggi_json)
+    monkeypatch.setattr(rete, "leggi_righe_json", finto.leggi_righe_json)
     monkeypatch.setattr(rete, "manca_il_permesso", lambda _token, _permesso: finto.manca)
     finto.suoni = []
 
@@ -409,3 +413,21 @@ def test_il_prossimo_turno_si_conta_adesso():
     fra_dieci = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(seconds=10.5)
     torneo = _svizzero(status="started", round=3, nextRound={"at": fra_dieci.isoformat(), "in": 60})
     assert "Prossimo turno fra 10 secondi." in lichess_svizzeri.righe_scheda(torneo)
+
+
+def test_chi_entra_a_turno_cominciato_sa_da_quando_gioca(lichess, monkeypatch, capsys):
+    from orologic_modules import lichess_attesa_svizzera
+
+    detti, scelte = [], ["iscriviti", "."] * 2
+    monkeypatch.setattr(lichess_svizzeri, "menu", lambda *_argomenti, **_opzioni: scelte.pop(0))
+    monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
+    monkeypatch.setattr(lichess_attesa_svizzera, "attesa", lambda *_argomenti, detto=None: detti.append(detto))
+    for in_corso in (4, 0):
+        lichess.torneo = _svizzero(status="started", round=2, nbOngoing=in_corso, nbPlayers=250)
+        lichess_svizzeri.scheda("s1", {}, None, "token", "Prova")
+    assert detti == [
+        "Sei iscritto al torneo svizzero Rapid. Il turno 2 e' gia' cominciato: giochi dal prossimo.",
+        "Sei iscritto al torneo svizzero Rapid.",
+    ]
+    # In un torneo grande la classifica ci mette qualche secondo, e lo si dice.
+    assert "Cerco la tua iscrizione, aspetta qualche secondo." in capsys.readouterr().out

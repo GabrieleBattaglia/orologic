@@ -33,7 +33,10 @@ Quello che Lichess non dice, e come si rimedia (sorgente di Lichess e tappa 0,
 - La partita nuova la annuncia il flusso degli eventi, ma quando Lichess lo
   chiude l'annuncio arriva anche un minuto dopo: la si cerca anche fra le
   partite in corso.
-- Il riposo non ha un evento: lo dice la scheda del giocatore nel torneo.
+- Il riposo non ha un evento: chi c'era quando il turno e' cominciato, non e'
+  in pausa e non ha una partita, riposa.
+- Il turno di una partita non e' scritto da nessuna parte: Lichess le manda in
+  ordine di turno, e quelle di un turno nascono tutte insieme.
 """
 
 import contextlib
@@ -63,7 +66,7 @@ from . import (
 from .board_utils import LARGHEZZA_BRAILLE
 from .config import _
 
-URL_CLASSIFICA = "https://lichess.org/api/swiss/{id}/results"
+URL_CLASSIFICA = lichess_svizzeri.URL_RISULTATI
 URL_PARTITE = "https://lichess.org/api/swiss/{id}/games?moves=false&tags=false&ongoing=true"
 URL_DEL_GIOCATORE = "https://lichess.org/api/swiss/{id}/games?player={utente}&moves=false&tags=false"
 URL_FLUSSO = "https://lichess.org/api/stream/game/{id}"
@@ -73,7 +76,7 @@ URL_FLUSSO = "https://lichess.org/api/stream/game/{id}"
 # e nei tornei grandi si chiede piu' di rado.
 OGNI_QUANTO = {"in_corso": 10, "scheda": 20, "classifica": 60}
 # Quando le letture dovute sono piu' d'una, prima la propria partita.
-ORDINE_DELLE_LETTURE = ("in_corso", "scheda", "mia", "ultima", "classifica")
+ORDINE_DELLE_LETTURE = ("in_corso", "scheda", "mie", "ultima", "classifica", "perche")
 PAUSA_DELLA_CLASSIFICA = 20
 # Attorno all'ora del turno la partita si cerca piu' spesso.
 A_RIDOSSO = 3
@@ -96,6 +99,11 @@ INTERVALLO_COL_PROMPT_STATICO = 30
 # A torneo finito Lichess ricalcola i punti: si aspetta un po', e si riprova.
 ATTESA_DEI_RISULTATI = 5
 TENTATIVI_DEI_RISULTATI = 3
+# Le partite di un turno nascono insieme, e fra due turni passa almeno un
+# minuto: questi millisecondi li separano. Oltre tante partite, l'elenco
+# intero durerebbe troppo per sapere in che turno se n'e' giocata una.
+FRA_DUE_TURNI = 20000
+PARTITE_DA_LEGGERE = 600
 # Un flusso senza mosse resta zitto: nel classico una mossa puo' durare molto.
 SILENZIO_DEL_FLUSSO = 300
 PAUSA_DEL_FLUSSO = 5
@@ -251,10 +259,13 @@ class Torneo:
         self.letto = ora()
         # Quello che il ciclo dell'attesa deve dire, in ordine.
         self.novita = []
-        self._prossime = {"in_corso": 0.0, "scheda": ora() + OGNI_QUANTO["scheda"], "classifica": 0.0, "mia": 0.0, "ultima": 0.0}
-        # Il turno di cui si deve ancora dire perche' non si gioca: anche
-        # quello trovato entrando, se non e' gia' finito.
-        self._da_chiarire = self.turno if self.fase() in ("turno", "ultima") else None
+        self._prossime = {"in_corso": 0.0, "scheda": ora() + OGNI_QUANTO["scheda"], "classifica": 0.0, "mie": 0.0, "ultima": 0.0, "perche": math.inf}
+        # Quando il turno e' cominciato sotto gli occhi, e quando si sono
+        # lette bene le partite in corso: servono a riconoscere il riposo.
+        self._cominciato_alle = None
+        self._cercata_alle = -math.inf
+        # I punti alla fine di ogni turno.
+        self._punti_di_fine = {}
         self._ferma = threading.Event()
         self._sospeso = threading.Event()
 
@@ -404,10 +415,10 @@ class Torneo:
         prima, self.scheda = self.scheda, nuova
         if nuova.get("round", 0) > prima.get("round", 0):
             self._lascia_le_seguite()
-            self._da_chiarire = nuova["round"]
+            self._cominciato_alle = self.ora()
             self._subito("in_corso")
             self._subito("classifica", fra=2)
-            self._fra("mia", ATTESA_DELL_ABBINAMENTO)
+            self._fra("perche", ATTESA_DELL_ABBINAMENTO)
             # Appena cominciato, l'elenco delle partite puo' avere ancora solo
             # quelle dei turni prima, e il turno sembrerebbe finito.
             self._fra("ultima", ATTESA_DELL_ABBINAMENTO)
@@ -437,6 +448,7 @@ class Torneo:
         self._fra("in_corso", A_RIDOSSO if self._attorno_al_turno() else OGNI_QUANTO["in_corso"])
         if errore or partite is None or self._sospeso.is_set():
             return
+        self._cercata_alle = self.ora()
         self.partita = next((p for p in partite if p.get("swissId") == self.id), None)
         self._guarda_la_lasciata()
 
@@ -473,30 +485,45 @@ class Torneo:
             return False
         era_in_pausa, prima = self.in_pausa, self.mia
         self.classifica = sorted(giocatori, key=lambda g: g.get("rank", 0))
-        self.mia = next((g for g in self.classifica if str(g.get("username", "")).lower() == str(self.username).lower()), None)
+        self.mia = lichess_svizzeri.il_giocatore(self.classifica, self.username)
         self.classifica_di = (self.fase(), self.turno)
+        if self.mia is not None and self.fase() == "intervallo":
+            self._punti_di_fine[self.turno] = self.mia.get("points", 0)
         if prima is not None and self.in_pausa and not era_in_pausa and not self.pausa_scelta:
             self.novita.append(("in_pausa", self.turno))
         return True
 
-    def _leggi_mia(self):
-        """La propria scheda nel torneo: i turni gia' giocati, all'inizio, e
-        perche' in questo turno non si gioca."""
-        self._fra("mia", math.inf)
-        dati, errore = lichess_svizzeri.scheda_del_giocatore(self.id, self.username)
-        if errore:
-            self._fra("mia", ATTESA_DELL_ABBINAMENTO)
+    def _leggi_mie(self):
+        """Le proprie partite gia' giocate, una volta, entrando. Se sono
+        tante quanti i turni, ognuna e' di uno."""
+        self._fra("mie", math.inf)
+        if self.scheda.get("status") == "created":
             return
-        turni = list(reversed((dati or {}).get("sheet") or []))
-        for turno, voce in enumerate(turni, 1):
-            if isinstance(voce, dict):
-                self.giocate[turno] = voce.get("g")
-            elif voce:
-                self.saltati[turno] = voce
-        da_chiarire, self._da_chiarire = self._da_chiarire, None
-        if da_chiarire is not None and da_chiarire in self.saltati:
-            motivo = self.saltati[da_chiarire]
-            self.novita.append(("mia_pausa" if motivo != "bye" and dati.get("absent") else motivo, da_chiarire))
+        partite, errore = rete.leggi_righe_json(URL_DEL_GIOCATORE.format(id=self.id, utente=self.username))
+        if errore:
+            self._fra("mie", ATTESA_DELL_ABBINAMENTO)
+        elif len(partite) == self.turno:
+            self.giocate = {turno: partita.get("id") for turno, partita in enumerate(partite, 1)} | self.giocate
+
+    def _leggi_perche(self):
+        """Perche' nel turno appena cominciato non si gioca: la pausa, o il
+        riposo. Se le partite in corso non si sono potute leggere non si dice
+        niente, e si riprova: un riposo falso farebbe perdere la partita."""
+        self._fra("perche", math.inf)
+        if self.partita is not None or self.lasciata is not None or self.turno in self.giocate or self.fase() not in ("turno", "ultima"):
+            return
+        if self._cercata_alle < self._cominciato_alle or not self._leggi_classifica() or self.mia is None:
+            self._fra("perche", ATTESA_DELL_ABBINAMENTO)
+            return
+        prima = self._punti_di_fine.get(self.turno - 1, 0 if self.turno == 1 else None)
+        if self.in_pausa:
+            motivo = "mia_pausa"
+        elif prima is None or self.mia.get("points", 0) - prima >= 1:
+            motivo = "bye"
+        else:
+            motivo = "nessuna"
+        self.saltati[self.turno] = motivo
+        self.novita.append((motivo, self.turno))
 
     def _leggi_ultima(self):
         """Quando nel turno restano poche partite, e la propria non c'e', le
@@ -905,7 +932,7 @@ def _la_prima_da_riaprire(torneo, rimandate):
         elif cosa == "mia_pausa":
             _dici(_("Turno {t}: sei in pausa, e non giochi.").format(t=turno))
         else:
-            _dici(_("Turno {t}: non giochi, perche' sei entrato a turno cominciato.").format(t=turno))
+            _dici(_("Turno {t}: Lichess non ti ha abbinato.").format(t=turno))
     return None
 
 
@@ -1081,38 +1108,95 @@ def elo_del_torneo(partite, username):
     return prima, prima + sum(giocatore.get("ratingDiff") or 0 for giocatore in miei)
 
 
-def punti_del_foglio(turni):
-    """I punti che escono dai turni del foglio di Lichess."""
-    punti = {"bye": 1, "late": 0.5}
-    return sum(punti.get(voce, 0) if not isinstance(voce, dict) else {True: 1, False: 0}.get(voce.get("w"), 0.5) for voce in turni)
+def punti_delle_partite(partite, username):
+    """I punti fatti giocando."""
+    return sum(0.5 if not p.get("winner") else p["winner"] == _mio_colore(p, username) for p in partite)
 
 
-def riga_del_turno(turno, voce, variazioni):
-    """Com'e' andato un turno, dalla scheda del giocatore: una partita, o
-    perche' non si e' giocato."""
-    if not isinstance(voce, dict):
-        frasi = {
-            "bye": _("Turno {t}: riposo, 1 punto."),
-            "late": _("Turno {t}: non c'eri ancora, mezzo punto."),
-        }
-        return frasi.get(voce, _("Turno {t}: non hai giocato.")).format(t=turno)
-    vinta = voce.get("w")
-    if vinta is None:
-        frase = _("Turno {t}: patta col Bianco contro {u}") if voce.get("c") else _("Turno {t}: patta col Nero contro {u}")
-    elif vinta:
-        frase = _("Turno {t}: vinta col Bianco contro {u}") if voce.get("c") else _("Turno {t}: vinta col Nero contro {u}")
+def turni_delle_partite(partite):
+    """Il turno di ogni partita del torneo, {identificativo: turno}: Lichess
+    le manda in ordine di turno, e quelle di un turno nascono insieme."""
+    turni, turno, prima = {}, 0, -math.inf
+    for partita in partite:
+        nata = partita.get("createdAt", prima)
+        turno += nata - prima > FRA_DUE_TURNI
+        prima = nata
+        turni[partita.get("id")] = turno
+    return turni
+
+
+def _turni_delle_mie(torneo, mie):
+    """{turno: partita} delle proprie partite. Il turno lo si sa dall'attesa,
+    o perche' si sono giocati tutti; se no lo dice l'elenco intero del torneo,
+    quando non e' troppo lungo. Una partita senza turno sta in fondo, sotto
+    None."""
+    if len(mie) == torneo.turno:
+        return dict(enumerate(mie, 1)), []
+    noti = {identificativo: turno for turno, identificativo in torneo.giocate.items()}
+    if any(p.get("id") not in noti for p in mie) and torneo.scheda.get("nbPlayers", 0) * torneo.turno <= 2 * PARTITE_DA_LEGGERE:
+        tutte, errore = rete.leggi_righe_json(URL_PARTITE.format(id=torneo.id))
+        turni = {} if errore else turni_delle_partite(tutte)
+        if turni and max(turni.values()) == torneo.turno:
+            noti = turni
+    return {noti[p["id"]]: p for p in mie if p.get("id") in noti}, [p for p in mie if p.get("id") not in noti]
+
+
+def _perche_non_giocati(torneo, mancanti, avanzano):
+    """Il motivo dei turni senza una partita, dai punti che non vengono dal
+    gioco: mezzo punto per il primo turno saltato, uno per ogni riposo.
+    Quello che non si puo' sapere resta senza motivo."""
+    motivi = {turno: motivo for turno, motivo in torneo.saltati.items() if turno in mancanti}
+    if 1 in mancanti and 1 not in motivi and avanzano % 1:
+        motivi[1] = "late"
+        avanzano -= 0.5
+    avanzano -= sum(motivo == "bye" for motivo in motivi.values())
+    incerti = [turno for turno in mancanti if turno not in motivi]
+    if incerti and avanzano == len(incerti):
+        motivi.update(dict.fromkeys(incerti, "bye"))
+    return motivi
+
+
+def riga_della_partita(turno, partita, username):
+    """Com'e' andata una propria partita."""
+    colore = _mio_colore(partita, username)
+    bianco = colore == "white"
+    vincitore = partita.get("winner")
+    if not vincitore:
+        frase = _("Turno {t}: patta col Bianco contro {u}") if bianco else _("Turno {t}: patta col Nero contro {u}")
+    elif vincitore == colore:
+        frase = _("Turno {t}: vinta col Bianco contro {u}") if bianco else _("Turno {t}: vinta col Nero contro {u}")
     else:
-        frase = _("Turno {t}: persa col Bianco contro {u}") if voce.get("c") else _("Turno {t}: persa col Nero contro {u}")
-    riga = frase.format(t=turno, u=(voce.get("user") or {}).get("name") or _("Anonimo"))
-    variazione = variazioni.get(voce.get("g"))
+        frase = _("Turno {t}: persa col Bianco contro {u}") if bianco else _("Turno {t}: persa col Nero contro {u}")
+    riga = frase.format(t=turno, u=_nome(partita["players"].get("black" if bianco else "white")))
+    variazione = partita["players"][colore].get("ratingDiff") if partita.get("rated", True) else None
     return riga + (_(", Elo {v}").format(v=f"{variazione:+d}") if variazione is not None else "") + "."
 
 
-def righe_del_riepilogo(torneo, turni, partite, con_la_classifica=True):
+def _righe_dei_turni(torneo, partite, con_la_classifica):
+    """Una riga per turno, giocato o no."""
+    mie = [p for p in partite if _mio_colore(p, torneo.username)]
+    per_turno, senza_turno = _turni_delle_mie(torneo, mie)
+    mancanti = [turno for turno in range(1, torneo.turno + 1) if turno not in per_turno]
+    avanzano = (torneo.mia or {}).get("points", 0) - punti_delle_partite(mie, torneo.username) if con_la_classifica else 0
+    motivi = _perche_non_giocati(torneo, mancanti, avanzano)
+    frasi = {"bye": _("Turno {t}: riposo, 1 punto."), "late": _("Turno {t}: non c'eri ancora, mezzo punto.")}
+    righe = []
+    for turno in range(1, torneo.turno + 1):
+        if turno in per_turno:
+            righe.append(riga_della_partita(turno, per_turno[turno], torneo.username))
+        elif turno in torneo.giocate and not senza_turno:
+            # Chi organizza ha chiuso il torneo a partita in corso: Lichess
+            # l'ha tolta dal turno.
+            righe.append(_("Turno {t}: il torneo e' stato chiuso prima della fine della tua partita, che non conta.").format(t=turno))
+        elif not senza_turno:
+            righe.append(frasi.get(motivi.get(turno), _("Turno {t}: non hai giocato.")).format(t=turno))
+    return righe + [riga_della_partita("?", partita, torneo.username) for partita in senza_turno]
+
+
+def righe_del_riepilogo(torneo, partite, con_la_classifica=True):
     """Il riepilogo di fine torneo: posto e punti sul totale dei turni,
     l'Elo come a fine partita, e una riga per turno. Senza la classifica
     finale il posto e i punti di prima non si dicono: non sono quelli."""
-    username = torneo.username
     righe = []
     if torneo.mia is not None and con_la_classifica:
         righe.append(
@@ -1126,54 +1210,42 @@ def righe_del_riepilogo(torneo, turni, partite, con_la_classifica=True):
         )
     else:
         righe.append(_("Il torneo e' finito."))
-    variazioni = {}
     if torneo.scheda.get("rated", True):
-        elo = elo_del_torneo(partite, username)
+        elo = elo_del_torneo(partite or [], torneo.username)
         if elo:
             righe.append(_("Elo: da {prima} a {dopo}, {v}.").format(prima=elo[0], dopo=elo[1], v=f"{elo[1] - elo[0]:+d}"))
-        for partita in partite:
-            colore = _mio_colore(partita, username)
-            if colore and partita["players"][colore].get("ratingDiff") is not None:
-                variazioni[partita.get("id")] = partita["players"][colore]["ratingDiff"]
-    for turno, voce in enumerate(turni, 1):
-        if voce in ("absent", "late") and turno in torneo.giocate:
-            # Chi organizza ha chiuso il torneo a partita in corso: Lichess
-            # l'ha tolta dal turno.
-            righe.append(_("Turno {t}: il torneo e' stato chiuso prima della fine della tua partita, che non conta.").format(t=turno))
-        else:
-            righe.append(riga_del_turno(turno, voce, variazioni))
-    return righe
+    return righe if partite is None else righe + _righe_dei_turni(torneo, partite, con_la_classifica)
 
 
 def _risultati_finali(torneo):
-    """La classifica finale e i propri turni, con (letta, turni, motivo).
-    Lichess dice che il torneo e' finito prima di aver ricalcolato i punti: si
-    aspetta, e si riprova finche' i punti sono quelli dei turni."""
-    letta, turni, motivo = False, [], ""
+    """La classifica finale e le proprie partite, con (letta, partite,
+    motivo). Lichess dice che il torneo e' finito prima di aver ricalcolato i
+    punti: si aspetta, e si riprova finche' ci sono almeno quelli delle
+    partite e dei riposi che si sanno."""
+    letta, partite, motivo = False, None, ""
     for _volta in range(TENTATIVI_DEI_RISULTATI):
         time.sleep(ATTESA_DEI_RISULTATI)
         letta = torneo._leggi_classifica() or letta
-        if not turni:
-            foglio, motivo = lichess_svizzeri.scheda_del_giocatore(torneo.id, torneo.username)
-            turni = list(reversed((foglio or {}).get("sheet") or []))
-        if letta and turni and (torneo.mia or {}).get("points") == punti_del_foglio(turni):
-            break
-    return letta, turni, motivo
+        nuove, motivo = rete.leggi_righe_json(URL_DEL_GIOCATORE.format(id=torneo.id, utente=torneo.username))
+        if not motivo:
+            partite = nuove
+        if letta and partite is not None and torneo.mia is not None:
+            riposi = sum(perche == "bye" for perche in torneo.saltati.values())
+            if torneo.mia.get("points", 0) >= punti_delle_partite(partite, torneo.username) + riposi:
+                break
+    return letta, partite, motivo if partite is None else ""
 
 
 def riepilogo(torneo):
     """Legge i dati finali e stampa il riepilogo, nell'area che scorre."""
     print(_("Leggo i risultati del torneo, aspetta qualche secondo."))
-    letta, turni, motivo = _risultati_finali(torneo)
-    partite, errore = rete.leggi_righe_json(URL_DEL_GIOCATORE.format(id=torneo.id, utente=torneo.username))
-    for riga in righe_del_riepilogo(torneo, turni, partite or [], letta):
+    letta, partite, motivo = _risultati_finali(torneo)
+    for riga in righe_del_riepilogo(torneo, partite, letta):
         print(riga)
     if not letta:
         print(_("La classifica finale non e' arrivata. {motivo}").format(motivo=torneo.perche_senza_classifica).strip())
     if motivo:
         print(_("I tuoi turni non sono arrivati. {motivo}").format(motivo=motivo))
-    if errore:
-        print(_("Le variazioni dell'Elo non sono arrivate. {motivo}").format(motivo=errore))
 
 
 def rivedi(da_rivedere, token, username):
