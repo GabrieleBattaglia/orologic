@@ -21,16 +21,22 @@ I tornei di una squadra, svizzeri e arene, si leggono senza token, per stato.
 Lichess li manda dal piu' lontano al piu' vicino e ne scrive una ventina al
 secondo: quelli in arrivo si chiedono tutti e si riordinano qui, con l'attesa
 detta prima.
+
+Chi guida una squadra trova anche organizza, per creare uno svizzero
+(lichess_organizza). Lichess dice soltanto chi ha creato la squadra e chi la
+guida in modo visibile: gli altri non si riconoscono.
 """
 
 import re
 import urllib.parse
+import webbrowser
 
 from GBUtils import Acusticator, dgt, enter_escape, menu
 
 from . import (
     config,
     frequenze_dei_menu,
+    lichess_organizza,
     lichess_svizzeri,
     lichess_tornei,
     rete,
@@ -42,6 +48,7 @@ URL_SQUADRA = "https://lichess.org/api/team/{id}"
 URL_DELL_UTENTE = "https://lichess.org/api/team/of/{utente}"
 URL_RICERCA = "https://lichess.org/api/team/search?{domanda}"
 URL_PAGINA = "https://lichess.org/team/{id}"
+URL_NUOVA = "https://lichess.org/team/new"
 URL_INGRESSO = "https://lichess.org/team/{id}/join"
 URL_USCITA = "https://lichess.org/team/{id}/quit"
 # Il messaggio per chi guida una squadra chiusa, contato da Lichess.
@@ -233,10 +240,17 @@ def esci(squadra, token):
     return True
 
 
-def voci_scheda(squadra, token=None, connesso=False):
+def la_guida(squadra, username):
+    """Vero se il giocatore ha creato la squadra o la guida in modo visibile."""
+    guide = [squadra.get("leader") or {}, *(squadra.get("leaders") or ())]
+    return bool(username) and username.lower() in {str(guida.get("id") or guida.get("name", "")).lower() for guida in guide}
+
+
+def voci_scheda(squadra, token=None, connesso=False, username=None):
     """Le voci della scheda di una squadra. Entrare e uscire solo a chi ha
     fatto il login; se il token non puo' leggere le squadre non si sa se ne
-    fa parte, e la voce entra dira' quale permesso manca."""
+    fa parte, e la voce entra dira' quale permesso manca. Organizza solo a
+    chi la guida."""
     voci = {}
     if token and connesso and squadra.get("joined"):
         voci["esci"] = _("Lascia la squadra")
@@ -247,6 +261,8 @@ def voci_scheda(squadra, token=None, connesso=False):
         voci["entra"] = _("Entra nella squadra")
     voci["svizzeri"] = _("I tornei svizzeri della squadra")
     voci["arene"] = _("I tornei arena della squadra")
+    if token and la_guida(squadra, username):
+        voci["organizza"] = _("Organizza i tornei della squadra")
     voci["link"] = _("L'indirizzo della squadra negli appunti")
     voci["."] = _("Torna all'elenco")
     return voci
@@ -351,6 +367,27 @@ def _tornei(tipo, squadra, db, token, username):
         sfoglia(tornei, tipo, squadra, db, token, username)
 
 
+def _organizza(squadra, db, token, username):
+    """Quello che puo' fare chi guida la squadra."""
+    voci = {
+        "crea": _("Crea un torneo svizzero per la squadra"),
+        ".": _("Torna indietro"),
+    }
+    while True:
+        scelta = menu(
+            voci,
+            show=True,
+            keyslist=True,
+            p=_("\nScegli: "),
+            numbered=db.get("menu_numerati", False),
+            ordered=frequenze_dei_menu.ordine("organizza", db.get("menu_numerati", False)),
+        )
+        if scelta in (".", None):
+            return
+        if scelta == "crea":
+            lichess_organizza.crea_un_torneo(squadra, db, token, username)
+
+
 def _scheda(id_squadra, db, token=None, username=None):
     """La scheda di una squadra e il suo menu. Si rilegge dopo un ingresso o
     un'uscita, che la cambiano, senza ridirla: lo dice gia' la conferma."""
@@ -364,7 +401,7 @@ def _scheda(id_squadra, db, token=None, username=None):
         print(riga)
     while True:
         scelta = menu(
-            voci_scheda(squadra, token, connesso),
+            voci_scheda(squadra, token, connesso, username),
             show=True,
             keyslist=True,
             p=_("\nScegli: "),
@@ -377,6 +414,8 @@ def _scheda(id_squadra, db, token=None, username=None):
             ui.copia_negli_appunti(URL_PAGINA.format(id=id_squadra), _("Link della squadra copiato negli appunti."))
         elif scelta in ("svizzeri", "arene"):
             _tornei(scelta, squadra, db, token, username)
+        elif scelta == "organizza":
+            _organizza(squadra, db, token, username)
         elif scelta == "entra":
             if entra(squadra, token):
                 squadra, connesso = _riletta(squadra, connesso, token)
@@ -399,9 +438,10 @@ def voci_elenco(squadre):
     return voci, identificativi
 
 
-def _elenco(squadre, db, token, username, pagina=1, pagine=1):
-    """L'elenco delle squadre, da cui si apre la scheda. Restituisce di
-    quante pagine spostarsi, o 0 per tornare al menu delle squadre."""
+def _elenco(squadre, db, token, username, pagina=1, pagine=1, da_organizzare=False):
+    """L'elenco delle squadre, da cui si apre la scheda, o con da_organizzare
+    il menu di chi le guida. Restituisce di quante pagine spostarsi, o 0 per
+    tornare al menu delle squadre."""
     voci, identificativi = voci_elenco(squadre)
     if pagina < pagine:
         voci["avanti"] = _("Pagina {p} di {n}").format(p=pagina + 1, n=pagine)
@@ -416,25 +456,56 @@ def _elenco(squadre, db, token, username, pagina=1, pagine=1):
             return 1
         if scelta == "indietro":
             return -1
-        _scheda(identificativi[scelta], db, token, username)
+        if da_organizzare:
+            _organizza(next(s for s in squadre if s["id"] == identificativi[scelta]), db, token, username)
+        else:
+            _scheda(identificativi[scelta], db, token, username)
 
 
-def _mie(db, token, username):
+def _leggi_le_mie(token, username):
+    """Le squadre di chi gioca, in ordine di nome, o None se non si leggono:
+    il motivo e' gia' detto."""
     if not token or not username:
         print(_("Devi prima effettuare il login per vedere le tue squadre."))
-        return
+        return None
     manca = rete.manca_il_permesso(token, "team:read")
     if manca:
         print(manca)
-        return
+        return None
     squadre, errore = rete.leggi_json(URL_DELL_UTENTE.format(utente=username), token=token)
     if errore:
         print(_("Squadre non scaricate. {motivo}").format(motivo=errore))
-        return
-    if not squadre:
+        return None
+    return sorted(squadre, key=lambda s: s.get("name", "").casefold())
+
+
+def _mie(db, token, username):
+    squadre = _leggi_le_mie(token, username)
+    if squadre:
+        _elenco(squadre, db, token, username)
+    elif squadre is not None:
         print(_("Non fai parte di nessuna squadra: guarda in cerca o in proposte."))
+
+
+def _da_organizzare(db, token, username):
+    """Le squadre che si guidano; a chi non ne guida nessuna, la pagina del
+    sito per crearne una: le API non lo permettono."""
+    squadre = _leggi_le_mie(token, username)
+    if squadre is None:
         return
-    _elenco(sorted(squadre, key=lambda s: s.get("name", "").casefold()), db, token, username)
+    guidate = [squadra for squadra in squadre if la_guida(squadra, username)]
+    if guidate:
+        _elenco(guidate, db, token, username, da_organizzare=True)
+        return
+    # Chi guida una squadra senza comparire non si riconosce: glielo si dice.
+    print(
+        _(
+            "Per organizzare un torneo devi guidare una squadra, e Lichess non ti nomina fra chi guida le tue. Se ne guidi una "
+            "senza comparire, fatti rendere visibile da chi la amministra. Le squadre si creano sul sito di Lichess."
+        )
+    )
+    if enter_escape(_("\rApro la pagina per crearne una? (INVIO per si', ESC per no)\r")) and not webbrowser.open(URL_NUOVA):
+        print(_("Impossibile aprire il browser automaticamente. Vai manualmente su: {indirizzo}").format(indirizzo=URL_NUOVA))
 
 
 def _cerca(db, token, username):
@@ -468,6 +539,7 @@ def menu_squadre(db, token=None, username=None):
         "mie": _("Le squadre di cui fai parte"),
         "cerca": _("Cerca una squadra per nome"),
         "proposte": _("Squadre che ti proponiamo, anche di giocatori ciechi"),
+        "organizza": _("Organizza i tornei delle squadre che guidi"),
         ".": _("Torna al menu di Orolichess"),
     }
     while True:
@@ -485,5 +557,7 @@ def menu_squadre(db, token=None, username=None):
             _mie(db, token, username)
         elif scelta == "cerca":
             _cerca(db, token, username)
+        elif scelta == "organizza":
+            _da_organizzare(db, token, username)
         elif scelta == "proposte":
             _elenco([{"id": identificativo, "name": nome} for identificativo, nome in PROPOSTE], db, token, username)

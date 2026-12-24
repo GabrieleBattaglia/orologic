@@ -9,6 +9,7 @@ Orologic apre un indirizzo."""
 import email.message
 import http.client
 import io
+import socket
 import urllib.error
 
 import pytest
@@ -44,6 +45,28 @@ def test_gli_errori_del_protocollo_non_fanno_cadere(monkeypatch, errore):
     monkeypatch.setattr(rete, "apri_richiesta", guasto)
     risposta, messaggio = rete.apri("https://lichess.org/api/x")
     assert risposta is None and messaggio.startswith("Connessione non riuscita")
+
+
+@pytest.mark.parametrize(
+    ("motivo", "non_partita"),
+    [(socket.gaierror(11001, "x"), True), (ConnectionRefusedError(), True), (TimeoutError(), False), (ConnectionResetError(), False)],
+)
+def test_la_richiesta_che_non_e_partita(monkeypatch, motivo, non_partita):
+    """Chi crea un torneo puo' riprovare senza paura solo se la richiesta non
+    e' arrivata di sicuro (issue 57)."""
+
+    def guasto(*a, **k):
+        raise urllib.error.URLError(motivo)
+
+    monkeypatch.setattr(rete, "apri_richiesta", guasto)
+    _risposta, errore = rete.apri("https://lichess.org/api/x")
+    assert errore.non_partita == non_partita and errore.codice is None and str(errore)
+
+
+def test_col_freno_acceso_la_richiesta_non_parte(monkeypatch):
+    monkeypatch.setattr(rete, "attesa_residua", lambda: 42.0)
+    _risposta, errore = rete.apri("https://lichess.org/api/x")
+    assert errore.non_partita and "riprova fra 43 secondi" in errore
 
 
 def test_una_lettura_interrotta_a_meta(monkeypatch):

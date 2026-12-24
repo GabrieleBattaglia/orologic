@@ -144,6 +144,10 @@ class FacciaTerminale:
         """Il terminale ha le domande di .pt."""
         return None
 
+    def modulo_dello_svizzero(self, torneo, campo):
+        """Creare uno svizzero si puo' solo nella finestra."""
+        return None
+
 
 _faccia = FacciaTerminale()
 # Cio' che menu restituisce quando la scelta della plancia e' interrotta.
@@ -494,6 +498,14 @@ def tag_pgn(game):
     nucleo aspetta, e riceve (partita cambiata, risultato confermato). Nel
     terminale None, e il nucleo usa le domande di .pt."""
     return _faccia.tag_pgn(game)
+
+
+def modulo_dello_svizzero(torneo, campo=None):
+    """Nella finestra, il modulo di uno svizzero di Lichess da creare, coi
+    dati di torneo, e il fuoco su campo se qualcosa e' da correggere; il
+    nucleo aspetta che si chiuda, e riceve i dati scritti, o None se si
+    rinuncia. Nel terminale non c'e'."""
+    return _faccia.modulo_dello_svizzero(torneo, campo)
 
 
 def editor_della_scacchiera(fen):

@@ -650,3 +650,70 @@ def test_dallo_svizzero_si_entra_nella_squadra(lichess, scelte, domande, capsys)
     assert entra(open=False, requested=True) is False and not lichess.moduli
     assert "Hai gia' chiesto di entrare" in capsys.readouterr().out
     assert entra(requested=True) is True and len(lichess.moduli) == 1
+
+
+# Tappa 7: organizzare i tornei delle squadre che si guidano.
+
+
+def _mia(identificativo="mia", nome="Squadra mia", **altro):
+    return _squadra(identificativo, nome, **{"leaders": [{"id": "capo", "name": "Capo"}, {"id": "gabry", "name": "Gabry"}], "joined": True, **altro})
+
+
+@pytest.fixture
+def organizzate(monkeypatch):
+    """Le squadre per cui si e' chiesto un torneo nuovo."""
+    chieste = []
+    monkeypatch.setattr(lichess_squadre.lichess_organizza, "crea_un_torneo", lambda squadra, _db, token, utente: chieste.append((squadra["id"], token, utente)))
+    return chieste
+
+
+def test_chi_guida_una_squadra():
+    assert lichess_squadre.la_guida(_mia(), "GABRY") and lichess_squadre.la_guida(_squadra(), "capo")
+    assert not lichess_squadre.la_guida(_squadra(), "Gabry") and not lichess_squadre.la_guida(_mia(), None)
+    # Chi ha creato la squadra conta anche se fra le guide non c'e'; una
+    # squadra senza guide visibili non e' di nessuno.
+    assert lichess_squadre.la_guida(_squadra(leaders=[]), "Capo")
+    assert not lichess_squadre.la_guida({"id": "vuota"}, "Capo")
+
+
+def test_organizza_solo_a_chi_guida(lichess, scelte, organizzate):
+    lichess.squadre = {"mia": _mia(), "prova": _squadra()}
+    scelte += ["organizza", "crea", ".", "."]
+    lichess_squadre._scheda("mia", {}, "nuovo", "Gabry")
+    assert list(scelte.menu[0]) == ["esci", "svizzeri", "arene", "organizza", "link", "."]
+    assert list(scelte.menu[1]) == ["crea", "."]
+    assert organizzate == [("mia", "nuovo", "Gabry")]
+    scelte.menu.clear()
+    lichess_squadre._scheda("prova", {}, "nuovo", "Gabry")
+    lichess_squadre._scheda("mia", {}, None, None)
+    assert all("organizza" not in voci for voci in scelte.menu)
+
+
+def test_organizza_dal_menu_delle_squadre(lichess, scelte, organizzate):
+    lichess.mie = [_mia("zeta", "Zeta"), _squadra("altrui", "Altrui", joined=True), _mia("alfa", "Alfa")]
+    scelte += ["organizza", "Zeta", "crea"]
+    lichess_squadre.menu_squadre({}, "nuovo", "Gabry")
+    assert list(scelte.menu[0]) == ["mie", "cerca", "proposte", "organizza", "."]
+    # Solo quelle che si guidano, in ordine di nome.
+    assert list(scelte.menu[1]) == ["Alfa", "Zeta", "."]
+    assert organizzate == [("zeta", "nuovo", "Gabry")]
+
+
+@pytest.mark.parametrize(("risposta", "si_apre"), [(True, True), (True, False), (False, True)])
+def test_a_chi_non_guida_nessuna_squadra_la_pagina_per_crearla(lichess, scelte, domande, capsys, monkeypatch, risposta, si_apre):
+    pagine = []
+    monkeypatch.setattr(lichess_squadre.webbrowser, "open", lambda indirizzo: pagine.append(indirizzo) or si_apre)
+    lichess.mie = [_squadra(joined=True)]
+    domande += [risposta]
+    scelte += ["organizza"]
+    lichess_squadre.menu_squadre({}, "nuovo", "Gabry")
+    assert pagine == (["https://lichess.org/team/new"] if risposta else [])
+    uscita = capsys.readouterr().out
+    assert "Per organizzare un torneo devi guidare una squadra" in uscita
+    assert ("Vai manualmente su: https://lichess.org/team/new" in uscita) == (risposta and not si_apre)
+
+
+def test_senza_login_non_si_organizza(lichess, scelte, domande, capsys):
+    scelte += ["organizza"]
+    lichess_squadre.menu_squadre({}, None, None)
+    assert "Devi prima effettuare il login" in capsys.readouterr().out and lichess.richieste == [] and domande.chieste == []

@@ -77,6 +77,7 @@ import traceback
 import wx
 from GBsintesi import AUTOMATICA, CON_IL_BRAILLE, Coda, Sintesi
 from GBUtils import Acusticator, sorgente_dei_tasti, sorgente_delle_scelte
+from GBwx import GuardiaInvio
 
 from . import (
     annunci,
@@ -294,6 +295,17 @@ class ApriTag(ApriImpostazioni):
         super().__init__()
         self.game = game
         self.esito = (False, False)
+
+
+class ApriSvizzero(ApriImpostazioni):
+    """Nella fila del testo, il modulo per creare uno svizzero di Lichess;
+    alla chiusura esito sono i dati scritti, o None se si e' rinunciato."""
+
+    def __init__(self, torneo, campo):
+        super().__init__()
+        self.torneo = torneo
+        self.campo = campo
+        self.esito = None
 
 
 class CambioDiForma:
@@ -555,6 +567,13 @@ class FacciaFinestra:
         """La finestra dei tag PGN di Easyfish: (partita cambiata,
         risultato confermato)."""
         richiesta = ApriTag(game)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.esito
+
+    def modulo_dello_svizzero(self, torneo, campo):
+        """Il modulo per creare uno svizzero di Lichess: i dati scritti, o
+        None se si e' rinunciato."""
+        richiesta = ApriSvizzero(torneo, campo)
         self._apri_e_aspetta(richiesta)
         return richiesta.esito
 
@@ -896,6 +915,9 @@ class Finestra(wx.Frame):
         self.dialogo_aperture = None
         self.dialogo_consulta = None
         self.dialogo_broadcast = None
+        # Dopo il modulo di uno svizzero, la guardia dell'Invio che lo ha
+        # chiuso: finche' il tasto resta giu' non risponde alla conferma.
+        self.guardia_del_modulo = None
         # La scacchiera interattiva: aperta, o da riaprire quando il nucleo
         # torna al prompt delle mosse dopo una domanda; e i caratteri scritti
         # nella riga del prompt, perche' lo spazio la apra solo a riga vuota.
@@ -1086,6 +1108,10 @@ class Finestra(wx.Frame):
         if codice == wx.WXK_SPACE and not evento.HasAnyModifiers() and self.si_apre_la_scacchiera():
             self.apri_la_scacchiera()
         elif codice == wx.WXK_RETURN:
+            if self.guardia_del_modulo is not None:
+                if not self.guardia_del_modulo.vale(evento):
+                    return
+                self.guardia_del_modulo = None
             self._manda("\r")
         elif codice == wx.WXK_BACK:
             self._manda("\x08")
@@ -1265,6 +1291,9 @@ class Finestra(wx.Frame):
                 continue
             if isinstance(testo, ApriTag):
                 wx.CallAfter(self._tag_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriSvizzero):
+                wx.CallAfter(self._svizzero_dal_nucleo, testo)
                 continue
             if isinstance(testo, ApriImpostazioni):
                 wx.CallAfter(self._impostazioni_dal_nucleo, testo)
@@ -2345,6 +2374,24 @@ class Finestra(wx.Frame):
                 richiesta.esito = finestra_tag.modifica(genitore, richiesta.game, self.chiedi_valore, self.annuncia)
                 if genitore is self:
                     self._rimetti_il_fuoco()
+        finally:
+            richiesta.chiuse.set()
+
+    def _svizzero_dal_nucleo(self, richiesta):
+        """Il modulo per creare uno svizzero di Lichess (issue 57)."""
+        try:
+            if self:
+                from . import finestra_svizzero
+
+                with finestra_svizzero.FinestraSvizzero(self, richiesta.torneo, self.avvisa, richiesta.campo) as dialogo:
+                    dialogo.ShowModal()
+                    richiesta.esito = dialogo.esito
+                if richiesta.esito is not None:
+                    # Segue la conferma, che crea un torneo vero: l'Invio
+                    # tenuto giu' sul pulsante l'avrebbe data prima che la
+                    # rilettura si sentisse.
+                    self.guardia_del_modulo = GuardiaInvio()
+                self._rimetti_il_fuoco()
         finally:
             richiesta.chiuse.set()
 

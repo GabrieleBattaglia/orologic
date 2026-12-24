@@ -144,15 +144,23 @@ class ErroreDiRete(str):
     anche il codice HTTP, se c'e': chi segue un flusso distingue cosi' gli
     errori che passano riprovando da quelli che non passano (R120). Con la
     issue 57 porta anche il motivo scritto da Lichess, com'e' arrivato, e i
-    campi del modulo rifiutato, se il rifiuto e' quello di un modulo. Per
-    tutti gli altri resta il testo di sempre."""
+    campi del modulo rifiutato, se il rifiuto e' quello di un modulo.
+    non_partita e' vero quando la richiesta non e' arrivata di sicuro: chi
+    crea qualcosa puo' riprovare senza paura di crearlo due volte. Per tutti
+    gli altri resta il testo di sempre."""
 
-    def __new__(cls, messaggio, codice=None, motivo="", campi=None):
+    def __new__(cls, messaggio, codice=None, motivo="", campi=None, non_partita=False):
         errore = super().__new__(cls, messaggio)
         errore.codice = codice
         errore.motivo = motivo
         errore.campi = campi or {}
+        errore.non_partita = non_partita
         return errore
+
+
+# Gli errori che nascono prima di mandare un solo byte della richiesta: il
+# nome che non si trova, la porta chiusa, il certificato rifiutato.
+PRIMA_DI_PARTIRE = (socket.gaierror, ConnectionRefusedError, ssl.SSLCertVerificationError)
 
 
 # I 401 di Lichess che parlano davvero del token. Gli altri, come "This user
@@ -292,9 +300,8 @@ def apri(
     fermi = attesa_residua() if e_di_lichess(url, solo_https=False) else 0
     if fermi > 0:
         # Lichess ha chiesto di rallentare: non si insiste, si aspetta.
-        return None, _(
-            "Lichess sta limitando le richieste: riprova fra {n} secondi."
-        ).format(n=int(fermi) + 1)
+        messaggio = _("Lichess sta limitando le richieste: riprova fra {n} secondi.").format(n=int(fermi) + 1)
+        return None, ErroreDiRete(messaggio, non_partita=True)
     try:
         # Anche la preparazione: un indirizzo che non si prepara sollevava
         # fuori da ogni try (R137).
@@ -315,7 +322,7 @@ def apri(
     except urllib.error.HTTPError as e:
         return None, _errore_http(e)
     except urllib.error.URLError as e:
-        return None, _messaggio_urlerror(e, timeout)
+        return None, ErroreDiRete(_messaggio_urlerror(e, timeout), non_partita=isinstance(e.reason, PRIMA_DI_PARTIRE))
     except TimeoutError:
         return None, _("Nessuna risposta entro {n} secondi.").format(n=int(timeout))
     # Anche gli errori del protocollo e degli indirizzi non validi: prima
