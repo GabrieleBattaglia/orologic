@@ -98,6 +98,10 @@ from .config import _
 # cicli d'attesa guardano l'orologio prima di kbhit, e un rinfresco a tempo
 # che cade al giro dopo un tasto non e' un eco.
 ECO_MASSIMO = 0.015
+# Da quanti secondi un'attesa di key senza tasti e' un'attesa vera, e non uno
+# sguardo alla tastiera fra una riga e l'altra, come quello dell'analisi
+# automatica: li' ogni riga deve interrompere quella di prima.
+ATTESA_VERA = 0.1
 # Le righe che l'area tiene, dalle impostazioni, coi loro limiti; oltre, le
 # piu' vecchie se ne vanno a gruppi, di un quarto delle tenute.
 CHIAVE_DELLE_RIGHE = "righe_dell_area"
@@ -435,6 +439,10 @@ class FacciaFinestra:
         if tasto is not None:
             self._causa = "tasto"
             self._quando = time.monotonic()
+        elif attesa is not None and attesa >= ATTESA_VERA:
+            # L'attesa e' scaduta senza tasti: quello che segue il nucleo lo
+            # scrive da se', e si accoda alla voce, come con kbhit (issue 57).
+            self._causa = None
         if self._attesa == "sino":
             self._aspetta(Attesa(None))
         return tasto

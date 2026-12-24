@@ -476,3 +476,29 @@ def test_ctrl_tab_e_maiusc_ins_del_tastierino_non_cambiano_l_area(finestra, monk
     evento.SetShiftDown(True)
     finestra._tasto_giu(evento)
     assert incollati == [True] and not evento.GetSkipped()
+
+
+def test_uno_sguardo_alla_tastiera_non_cambia_come_si_annuncia(finestra):
+    """Issue 57: dopo un'attesa vera senza tasti quello che il nucleo scrive
+    si accoda; l'analisi automatica, che guarda la tastiera un istante prima di
+    ogni riga, continua a interrompere la riga di prima."""
+    from GBUtils import key
+
+    def nucleo():
+        key("Via: ")
+        for numero in range(3):
+            key(attesa=0.002)
+            print(f"Semimossa {numero}")
+        key(attesa=0.3)
+        print("Arrivato da solo")
+        key("Fine: ")
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: "Via:" in finestra.area.GetValue())
+    finestra.faccia.premi("x")
+    assert pompa(lambda: any("Arrivato da solo" in testo for testo in finestra.sintesi.testi()))
+    detti = {testo.strip(): interrompi for testo, interrompi in finestra.sintesi.detti}
+    assert detti["Arrivato da solo"] is False
+    assert any(interrompi for testo, interrompi in detti.items() if "Semimossa" in testo)
+    finestra.faccia.premi("x")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
