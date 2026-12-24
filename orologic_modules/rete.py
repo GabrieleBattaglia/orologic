@@ -61,6 +61,10 @@ def _dettaglio_lichess(errore):
     except ValueError:
         return "", {}
     testo = dati.get("error") if isinstance(dati, dict) else None
+    if testo is None and isinstance(dati, dict) and dati and all(isinstance(v, list) for v in dati.values()):
+        # Certi indirizzi del sito danno i campi rifiutati senza la chiave
+        # error, come il messaggio ai membri di una squadra.
+        testo = dati
     if isinstance(testo, dict):
         campi = {str(k): ", ".join(str(m) for m in v) if isinstance(v, (list, tuple)) else str(v) for k, v in testo.items()}
         return ", ".join(f"{k}: {v}" for k, v in campi.items()), campi
@@ -168,6 +172,7 @@ PRIMA_DI_PARTIRE = (socket.gaierror, ConnectionRefusedError, ssl.SSLCertVerifica
 # non serve (issue 57).
 MOTIVI_DEL_TOKEN = ("no such token", "missing authorization header", "no such user", "login required")
 PERMESSO_MANCANTE = "missing scope:"
+PERMESSO_DI_CHI_GUIDA = "team:lead"
 
 
 def _scopo_del_permesso(permesso):
@@ -176,13 +181,18 @@ def _scopo_del_permesso(permesso):
         "team:read": _("leggere le tue squadre"),
         "team:write": _("entrare nelle squadre e uscirne"),
         "tournament:write": _("iscriverti ai tornei e crearli"),
-        "team:lead": _("scrivere ai membri della tua squadra"),
     }.get(permesso)
 
 
 def frase_del_permesso(permesso):
     """La frase che dice quale permesso manca al token, a cosa serve e come
     si rimedia."""
+    if permesso == PERMESSO_DI_CHI_GUIDA:
+        # Il login di tutti non lo chiede: rifarlo non servirebbe.
+        return _(
+            "Al tuo token manca il permesso team:lead, che serve per scrivere ai membri della "
+            "tua squadra. Lo chiede la voce messaggio, nel menu organizza di una squadra che guidi."
+        )
     scopo = _scopo_del_permesso(permesso)
     if scopo:
         return _(

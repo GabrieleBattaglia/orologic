@@ -148,6 +148,10 @@ class FacciaTerminale:
         """Creare e cambiare uno svizzero si puo' solo nella finestra."""
         return None
 
+    def messaggio_alla_squadra(self, nome, testo, partenza):
+        """Scrivere a una squadra si puo' solo nella finestra."""
+        return None
+
     def solo_i_tasti_nuovi(self):
         """Nel terminale basta buttare i tasti rimasti."""
         self.svuota_tastiera()
@@ -510,6 +514,15 @@ def modulo_dello_svizzero(torneo, campo=None, scheda=None):
     qualcosa e' da correggere; il nucleo aspetta che si chiuda, e riceve i
     dati scritti, o None se si rinuncia. Nel terminale non c'e'."""
     return _faccia.modulo_dello_svizzero(torneo, campo, scheda)
+
+
+def messaggio_alla_squadra(nome, testo="", partenza=None):
+    """Nella finestra, il testo da mandare ai membri di una squadra di
+    Lichess, che si chiama nome; il nucleo aspetta che si chiuda, e riceve il
+    testo, o None se si rinuncia. partenza e' il testo della prima apertura,
+    quando si riapre: quello che c'e' in piu' non si butta senza chiedere. Nel
+    terminale non c'e'."""
+    return _faccia.messaggio_alla_squadra(nome, testo, partenza)
 
 
 def solo_i_tasti_nuovi():

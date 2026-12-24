@@ -723,6 +723,19 @@ def test_senza_guardia_l_invio_passa_sempre(finestra):
     assert finestra.faccia.invio_buono() and finestra.faccia.invio_buono()
 
 
+def test_i_tre_suoni_di_chi_organizza_sono_diversi_da_tutti_e_firmati():
+    """Approvati da Gabriele all'ascolto il 24 dicembre 2026; stanno nella
+    collezione di GBUtils dalla V349."""
+    from GBUtils import Acusticator
+
+    nomi = ["orologic_svizzero_creato", "orologic_svizzero_modificato", "orologic_svizzero_chiuso"]
+    impronte = {repr(Acusticator.preset(nome)) for nome in nomi}
+    assert len(impronte) == 3 and repr((None, None, None)) not in impronte
+    altri = {repr(Acusticator.preset(nome)) for nome in Acusticator.usati_da("orologic") if nome not in nomi}
+    assert altri and not impronte & altri
+    assert all("orologic" in Acusticator.usato_da(nome) for nome in nomi)
+
+
 # Tappa 8: un torneo gia' creato.
 
 

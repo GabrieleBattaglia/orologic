@@ -1,9 +1,10 @@
-# Orologic, Orolichess: creare, cambiare e chiudere un torneo svizzero.
+# Orologic, Orolichess: organizzare gli svizzeri di una squadra.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, UltraCode).
 
-"""Organizzare uno svizzero di Lichess: valori, controlli, invio.
+"""Organizzare uno svizzero di Lichess: crearlo, cambiarlo, chiuderlo, e
+scrivere ai membri della squadra.
 
-Issue 57, tappe 7 e 8 del piano del 22 dicembre 2026. Uno svizzero si crea per una
+Issue 57, tappe 7, 8 e 9 del piano del 22 dicembre 2026. Uno svizzero si crea per una
 squadra che si guida; la squadra si crea soltanto sul sito. Qui non c'e' wx:
 il modulo sta in finestra_svizzero, e ci si arriva da lichess_squadre.
 
@@ -27,10 +28,16 @@ quello che non si rimanda, percio' si usa quella parziale, patch=true, che
 cambia solo i campi mandati: sta in bindPatchForm di LilaController nel
 sorgente, e non nella specifica. Se dopo una modifica password o condizioni non
 ci sono piu', Orologic lo dice e riapre il modulo (Gabriele, 24 dicembre 2026).
+
+Il messaggio ai membri va a un indirizzo del sito, fuori da /api, col permesso
+team:lead, che il login di tutti non chiede: lo chiede la prima volta la voce
+messaggio. A chi non guida la squadra quell'indirizzo risponde con una pagina,
+come se fosse andata bene: il messaggio e' partito solo se Lichess dice ok.
 """
 
 import dataclasses
 import datetime
+import json
 import unicodedata
 
 from GBUtils import Acusticator, enter_escape, menu
@@ -50,6 +57,8 @@ from .config import _
 URL_NUOVO = "https://lichess.org/api/swiss/new/{squadra}"
 URL_MODIFICA = "https://lichess.org/api/swiss/{id}/edit?patch=true"
 URL_CHIUSURA = "https://lichess.org/api/swiss/{id}/terminate"
+URL_MESSAGGIO = "https://lichess.org/team/{squadra}/pm-all"
+MESSAGGIO_MINIMO, MESSAGGIO_MASSIMO = 3, 9000
 # Le durate sono in secondi, come le vuole Lichess.
 TEMPI = (0, 15, 30, 45, 60, 90, *range(120, 481, 60), *range(600, 2701, 300), *range(3000, 10801, 600))
 INCREMENTO_MASSIMO = 120
@@ -683,14 +692,17 @@ def chiudi_un_torneo(scheda, token):
     return finita
 
 
-def gestisci(scheda, db, token):
-    """Quello che puo' fare chi ha creato il torneo. Restituisce la scheda
-    com'e' alla fine, o None se il torneo non c'e' piu'."""
+def gestisci(scheda, db, token, squadra=None):
+    """Quello che puo' fare chi ha creato il torneo. squadra e' quella del
+    torneo, quando si sa. Restituisce la scheda com'e' alla fine, o None se il
+    torneo non c'e' piu'."""
     voci = {
         "modifica": _("Cambia i dati del torneo"),
         "chiudi": _("Chiudi il torneo"),
         ".": _("Torna alla scheda del torneo"),
     }
+    if squadra and squadra.get("id"):
+        voci["messaggio"] = _("Annuncia il torneo ai membri della squadra")
     while True:
         scelta = menu(
             voci,
@@ -702,7 +714,8 @@ def gestisci(scheda, db, token):
         )
         if scelta in (".", None):
             return scheda
-        manca = rete.manca_il_permesso(token, "tournament:write")
+        # Per il messaggio il permesso e' un altro, e lo controlla lui.
+        manca = rete.manca_il_permesso(token, "tournament:write") if scelta != "messaggio" else None
         if manca:
             lichess_svizzeri._non_riuscito("{motivo}", manca)
             continue
@@ -715,9 +728,177 @@ def gestisci(scheda, db, token):
         if scheda.get("status") == "finished":
             print(_("Il torneo e' finito: non si cambia piu'."))
             return scheda
-        if scelta == "modifica":
+        if scelta == "messaggio":
+            scrivi_alla_squadra(squadra, db, token, annuncio(scheda))
+        elif scelta == "modifica":
             scheda = cambia_un_torneo(scheda, token)
         else:
             alla_fine = chiudi_un_torneo(scheda, token)
             if alla_fine is not scheda:
                 return alla_fine
+
+
+# Scrivere ai membri della squadra.
+
+
+def il_messaggio_non_va(testo):
+    """Perche' Lichess rifiuterebbe il testo, o None. I caratteri si contano
+    come li conta lui: un'emoji ne vale due."""
+    lunghezza = len(testo.encode("utf-16-le", "surrogatepass")) // 2
+    if MESSAGGIO_MINIMO <= lunghezza <= MESSAGGIO_MASSIMO:
+        return None
+    return _("Il messaggio va da {minimo} a {massimo} caratteri: questo ne ha {n}.").format(
+        minimo=MESSAGGIO_MINIMO, massimo=MESSAGGIO_MASSIMO, n=lunghezza
+    )
+
+
+def _quando_comincia(scheda, inizio):
+    """L'inizio per chi legge l'annuncio, che puo' vivere altrove: l'ora porta
+    lo scarto da UTC."""
+    if not iniziato(scheda) and inizio <= datetime.datetime.now() and scheda.get("nbPlayers", 0) < 2:
+        # Lichess lo rimanda di due minuti alla volta, per un'ora.
+        return _("comincia appena ci sono due iscritti")
+    scarto = inizio.astimezone().isoformat()[-6:]
+    cominciato = iniziato(scheda) or inizio <= datetime.datetime.now()
+    quando = _("iniziato {giorno} alle {ora}") if cominciato else _("inizia {giorno} alle {ora}")
+    return quando.format(giorno=nome_del_giorno(inizio), ora=f"{inizio:%H:%M} (UTC{scarto})")
+
+
+def annuncio(scheda):
+    """Il testo da cui partire per annunciare un torneo: nome, tempo, turni,
+    inizio e link. Chi lo riceve ne vede i primi quaranta caratteri
+    nell'avviso, percio' il nome sta davanti."""
+    torneo = dalla_scheda(scheda)
+    parti = [torneo.nome, lichess_tornei._orologio(scheda)]
+    if torneo.variante != "standard":
+        parti.append(nome_della_variante(torneo.variante))
+    parti.append(lichess_svizzeri._turni(torneo.turni))
+    parti.append(_quando_comincia(scheda, torneo.inizio))
+    aperte = lichess_svizzeri.iscrizioni_aperte(scheda)
+    testo = _("Torneo svizzero {dati}. Per iscriverti: {link}") if aperte else _("Torneo svizzero {dati}. Per seguirlo: {link}")
+    return testo.format(dati=", ".join(parti), link=lichess_svizzeri.URL_PAGINA.format(id=scheda["id"]))
+
+
+def _token_di_chi_scrive(db, token):
+    """Il token col permesso di scrivere ai membri, o None se si rinuncia. Il
+    permesso si chiede solo qui, la prima volta (Gabriele, 22 dicembre 2026):
+    il token nuovo prende il posto di quello salvato."""
+    from . import lichess_app
+
+    # Il token dei menu aperti puo' essere quello di prima.
+    prima = lichess_app.load_secrets()
+    token = prima.get("lichess_token") or token
+    permessi, errore = rete.permessi_del_token(token)
+    if errore or rete.PERMESSO_DI_CHI_GUIDA in permessi:
+        # Se Lichess non lo dice si prova: un rifiuto, poi, si spiega da se'.
+        return token
+    print(
+        _(
+            "Per scrivere ai membri serve il permesso team:lead, che il tuo token non ha. Permette anche di accettare e "
+            "allontanare i membri: Orologic lo usa solo per i messaggi. Si crea un token nuovo, che prende il posto di quello di adesso."
+        )
+    )
+    if not _domanda(_("\rCreo il token nuovo? (INVIO per si', ESC per no)\r")):
+        return None
+    profilo = lichess_app.menu_login(db, in_piu=(rete.PERMESSO_DI_CHI_GUIDA,))
+    if not profilo:
+        return None
+    vecchio, nuovo = prima.get("lichess_username"), profilo.get("username")
+    if vecchio and nuovo and vecchio.lower() != nuovo.lower():
+        # Il browser era su Lichess con un altro nome: i menu aperti, e la
+        # squadra, sono di quello di prima.
+        lichess_app.save_secrets(prima)
+        lichess_svizzeri._non_riuscito(
+            "{motivo}",
+            _("Il token nuovo e' di {nuovo}, e non di {vecchio}: resta quello di prima. Nel browser entra su Lichess come {vecchio}, e riprova.").format(
+                nuovo=nuovo, vecchio=vecchio
+            ),
+        )
+        return None
+    token = lichess_app.load_secrets().get("lichess_token")
+    permessi, errore = rete.permessi_del_token(token)
+    if not errore and rete.PERMESSO_DI_CHI_GUIDA not in permessi:
+        lichess_svizzeri._non_riuscito("{motivo}", rete.frase_del_permesso(rete.PERMESSO_DI_CHI_GUIDA))
+        return None
+    return token
+
+
+def _risposta_ok(testo):
+    try:
+        dati = json.loads(testo)
+    except ValueError:
+        return False
+    return isinstance(dati, dict) and dati.get("ok") is True
+
+
+def manda_alla_squadra(squadra, testo, token):
+    """Manda il messaggio ai membri. None se Lichess conferma, se no la frase
+    che dice com'e' andata."""
+    risposta, errore = rete.leggi(
+        URL_MESSAGGIO.format(squadra=squadra["id"]), token=token, metodo="POST", dati={"message": testo}, accetta="application/json"
+    )
+    if not errore and _risposta_ok(risposta):
+        return None
+    non_inviato = _("Messaggio non inviato. {motivo}")
+    if not errore:
+        return non_inviato.format(motivo=_("Per scrivere ai membri devi guidare la squadra e avere il permesso dei messaggi."))
+    codice = getattr(errore, "codice", None)
+    if _forse_arrivata(errore):
+        dubbio = _("Non so se il messaggio e' partito. Se lo rimandi, fallo entro dieci minuti e senza cambiarlo: Lichess non lo manda due volte.")
+        # La frase della rete direbbe di riprovare piu' tardi: dopo dieci
+        # minuti il messaggio arriverebbe a tutti una seconda volta.
+        return f"{_('Lichess ha un problema momentaneo (errore {c}).').format(c=codice) if codice else errore} {dubbio}"
+    campi = getattr(errore, "campi", {})
+    if "duplicate" in campi:
+        # Lichess si segna il testo prima di guardare i suoi limiti: non e'
+        # detto che sia partito, e non e' detto che no.
+        return _(
+            "Lichess ha gia' ricevuto questo testo negli ultimi dieci minuti, e non lo manda due volte. Se prima la risposta si era "
+            "persa, quasi di sicuro e' partito; se Lichess lo aveva fermato per i limiti, no."
+        )
+    if "message" in campi:
+        return non_inviato.format(motivo=_("Lichess non accetta il testo: {motivo}").format(motivo=campi["message"]))
+    if codice == 403 and not getattr(errore, "motivo", ""):
+        # Un permesso che manca Lichess lo nomina sempre.
+        return non_inviato.format(
+            motivo=_("Lichess ha fermato la richiesta senza dire perche': non dipende dal tuo token. Riprova fra poco, o scrivi dal sito.")
+        )
+    if codice == 429:
+        return non_inviato.format(motivo=_("{motivo} Una causa possibile: Lichess accetta dieci messaggi ogni sette giorni per squadra.").format(motivo=errore))
+    return non_inviato.format(motivo=errore)
+
+
+def scrivi_alla_squadra(squadra, db, token, testo=""):
+    """La voce messaggio: il testo, la rilettura, l'invio. Con ESC dalla
+    rilettura, o dopo un rifiuto, si torna al testo com'era."""
+    nome = squadra.get("name") or squadra["id"]
+    token = _token_di_chi_scrive(db, token)
+    if token is None:
+        return
+    partenza = testo
+    while True:
+        scritto = strato.messaggio_alla_squadra(nome, testo, partenza)
+        if scritto is None:
+            return
+        testo = scritto
+        print(_("Messaggio ai membri di {nome}").format(nome=nome) + ":")
+        print(testo)
+        n = squadra.get("nbMembers", 0)
+        membri = _("1 membro") if n == 1 else _("{n} membri").format(n=n)
+        print(
+            _(
+                "La squadra ha {membri}: il messaggio arriva a chi non ha spento i suoi avvisi. "
+                "Lichess ne accetta dieci ogni sette giorni, contando quelli di chi la guida con te."
+            ).format(membri=membri)
+        )
+        if not _domanda(_("\rMando il messaggio? (INVIO lo manda, ESC torna al testo)\r")):
+            continue
+        frase = manda_alla_squadra(squadra, testo, token)
+        if frase is None:
+            # La nota dei messaggi a un giocatore.
+            Acusticator(["c5", 0.1, 0, config.VOLUME], kind=1)
+            print(_("Messaggio inviato ai membri della squadra."))
+            return
+        lichess_svizzeri._non_riuscito("{motivo}", frase)
+        if not _domanda(_("\rTorno al testo? (INVIO per si', ESC per no)\r")):
+            return

@@ -280,10 +280,11 @@ def test_gestisci_solo_a_chi_ha_creato_il_torneo(lichess, monkeypatch):
 def test_dalla_scheda_a_gestisci(lichess, monkeypatch, sparito):
     from orologic_modules import lichess_organizza
 
+    visti = []
     mio = _svizzero(createdBy="prova")
     monkeypatch.setattr(lichess_svizzeri, "_leggi_scheda", lambda *_a, **_o: (mio, None))
     monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
-    monkeypatch.setattr(lichess_organizza, "gestisci", lambda torneo, _db, token: None if sparito else {**torneo, "status": "finished"})
+    monkeypatch.setattr(lichess_organizza, "gestisci", lambda torneo, _db, token, squadra: visti.append(squadra) or (None if sparito else {**torneo, "status": "finished"}))
     menu = []
 
     def scegli(voci, **_opzioni):
@@ -291,7 +292,8 @@ def test_dalla_scheda_a_gestisci(lichess, monkeypatch, sparito):
         return "gestisci" if len(menu) == 1 else "."
 
     monkeypatch.setattr(lichess_svizzeri, "menu", scegli)
-    lichess_svizzeri.scheda("s1", {}, None, "gettone", "Prova")
+    lichess_svizzeri.scheda("s1", {}, {"id": "prova"}, "gettone", "Prova")
+    assert visti == [{"id": "prova"}]
     # Un torneo sparito chiude la scheda; uno finito resta, senza gestisci.
     assert len(menu) == (1 if sparito else 2)
     assert sparito or "gestisci" not in menu[1]

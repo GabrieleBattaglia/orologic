@@ -135,7 +135,8 @@ def format_ratings(perfs):
 # I permessi che Orologic usa, uno per ogni cosa che fa su Lichess: sfide,
 # partite, problemi, amici, messaggi, tornei e, dalla issue 57, squadre.
 # team:lead, che serve solo a chi organizza, qui non c'e': permette anche di
-# allontanare i membri (Gabriele, 22 dicembre 2026). La pagina di creazione del
+# allontanare i membri (Gabriele, 22 dicembre 2026). Lo chiede in piu' chi
+# scrive ai membri di una squadra, la prima volta. La pagina di creazione del
 # token li riceve gia' spuntati, con la descrizione Orologic (Gabriele, 4
 # dicembre 2026): prima si apriva l'elenco dei token, e le caselle si
 # cercavano a mano fra una ventina.
@@ -154,14 +155,16 @@ PERMESSI_DEL_TOKEN = (
 )
 
 
-def indirizzo_del_token():
-    """La pagina di Lichess che crea il token, gia' compilata."""
-    permessi = "&".join(f"scopes%5B%5D={permesso}" for permesso in PERMESSI_DEL_TOKEN)
+def indirizzo_del_token(in_piu=()):
+    """La pagina di Lichess che crea il token, gia' compilata, con i permessi
+    di tutti e quelli in piu'."""
+    permessi = "&".join(f"scopes%5B%5D={permesso}" for permesso in (*PERMESSI_DEL_TOKEN, *in_piu))
     return f"https://lichess.org/account/oauth/token/create?{permessi}&description=Orologic"
 
 
-def menu_login(db):
-    """Gestisce il login e il salvataggio del token di Lichess."""
+def menu_login(db, in_piu=()):
+    """Gestisce il login e il salvataggio del token di Lichess. in_piu sono i
+    permessi da chiedere oltre a quelli di tutti."""
     print(_("Login a Lichess"))
     print(_("Per collegare Orologic a Lichess serve un token personale, che si crea sul sito di Lichess."))
     print(
@@ -178,7 +181,7 @@ def menu_login(db):
         )
     )
 
-    indirizzo = indirizzo_del_token()
+    indirizzo = indirizzo_del_token(in_piu)
     key(_("Premi un tasto per aprire il browser e generare il token su Lichess..."))
     try:
         webbrowser.open(indirizzo)
@@ -212,7 +215,7 @@ def menu_login(db):
             # Un token creato a mano, o prima che la pagina chiedesse tutto:
             # quello che non potra' fare si sa subito (issue 57).
             permessi, _errore = rete.permessi_del_token(token)
-            mancanti = [p for p in PERMESSI_DEL_TOKEN if p not in permessi] if permessi is not None else []
+            mancanti = [p for p in (*PERMESSI_DEL_TOKEN, *in_piu) if p not in permessi] if permessi is not None else []
             if mancanti:
                 print(_("A questo token mancano dei permessi: {elenco}.").format(elenco=", ".join(mancanti)))
             # Ritorniamo il profile per aggiornare l'interfaccia subito

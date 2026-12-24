@@ -676,12 +676,15 @@ def test_chi_guida_una_squadra():
     assert not lichess_squadre.la_guida({"id": "vuota"}, "Capo")
 
 
-def test_organizza_solo_a_chi_guida(lichess, scelte, organizzate):
+def test_organizza_solo_a_chi_guida(lichess, scelte, organizzate, monkeypatch):
     lichess.squadre = {"mia": _mia(), "prova": _squadra()}
-    scelte += ["organizza", "crea", ".", "."]
+    scritti = []
+    monkeypatch.setattr(lichess_squadre.lichess_organizza, "scrivi_alla_squadra", lambda squadra, _db, token: scritti.append((squadra["id"], token)))
+    scelte += ["organizza", "crea", "messaggio", ".", "."]
     lichess_squadre._scheda("mia", {}, "nuovo", "Gabry")
+    assert scritti == [("mia", "nuovo")]
     assert list(scelte.menu[0]) == ["esci", "svizzeri", "arene", "organizza", "link", "."]
-    assert list(scelte.menu[1]) == ["crea", "."]
+    assert list(scelte.menu[1]) == ["crea", "messaggio", "."]
     assert organizzate == [("mia", "nuovo", "Gabry")]
     scelte.menu.clear()
     lichess_squadre._scheda("prova", {}, "nuovo", "Gabry")

@@ -411,7 +411,7 @@ def voci_scheda(torneo=None, io=None, connesso=False, mio=False):
             voci["ritirati"] = _("Mettiti in pausa nel torneo") if iniziato else _("Togli l'iscrizione")
     voci["classifica"] = _("I punteggi dei giocatori, dal primo")
     if connesso and mio and torneo.get("status") in ("created", "started"):
-        voci["gestisci"] = _("Cambia o chiudi il torneo che hai creato")
+        voci["gestisci"] = _("Cambia, chiudi o annuncia il torneo che hai creato")
     voci["link"] = _("L'indirizzo del torneo negli appunti")
     voci["."] = _("Torna all'elenco")
     return voci
@@ -496,7 +496,7 @@ def scheda(id_torneo, db, squadra=None, token=None, username=None):
         elif scelta == "gestisci":
             from . import lichess_organizza
 
-            torneo = lichess_organizza.gestisci(torneo, db, token)
+            torneo = lichess_organizza.gestisci(torneo, db, token, squadra)
             if torneo is None:
                 # Chiuso prima dell'inizio: non c'e' piu' niente da leggere.
                 return

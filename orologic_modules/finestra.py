@@ -310,6 +310,18 @@ class ApriSvizzero(ApriImpostazioni):
         self.esito = None
 
 
+class ApriMessaggio(ApriImpostazioni):
+    """Nella fila del testo, il messaggio ai membri di una squadra di Lichess;
+    alla chiusura esito e' il testo, o None se si e' rinunciato."""
+
+    def __init__(self, nome, testo, partenza):
+        super().__init__()
+        self.nome = nome
+        self.testo = testo
+        self.partenza = partenza
+        self.esito = None
+
+
 class CambioDiForma:
     """Nella fila del testo, il punto in cui l'area cambia forma: il
     fornitore dei dati del cruscotto, o None per tornare alla console. Sta
@@ -579,6 +591,13 @@ class FacciaFinestra:
         """Il modulo per creare o cambiare uno svizzero di Lichess: i dati
         scritti, o None se si e' rinunciato."""
         richiesta = ApriSvizzero(torneo, campo, scheda)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.esito
+
+    def messaggio_alla_squadra(self, nome, testo, partenza):
+        """Il testo per i membri di una squadra di Lichess, o None se si e'
+        rinunciato."""
+        richiesta = ApriMessaggio(nome, testo, partenza)
         self._apri_e_aspetta(richiesta)
         return richiesta.esito
 
@@ -1309,6 +1328,9 @@ class Finestra(wx.Frame):
                 continue
             if isinstance(testo, ApriSvizzero):
                 wx.CallAfter(self._svizzero_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriMessaggio):
+                wx.CallAfter(self._messaggio_dal_nucleo, testo)
                 continue
             if isinstance(testo, ApriImpostazioni):
                 wx.CallAfter(self._impostazioni_dal_nucleo, testo)
@@ -2401,6 +2423,23 @@ class Finestra(wx.Frame):
                 from . import finestra_svizzero
 
                 with finestra_svizzero.FinestraSvizzero(self, richiesta.torneo, self.avvisa, richiesta.campo, richiesta.scheda) as dialogo:
+                    dialogo.ShowModal()
+                    richiesta.esito = dialogo.esito
+                if richiesta.esito is not None:
+                    self.faccia.solo_i_tasti_nuovi()
+                self._rimetti_il_fuoco()
+        finally:
+            richiesta.chiuse.set()
+
+    def _messaggio_dal_nucleo(self, richiesta):
+        """Il testo per i membri di una squadra di Lichess (issue 57)."""
+        try:
+            if self:
+                from . import finestra_messaggio
+
+                with finestra_messaggio.FinestraMessaggio(
+                    self, richiesta.nome, richiesta.testo, self.avvisa, self.chiedi_conferma, richiesta.partenza
+                ) as dialogo:
                     dialogo.ShowModal()
                     richiesta.esito = dialogo.esito
                 if richiesta.esito is not None:

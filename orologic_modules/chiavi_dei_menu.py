@@ -78,10 +78,10 @@ MENU = {
     "squadre": ("mie", "cerca", "proposte", "organizza"),
     "elenco_delle_squadre": ("avanti", "indietro"),
     "scheda_della_squadra": ("entra", "esci", "svizzeri", "arene", "organizza", "link"),
-    "organizza": ("crea",),
+    "organizza": ("crea", "messaggio"),
     "tornei_della_squadra": ("in_corso", "in_arrivo", "finiti"),
     "scheda_dello_svizzero": ("iscriviti", "attesa", "ritirati", "classifica", "gestisci", "link"),
-    "gestisci_lo_svizzero": ("modifica", "chiudi"),
+    "gestisci_lo_svizzero": ("modifica", "chiudi", "messaggio"),
     "domanda": ("INVIO",),
 }
 

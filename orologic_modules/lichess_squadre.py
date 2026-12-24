@@ -22,8 +22,8 @@ Lichess li manda dal piu' lontano al piu' vicino e ne scrive una ventina al
 secondo: quelli in arrivo si chiedono tutti e si riordinano qui, con l'attesa
 detta prima.
 
-Chi guida una squadra trova anche organizza, per creare uno svizzero
-(lichess_organizza). Lichess dice soltanto chi ha creato la squadra e chi la
+Chi guida una squadra trova anche organizza, per creare uno svizzero e
+scrivere ai membri (lichess_organizza). Lichess dice soltanto chi ha creato la squadra e chi la
 guida in modo visibile: gli altri non si riconoscono.
 """
 
@@ -262,7 +262,7 @@ def voci_scheda(squadra, token=None, connesso=False, username=None):
     voci["svizzeri"] = _("I tornei svizzeri della squadra")
     voci["arene"] = _("I tornei arena della squadra")
     if token and la_guida(squadra, username):
-        voci["organizza"] = _("Organizza i tornei della squadra")
+        voci["organizza"] = _("Crea tornei e scrivi ai membri della squadra")
     voci["link"] = _("L'indirizzo della squadra negli appunti")
     voci["."] = _("Torna all'elenco")
     return voci
@@ -371,6 +371,7 @@ def _organizza(squadra, db, token, username):
     """Quello che puo' fare chi guida la squadra."""
     voci = {
         "crea": _("Crea un torneo svizzero per la squadra"),
+        "messaggio": _("Scrivi a tutti i membri della squadra"),
         ".": _("Torna indietro"),
     }
     while True:
@@ -386,6 +387,8 @@ def _organizza(squadra, db, token, username):
             return
         if scelta == "crea":
             lichess_organizza.crea_un_torneo(squadra, db, token, username)
+        elif scelta == "messaggio":
+            lichess_organizza.scrivi_alla_squadra(squadra, db, token)
 
 
 def _scheda(id_squadra, db, token=None, username=None):
@@ -539,7 +542,7 @@ def menu_squadre(db, token=None, username=None):
         "mie": _("Le squadre di cui fai parte"),
         "cerca": _("Cerca una squadra per nome"),
         "proposte": _("Squadre che ti proponiamo, anche di giocatori ciechi"),
-        "organizza": _("Organizza i tornei delle squadre che guidi"),
+        "organizza": _("Crea tornei e scrivi ai membri nelle squadre che guidi"),
         ".": _("Torna al menu di Orolichess"),
     }
     while True:
