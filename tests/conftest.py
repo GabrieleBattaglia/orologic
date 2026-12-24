@@ -343,6 +343,35 @@ def _motore_non_in_uscita():
     engine._IN_USCITA.clear()
 
 
+@pytest.fixture
+def windows_rifiuta_una_volta(monkeypatch):
+    """Ogni file o cartella che si sposta lo tiene aperto un altro programma
+    al primo tentativo, come fa l'antivirus con un file appena scritto: e'
+    Windows, davvero, a rifiutare con l'accesso negato, e al secondo
+    tentativo il file e' libero. Restituisce gli spostamenti rifiutati."""
+    vero = os.replace
+    visti, rifiutati = set(), []
+
+    def un_file(percorso):
+        if os.path.isfile(percorso):
+            return percorso
+        return next(os.path.join(radice, nome) for radice, _cartelle, nomi in os.walk(percorso) for nome in nomi)
+
+    def replace(sorgente, destinazione):
+        if str(sorgente) in visti:
+            return vero(sorgente, destinazione)
+        visti.add(str(sorgente))
+        with open(un_file(sorgente), "rb"):
+            try:
+                return vero(sorgente, destinazione)
+            except PermissionError:
+                rifiutati.append(str(sorgente))
+                raise
+
+    monkeypatch.setattr(os, "replace", replace)
+    return rifiutati
+
+
 def righe_dell_area(vera):
     return vera.area.GetValue().split("\n")
 

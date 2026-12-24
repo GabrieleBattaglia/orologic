@@ -184,11 +184,31 @@ def test_i_nomi(registro, gestore, monkeypatch):
     assert finestra[1:] == [terminale[0], terminale[2], terminale[3], terminale[4]]
 
 
+def test_la_configurazione_del_motore_non_salvata_non_si_dice_salvata(registro, gestore, monkeypatch, tmp_path, capsys):
+    """Issue 95: EditEngineConfig mostra le impostazioni di adesso, e dice
+    salvata solo se lo e'."""
+    from orologic_modules import storage
+
+    (tmp_path / "stockfish.exe").write_bytes(b"")
+    storage.UpdateEngine({"hash_size": 77})
+    monkeypatch.setattr(engine, "dgt", _risposte(str(tmp_path), "stockfish.exe", 64, 1, 10, 30))
+    monkeypatch.setattr(storage, "_scrivi_riprovando", lambda *_a, **_k: OSError("pieno"))
+    engine.EditEngineConfig()
+    uscita = capsys.readouterr().out
+    assert "  hash_size: 77" in uscita and "Impostazioni del motore non salvate: pieno" in uscita
+    assert "Configurazione del motore salvata." not in uscita
+
+
 def test_il_motore(registro, gestore, monkeypatch, tmp_path):
     vero = tmp_path / "stockfish.exe"
     vero.write_bytes(b"")
     monkeypatch.setattr(engine, "dgt", _risposte(str(tmp_path), "stockfish.exe", 64, 1, 10, 30))
+    from orologic_modules import storage
+
     engine.EditEngineConfig()
+    cfg = storage.LoadEngine()
+    assert engine.percorso_assoluto(cfg["engine_path"]) == str(vero)
+    assert [cfg[v] for v in ("hash_size", "num_cores", "skill_level", "move_overhead")] == [64, 1, 10, 30]
     terminale = registro.prendi()
     temi.suona("motore")
     tema = registro.prendi()

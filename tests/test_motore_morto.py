@@ -93,22 +93,33 @@ def test_il_motore_spostato_si_dice_e_si_cerca(motore_finto, monkeypatch, capsys
     from orologic_modules import storage
 
     monkeypatch.setattr(engine, "_configura_opzioni", lambda cfg: None)
-    storage.SetValue("engine_config", {"engine_path": "Z:/non/esiste/stockfish.exe", "engine_is_relative": False})
+    storage.UpdateEngine({"engine_path": "Z:/non/esiste/stockfish.exe", "engine_is_relative": False})
     assert engine.InitEngine()
     assert "Il motore configurato non si trova piu'" in capsys.readouterr().out
-    cfg = storage.LoadDB()["engine_config"]
+    cfg = storage.LoadEngine()
     # Sta nella cartella di Orologic: si salva relativo.
     assert cfg["engine_is_relative"] is True and cfg["engine_path"].endswith("finto.exe")
 
 
-def test_la_configurazione_fallita_chiude_il_motore(motore_finto, monkeypatch):
+def test_il_primo_motore_trovato_si_salva(motore_finto, monkeypatch):
+    import os
+
     from orologic_modules import storage
 
+    monkeypatch.setattr(engine, "_configura_opzioni", lambda cfg: None)
+    if os.path.exists(storage.file_del_motore()):
+        os.remove(storage.file_del_motore())
+    assert storage.LoadEngine() == {}
+    assert engine.InitEngine()
+    cfg = storage.LoadEngine()
+    assert cfg["engine_path"].endswith("finto.exe") and (cfg["hash_size"], cfg["num_cores"]) == (128, 1)
+
+
+def test_la_configurazione_fallita_chiude_il_motore(motore_finto, monkeypatch):
     def guasta(_cfg):
         raise chess.engine.EngineError("opzione rifiutata")
 
     monkeypatch.setattr(engine, "_configura_opzioni", guasta)
-    storage.SetValue("engine_config", {})
     assert not engine.InitEngine()
     assert engine.ENGINE is None
     assert motore_finto[-1][1].chiuso
@@ -253,9 +264,7 @@ def test_il_motore_mancante_si_dice_una_volta(monkeypatch, capsys):
     ogni avvio del motore."""
     from orologic_modules import storage
 
-    db = storage.LoadDB()
-    db["engine_config"] = {"engine_path": "C:/non/c/e/stockfish.exe", "engine_is_relative": False}
-    monkeypatch.setattr(storage, "LoadDB", lambda *a, **k: db)
+    monkeypatch.setattr(storage, "LoadEngine", lambda: {"engine_path": "C:/non/c/e/stockfish.exe", "engine_is_relative": False})
     monkeypatch.setattr(engine, "SearchForEngine", lambda: (None, None, None))
     monkeypatch.setattr(engine, "_MOTORI_MANCANTI_DETTI", set())
     monkeypatch.setattr(engine, "ENGINE", None)
@@ -318,7 +327,7 @@ def _motori_che_muoiono(monkeypatch):
     monkeypatch.setattr(engine.chess.engine.SimpleEngine, "popen_uci", lambda _percorso, **_opzioni: Motore())
     monkeypatch.setattr(engine, "ENGINE", None)
     monkeypatch.setattr(engine, "forza", dict(engine.forza))
-    storage.SetValue("engine_config", {"engine_path": os.path.join(cartella, "finto.exe"), "engine_is_relative": False, "skill_level": 20})
+    storage.UpdateEngine({"engine_path": os.path.join(cartella, "finto.exe"), "engine_is_relative": False, "skill_level": 20})
     return nati
 
 
@@ -494,7 +503,7 @@ def test_id_e_opzioni_di_un_motore_morto_non_fanno_cadere(monkeypatch):
     assert engine.opzioni_del_motore(morto) == {} and engine.identita_del_motore(morto) == {}
     monkeypatch.setattr(engine, "ENGINE", morto)
     assert gioca._limiti_del_motore() == (1320, 3190)
-    assert engine._dati_motore({})["name"]
+    assert engine._dati_motore()["name"]
     stato = game_mode.EasyfishGameState()
     stato.human_color = chess.WHITE
     game_mode._nomi_dei_contendenti(stato, chess.pgn.Game(), morto)

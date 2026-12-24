@@ -263,9 +263,17 @@ class Navigatore(wx.Dialog):
         self.filo = threading.Thread(target=nel_filo, name="navigatore", daemon=True)
         self.filo.start()
 
+    def _chiuso(self):
+        """Vero dalla chiusura in poi. not self non basta: wx distrugge un
+        dialogo solo nel primo momento libero dopo Destroy, e prima ancora,
+        fra la chiusura e il ritorno di ShowModal, il ciclo del dialogo,
+        gia' nascosto, smaltisce la sua coda."""
+        return not self or self.ferma_l_analisi.is_set() or (self.IsModal() and not self.IsShown())
+
     def _analizzata(self, lettura):
-        # A navigatore chiuso l'analisi arrivata si scarta.
-        if not self:
+        # A navigatore chiuso l'analisi arrivata si scarta: prima poteva
+        # aprire la sua finestra a navigatore gia' chiuso.
+        if self._chiuso():
             return
         self.filo = None
         righe, verbosa, inizio = lettura

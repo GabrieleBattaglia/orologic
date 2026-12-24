@@ -118,7 +118,7 @@ def test_senza_elenco_l_eseguibile_configurato_non_resta(motore, impostazioni_ri
     vecchio = os.path.join(cartella, "stockfish", "stockfish-vecchio.exe")
     _scrivi(vecchio, "vecchio")
     _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
-    storage.SetValue("engine_config", {"engine_path": os.path.join("engine", "stockfish", "stockfish-vecchio.exe"), "engine_is_relative": True})
+    storage.UpdateEngine({"engine_path": os.path.join("engine", "stockfish", "stockfish-vecchio.exe"), "engine_is_relative": True})
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert not os.path.exists(vecchio)
@@ -196,7 +196,7 @@ def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rim
     _scrivi(lc0, "un altro motore")
     _scrivi(os.path.join(cartella, "lc0", "pesi.pb.gz"), "i suoi pesi")
     _scrivi(os.path.join(cartella, "stockfish", "stockfish-vecchio.exe"), "vecchio")
-    storage.SetValue("engine_config", {"engine_path": os.path.join("engine", "lc0", "lc0.exe"), "engine_is_relative": True})
+    storage.UpdateEngine({"engine_path": os.path.join("engine", "lc0", "lc0.exe"), "engine_is_relative": True})
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert _leggi(lc0) == "un altro motore"
@@ -205,6 +205,27 @@ def test_senza_elenco_un_altro_motore_configurato_resta(motore, impostazioni_rim
     # R209: il vecchio Stockfish non configurato, nella cartella dove il
     # nuovo mette il suo, se ne va; restava per sempre, come file dell'utente.
     assert not os.path.exists(os.path.join(cartella, "stockfish", "stockfish-vecchio.exe"))
+
+
+def test_una_cartella_tenuta_un_momento_da_un_altro_programma_si_sposta(motore, capsys, windows_rifiuta_una_volta):
+    """L'antivirus tiene un file appena scritto per qualche millesimo di
+    secondo, e Windows rifiuta di spostare la cartella che lo contiene:
+    l'installazione si fermava con Sostituzione non riuscita, a scaricamento
+    fatto, e due prove di questo file cadevano una volta su molte (22
+    dicembre 2026)."""
+    cartella, scaricati, tmp_path = motore
+    vecchia = cartella + ".vecchio"
+    _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
+    _scrivi(os.path.join(cartella, "note.txt"), "le mie note")
+    scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
+    radice, eseguibile = stockfish_installer.DownloadAndInstallEngine()
+    assert (os.path.normcase(radice), eseguibile) == (os.path.normcase(os.path.join(cartella, "stockfish")), ESEGUIBILE)
+    assert windows_rifiuta_una_volta == [cartella, cartella + ".nuovo", os.path.join(vecchia, "note.txt")]
+    uscita = capsys.readouterr().out
+    assert "Sostituzione non riuscita" not in uscita and "Non sono riuscita a riportare" not in uscita
+    assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
+    assert _leggi(os.path.join(cartella, "note.txt")) == "le mie note"
+    assert not os.path.exists(vecchia)
 
 
 def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypatch, capsys):
@@ -225,6 +246,7 @@ def test_la_cartella_vecchia_che_non_si_sposta_non_si_cancella(motore, monkeypat
         return vero_replace(sorgente, destinazione)
 
     monkeypatch.setattr(stockfish_installer.os, "replace", replace)
+    monkeypatch.setattr(stockfish_installer.storage, "ATTESA_DELLA_CARTELLA", 0.05)
     assert stockfish_installer.DownloadAndInstallEngine() == (None, None)
     assert _leggi(os.path.join(vecchia, "mio.bin")) == "il mio file"
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "vecchio"
@@ -255,13 +277,13 @@ def test_uno_scaricamento_troncato_non_fa_cadere(monkeypatch, tmp_path):
 
 
 def test_un_percorso_del_motore_che_non_e_testo_non_fa_cadere(motore, impostazioni_rimesse):
-    """R168: un engine_path che non e' testo, da un database ritoccato,
+    """R168: un engine_path che non e' testo, da un file ritoccato,
     faceva cadere l'installazione a scaricamento fatto."""
     from orologic_modules import storage
 
     cartella, scaricati, tmp_path = motore
     _scrivi(os.path.join(cartella, "stockfish", ESEGUIBILE), "vecchio")
-    storage.SetValue("engine_config", {"engine_path": 5, "engine_is_relative": True})
+    storage.UpdateEngine({"engine_path": 5, "engine_is_relative": True})
     scaricati.append(_archivio(tmp_path / "nuovo.zip", {f"stockfish/{ESEGUIBILE}": "nuovo"}))
     stockfish_installer.DownloadAndInstallEngine()
     assert _leggi(os.path.join(cartella, "stockfish", ESEGUIBILE)) == "nuovo"
@@ -284,3 +306,25 @@ def test_le_righe_col_numero_hanno_la_forma_per_uno(motore, capsys):
     assert stockfish_installer._in_breve([f"f{numero}" for numero in range(10)]).endswith(" e altri 2")
     assert stockfish_installer._riga_dei_non_riportati(["uno.bin"], "vecchia") == "Non sono riuscita a riportare un file: uno.bin. La cartella di prima resta in vecchia."
     assert config.con_gli_altri("a, b", 0) == "a, b" and config.con_gli_altri("a, b", 3) == "a, b e altri 3"
+
+
+def test_l_aggiornamento_accettato_diventa_il_motore(impostazioni_rimesse, monkeypatch, tmp_path):
+    """La proposta all'avvio: accettata, il motore configurato e' quello
+    nuovo, e memoria e core restano quelli scelti."""
+    import GBUtils
+
+    from orologic_modules import engine, storage
+
+    storage.UpdateEngine({"engine_path": "engine/stockfish/stockfish-18.exe", "engine_is_relative": True, "hash_size": 512})
+    monkeypatch.setattr(engine, "ENGINE", object())
+    monkeypatch.setattr(engine, "ENGINE_NAME", "Stockfish 18")
+    monkeypatch.setattr(engine, "CloseEngine", lambda: None)
+    monkeypatch.setattr(engine, "InitEngine", lambda: None)
+    monkeypatch.setattr(GBUtils, "enter_escape", lambda *_a, **_k: True)
+    monkeypatch.setattr(stockfish_installer.rete, "leggi_json", lambda *_a, **_k: ({"tag_name": "sf_19", "name": "Stockfish 19"}, None))
+    monkeypatch.setattr(stockfish_installer, "_asset_windows", lambda _dati: ("https://esempio.invalid/x.zip", "x.zip"))
+    monkeypatch.setattr(stockfish_installer, "DownloadAndInstallEngine", lambda: (str(tmp_path), "stockfish-19.exe"))
+    stockfish_installer.CheckForStockfishUpdatesSilent()
+    cfg = storage.LoadEngine()
+    assert engine.percorso_assoluto(cfg["engine_path"]) == str(tmp_path / "stockfish-19.exe")
+    assert cfg["hash_size"] == 512

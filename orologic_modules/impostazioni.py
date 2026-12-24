@@ -608,7 +608,7 @@ class Impostazioni:
 
     @staticmethod
     def _configurazione():
-        return dict(storage.LoadDB().get("engine_config", {}) or {})
+        return storage.LoadEngine()
 
     def _percorso_attuale(self):
         return engine.percorso_assoluto(self._configurazione().get("engine_path", ""))
@@ -663,6 +663,21 @@ class Impostazioni:
             for voce in VOCI_DEL_MOTORE:
                 dialogo.aggiorna(voce, self.riga_del_motore(voce))
 
+    @staticmethod
+    def _eseguibili(cartella):
+        """I nomi degli eseguibili di una cartella, in ordine; nessuno se la
+        cartella non c'e'."""
+        try:
+            nomi = os.listdir(engine.percorso_assoluto(cartella))
+        except OSError:
+            return []
+        return sorted(nome for nome in nomi if nome.lower().endswith(".exe"))
+
+    def _chiedi_l_eseguibile(self, dialogo, proposto):
+        return self.finestra.chiedi_valore(dialogo, _("Eseguibile del motore"),
+                                           _("Inserisci il nome dell'eseguibile del motore [{default}]: ").format(default=proposto),
+                                           proposto, "testo", 0, 64)
+
     def _percorso(self, voce, dialogo):
         percorso = self._percorso_attuale()
         cartella, eseguibile = os.path.dirname(percorso), os.path.basename(percorso)
@@ -673,10 +688,16 @@ class Impostazioni:
             if nuovo is None or nuovo == cartella:
                 return
             cartella = nuovo
+            nomi = self._eseguibili(cartella)
+            if nomi and eseguibile.lower() not in map(str.lower, nomi):
+                # Nella cartella nuova l'eseguibile ha un altro nome: se e'
+                # uno solo e' quello, altrimenti si chiede. Fino alla 9.15.5
+                # il cambio si rifiutava (issue 95).
+                eseguibile = nomi[0] if len(nomi) == 1 else self._chiedi_l_eseguibile(dialogo, nomi[0])
+                if eseguibile is None:
+                    return
         else:
-            nuovo = self.finestra.chiedi_valore(dialogo, _("Eseguibile del motore"),
-                                                _("Inserisci il nome dell'eseguibile del motore [{default}]: ").format(default=eseguibile),
-                                                eseguibile, "testo", 0, 64)
+            nuovo = self._chiedi_l_eseguibile(dialogo, eseguibile)
             if nuovo is None or nuovo == eseguibile:
                 return
             eseguibile = nuovo
@@ -711,14 +732,10 @@ class Impostazioni:
     def salva_il_motore(self, percorso_assoluto=None, **valori):
         """Scrive la configurazione del motore e lo riavvia, nel suo filo."""
 
-        def modifica(db):
-            cfg = dict(db.get("engine_config", {}) or {})
-            if percorso_assoluto:
-                cfg["engine_path"], cfg["engine_is_relative"] = engine.percorso_da_salvare(percorso_assoluto)
-            cfg.update(valori)
-            db["engine_config"] = cfg
-
-        storage.UpdateDB(modifica)
+        if percorso_assoluto:
+            engine.scegli_il_motore(percorso_assoluto, **valori)
+        else:
+            storage.UpdateEngine(valori)
         self.in_disparte(self._riavvia_il_motore)
 
     @staticmethod
@@ -743,13 +760,7 @@ class Impostazioni:
             cartella, eseguibile = stockfish_installer.DownloadAndInstallEngine()
             installato = bool(cartella and eseguibile)
             if installato:
-
-                def modifica(db):
-                    cfg = dict(db.get("engine_config", {}) or {})
-                    cfg["engine_path"], cfg["engine_is_relative"] = engine.percorso_da_salvare(os.path.join(cartella, eseguibile))
-                    db["engine_config"] = cfg
-
-                storage.UpdateDB(modifica)
+                engine.scegli_il_motore(os.path.join(cartella, eseguibile))
             # Se intanto il motore e' ripartito, per una partita o
             # un'analisi, non gli si chiude sotto (R32).
             if engine.ENGINE is not None or self.finestra.motore_in_uso():

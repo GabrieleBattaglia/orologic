@@ -282,6 +282,22 @@ def test_il_controllo_ripara_uno_scaricato_guasto(ambiente, monkeypatch, capsys)
     assert ambiente.registro[al.CHIAVE_DEL_CONTROLLO] == ADESSO.isoformat(timespec="seconds")
 
 
+def test_un_eco_pgn_tenuto_un_momento_da_un_altro_programma_si_scrive(ambiente, monkeypatch, capsys, windows_rifiuta_una_volta):
+    """L'antivirus tiene un file appena scritto per qualche millesimo di
+    secondo, e Windows ne rifiuta la sostituzione: le aperture nuove non si
+    salvavano, e la prova qui sopra cadeva una volta su molte (22 dicembre
+    2026)."""
+    _scrivi_eco(ambiente.pacchetto, FILE, ADESSO - datetime.timedelta(days=100))
+    _scrivi_eco(ambiente.scaricato, FILE, ADESSO - datetime.timedelta(days=61))
+    monkeypatch.setattr(rete, "leggi_json", lambda _indirizzo, **_opzioni: (_elenco(CAMBIATI), None))
+    monkeypatch.setattr(GBUtils, "scarica", _scarica_da(CAMBIATI))
+    assert al.controlla(ADESSO)
+    assert windows_rifiuta_una_volta == [str(ambiente.scaricato) + ".orologic"]
+    assert "non si sono salvate" not in capsys.readouterr().out
+    assert board_utils.percorso_eco() == str(ambiente.scaricato)
+    assert ambiente.registro[al.CHIAVE_DEL_CONTROLLO] == ADESSO.isoformat(timespec="seconds")
+
+
 def test_load_eco_database_legge_la_copia_in_uso(ambiente):
     _scrivi_eco(ambiente.pacchetto, FILE, datetime.datetime(2026, 11, 30))
     _scrivi_eco(ambiente.scaricato, CAMBIATI, datetime.datetime(2026, 12, 31))
@@ -364,6 +380,7 @@ def test_la_scrittura_fallita_non_lascia_il_provvisorio(tmp_path, monkeypatch):
         raise PermissionError(13, "file occupato")
 
     monkeypatch.setattr(os, "replace", occupato)
+    monkeypatch.setattr(storage, "ATTESA_DELLO_SPOSTAMENTO", 0.05)
     with pytest.raises(OSError):
         archivio_pgn.scrivi_il_file(str(destinazione), "dopo")
     assert destinazione.read_text(encoding="utf-8") == "prima"

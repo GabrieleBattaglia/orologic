@@ -316,17 +316,6 @@ def SetMultipv(m):
 
 def SearchForEngine():
     """Cerca il motore UCI nel sistema. Restituisce (path, exe, False)"""
-    if sys.platform == "win32":
-        # Cartella usata dalle versioni vecchie: nessuna parte del
-        # programma la crea piu', ma chi aggiorna da lontano puo' averla
-        # ancora, quindi si continua a guardarci dentro.
-        appdata_path = os.path.join(
-            os.environ.get("LOCALAPPDATA", ""), "Orologic", "Engine", "stockfish"
-        )
-        if os.path.exists(appdata_path):
-            for f in os.listdir(appdata_path):
-                if f.endswith(".exe"):
-                    return appdata_path, f, False
     local_dir = percorso_salvataggio("engine")
     if os.path.exists(local_dir):
         # Anche nelle sottocartelle: l'archivio di Stockfish si estrae in
@@ -336,6 +325,19 @@ def SearchForEngine():
             for f in sorted(file):
                 if f.lower().endswith(".exe"):
                     return radice, f, False
+    if sys.platform == "win32":
+        # Cartella usata dalle versioni vecchie: nessuna parte del
+        # programma la crea piu', ma chi aggiorna da lontano puo' averla
+        # ancora, quindi si continua a guardarci dentro. Per ultima: fino
+        # alla 9.15.4 veniva prima, e uno Stockfish vecchio rimasto li'
+        # vinceva su quello scaricato (issue 95).
+        appdata_path = os.path.join(
+            os.environ.get("LOCALAPPDATA", ""), "Orologic", "Engine", "stockfish"
+        )
+        if os.path.exists(appdata_path):
+            for f in os.listdir(appdata_path):
+                if f.endswith(".exe"):
+                    return appdata_path, f, False
     return None, None, False
 
 
@@ -381,7 +383,7 @@ def InitEngine():
     analysis_time = db["default_analysis_time"]
     multipv = db["default_multipv"]
 
-    cfg = db.get("engine_config", {})
+    cfg = storage.LoadEngine()
     if not cfg:
         p, e, _unused_v = SearchForEngine()
         if not (p and e):
@@ -398,7 +400,7 @@ def InitEngine():
         # salvava sempre assoluto, e spostando la cartella il motore non si
         # trovava piu' (R49).
         cfg["engine_path"], cfg["engine_is_relative"] = percorso_da_salvare(percorso_assoluto(os.path.join(p, e)))
-        storage.SetValue("engine_config", cfg)
+        storage.UpdateEngine(cfg, solo_i_mancanti=True)
 
     percorso_configurato = cfg.get("engine_path", "")
     path = (
@@ -423,9 +425,7 @@ def InitEngine():
             ENGINE_NAME = "Nessuno"
             return False
         path = percorso_assoluto(os.path.join(p, e))
-        cfg = dict(cfg)
-        cfg["engine_path"], cfg["engine_is_relative"] = percorso_da_salvare(path)
-        storage.SetValue("engine_config", cfg)
+        scegli_il_motore(path)
     try:
         # Senza la sua finestra: dal pacchetto senza console, su Windows,
         # Stockfish ne aprirebbe una nera tutta sua.
@@ -460,7 +460,7 @@ def forza_della_configurazione():
     di ogni analisi; la partita dopo rimette la sua forza da se'."""
     if ENGINE is None:
         return
-    livello = storage.LoadDB().get("engine_config", {}).get("skill_level", 20)
+    livello = storage.LoadEngine().get("skill_level", 20)
     # Le opzioni di un motore morto sollevano EngineTerminatedError, che
     # getattr non prende: Easyfish e le analisi cadevano prima che interroga
     # potesse riavviare il motore (R186). Vuote, la forza non si tocca, e il
@@ -2095,7 +2095,7 @@ def _parametri_analisi_automatica(pgn_game, db):
     )
 
 
-def _dati_motore(db):
+def _dati_motore():
     """Nome, autore e opzioni del motore, per il rapporto finale."""
     engine_metadata = {}
     if ENGINE:
@@ -2104,7 +2104,7 @@ def _dati_motore(db):
         engine_metadata["name"] = identita.get("name", _("Sconosciuto"))
         engine_metadata["author"] = identita.get("author", _("Sconosciuto"))
 
-        cfg = db.get("engine_config", {})
+        cfg = storage.LoadEngine()
         engine_metadata["options"] = {
             "Hash": cfg.get("hash_size", "?"),
             "Threads": cfg.get("num_cores", "?"),
@@ -2347,7 +2347,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
         mosse_da_saltare,
         last_valid_eco_entry,
     ) = parametri
-    engine_metadata = _dati_motore(db)
+    engine_metadata = _dati_motore()
 
     # Senza le righe di uguali attorno: niente separatori grafici (R90).
     print(_("\nInizio analisi... (Premi ESC per interrompere)"))
@@ -2686,6 +2686,13 @@ def percorso_da_salvare(percorso_assoluto):
     return percorso_assoluto, False
 
 
+def scegli_il_motore(percorso, **valori):
+    """Salva il motore di questo computer, dal suo percorso assoluto, e gli
+    altri valori dati."""
+    salvato, relativo = percorso_da_salvare(percorso)
+    storage.UpdateEngine({"engine_path": salvato, "engine_is_relative": relativo, **valori})
+
+
 def percorso_assoluto(percorso_salvato):
     """Il percorso assoluto del motore da quello salvato nella
     configurazione."""
@@ -2729,8 +2736,7 @@ def MenuMotore():
 def EditEngineConfig(initial_path=None, initial_executable=None):
     CloseEngine()  # Importante: rilascia il file exe se in uso
     print(_("\nImposta configurazione del motore scacchistico\n"))
-    db = storage.LoadDB()
-    engine_config = db.get("engine_config", {})
+    engine_config = storage.LoadEngine()
     if engine_config:
         print(_("Configurazione attuale del motore:"))
         for opzione, val in engine_config.items():
@@ -2850,7 +2856,7 @@ def EditEngineConfig(initial_path=None, initial_executable=None):
         "skill_level": skill_level,
         "move_overhead": move_overhead,
     }
-    storage.SetValue("engine_config", engine_config)
+    storage.UpdateEngine(engine_config)
     # Salvata solo se lo e' (R136).
     if storage.salvataggio_riuscito():
         print(_("Configurazione del motore salvata."))

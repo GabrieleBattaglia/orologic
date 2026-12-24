@@ -187,12 +187,12 @@ def DownloadAndInstallEngine():
         return None, None
     try:
         if os.path.exists(destinazione):
-            os.replace(destinazione, vecchio)
-        os.replace(lavorazione, destinazione)
+            storage.sposta(destinazione, vecchio, storage.ATTESA_DELLA_CARTELLA)
+        storage.sposta(lavorazione, destinazione, storage.ATTESA_DELLA_CARTELLA)
     except OSError as e:
         print(_("Sostituzione non riuscita: {motivo}").format(motivo=e))
         if os.path.exists(vecchio) and not os.path.exists(destinazione):
-            os.replace(vecchio, destinazione)
+            storage.sposta(vecchio, destinazione, storage.ATTESA_DELLA_CARTELLA)
             print(_("Ripristinato il motore precedente."))
         shutil.rmtree(lavorazione, ignore_errors=True)
         return None, None
@@ -275,8 +275,8 @@ def _eseguibile_configurato(cartella):
     configurazione indica, se sta dentro cartella; altrimenti None (R150).
     Anche per un percorso che non e' testo, da un database ritoccato: prima
     faceva cadere l'installazione a scaricamento fatto (R168)."""
-    impostazioni = storage.LoadDB().get("engine_config", {})
-    percorso = impostazioni.get("engine_path") if isinstance(impostazioni, dict) else None
+    impostazioni = storage.LoadEngine()
+    percorso = impostazioni.get("engine_path")
     if not isinstance(percorso, str) or not percorso:
         return None
     assoluto = os.path.abspath(config.percorso_salvataggio(percorso) if impostazioni.get("engine_is_relative") else percorso)
@@ -305,7 +305,7 @@ def _rimetti_la_cartella_rimasta(vecchio, destinazione):
                 return True
     da_parte = "{cartella}-{ora}".format(cartella=vecchio, ora=time.strftime("%Y%m%d-%H%M%S"))
     try:
-        os.replace(vecchio, da_parte)
+        storage.sposta(vecchio, da_parte, storage.ATTESA_DELLA_CARTELLA)
     except OSError:
         return False
     print(_("La cartella di un aggiornamento passato resta in {cartella}, con i file che conteneva.").format(cartella=da_parte))
@@ -346,7 +346,7 @@ def CheckForStockfishUpdatesSilent():
     """Se esiste una versione piu' recente di Stockfish, propone di installarla."""
     from GBUtils import enter_escape
 
-    from . import engine, storage
+    from . import engine
 
     if not engine.ENGINE or "stockfish" not in engine.ENGINE_NAME.lower():
         return
@@ -400,19 +400,6 @@ def CheckForStockfishUpdatesSilent():
         engine.InitEngine()
         return
 
-    percorso = os.path.join(cartella, eseguibile)
-    base = config.percorso_salvataggio("")
-
-    def aggiorna_motore(db):
-        cfg = db.get("engine_config", {})
-        try:
-            cfg["engine_path"] = os.path.relpath(percorso, base)
-            cfg["engine_is_relative"] = True
-        except ValueError:
-            cfg["engine_path"] = percorso
-            cfg["engine_is_relative"] = False
-        db["engine_config"] = cfg
-
-    storage.UpdateDB(aggiorna_motore)
+    engine.scegli_il_motore(os.path.join(cartella, eseguibile))
     print(_("Aggiornamento completato."))
     engine.InitEngine()

@@ -37,7 +37,7 @@ import time
 import chess
 import chess.pgn
 
-from . import board_utils, config, pgn_search
+from . import board_utils, config, pgn_search, storage
 from .config import _
 
 # La lettura sta in lettura_pgn, leggera, per i processi paralleli; i
@@ -836,7 +836,8 @@ def copia_di_sicurezza(percorso):
 
 def scrivi_il_file(percorso, testo, a_capo="\n", bom=False):
     """Il testo nel file, in UTF-8, coi ritorni a capo del file: prima in un
-    file accanto, poi al posto dell'originale."""
+    file accanto, poi al posto dell'originale, riprovando se un altro
+    programma lo tiene un momento."""
     if a_capo != "\n":
         testo = testo.replace("\n", a_capo)
     temporaneo = percorso + ".orologic"
@@ -847,7 +848,7 @@ def scrivi_il_file(percorso, testo, a_capo="\n", bom=False):
             # file nuovo poteva restare vuoto o di zeri (R185).
             file.flush()
             os.fsync(file.fileno())
-        os.replace(temporaneo, percorso)
+        storage.sposta(temporaneo, percorso)
     except OSError:
         # Col file occupato o il disco pieno il provvisorio restava accanto
         # al file (R205); l'errore sale come prima.
