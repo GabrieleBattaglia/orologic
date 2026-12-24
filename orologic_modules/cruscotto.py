@@ -16,6 +16,10 @@ Qui ci sono solo funzioni pure, che si provano senza finestra:
             prompt, che aggiunge la finestra.
 Il consumo dopo ogni semimossa e' quello dell'orologio di chi l'ha giocata,
 come %bp e %np del prompt (Gabriele, 20 novembre 2026).
+
+Dalla issue 57 il cruscotto serve anche dove una partita non c'e': l'attesa
+fra i turni di uno svizzero da' le sue righe gia' pronte, e si leggono nella
+stessa area, col cursore che resta dov'era (Gabriele, 24 dicembre 2026).
 """
 
 import chess
@@ -247,14 +251,27 @@ def _riga_degli_orologi(dati):
     return [("orologi", " ".join(parti))]
 
 
+def dati_pronti(righe_pronte):
+    """I dati di un cruscotto senza partita: le righe, come coppie (sezione,
+    testo), le ha gia' scritte chi le fornisce. Senza scacchiera, e quindi
+    senza quella interattiva."""
+    return {"righe": righe_pronte, "board": None}
+
+
+def _coi_messaggi(risultato, messaggi):
+    risultato.append(("messaggi", _("Messaggi:")))
+    risultato.extend(("messaggi", testo) for testo in messaggi[-MESSAGGI_MOSTRATI:])
+    return risultato
+
+
 def righe(dati, messaggi):
     """Le righe del cruscotto, come coppie (sezione, testo), senza il prompt."""
+    if dati.get("righe") is not None:
+        return _coi_messaggi(list(dati["righe"]), messaggi)
     risultato = _righe_delle_informazioni(dati)
     risultato.extend(("info", testo) for testo in dati.get("in_piu", ()))
     if dati["board"] is not None:
         risultato.extend(("scacchiera", riga) for riga in scacchiera(dati["board"], varianti.dal_lato_del_nero(dati["board"], dati["mio"] == chess.BLACK)))
     risultato.extend(_riga_degli_orologi(dati))
     risultato.extend(_righe_delle_mosse(dati))
-    risultato.append(("messaggi", _("Messaggi:")))
-    risultato.extend(("messaggi", testo) for testo in messaggi[-MESSAGGI_MOSTRATI:])
-    return risultato
+    return _coi_messaggi(risultato, messaggi)

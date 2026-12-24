@@ -201,3 +201,14 @@ def test_la_voce_delle_sfide_non_ripete_la_chiave():
     voce = lichess_app.voce_delle_sfide([{"challenger": {"name": "Mario"}}], [])
     assert not voce.startswith("Sfide")
     assert "Mario" in voce
+
+
+def test_una_partita_di_torneo_non_e_l_avversario_cercato(monkeypatch):
+    """Issue 57: la partita di un'arena o di uno svizzero che comincia mentre
+    si cerca un avversario si apriva come se fosse quella cercata."""
+    vecchie = {"nowPlaying": [{"gameId": "vecchia"}]}
+    di_torneo = {"nowPlaying": [{"gameId": "vecchia"}, {"gameId": "svizzera", "swissId": "s1"}, {"gameId": "arena", "tournamentId": "t1"}]}
+    con_la_nuova = {"nowPlaying": [*di_torneo["nowPlaying"], {"gameId": "nuova"}]}
+    _richieste, lette = _ricerca_finta(monkeypatch, [(vecchie, None), (di_torneo, None), (con_la_nuova, None)])
+    assert lichess_app.seek_game("token", PARAMETRI_DELLA_RICERCA) == "nuova"
+    assert len(lette) >= 3

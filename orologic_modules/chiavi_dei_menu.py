@@ -79,7 +79,7 @@ MENU = {
     "elenco_delle_squadre": ("avanti", "indietro"),
     "scheda_della_squadra": ("entra", "esci", "svizzeri", "arene", "link"),
     "tornei_della_squadra": ("in_corso", "in_arrivo", "finiti"),
-    "scheda_dello_svizzero": ("classifica", "link"),
+    "scheda_dello_svizzero": ("iscriviti", "attesa", "ritirati", "classifica", "link"),
     "domanda": ("INVIO",),
 }
 

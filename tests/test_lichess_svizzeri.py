@@ -8,7 +8,7 @@ import datetime
 
 import pytest
 
-from orologic_modules import config, lichess_svizzeri
+from orologic_modules import config, lichess_svizzeri, rete
 
 
 def _svizzero(quando=None, **altro):
@@ -66,7 +66,7 @@ def test_la_riga_segna_quello_che_non_si_gioca():
 
 def test_la_scheda_di_uno_svizzero_in_arrivo():
     giorno, ora = _locale(UN_GIORNO)
-    torneo = _svizzero(nextRound={"at": "2026-01-10T20:30:00Z", "in": 303401}, password=True)
+    torneo = _svizzero(nextRound={"in": 303401}, password=True)
     assert lichess_svizzeri.righe_scheda(torneo, "Lichess Swiss") == [
         "Rapid",
         "Torneo svizzero della squadra Lichess Swiss.",
@@ -173,3 +173,239 @@ def test_la_classifica(monkeypatch, capsys):
     giocatori.clear()
     lichess_svizzeri._classifica(_svizzero())
     assert "La classifica e' ancora vuota." in capsys.readouterr().out
+
+
+# L'iscrizione e il ritiro (issue 57, tappa 6).
+
+
+class _Lichess:
+    """Lichess per l'iscrizione: i rifiuti da dare, uno dopo l'altro."""
+
+    def __init__(self):
+        self.torneo = _svizzero()
+        self.giocatore = None
+        self.rifiuti = []
+        self.mandate = []
+        self.manca = None
+        self.in_corso = []
+
+    def leggi_json(self, url, token=None, metodo="GET", dati=None, timeout=None):
+        if metodo == "POST":
+            self.mandate.append((url.removeprefix("https://lichess.org/api/swiss/"), dict(dati or {}), token))
+            motivo = self.rifiuti.pop(0) if self.rifiuti else None
+            if motivo:
+                return None, rete.ErroreDiRete(f"Lichess ha rifiutato la richiesta: {motivo}", 400, motivo)
+            return {"ok": True}, None
+        if "/player/" in url:
+            assert url == "https://lichess.org/swiss/s1/player/prova" and token is None
+            if isinstance(self.giocatore, str):
+                return None, rete.ErroreDiRete(self.giocatore)
+            return (self.giocatore, None) if self.giocatore else (None, rete.ErroreDiRete("non trovato", 404))
+        if "account/playing" in url:
+            return {"nowPlaying": self.in_corso}, None
+        return dict(self.torneo), None
+
+
+@pytest.fixture
+def lichess(monkeypatch):
+    finto = _Lichess()
+    monkeypatch.setattr(rete, "leggi_json", finto.leggi_json)
+    monkeypatch.setattr(rete, "manca_il_permesso", lambda _token, _permesso: finto.manca)
+    finto.suoni = []
+
+    class Suoni:
+        def __call__(self, *_argomenti, **_opzioni):
+            finto.suoni.append("errore")
+
+        def play(self, nome, **_opzioni):
+            finto.suoni.append(nome)
+
+    monkeypatch.setattr(lichess_svizzeri, "Acusticator", Suoni())
+    return finto
+
+
+@pytest.mark.parametrize(
+    ("campi", "aperte"),
+    [
+        ({}, True),
+        ({"status": "started", "round": 4}, True),
+        ({"status": "started", "round": 5}, False),
+        ({"status": "started", "round": 2, "nbRounds": 5}, True),
+        ({"status": "started", "round": 3, "nbRounds": 5}, False),
+        ({"status": "finished", "round": 1}, False),
+    ],
+)
+def test_ci_si_iscrive_fino_a_meta_dei_turni(campi, aperte):
+    assert lichess_svizzeri.iscrizioni_aperte(_svizzero(**campi)) is aperte
+
+
+def test_le_voci_della_scheda_seguono_l_iscrizione():
+    def voci(io=None, connesso=True, **campi):
+        return list(lichess_svizzeri.voci_scheda(_svizzero(**campi), io, connesso))
+
+    sempre = ["classifica", "link", "."]
+    in_corso = {"status": "started", "round": 2}
+    assert voci() == ["iscriviti", *sempre]
+    assert voci(connesso=False) == sempre
+    assert voci({"rank": 1}) == ["attesa", "ritirati", *sempre]
+    assert voci({"rank": 1, "absent": True}, **in_corso) == ["attesa", *sempre]
+    assert voci(**in_corso) == ["iscriviti", *sempre]
+    # Oltre la meta' non ci si iscrive, ma chi c'e' resta.
+    assert voci(status="started", round=6) == sempre
+    assert voci({"rank": 1}, status="started", round=6) == ["attesa", "ritirati", *sempre]
+    assert voci({"rank": 1}, status="finished") == sempre
+    assert voci(clock={"limit": 180, "increment": 0}) == sempre
+
+
+def test_la_scheda_dice_se_sei_iscritto():
+    def ultima(io=None, **campi):
+        return lichess_svizzeri.righe_scheda(_svizzero(verdicts={}, **campi), io=io, connesso=True)[-1]
+
+    in_corso = {"status": "started", "round": 5, "nbOngoing": 3}
+    assert ultima({"rank": 7}) == "Sei iscritto."
+    assert ultima({"rank": 7}, **in_corso) == "Sei iscritto, al posto 7."
+    assert ultima({"rank": 7, "absent": True}, **in_corso) == "Sei in pausa nel torneo, al posto 7."
+    assert ultima(**in_corso) == "Le iscrizioni sono chiuse: si entrava fino al turno 4."
+    assert ultima() == "Per iscriverti devi far parte della squadra."
+
+
+def test_l_iscrizione_con_la_password(lichess, monkeypatch, capsys):
+    """Una password sbagliata si richiede; il torneo che ne ha presa una dopo
+    la lettura della scheda si scopre dal rifiuto."""
+    scritte = ["sbagliata", "giusta"]
+    monkeypatch.setattr(lichess_svizzeri, "dgt", lambda *_argomenti, **_opzioni: scritte.pop(0))
+    lichess.rifiuti = ["Wrong entry code"]
+    assert lichess_svizzeri.iscriviti(_svizzero(password=True), "token") is True
+    assert lichess.mandate == [("s1/join", {"password": "sbagliata"}, "token"), ("s1/join", {"password": "giusta"}, "token")]
+    assert "La password non e' giusta." in capsys.readouterr().out
+    scritte[:] = [""]
+    lichess.rifiuti = ["Wrong entry code"]
+    assert lichess_svizzeri.iscriviti(_svizzero(), "token") is False
+    assert lichess.mandate[2:] == [("s1/join", {}, "token")]
+
+
+@pytest.mark.parametrize(
+    ("motivo", "frase"),
+    [
+        ("You don't satisfy the tournament requirements", "Non soddisfi le condizioni del torneo."),
+        ("This tournament cannot be entered", "Il torneo non accetta piu' iscritti."),
+        ("You are joining too many tournaments", "Ti sei iscritto a troppi tornei in poco tempo: riprova piu' tardi."),
+        ("You are not in the team of this tournament", "Questo svizzero e' solo per i membri della sua squadra."),
+        ("Something new", "Lichess ha rifiutato la richiesta: Something new"),
+    ],
+)
+def test_i_rifiuti_nella_lingua_di_chi_gioca(lichess, capsys, motivo, frase):
+    lichess.rifiuti = [motivo]
+    assert lichess_svizzeri.iscriviti(_svizzero(), "token") is False
+    assert f"Iscrizione non riuscita. {frase}" in capsys.readouterr().out and lichess.suoni == ["errore"]
+
+
+def test_senza_permesso_o_a_torneo_finito_non_si_manda_niente(lichess, capsys):
+    """A un torneo finito Lichess direbbe di si' lo stesso."""
+    assert lichess_svizzeri.iscriviti(_svizzero(status="finished"), "token") is False
+    lichess.manca = "Manca tournament:write."
+    assert lichess_svizzeri.iscriviti(_svizzero(), "token") is False
+    uscita = capsys.readouterr().out
+    assert not lichess.mandate and "non ci si iscrive piu'" in uscita and "Manca tournament:write." in uscita
+
+
+@pytest.mark.parametrize(("vuole", "entrato", "iscritto"), [(True, True, True), (True, False, False), (False, True, False)])
+def test_chi_non_e_nella_squadra_ci_entra_da_qui(lichess, monkeypatch, capsys, vuole, entrato, iscritto):
+    from orologic_modules import lichess_squadre
+
+    monkeypatch.setattr(lichess_svizzeri, "enter_escape", lambda _domanda: vuole)
+    monkeypatch.setattr(lichess_squadre, "entra_e_dillo", lambda squadra, token: entrato)
+    lichess.rifiuti = ["You are not in the team of this tournament"]
+    assert lichess_svizzeri.iscriviti(_svizzero(), "token", {"id": "ciechi", "name": "Ciechi"}) is iscritto
+    assert "Prima entra nella squadra Ciechi" in capsys.readouterr().out
+    assert len(lichess.mandate) == (2 if iscritto else 1)
+
+
+def test_entrato_nella_squadra_il_secondo_rifiuto_si_dice(lichess, monkeypatch, capsys):
+    from orologic_modules import lichess_squadre
+
+    monkeypatch.setattr(lichess_svizzeri, "enter_escape", lambda _domanda: True)
+    monkeypatch.setattr(lichess_squadre, "entra_e_dillo", lambda squadra, token: True)
+    lichess.rifiuti = ["You are not in the team of this tournament"] * 2
+    assert lichess_svizzeri.iscriviti(_svizzero(), "token", {"id": "ciechi"}) is False
+    assert "solo per i membri della sua squadra" in capsys.readouterr().out
+
+
+def test_il_ritiro_prima_e_dopo_l_inizio(lichess, capsys):
+    domani = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(days=1)
+    assert lichess_svizzeri.ritirati(_svizzero(domani), "token")
+    assert capsys.readouterr().out == "Non sei piu' iscritto al torneo.\n"
+    assert lichess_svizzeri.ritirati(_svizzero(domani, status="started"), "token")
+    assert "Sei in pausa: i punti restano" in capsys.readouterr().out
+    # La scheda di prima dell'inizio, a torneo cominciato: Lichess mette in
+    # pausa, e la partita del primo turno va avanti.
+    lichess.in_corso = [{"gameId": "g1", "swissId": "s1"}]
+    assert lichess_svizzeri.ritirati(_svizzero(), "token")
+    uscita = capsys.readouterr().out
+    assert "Sei in pausa: i punti restano" in uscita and "La tua partita di questo turno continua" in uscita
+    assert lichess.mandate == [("s1/withdraw", {}, "token")] * 3 and lichess.suoni == ["orologic_torneo_ritiro"] * 3
+    # Rimandato per mancanza di giocatori: Lichess sposta l'ora del primo
+    # turno, e il torneo non e' cominciato.
+    fra_poco = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(seconds=40)
+    lichess.in_corso = []
+    assert lichess_svizzeri.ritirati(_svizzero(nextRound={"at": fra_poco.isoformat(), "in": 40}), "token")
+    assert capsys.readouterr().out == "Non sei piu' iscritto al torneo.\n"
+    lichess.rifiuti = ["no"]
+    assert not lichess_svizzeri.ritirati(_svizzero(), "token") and "Ritiro non riuscito." in capsys.readouterr().out
+
+
+def test_dalla_scheda_all_attesa(lichess, monkeypatch, capsys):
+    """Iscriversi porta nell'attesa, e al ritorno le voci sono quelle nuove;
+    chi e' in pausa rientra iscrivendosi di nuovo."""
+    from orologic_modules import lichess_attesa_svizzera
+
+    menu, attese = [], []
+    scelte = ["iscriviti", "attesa", "ritirati", "."]
+
+    def scegli(voci, **_opzioni):
+        menu.append(list(voci))
+        return scelte.pop(0)
+
+    def attesa(torneo, token, username, db, detto=None):
+        attese.append((torneo["id"], token, username, detto))
+        lichess.giocatore = {"rank": 3, "absent": len(attese) == 1}
+
+    monkeypatch.setattr(lichess_svizzeri, "menu", scegli)
+    monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
+    monkeypatch.setattr(lichess_attesa_svizzera, "attesa", attesa)
+    lichess.torneo = _svizzero(status="started", round=1)
+    lichess_svizzeri.scheda("s1", {}, {"id": "ciechi", "name": "Ciechi"}, "token", "Prova")
+    # Dopo il ritiro Lichess tiene ancora la scheda di prima: vale la pausa.
+    assert [voci[:2] for voci in menu] == [["iscriviti", "classifica"], ["attesa", "classifica"], ["attesa", "ritirati"], ["attesa", "classifica"]]
+    assert attese == [("s1", "token", "Prova", "Sei iscritto al torneo svizzero Rapid.")] * 2
+    assert [mandata[0] for mandata in lichess.mandate] == ["s1/join", "s1/join", "s1/withdraw"]
+    uscita = capsys.readouterr().out
+    # L'iscrizione la dice l'attesa, fra i suoi messaggi.
+    assert "Sei iscritto al torneo svizzero" not in uscita and "Torneo svizzero della squadra Ciechi." in uscita
+
+
+def test_senza_sapere_se_si_e_iscritti_attesa_e_pausa_restano(lichess, monkeypatch, capsys):
+    """Oltre la meta' dei turni un iscritto, con la sua scheda non letta,
+    restava senza attesa e senza pausa, mentre Lichess lo abbinava."""
+    from orologic_modules import lichess_attesa_svizzera
+
+    menu, scelte = [], ["attesa", "."]
+    monkeypatch.setattr(lichess_svizzeri, "menu", lambda voci, **_opzioni: menu.append(list(voci)) or scelte.pop(0))
+    monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
+    monkeypatch.setattr(lichess_attesa_svizzera, "attesa", lambda *_argomenti, **_opzioni: None)
+    lichess.giocatore = "senza rete"
+    lichess.torneo = _svizzero(status="started", round=7, nbOngoing=2)
+    lichess_svizzeri.scheda("s1", {}, None, "token", "Prova")
+    uscita = capsys.readouterr().out
+    assert "Non so se sei iscritto. senza rete" in uscita and "iscrizioni sono chiuse" not in uscita
+    assert menu[0][:2] == ["attesa", "ritirati"]
+    # Nel dubbio ci si iscrive di nuovo: per chi c'e' gia' non cambia niente.
+    assert [mandata[0] for mandata in lichess.mandate] == ["s1/join"]
+
+
+def test_il_prossimo_turno_si_conta_adesso():
+    """Lichess tiene la scheda per un minuto, e i secondi che ci scrive sono
+    di quando l'ha preparata."""
+    fra_dieci = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(seconds=10.5)
+    torneo = _svizzero(status="started", round=3, nextRound={"at": fra_dieci.isoformat(), "in": 60})
+    assert "Prossimo turno fra 10 secondi." in lichess_svizzeri.righe_scheda(torneo)

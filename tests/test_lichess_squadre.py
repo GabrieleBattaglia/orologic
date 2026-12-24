@@ -630,3 +630,23 @@ def test_l_arena_finita(lichess, scelte, capsys):
     _apri_la_scheda(lichess, scelte, _squadra(), "arene", "finiti", riga)
     assert "Finito." in capsys.readouterr().out
     assert list(scelte.menu[3]) == ["classifica", "link", "."]
+
+
+def test_dallo_svizzero_si_entra_nella_squadra(lichess, scelte, domande, capsys):
+    """Issue 57, tappa 6: l'iscrizione a uno svizzero fa entrare da qui. Una
+    richiesta gia' fatta non si rifa', e una squadra che intanto si e' aperta
+    si'."""
+    lichess.squadre = {"prova": _squadra()}
+    identificativo = _squadra()["id"]
+
+    def entra(**campi):
+        lichess.squadre = {identificativo: _squadra(**campi)}
+        lichess.moduli.clear()
+        return lichess_squadre.entra_e_dillo({"id": identificativo}, "nuovo")
+
+    assert entra() is True and len(lichess.moduli) == 1
+    assert "Sei entrato nella squadra" in capsys.readouterr().out
+    assert entra(joined=True) is True and not lichess.moduli
+    assert entra(open=False, requested=True) is False and not lichess.moduli
+    assert "Hai gia' chiesto di entrare" in capsys.readouterr().out
+    assert entra(requested=True) is True and len(lichess.moduli) == 1

@@ -249,3 +249,12 @@ def test_esc_nella_plancia_scrive_il_comando_della_modalita(finestra):
     for tasto in "x\r":
         finestra.faccia.premi(tasto)
     assert pompa(lambda: risposte == [".", "x"])
+
+
+def test_un_cruscotto_senza_partita_mostra_le_sue_righe(finestra):
+    """Issue 57: l'attesa di uno svizzero da' le righe gia' pronte."""
+    righe = [("info", "Turno 3 di 5"), ("vicini", "5. Prova, mezzo punto")]
+    dati = cruscotto.dati_pronti(righe)
+    assert cruscotto.righe(dati, ["uno", "due"]) == [*righe, ("messaggi", "Messaggi:"), ("messaggi", "uno"), ("messaggi", "due")]
+    # Le righe di chi le fornisce non si toccano.
+    assert len(righe) == 2 and dati["board"] is None

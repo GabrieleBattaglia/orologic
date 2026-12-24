@@ -264,6 +264,24 @@ def _di_l_ingresso(squadra, connesso):
         print(_("Lichess ha ricevuto la richiesta."))
 
 
+def entra_e_dillo(squadra, token):
+    """Entra nella squadra e dice com'e' andata. Vero se adesso se ne fa
+    parte: lo usa anche l'iscrizione a uno svizzero, che e' solo per i
+    membri. La squadra si rilegge prima, per sapere se e' chiusa."""
+    squadra, connesso = _riletta(squadra, False, token)
+    if connesso and squadra.get("joined"):
+        return True
+    if connesso and squadra.get("requested") and not squadra.get("open"):
+        # Rifarla non cambia niente, e chiederebbe un altro messaggio.
+        print(_("Hai gia' chiesto di entrare: la richiesta aspetta, o non e' stata accettata."))
+        return False
+    if not entra(squadra, token):
+        return False
+    squadra, connesso = _riletta(squadra, connesso, token)
+    _di_l_ingresso(squadra, connesso)
+    return bool(connesso and squadra.get("joined"))
+
+
 def _scegli_un_torneo(tornei, tipo, squadra, db, token, username):
     """L'elenco dei tornei, da cui si apre la scheda."""
     voci, scelti = lichess_tornei.voci_per_riga(
@@ -276,7 +294,7 @@ def _scegli_un_torneo(tornei, tipo, squadra, db, token, username):
         if scelta in (".", None):
             return
         if tipo == "svizzeri":
-            lichess_svizzeri.scheda(scelti[scelta]["id"], db, squadra.get("name"))
+            lichess_svizzeri.scheda(scelti[scelta]["id"], db, squadra, token, username)
         else:
             lichess_tornei._scheda(scelti[scelta], token, db, username)
 

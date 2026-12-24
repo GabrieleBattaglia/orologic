@@ -2097,9 +2097,14 @@ def seek_game(token, params_dict):
 
     def partita_nuova():
         """La partita in corso che prima non c'era, o None; una lettura
-        fallita non trova niente."""
+        fallita non trova niente. Quella di un torneo, che comincia mentre
+        si cerca, non e' la partita cercata: la annuncia il flusso degli
+        eventi, e si trova in riprendi (issue 57)."""
         partite, _motivo = leggi_le_partite_attive(token)
-        return next((g["gameId"] for g in partite or () if g["gameId"] not in initial_games), None)
+        return next(
+            (g["gameId"] for g in partite or () if g["gameId"] not in initial_games and not g.get("tournamentId") and not g.get("swissId")),
+            None,
+        )
 
     t = threading.Thread(target=do_seek, daemon=True)
     t.start()
@@ -2192,6 +2197,20 @@ def seek_game(token, params_dict):
         ui.pulisci_riga()
         print(_("Ricerca terminata o interrotta."))
         return None
+
+
+def riprendi_la_partita(game_id, partite, token, username, db):
+    """Riapre una partita in corso, scelta fra partite. Quella di uno
+    svizzero, nella finestra, si riapre dalla sua attesa: finita la partita si
+    resta li' ad aspettare il turno dopo, invece di tornare al menu. Nel
+    terminale l'attesa non c'e', e si riapre la partita sola (issue 57)."""
+    svizzero = next((g.get("swissId") for g in partite if g.get("gameId") == game_id), None)
+    if svizzero and strato.con_la_plancia():
+        from . import lichess_attesa_svizzera
+
+        lichess_attesa_svizzera.dalla_partita(svizzero, game_id, token, username, db)
+        return
+    lichess_board.play_game(game_id, token, username, svizzero=svizzero)
 
 
 def menu_gioca(db):
@@ -2318,9 +2337,7 @@ def menu_gioca(db):
             )
             # Esc, o Invio a vuoto, vale come la voce punto.
             if game_scelto not in (".", None):
-                lichess_board.play_game(
-                    game_scelto, token, secrets.get("lichess_username")
-                )
+                riprendi_la_partita(game_scelto, games, token, secrets.get("lichess_username"), db)
 
 
 def run():
@@ -2464,9 +2481,7 @@ def run():
             )
             # Esc, o Invio a vuoto, vale come la voce punto.
             if game_scelto not in (".", None):
-                lichess_board.play_game(
-                    game_scelto, token, secrets.get("lichess_username")
-                )
+                riprendi_la_partita(game_scelto, active_games, token, secrets.get("lichess_username"), db)
         elif scelta == "login":
             scorda_cache_rete()
             new_profile = menu_login(db)

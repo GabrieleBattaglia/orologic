@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 9.13.10\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-24 14:11+0100\n"
+"POT-Creation-Date: 2026-12-24 15:23+0100\n"
 "PO-Revision-Date: 2026-12-08 07:39+0000\n"
 "Last-Translator: Yeter Orhan\n"
 "Language: tr\n"
@@ -255,7 +255,7 @@ msgstr ""
 "(Evet için ENTER, hayır için ESC): "
 
 #: orologic.py:403 orologic_modules/lichess_app.py:556
-#: orologic_modules/lichess_app.py:2434 orologic_modules/lichess_squadre.py:460
+#: orologic_modules/lichess_app.py:2451 orologic_modules/lichess_squadre.py:478
 msgid ""
 "\n"
 "Scegli un'azione: "
@@ -291,7 +291,7 @@ msgid "Desideri l'analisi automatica? (INVIO per si', ESC per manuale): "
 msgstr "Otomatik analiz ister misiniz? (Evet için ENTER, manuel analiz için ESC): "
 
 #: orologic.py:517 orologic_modules/easyfish/drawing.py:87
-#: orologic_modules/lichess_app.py:2252
+#: orologic_modules/lichess_app.py:2271
 msgid "sconosciuto"
 msgstr "bilinmiyor"
 
@@ -1067,7 +1067,7 @@ msgid "Errore imprevisto durante l'analisi del PGN: {error}"
 msgstr "PGN ayrıştırılırken beklenmeyen hata: {error}"
 
 #: orologic_modules/board_utils.py:1378 orologic_modules/controlli.py:289
-#: orologic_modules/cruscotto.py:69 orologic_modules/cruscotto.py:230
+#: orologic_modules/cruscotto.py:73 orologic_modules/cruscotto.py:234
 #: orologic_modules/easyfish/constants.py:26
 #: orologic_modules/easyfish/easyfish_app.py:744
 #: orologic_modules/easyfish/easyfish_app.py:1083
@@ -1076,9 +1076,10 @@ msgstr "PGN ayrıştırılırken beklenmeyen hata: {error}"
 #: orologic_modules/easyfish/interaction.py:204
 #: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1904
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1027
-#: orologic_modules/lichess_app.py:1741 orologic_modules/lichess_app.py:2306
-#: orologic_modules/lichess_app.py:2447 orologic_modules/lichess_board.py:35
-#: orologic_modules/lichess_board.py:957 orologic_modules/lichess_board.py:1569
+#: orologic_modules/lichess_app.py:1741 orologic_modules/lichess_app.py:2325
+#: orologic_modules/lichess_app.py:2464 orologic_modules/lichess_board.py:35
+#: orologic_modules/lichess_board.py:1061
+#: orologic_modules/lichess_board.py:1712
 #: orologic_modules/memoboard_app.py:1000
 #: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
 #: orologic_modules/rapporto_pgn.py:573 orologic_modules/tempo_app.py:54
@@ -1087,7 +1088,7 @@ msgid "Bianco"
 msgstr "Beyaz"
 
 #: orologic_modules/board_utils.py:1378 orologic_modules/controlli.py:289
-#: orologic_modules/cruscotto.py:70 orologic_modules/cruscotto.py:231
+#: orologic_modules/cruscotto.py:74 orologic_modules/cruscotto.py:235
 #: orologic_modules/easyfish/constants.py:28
 #: orologic_modules/easyfish/easyfish_app.py:744
 #: orologic_modules/easyfish/easyfish_app.py:1083
@@ -1096,9 +1097,10 @@ msgstr "Beyaz"
 #: orologic_modules/easyfish/interaction.py:204
 #: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1905
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1028
-#: orologic_modules/lichess_app.py:1741 orologic_modules/lichess_app.py:2306
-#: orologic_modules/lichess_app.py:2447 orologic_modules/lichess_board.py:36
-#: orologic_modules/lichess_board.py:958 orologic_modules/lichess_board.py:1569
+#: orologic_modules/lichess_app.py:1741 orologic_modules/lichess_app.py:2325
+#: orologic_modules/lichess_app.py:2464 orologic_modules/lichess_board.py:36
+#: orologic_modules/lichess_board.py:1062
+#: orologic_modules/lichess_board.py:1712
 #: orologic_modules/memoboard_app.py:1000
 #: orologic_modules/modello_prompt.py:497 orologic_modules/orologio.py:70
 #: orologic_modules/rapporto_pgn.py:573 orologic_modules/tempo_app.py:55
@@ -2697,92 +2699,92 @@ msgstr "{chi}: dönem tükendi, {n} kaldı."
 msgid "{chi}: periodo canadese nuovo, {m} mosse in {p}."
 msgstr "{chi}: yeni Kanada dönemi, {p} içinde {m} hamle."
 
-#: orologic_modules/cruscotto.py:138
+#: orologic_modules/cruscotto.py:142
 #, python-brace-format
 msgid "in {tempo}"
 msgstr "{tempo} içinde"
 
-#: orologic_modules/cruscotto.py:173
+#: orologic_modules/cruscotto.py:177
 msgid "Ultime mosse: nessuna."
 msgstr "Son hamleler: yok."
 
-#: orologic_modules/cruscotto.py:185
+#: orologic_modules/cruscotto.py:189
 msgid "Ultime mosse:"
 msgstr "Son hamleler:"
 
-#: orologic_modules/cruscotto.py:193
+#: orologic_modules/cruscotto.py:197
 #, python-brace-format
 msgid "Bianco: {bianco}. Nero: {nero}."
 msgstr "Beyaz: {bianco}. Siyah: {nero}."
 
-#: orologic_modules/cruscotto.py:196
+#: orologic_modules/cruscotto.py:200
 #, python-brace-format
 msgid "Mossa {n}."
 msgstr "Hamle {n}."
 
-#: orologic_modules/cruscotto.py:198 orologic_modules/scacchiera.py:284
+#: orologic_modules/cruscotto.py:202 orologic_modules/scacchiera.py:284
 #: orologic_modules/scacchiera.py:297
 msgid "Tocca al Bianco."
 msgstr "Sıra Beyaz'da."
 
-#: orologic_modules/cruscotto.py:198 orologic_modules/scacchiera.py:284
+#: orologic_modules/cruscotto.py:202 orologic_modules/scacchiera.py:284
 #: orologic_modules/scacchiera.py:297
 msgid "Tocca al Nero."
 msgstr "Sıra Siyah'ta."
 
-#: orologic_modules/cruscotto.py:200
+#: orologic_modules/cruscotto.py:204
 msgid "Orologi in pausa."
 msgstr "Saatler duraklatıldı."
 
-#: orologic_modules/cruscotto.py:202
+#: orologic_modules/cruscotto.py:206
 msgid "Senza orologio."
 msgstr "Saat yok."
 
-#: orologic_modules/cruscotto.py:207
+#: orologic_modules/cruscotto.py:211
 msgid "Materiale pari."
 msgstr "Materyal eşit."
 
-#: orologic_modules/cruscotto.py:209
+#: orologic_modules/cruscotto.py:213
 #, python-brace-format
 msgid "Materiale: il Bianco ha {n} in più."
 msgstr "Materyal: Beyaz {n} fazla."
 
-#: orologic_modules/cruscotto.py:211
+#: orologic_modules/cruscotto.py:215
 #, python-brace-format
 msgid "Materiale: il Nero ha {n} in più."
 msgstr "Materyal: Siyah {n} fazla."
 
-#: orologic_modules/cruscotto.py:213
+#: orologic_modules/cruscotto.py:217
 #, python-brace-format
 msgid "Mosse al controllo: {n}."
 msgstr "Süre kontrolüne kalan hamle: {n}."
 
-#: orologic_modules/cruscotto.py:219 orologic_modules/lichess_app.py:1688
-#: orologic_modules/lichess_board.py:184 orologic_modules/lichess_board.py:801
-#: orologic_modules/lichess_board.py:1573
+#: orologic_modules/cruscotto.py:223 orologic_modules/lichess_app.py:1688
+#: orologic_modules/lichess_board.py:184 orologic_modules/lichess_board.py:905
+#: orologic_modules/lichess_board.py:1716
 #, python-brace-format
 msgid "Variante: {variante}."
 msgstr "Varyant: {variante}."
 
-#: orologic_modules/cruscotto.py:238
+#: orologic_modules/cruscotto.py:242
 msgid "in moto"
 msgstr "çalışıyor"
 
-#: orologic_modules/cruscotto.py:242
+#: orologic_modules/cruscotto.py:246
 msgid "Orologi pari."
 msgstr "Saatler eşit."
 
-#: orologic_modules/cruscotto.py:244
+#: orologic_modules/cruscotto.py:248
 #, python-brace-format
 msgid "Il Bianco ha {tempo} in più."
 msgstr "Beyazın {tempo} fazlası var."
 
-#: orologic_modules/cruscotto.py:246
+#: orologic_modules/cruscotto.py:250
 #, python-brace-format
 msgid "Il Nero ha {tempo} in più."
 msgstr "Siyahın {tempo} fazlası var."
 
-#: orologic_modules/cruscotto.py:258
+#: orologic_modules/cruscotto.py:262
 msgid "Messaggi:"
 msgstr "Mesajlar:"
 
@@ -2837,8 +2839,8 @@ msgstr "Onayla"
 #: orologic_modules/dialoghi.py:226 orologic_modules/dialoghi.py:297
 #: orologic_modules/dialoghi.py:499 orologic_modules/dialoghi.py:972
 #: orologic_modules/finestra_archivi.py:167
-#: orologic_modules/finestra_editor.py:108 orologic_modules/lichess_app.py:2274
-#: orologic_modules/lichess_app.py:2310 orologic_modules/lichess_app.py:2456
+#: orologic_modules/finestra_editor.py:108 orologic_modules/lichess_app.py:2293
+#: orologic_modules/lichess_app.py:2329 orologic_modules/lichess_app.py:2473
 #: orologic_modules/lichess_profiler.py:597
 msgid "Annulla"
 msgstr "İptal"
@@ -2927,7 +2929,7 @@ msgstr "Denetim masası arka planı"
 msgid "Sfondo area"
 msgstr "Alan arka planı"
 
-#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:777
+#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:785
 msgid "Plancia"
 msgstr "Denetim masası"
 
@@ -3373,7 +3375,7 @@ msgstr ""
 msgid "Comandi dell'analisi"
 msgstr "Analiz komutları"
 
-#: orologic_modules/engine.py:1190 orologic_modules/lichess_board.py:938
+#: orologic_modules/engine.py:1190 orologic_modules/lichess_board.py:1042
 msgid ""
 "\n"
 "Comandi disponibili:"
@@ -3674,7 +3676,7 @@ msgstr "Beyaz kazanır"
 msgid "Vince il Nero"
 msgstr "Siyah kazanır"
 
-#: orologic_modules/engine.py:1884 orologic_modules/lichess_board.py:416
+#: orologic_modules/engine.py:1884 orologic_modules/lichess_board.py:489
 msgid "Patta"
 msgstr "Beraberlik"
 
@@ -4203,46 +4205,46 @@ msgid ""
 "raccolte."
 msgstr "Şimdiye kadar: {p} konum sorgulandı, {a} oyun açıldı, {r} oyun toplandı."
 
-#: orologic_modules/finestra.py:772
+#: orologic_modules/finestra.py:780
 #, python-brace-format
 msgid "Orologic {versione}"
 msgstr "Orologic {versione}"
 
-#: orologic_modules/finestra.py:780
+#: orologic_modules/finestra.py:788
 msgid "Console"
 msgstr "Konsol"
 
-#: orologic_modules/finestra.py:1146
+#: orologic_modules/finestra.py:1154
 msgid "Copia"
 msgstr "Kopyala"
 
-#: orologic_modules/finestra.py:1147
+#: orologic_modules/finestra.py:1155
 msgid "Seleziona tutto"
 msgstr "Tümünü seç"
 
-#: orologic_modules/finestra.py:1579
+#: orologic_modules/finestra.py:1587
 msgid "Un'altra riga nell'area."
 msgstr "Alanda bir satır daha."
 
-#: orologic_modules/finestra.py:1579
+#: orologic_modules/finestra.py:1587
 #, python-brace-format
 msgid "Altre {n} righe nell'area."
 msgstr "Alanda {n} satır daha."
 
-#: orologic_modules/finestra.py:1815
+#: orologic_modules/finestra.py:1823
 msgid "Spazio: per accedere alla scacchiera interattiva"
 msgstr "Boşluk: etkileşimli tahtayı açmak için"
 
-#: orologic_modules/finestra.py:2468
+#: orologic_modules/finestra.py:2481
 msgid "Orologic si e' fermato per un errore."
 msgstr "Orologic bir hata nedeniyle durdu."
 
-#: orologic_modules/finestra.py:2470
+#: orologic_modules/finestra.py:2483
 #, python-brace-format
 msgid "Il testo resta nel registro degli errori: {file}"
 msgstr "Metin hata günlüğünde saklanıyor: {file}"
 
-#: orologic_modules/finestra.py:2477
+#: orologic_modules/finestra.py:2490
 msgid "Errore di Orologic"
 msgstr "Orologic hatası"
 
@@ -6487,7 +6489,7 @@ msgid "Partita terminata."
 msgstr "Oyun bitti."
 
 #: orologic_modules/game_flow.py:897 orologic_modules/gioca.py:193
-#: orologic_modules/lichess_board.py:2052
+#: orologic_modules/lichess_board.py:2148
 msgid ""
 "Vuoi vedere come hai usato il tempo a tua disposizione? (INVIO per si', "
 "ESC per no): "
@@ -6496,7 +6498,7 @@ msgstr ""
 "ENTER, hayır için ESC): "
 
 #: orologic_modules/game_flow.py:903 orologic_modules/gioca.py:200
-#: orologic_modules/lichess_board.py:2060
+#: orologic_modules/lichess_board.py:2156
 msgid "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
 msgstr ""
 "Hamle sürelerini PGN'ye kaydetmek ister misiniz? (Evet için ENTER, hayır "
@@ -7284,7 +7286,7 @@ msgstr ""
 
 #: orologic_modules/lichess_app.py:365 orologic_modules/lichess_app.py:549
 #: orologic_modules/lichess_app.py:879 orologic_modules/lichess_app.py:1291
-#: orologic_modules/lichess_app.py:2213
+#: orologic_modules/lichess_app.py:2232
 msgid "Torna al menu Lichess"
 msgstr "Lichess menüsüne dön"
 
@@ -7331,7 +7333,7 @@ msgstr ""
 
 #: orologic_modules/lichess_app.py:393 orologic_modules/lichess_app.py:506
 #: orologic_modules/lichess_app.py:570 orologic_modules/lichess_app.py:1334
-#: orologic_modules/lichess_app.py:2490 orologic_modules/lichess_board.py:1990
+#: orologic_modules/lichess_app.py:2505 orologic_modules/lichess_board.py:2139
 #: orologic_modules/lichess_stats.py:187 orologic_modules/lichess_stats.py:197
 #: orologic_modules/lichess_stats.py:207 orologic_modules/lichess_stats.py:222
 #: orologic_modules/lichess_stats.py:446
@@ -7508,12 +7510,12 @@ msgid "Non stai seguendo nessuno o e' impossibile recuperare la lista."
 msgstr "Kimseyi takip etmiyorsunuz veya liste alınamıyor."
 
 #: orologic_modules/lichess_app.py:585 orologic_modules/lichess_app.py:1352
-#: orologic_modules/lichess_app.py:2272
+#: orologic_modules/lichess_app.py:2291
 msgid "ONLINE"
 msgstr "ÇEVRİMİÇİ"
 
 #: orologic_modules/lichess_app.py:585 orologic_modules/lichess_app.py:1354
-#: orologic_modules/lichess_app.py:2272
+#: orologic_modules/lichess_app.py:2291
 msgid "Offline"
 msgstr "Çevrimdışı"
 
@@ -7739,7 +7741,7 @@ msgstr "Uzun (3 hamle)"
 msgid "Partite di Maestri"
 msgstr "Usta oyunları"
 
-#: orologic_modules/lichess_app.py:820 orologic_modules/lichess_board.py:412
+#: orologic_modules/lichess_app.py:820 orologic_modules/lichess_board.py:485
 msgid "Scacco matto"
 msgstr "Şah mat"
 
@@ -7852,7 +7854,7 @@ msgid "Un problema scelto da Lichess per te"
 msgstr "Lichess'in sizin için seçtiği bir bulmaca"
 
 #: orologic_modules/lichess_app.py:886 orologic_modules/lichess_app.py:1298
-#: orologic_modules/lichess_app.py:2220 orologic_modules/lichess_stats.py:313
+#: orologic_modules/lichess_app.py:2239 orologic_modules/lichess_stats.py:313
 msgid ""
 "\n"
 "Scegli un'opzione: "
@@ -8098,11 +8100,13 @@ msgid "Canali TV non recuperati. {motivo}"
 msgstr "TV kanalları alınamadı. {motivo}"
 
 #: orologic_modules/lichess_app.py:1389 orologic_modules/lichess_app.py:1576
-#: orologic_modules/lichess_app.py:2305 orologic_modules/lichess_app.py:2446
-#: orologic_modules/lichess_board.py:1513
-#: orologic_modules/lichess_board.py:1518
-#: orologic_modules/lichess_board.py:1897 orologic_modules/lichess_eventi.py:75
-#: orologic_modules/lichess_eventi.py:125
+#: orologic_modules/lichess_app.py:2324 orologic_modules/lichess_app.py:2463
+#: orologic_modules/lichess_attesa_svizzera.py:125
+#: orologic_modules/lichess_attesa_svizzera.py:1106
+#: orologic_modules/lichess_board.py:1654
+#: orologic_modules/lichess_board.py:1659
+#: orologic_modules/lichess_board.py:2046 orologic_modules/lichess_eventi.py:78
+#: orologic_modules/lichess_eventi.py:128
 #: orologic_modules/lichess_profiler.py:566
 #: orologic_modules/lichess_profiler.py:572
 #: orologic_modules/memoboard_app.py:168 orologic_modules/memoboard_app.py:582
@@ -8190,7 +8194,7 @@ msgstr "süre sınırı yok"
 msgid "classificata"
 msgstr "dereceli"
 
-#: orologic_modules/lichess_app.py:1568 orologic_modules/lichess_svizzeri.py:53
+#: orologic_modules/lichess_app.py:1568 orologic_modules/lichess_svizzeri.py:59
 #: orologic_modules/lichess_tornei.py:115
 msgid "amichevole"
 msgstr "dostane"
@@ -8408,7 +8412,7 @@ msgstr ""
 "Meydan okuma Lichess onaylamadan geri çekildi: zaten gitmişse 20 saniye "
 "içinde kendiliğinden sona erer."
 
-#: orologic_modules/lichess_app.py:1943 orologic_modules/lichess_app.py:2658
+#: orologic_modules/lichess_app.py:1943 orologic_modules/lichess_app.py:2673
 msgid "Sfida annullata."
 msgstr "Meydan okuma iptal edildi."
 
@@ -8439,7 +8443,7 @@ msgstr "Lichess ile bağlantı kapandı: meydan okuma geri çekildi."
 msgid "Il collegamento con Lichess si e' chiuso: la sfida non e' piu' attiva."
 msgstr "Lichess ile bağlantı kapandı: meydan okuma artık etkin değil."
 
-#: orologic_modules/lichess_app.py:2029 orologic_modules/lichess_app.py:2119
+#: orologic_modules/lichess_app.py:2029 orologic_modules/lichess_app.py:2124
 #, python-brace-format
 msgid "Ricerca interrotta. {motivo}"
 msgstr "Arama kesildi. {motivo}"
@@ -8457,7 +8461,7 @@ msgstr ""
 msgid "Ricerca non partita: le partite in corso non si leggono. {motivo}"
 msgstr "Arama başlatılmadı: devam eden oyunlar okunamıyor. {motivo}"
 
-#: orologic_modules/lichess_app.py:2107
+#: orologic_modules/lichess_app.py:2112
 msgid ""
 "\n"
 "Ricerca avversario in corso... (Premi ESC per annullare)"
@@ -8465,26 +8469,26 @@ msgstr ""
 "\n"
 "Rakip aranıyor... (İptal için ESC'ye basın)"
 
-#: orologic_modules/lichess_app.py:2124
+#: orologic_modules/lichess_app.py:2129
 msgid "Ricerca annullata."
 msgstr "Arama iptal edildi."
 
-#: orologic_modules/lichess_app.py:2137
+#: orologic_modules/lichess_app.py:2142
 #, python-brace-format
 msgid ""
 "Ricerca avversario in corso da {m:02d}:{s:02d}... (Premi ESC per "
 "annullare)"
 msgstr "{m:02d}:{s:02d} süredir rakip aranıyor... (İptal için ESC'ye basın)"
 
-#: orologic_modules/lichess_app.py:2189
+#: orologic_modules/lichess_app.py:2194
 msgid "Avversario trovato!"
 msgstr "Rakip bulundu!"
 
-#: orologic_modules/lichess_app.py:2193
+#: orologic_modules/lichess_app.py:2198
 msgid "Ricerca terminata o interrotta."
 msgstr "Arama sona erdi veya kesildi."
 
-#: orologic_modules/lichess_app.py:2201
+#: orologic_modules/lichess_app.py:2220
 msgid ""
 "\n"
 "Devi prima effettuare il login per giocare."
@@ -8492,31 +8496,31 @@ msgstr ""
 "\n"
 "Oynamak için önce giriş yapmalısınız."
 
-#: orologic_modules/lichess_app.py:2205
+#: orologic_modules/lichess_app.py:2224
 msgid "          GIOCA PARTITA"
 msgstr "          OYUN OYNA"
 
-#: orologic_modules/lichess_app.py:2208
+#: orologic_modules/lichess_app.py:2227
 msgid "Un avversario a caso, con la cadenza che scegli"
 msgstr "Seçtiğiniz süre kontrolüyle rastgele bir rakip"
 
-#: orologic_modules/lichess_app.py:2209
+#: orologic_modules/lichess_app.py:2228
 msgid "Gioca contro il computer"
 msgstr "Bilgisayara karşı oyna"
 
-#: orologic_modules/lichess_app.py:2210
+#: orologic_modules/lichess_app.py:2229
 msgid "Manda una sfida a un giocatore che conosci"
 msgstr "Tanıdığınız bir oyuncuya meydan okuyun"
 
-#: orologic_modules/lichess_app.py:2211
+#: orologic_modules/lichess_app.py:2230
 msgid "Sfide in attesa, ricevute e inviate"
 msgstr "Bekleyen meydan okumalar, alınan ve gönderilen"
 
-#: orologic_modules/lichess_app.py:2212
+#: orologic_modules/lichess_app.py:2231
 msgid "Torna alla partita in corso"
 msgstr "Devam eden oyuna dön"
 
-#: orologic_modules/lichess_app.py:2229
+#: orologic_modules/lichess_app.py:2248
 msgid ""
 "\n"
 "Impostazioni per la ricerca dell'avversario:"
@@ -8524,11 +8528,11 @@ msgstr ""
 "\n"
 "Rakip arama ayarları:"
 
-#: orologic_modules/lichess_app.py:2237
+#: orologic_modules/lichess_app.py:2256
 msgid "Livello di Stockfish (da 1 a 8, predefinito 3): "
 msgstr "Stockfish Düzeyi (1'den 8'e, varsayılan 3): "
 
-#: orologic_modules/lichess_app.py:2244
+#: orologic_modules/lichess_app.py:2263
 msgid ""
 "\n"
 "Impostazioni della partita:"
@@ -8536,7 +8540,7 @@ msgstr ""
 "\n"
 "Oyun Ayarları:"
 
-#: orologic_modules/lichess_app.py:2247
+#: orologic_modules/lichess_app.py:2266
 msgid ""
 "\n"
 "Avvio partita in corso..."
@@ -8544,16 +8548,16 @@ msgstr ""
 "\n"
 "Oyun başlatılıyor..."
 
-#: orologic_modules/lichess_app.py:2251
+#: orologic_modules/lichess_app.py:2270
 #, python-brace-format
 msgid "Partita avviata! ID: {id}"
 msgstr "Oyun başladı! ID: {id}"
 
-#: orologic_modules/lichess_app.py:2260
+#: orologic_modules/lichess_app.py:2279
 msgid "Recupero lista degli amici..."
 msgstr "Arkadaş listesi alınıyor..."
 
-#: orologic_modules/lichess_app.py:2265
+#: orologic_modules/lichess_app.py:2284
 msgid ""
 "Non stai seguendo nessun amico. Usa il Profilatore per cercare e seguire "
 "altri giocatori."
@@ -8561,12 +8565,12 @@ msgstr ""
 "Hiçbir arkadaşı takip etmiyorsunuz. Diğer oyuncuları aramak ve takip "
 "etmek için Profil bölümünü kullanın."
 
-#: orologic_modules/lichess_app.py:2273
+#: orologic_modules/lichess_app.py:2292
 #, python-brace-format
 msgid "{u} ({o})"
 msgstr "{u} ({o})"
 
-#: orologic_modules/lichess_app.py:2280
+#: orologic_modules/lichess_app.py:2299
 msgid ""
 "\n"
 "Scegli un amico da sfidare: "
@@ -8574,7 +8578,7 @@ msgstr ""
 "\n"
 "Meydan okumak için bir arkadaş seçin: "
 
-#: orologic_modules/lichess_app.py:2288
+#: orologic_modules/lichess_app.py:2307
 #: orologic_modules/lichess_profiler.py:702
 msgid ""
 "\n"
@@ -8583,20 +8587,20 @@ msgstr ""
 "\n"
 "Meydan Okuma Ayarları:"
 
-#: orologic_modules/lichess_app.py:2297
+#: orologic_modules/lichess_app.py:2316
 msgid "Cerco partite in corso..."
 msgstr "Devam eden oyunlar aranıyor..."
 
-#: orologic_modules/lichess_app.py:2300
+#: orologic_modules/lichess_app.py:2319
 msgid "Non hai partite attive."
 msgstr "Etkin oyununuz yok."
 
-#: orologic_modules/lichess_app.py:2307
+#: orologic_modules/lichess_app.py:2326
 #, python-brace-format
 msgid "Contro {o} (Sei il {c})"
 msgstr "{o} karşısında (Siz {c} taşlarla oynuyorsunuz)"
 
-#: orologic_modules/lichess_app.py:2316 orologic_modules/lichess_app.py:2462
+#: orologic_modules/lichess_app.py:2335 orologic_modules/lichess_app.py:2479
 msgid ""
 "\n"
 "Scegli la partita da riprendere: "
@@ -8604,119 +8608,119 @@ msgstr ""
 "\n"
 "Devam ettirilecek oyunu seçin: "
 
-#: orologic_modules/lichess_app.py:2336
+#: orologic_modules/lichess_app.py:2353
 msgid "Connessione a Lichess in corso..."
 msgstr "Lichess'e bağlanılıyor..."
 
-#: orologic_modules/lichess_app.py:2340 orologic_modules/lichess_app.py:2422
+#: orologic_modules/lichess_app.py:2357 orologic_modules/lichess_app.py:2439
 msgid "Utente"
 msgstr "Kullanıcı"
 
-#: orologic_modules/lichess_app.py:2368
+#: orologic_modules/lichess_app.py:2385
 msgid "Esci da Lichess e togli il token"
 msgstr "Lichess'ten çık ve belirteci kaldır"
 
-#: orologic_modules/lichess_app.py:2373
+#: orologic_modules/lichess_app.py:2390
 msgid "La partita in sospeso, 1 attiva"
 msgstr "Bitmemiş oyun, 1 etkin"
 
-#: orologic_modules/lichess_app.py:2377
+#: orologic_modules/lichess_app.py:2394
 #, python-brace-format
 msgid "Le partite in sospeso, {n} attive"
 msgstr "Bitmemiş oyunlar, {n} etkin"
 
-#: orologic_modules/lichess_app.py:2388
+#: orologic_modules/lichess_app.py:2405
 msgid "Entra su Lichess col tuo token"
 msgstr "Belirtecinizle Lichess'e giriş yapın"
 
-#: orologic_modules/lichess_app.py:2390
+#: orologic_modules/lichess_app.py:2407
 msgid "Problemi tattici da risolvere"
 msgstr "Çözülecek taktik bulmacaları"
 
-#: orologic_modules/lichess_app.py:2392
+#: orologic_modules/lichess_app.py:2409
 #, python-brace-format
 msgid " (Partite: {p})"
 msgstr " (Oyunlar: {p})"
 
-#: orologic_modules/lichess_app.py:2396
+#: orologic_modules/lichess_app.py:2413
 msgid "I tuoi dati su Lichess"
 msgstr "Lichess'teki verileriniz"
 
-#: orologic_modules/lichess_app.py:2397
+#: orologic_modules/lichess_app.py:2414
 msgid "I tuoi punteggi e le partite, cadenza per cadenza"
 msgstr "Dereceleriniz ve oyunlarınız, süre kontrolü süre kontrolü"
 
-#: orologic_modules/lichess_app.py:2398
+#: orologic_modules/lichess_app.py:2415
 msgid "L'andamento del tuo Elo, anche in suoni"
 msgstr "Zaman içinde Elo'nuz, ses olarak da"
 
-#: orologic_modules/lichess_app.py:2399
+#: orologic_modules/lichess_app.py:2416
 msgid "Le persone che segui, e come trovarne di nuove"
 msgstr "Takip ettiğiniz kişiler ve yenilerini bulma yolu"
 
-#: orologic_modules/lichess_app.py:2401
+#: orologic_modules/lichess_app.py:2418
 msgid "Trova un giocatore e leggi il suo profilo"
 msgstr "Bir oyuncu bulun ve profilini okuyun"
 
-#: orologic_modules/lichess_app.py:2402
+#: orologic_modules/lichess_app.py:2419
 msgid "Segui dal vivo la partita di altri, anche in TV"
 msgstr "Başkalarının oyunlarını canlı izleyin, TV'de de"
 
-#: orologic_modules/lichess_app.py:2403
+#: orologic_modules/lichess_app.py:2420
 msgid "Contro un avversario a caso, un amico o il computer"
 msgstr "Rastgele bir rakibe, bir arkadaşa veya bilgisayara karşı"
 
-#: orologic_modules/lichess_app.py:2404
+#: orologic_modules/lichess_app.py:2421
 msgid "Le arene di Lichess, per iscriverti e giocare"
 msgstr "Katılıp oynayabileceğiniz Lichess arenaları"
 
-#: orologic_modules/lichess_app.py:2410
+#: orologic_modules/lichess_app.py:2427
 msgid "Le mosse e le partite dei Maestri e di tutto Lichess"
 msgstr "Ustaların ve tüm Lichess'in hamleleri ve oyunları"
 
-#: orologic_modules/lichess_app.py:2411
+#: orologic_modules/lichess_app.py:2428
 msgid "I tornei veri trasmessi da Lichess, scaricati sul tuo computer"
 msgstr "Lichess'in yayımladığı, bilgisayarınıza indirilen gerçek turnuvalar"
 
-#: orologic_modules/lichess_app.py:2412
+#: orologic_modules/lichess_app.py:2429
 msgid "Le tue squadre e i loro tornei"
 msgstr "Takımlarınız ve onların turnuvaları"
 
-#: orologic_modules/lichess_app.py:2415
+#: orologic_modules/lichess_app.py:2432
 msgid "La tua posta su Lichess"
 msgstr "Lichess'teki gelen kutunuz"
 
-#: orologic_modules/lichess_app.py:2419 orologic_modules/memoboard_app.py:46
+#: orologic_modules/lichess_app.py:2436 orologic_modules/memoboard_app.py:46
 msgid "Torna al menu principale di Orologic"
 msgstr "Orologic ana menüsüne dön"
 
-#: orologic_modules/lichess_app.py:2426
+#: orologic_modules/lichess_app.py:2443
 #, python-brace-format
 msgid "Orolichess, connesso come: {username}{rating}"
 msgstr "Orolichess, şu kullanıcıyla giriş yapıldı: {username}{rating}"
 
-#: orologic_modules/lichess_app.py:2431
+#: orologic_modules/lichess_app.py:2448
 msgid "Orolichess, non connesso: scegli Login per iniziare"
 msgstr "Orolichess, giriş yapılmadı: Başlamak için Giriş'i seçin"
 
-#: orologic_modules/lichess_app.py:2440
+#: orologic_modules/lichess_app.py:2457
 msgid "Uscita da Orolichess in corso. Ritorno a orologic..."
 msgstr "Orolichess'ten çıkılıyor. Orologic'e dönülüyor..."
 
-#: orologic_modules/lichess_app.py:2451
+#: orologic_modules/lichess_app.py:2468
 msgid "Tocca a TE!"
 msgstr "Sıra sizde!"
 
-#: orologic_modules/lichess_app.py:2451
+#: orologic_modules/lichess_app.py:2468
 msgid "In attesa dell'avversario"
 msgstr "Rakip bekleniyor"
 
-#: orologic_modules/lichess_app.py:2453
+#: orologic_modules/lichess_app.py:2470
 #, python-brace-format
 msgid "Contro {o} (Sei il {c}) - {t}"
 msgstr "{o} karşısında (Siz {c} taşlarla oynuyorsunuz) - {t}"
 
-#: orologic_modules/lichess_app.py:2489
+#: orologic_modules/lichess_app.py:2504
 msgid ""
 "\n"
 "Devi prima effettuare il login per vedere la storia Elo."
@@ -8724,16 +8728,16 @@ msgstr ""
 "\n"
 "Elo geçmişinizi görmek için önce giriş yapmalısınız."
 
-#: orologic_modules/lichess_app.py:2517
+#: orologic_modules/lichess_app.py:2532
 msgid "Apertura della casella postale nel browser..."
 msgstr "Posta kutunuz tarayıcıda açılıyor..."
 
-#: orologic_modules/lichess_app.py:2523
+#: orologic_modules/lichess_app.py:2538
 #, python-brace-format
 msgid "Impossibile aprire il browser: {e}"
 msgstr "Tarayıcı açılamıyor: {e}"
 
-#: orologic_modules/lichess_app.py:2551
+#: orologic_modules/lichess_app.py:2566
 msgid ""
 "\r"
 "Vuoi rispondere ora? INVIO per le sfide in attesa, ESC per restare nel "
@@ -8743,23 +8747,23 @@ msgstr ""
 "Şimdi yanıtlamak ister misiniz? Bekleyen meydan okumalar için ENTER, "
 "menüde kalmak için ESC\r"
 
-#: orologic_modules/lichess_app.py:2598
+#: orologic_modules/lichess_app.py:2613
 msgid "Controllo le sfide in attesa..."
 msgstr "Bekleyen meydan okumalar denetleniyor..."
 
-#: orologic_modules/lichess_app.py:2609
+#: orologic_modules/lichess_app.py:2624
 msgid "Non hai sfide in attesa."
 msgstr "Bekleyen meydan okumanız yok."
 
-#: orologic_modules/lichess_app.py:2621
+#: orologic_modules/lichess_app.py:2636
 #: orologic_modules/lichess_profiler.py:682
-#: orologic_modules/lichess_squadre.py:272
-#: orologic_modules/lichess_squadre.py:289
+#: orologic_modules/lichess_squadre.py:290
+#: orologic_modules/lichess_squadre.py:307
 #: orologic_modules/lichess_stats.py:225 orologic_modules/lichess_stats.py:306
 msgid "Torna indietro"
 msgstr "Geri dön"
 
-#: orologic_modules/lichess_app.py:2623
+#: orologic_modules/lichess_app.py:2638
 msgid ""
 "\n"
 "Scegli una sfida: "
@@ -8767,7 +8771,7 @@ msgstr ""
 "\n"
 "Bir meydan okuma seçin: "
 
-#: orologic_modules/lichess_app.py:2631
+#: orologic_modules/lichess_app.py:2646
 msgid ""
 "\r"
 "INVIO accetta, r la rifiuta, ESC torna all'elenco\r"
@@ -8775,23 +8779,23 @@ msgstr ""
 "\r"
 "ENTER kabul eder, r reddeder, ESC listeye döner\r"
 
-#: orologic_modules/lichess_app.py:2637 orologic_modules/lichess_app.py:2651
+#: orologic_modules/lichess_app.py:2652 orologic_modules/lichess_app.py:2666
 msgid "Rifiuto la sfida..."
 msgstr "Meydan okumayı reddediyorum..."
 
-#: orologic_modules/lichess_app.py:2641
+#: orologic_modules/lichess_app.py:2656
 msgid "Accetto la sfida..."
 msgstr "Meydan okumayı kabul ediyorum..."
 
-#: orologic_modules/lichess_app.py:2644
+#: orologic_modules/lichess_app.py:2659
 msgid "Sfida accettata!"
 msgstr "Meydan okuma kabul edildi!"
 
-#: orologic_modules/lichess_app.py:2648
+#: orologic_modules/lichess_app.py:2663
 msgid "Impossibile accettare la sfida (potrebbe essere stata annullata)."
 msgstr "Meydan okuma kabul edilemiyor (iptal edilmiş olabilir)."
 
-#: orologic_modules/lichess_app.py:2655
+#: orologic_modules/lichess_app.py:2670
 msgid ""
 "\r"
 "Vuoi annullare questa sfida? INVIO la annulla, ESC la lascia\r"
@@ -8800,6 +8804,453 @@ msgstr ""
 "Bu meydan okumayı iptal etmek ister misiniz? ENTER iptal eder, ESC "
 "bırakır\r"
 
+#: orologic_modules/lichess_attesa_svizzera.py:595
+#: orologic_modules/lichess_svizzeri.py:48
+#, python-brace-format
+msgid "turno {t} di {n}"
+msgstr "tur {t} / {n}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:599
+msgid "1 partita in corso"
+msgstr "1 oyun sürüyor"
+
+#: orologic_modules/lichess_attesa_svizzera.py:599
+#, python-brace-format
+msgid "{n} partite in corso"
+msgstr "{n} oyun sürüyor"
+
+#: orologic_modules/lichess_attesa_svizzera.py:608
+#, python-brace-format
+msgid "Fine del torneo: circa fra {t}"
+msgstr "Turnuva sonuna kalan: yaklaşık {t}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:608
+#, python-brace-format
+msgid "Fine del torneo: al massimo fra {t}"
+msgstr "Turnuva sonuna kalan: en fazla {t}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:614
+#, python-brace-format
+msgid "Prossimo turno: fra {t}"
+msgstr "Sonraki tura kalan: {t}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:616
+#: orologic_modules/lichess_attesa_svizzera.py:618
+#, python-brace-format
+msgid "Prossimo turno: circa fra {t}"
+msgstr "Sonraki tura kalan: yaklaşık {t}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:619
+#, python-brace-format
+msgid "Prossimo turno: al massimo fra {t}"
+msgstr "Sonraki tura kalan: en fazla {t}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:626
+#, python-brace-format
+msgid "Posto {r} di {n}, {punti}"
+msgstr "Sıra {r} / {n}, {punti}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:629
+#: orologic_modules/lichess_attesa_svizzera.py:692
+#: orologic_modules/lichess_svizzeri.py:209
+msgid "in pausa"
+msgstr "duraklattı"
+
+#: orologic_modules/lichess_attesa_svizzera.py:642
+#, python-brace-format
+msgid "Iscritti: {n}"
+msgstr "Kayıtlı oyuncular: {n}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:645
+#, python-brace-format
+msgid "Primo turno: fra {t}"
+msgstr "İlk tura kalan: {t}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:649
+#, python-brace-format
+msgid "Turno {t} finito"
+msgstr "{t}. tur bitti"
+
+#: orologic_modules/lichess_attesa_svizzera.py:651
+#, python-brace-format
+msgid "Partite in corso: {n}"
+msgstr "Süren oyunlar: {n}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:655
+#, python-brace-format
+msgid "Ultima: {nome} {tempo},"
+msgstr "Son oyun: {nome} {tempo},"
+
+#: orologic_modules/lichess_attesa_svizzera.py:661
+msgid "La tua partita e' in corso: g la riprende"
+msgstr "Oyununuz sürüyor: g ile devam edin"
+
+#: orologic_modules/lichess_attesa_svizzera.py:664
+#, python-brace-format
+msgid "Lichess non risponde da {t}"
+msgstr "Lichess yanıt vermeyeli {t} oldu"
+
+#: orologic_modules/lichess_attesa_svizzera.py:687
+#: orologic_modules/lichess_tornei.py:637
+#, python-brace-format
+msgid "{nome}, {punti}, Elo {elo}"
+msgstr "{nome}, {punti}, Elo {elo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:702
+#: orologic_modules/lichess_svizzeri.py:219
+#: orologic_modules/lichess_tornei.py:650
+msgid "La classifica e' ancora vuota."
+msgstr "Sıralama henüz boş."
+
+#: orologic_modules/lichess_attesa_svizzera.py:708
+msgid "c: tutta la classifica, o solo i tuoi vicini"
+msgstr "c: tüm sıralama veya yalnızca yakınınızdaki oyuncular"
+
+#: orologic_modules/lichess_attesa_svizzera.py:709
+msgid "s: la scheda del torneo, o di nuovo la classifica"
+msgstr "s: turnuva sayfası veya sıralamaya dönüş"
+
+#: orologic_modules/lichess_attesa_svizzera.py:710
+#: orologic_modules/lichess_tornei.py:393
+msgid "g: riprendi la tua partita in corso nel torneo"
+msgstr "g: geçerli turnuva oyununuza devam edin"
+
+#: orologic_modules/lichess_attesa_svizzera.py:711
+msgid "?: l'aiuto dell'attesa, o di nuovo la classifica"
+msgstr "?: bekleme odası yardımı veya sıralamaya dönüş"
+
+#: orologic_modules/lichess_attesa_svizzera.py:717
+msgid "A ogni turno la partita si apre qui da sola."
+msgstr "Her turda oyununuz burada kendiliğinden açılır."
+
+#: orologic_modules/lichess_attesa_svizzera.py:719
+msgid "INVIO: aggiorna le righe adesso"
+msgstr "ENTER: satırları şimdi güncelleyin"
+
+#: orologic_modules/lichess_attesa_svizzera.py:720
+msgid "ESC: esci dall'attesa; a torneo iniziato chiede se metterti in pausa"
+msgstr ""
+"ESC: bekleme odasından ayrılın; turnuva başladıktan sonra katılımınızı "
+"duraklatmak isteyip istemediğinizi sorar"
+
+#: orologic_modules/lichess_attesa_svizzera.py:721
+msgid ""
+"Gli orologi dell'ultima partita arrivano con tre semimosse di ritardo: "
+"quelli veri segnano un po' meno."
+msgstr ""
+"Son oyunun saatleri üç yarım hamle gecikmeyle gelir: gerçek saatler biraz"
+" daha az gösterir."
+
+#: orologic_modules/lichess_attesa_svizzera.py:730
+#, python-brace-format
+msgid "Turno {t} di {n}, ultima partita"
+msgstr "Tur {t} / {n}, son oyun"
+
+#: orologic_modules/lichess_attesa_svizzera.py:732
+#, python-brace-format
+msgid "turno {t} circa fra {tempo}"
+msgstr "{t}. tura yaklaşık {tempo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:732
+#, python-brace-format
+msgid "turno {t} entro {tempo}"
+msgstr "{t}. tura en fazla {tempo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:735
+#, python-brace-format
+msgid "fine circa fra {tempo}"
+msgstr "bitişe yaklaşık {tempo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:735
+#, python-brace-format
+msgid "fine entro {tempo}"
+msgstr "bitişe en fazla {tempo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:737
+msgid "Ultima partita:"
+msgstr "Son oyun:"
+
+#: orologic_modules/lichess_attesa_svizzera.py:746
+msgid "In pausa."
+msgstr "Duraklatıldı."
+
+#: orologic_modules/lichess_attesa_svizzera.py:748
+#: orologic_modules/lichess_tornei.py:361
+msgid "Torneo finito."
+msgstr "Turnuva bitti."
+
+#: orologic_modules/lichess_attesa_svizzera.py:750
+msgid "Il torneo non c'e' piu'."
+msgstr "Turnuva artık yok."
+
+#: orologic_modules/lichess_attesa_svizzera.py:752
+#: orologic_modules/lichess_tornei.py:363
+#, python-brace-format
+msgid "Inizia fra {t}"
+msgstr "{t} sonra başlıyor"
+
+#: orologic_modules/lichess_attesa_svizzera.py:752
+msgid "Sta per cominciare"
+msgstr "Başlamak üzere"
+
+#: orologic_modules/lichess_attesa_svizzera.py:754
+#, python-brace-format
+msgid "Turno {t} di {n}, {partite}"
+msgstr "Tur {t} / {n}, {partite}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:756
+msgid "Ultimo turno finito, aspetto la classifica"
+msgstr "Son tur bitti, sıralama bekleniyor"
+
+#: orologic_modules/lichess_attesa_svizzera.py:758
+#, python-brace-format
+msgid "Turno {t}: sta per cominciare"
+msgstr "{t}. tur başlamak üzere"
+
+#: orologic_modules/lichess_attesa_svizzera.py:760
+#, python-brace-format
+msgid "Turno {t} fra {tempo}"
+msgstr "{t}. tura kalan: {tempo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:762
+#, python-brace-format
+msgid "Turno {t} circa fra {tempo}"
+msgstr "{t}. tura kalan: yaklaşık {tempo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:764
+#, python-brace-format
+msgid "Turno {t} finito, aspetto il prossimo"
+msgstr "{t}. tur bitti, sonraki bekleniyor"
+
+#: orologic_modules/lichess_attesa_svizzera.py:765
+#: orologic_modules/lichess_tornei.py:375
+#, python-brace-format
+msgid "In pausa. {riga}"
+msgstr "Duraklatıldı. {riga}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:894
+#, python-brace-format
+msgid "Turno {t}: riposi, e prendi un punto."
+msgstr "{t}. tur: bay geçiyorsunuz ve 1 puan alıyorsunuz."
+
+#: orologic_modules/lichess_attesa_svizzera.py:897
+msgid "La partita che avevi lasciato e' finita: la riapro per il risultato."
+msgstr "Ayrıldığınız oyun bitti: sonucu görmeniz için yeniden açılıyor."
+
+#: orologic_modules/lichess_attesa_svizzera.py:899
+msgid "Il collegamento con Lichess e' tornato: riapro la tua partita."
+msgstr "Lichess ile bağlantı geri geldi: oyununuz yeniden açılıyor."
+
+#: orologic_modules/lichess_attesa_svizzera.py:904
+msgid ""
+"Lichess ti ha messo in pausa. Per rientrare esci, e scegli attesa nella "
+"scheda del torneo."
+msgstr ""
+"Lichess sizi duraklattı. Geri dönmek için buradan çıkın ve turnuva "
+"sayfasında bekle öğesini seçin."
+
+#: orologic_modules/lichess_attesa_svizzera.py:906
+#, python-brace-format
+msgid "Turno {t}: sei in pausa, e non giochi."
+msgstr "{t}. tur: duraklatıldınız, oynamıyorsunuz."
+
+#: orologic_modules/lichess_attesa_svizzera.py:908
+#, python-brace-format
+msgid "Turno {t}: non giochi, perche' sei entrato a turno cominciato."
+msgstr "{t}. tur: oynamıyorsunuz, çünkü tur başladıktan sonra katıldınız."
+
+#: orologic_modules/lichess_attesa_svizzera.py:924
+#, python-brace-format
+msgid "Turno {t}: giochi col Bianco contro {u}."
+msgstr "{t}. tur: Beyazla oynuyorsunuz, rakibiniz {u}."
+
+#: orologic_modules/lichess_attesa_svizzera.py:924
+#, python-brace-format
+msgid "Turno {t}: giochi col Nero contro {u}."
+msgstr "{t}. tur: Siyahla oynuyorsunuz, rakibiniz {u}."
+
+#: orologic_modules/lichess_attesa_svizzera.py:927
+#: orologic_modules/lichess_tornei.py:521
+msgid "Hai una partita in corso nel torneo: la riapro."
+msgstr "Turnuvada devam eden bir oyununuz var: yeniden açılıyor."
+
+#: orologic_modules/lichess_attesa_svizzera.py:949
+msgid "La partita continua su Lichess: g la riprende."
+msgstr "Oyun Lichess'te sürüyor: g ile devam edin."
+
+#: orologic_modules/lichess_attesa_svizzera.py:969
+msgid ""
+"\r"
+"Vuoi metterti in pausa? Se resti iscritto, Lichess ti abbina anche quando"
+" non ci sei (INVIO pausa, ESC resto iscritto)\r"
+msgstr ""
+"\r"
+"Katılımınızı duraklatmak ister misiniz? Kayıtlı kalırsanız Lichess siz "
+"yokken de sizi eşleştirir (Duraklatmak için ENTER, kayıtlı kalmak için "
+"ESC)\r"
+
+#: orologic_modules/lichess_attesa_svizzera.py:975
+msgid ""
+"Resti iscritto: Lichess ti abbina anche se non sei qui. Se non puoi "
+"giocare, mettiti in pausa dalla scheda del torneo."
+msgstr ""
+"Kayıtlı kalıyorsunuz: Lichess burada olmasanız da sizi eşleştirir. "
+"Oynayamayacaksanız turnuva sayfasından katılımınızı duraklatın."
+
+#: orologic_modules/lichess_attesa_svizzera.py:977
+msgid ""
+"Resti iscritto: Lichess ti abbina anche se non sei qui. Se non puoi "
+"giocare, togli l'iscrizione dalla scheda del torneo."
+msgstr ""
+"Kayıtlı kalıyorsunuz: Lichess burada olmasanız da sizi eşleştirir. "
+"Oynayamayacaksanız turnuva sayfasından kaydınızı geri çekin."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1028
+msgid "Intanto il turno e' cominciato: apro la tua partita."
+msgstr "Bu arada tur başladı: oyununuz açılıyor."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1045
+#: orologic_modules/lichess_tornei.py:621
+msgid "Non hai partite in corso nel torneo."
+msgstr "Turnuvada devam eden oyununuz yok."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1050
+msgid "Nell'area c'e' la classifica, dal primo."
+msgstr "Alanda sıralama var, birinciden başlayarak."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1051
+msgid "Nell'area c'e' la scheda del torneo."
+msgstr "Alanda turnuva sayfası var."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1052
+msgid "Nell'area c'e' l'aiuto."
+msgstr "Alanda yardım var."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1053
+msgid "Nell'area ci sono i tuoi vicini in classifica."
+msgstr "Alanda sıralamada yakınınızdaki oyuncular var."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1095
+#, python-brace-format
+msgid "Turno {t}: riposo, 1 punto."
+msgstr "{t}. tur: bay geçtiniz, 1 puan."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1096
+#, python-brace-format
+msgid "Turno {t}: non c'eri ancora, mezzo punto."
+msgstr "{t}. tur: henüz katılmamıştınız, yarım puan."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1098
+#, python-brace-format
+msgid "Turno {t}: non hai giocato."
+msgstr "{t}. tur: oynamadınız."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1101
+#, python-brace-format
+msgid "Turno {t}: patta col Bianco contro {u}"
+msgstr "{t}. tur: Beyazla beraberlik, rakip {u}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1101
+#, python-brace-format
+msgid "Turno {t}: patta col Nero contro {u}"
+msgstr "{t}. tur: Siyahla beraberlik, rakip {u}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1103
+#, python-brace-format
+msgid "Turno {t}: vinta col Bianco contro {u}"
+msgstr "{t}. tur: Beyazla galibiyet, rakip {u}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1103
+#, python-brace-format
+msgid "Turno {t}: vinta col Nero contro {u}"
+msgstr "{t}. tur: Siyahla galibiyet, rakip {u}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1105
+#, python-brace-format
+msgid "Turno {t}: persa col Bianco contro {u}"
+msgstr "{t}. tur: Beyazla mağlubiyet, rakip {u}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1105
+#, python-brace-format
+msgid "Turno {t}: persa col Nero contro {u}"
+msgstr "{t}. tur: Siyahla mağlubiyet, rakip {u}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1108
+#, python-brace-format
+msgid ", Elo {v}"
+msgstr ", Elo {v}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1119
+#, python-brace-format
+msgid "Il torneo e' finito: posto {r} di {n}, {punti} su {turni}, spareggio {s}."
+msgstr "Turnuva bitti: sıra {r} / {n}, {turni} turda {punti}, eşitlik bozma {s}."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1128
+#: orologic_modules/lichess_tornei.py:559
+msgid "Il torneo e' finito."
+msgstr "Turnuva bitti."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1133
+#, python-brace-format
+msgid "Elo: da {prima} a {dopo}, {v}."
+msgstr "Elo: önce {prima}, sonra {dopo}, {v}."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1142
+#, python-brace-format
+msgid ""
+"Turno {t}: il torneo e' stato chiuso prima della fine della tua partita, "
+"che non conta."
+msgstr "{t}. tur: oyununuz bitmeden turnuva kapatıldı, bu oyun sayılmıyor."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1166
+msgid "Leggo i risultati del torneo, aspetta qualche secondo."
+msgstr "Turnuva sonuçlarını okuyorum, birkaç saniye bekleyin."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1172
+#, python-brace-format
+msgid "La classifica finale non e' arrivata. {motivo}"
+msgstr "Nihai sıralama alınamadı. {motivo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1174
+#, python-brace-format
+msgid "I tuoi turni non sono arrivati. {motivo}"
+msgstr "Turlarınız alınamadı. {motivo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1176
+#, python-brace-format
+msgid "Le variazioni dell'Elo non sono arrivate. {motivo}"
+msgstr "Elo değişiklikleri alınamadı. {motivo}"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1189
+msgid ""
+"\r"
+"Vuoi i tempi e il resoconto della tua partita? (INVIO per si', ESC per "
+"no)\r"
+msgstr ""
+"\r"
+"Oyununuzun sürelerini ve raporunu ister misiniz? (Evet için ENTER, hayır "
+"için ESC)\r"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1191
+#, python-brace-format
+msgid ""
+"\r"
+"Vuoi i tempi e il resoconto delle tue {n} partite? (INVIO per si', ESC "
+"per no)\r"
+msgstr ""
+"\r"
+"{n} oyununuzun sürelerini ve raporlarını ister misiniz? (Evet için ENTER,"
+" hayır için ESC)\r"
+
+#: orologic_modules/lichess_attesa_svizzera.py:1195
+#, python-brace-format
+msgid "Turno {t}: {bianco} contro {nero}."
+msgstr "{t}. tur: {bianco}, {nero} karşısında."
+
+#: orologic_modules/lichess_attesa_svizzera.py:1232
+msgid "Il torneo non c'e' piu': Lichess o chi lo organizza l'ha cancellato."
+msgstr "Turnuva artık yok: Lichess ya da düzenleyen onu iptal etti."
+
 #: orologic_modules/lichess_board.py:143
 #, python-brace-format
 msgid ""
@@ -8807,24 +9258,24 @@ msgid ""
 "sito."
 msgstr "Orologic {variante} varyantını tanımıyor: bu oyun web sitesinden izlenir."
 
-#: orologic_modules/lichess_board.py:239
+#: orologic_modules/lichess_board.py:222
 #, python-brace-format
 msgid "PGN ufficiale non scaricato. {motivo}"
 msgstr "Resmî PGN indirilmedi. {motivo}"
 
-#: orologic_modules/lichess_board.py:251
+#: orologic_modules/lichess_board.py:232
 msgid "Il PGN ufficiale non e' una partita: resta la ricostruzione locale."
 msgstr "Resmî PGN bir oyun değil: yerel yeniden oluşturma kalıyor."
 
-#: orologic_modules/lichess_board.py:274
+#: orologic_modules/lichess_board.py:342
 msgid "La partita e' stata scaricata da Lichess e salvata nella cartella PGN."
 msgstr "Oyun Lichess'ten indirildi ve PGN klasörüne kaydedildi."
 
-#: orologic_modules/lichess_board.py:276
+#: orologic_modules/lichess_board.py:344
 msgid "La partita e' stata scaricata da Lichess."
 msgstr "Oyun Lichess'ten indirildi."
 
-#: orologic_modules/lichess_board.py:350
+#: orologic_modules/lichess_board.py:419
 #, python-brace-format
 msgid ""
 "Attenzione: la mossa {san}, numero {n}, non e' interpretabile. Il PGN "
@@ -8833,68 +9284,68 @@ msgstr ""
 "Uyarı: {n} numaralı {san} hamlesi yorumlanamıyor. Kaydedilen PGN önceki "
 "hamlede duruyor."
 
-#: orologic_modules/lichess_board.py:368
+#: orologic_modules/lichess_board.py:441
 #, python-brace-format
 msgid "Errore nel salvataggio della partita PGN: {e}"
 msgstr "PGN oyunu kaydedilirken hata: {e}"
 
-#: orologic_modules/lichess_board.py:374
+#: orologic_modules/lichess_board.py:447
 msgid "La partita e' stata salvata nella cartella PGN (ricostruzione locale)."
 msgstr "Oyun PGN klasörüne kaydedildi (yerel yeniden oluşturma)."
 
-#: orologic_modules/lichess_board.py:376
+#: orologic_modules/lichess_board.py:449
 msgid "La partita e' stata salvata (ricostruzione locale)."
 msgstr "Oyun kaydedildi (yerel yeniden oluşturma)."
 
-#: orologic_modules/lichess_board.py:413
+#: orologic_modules/lichess_board.py:486
 msgid "Abbandono"
 msgstr "Pes etme"
 
-#: orologic_modules/lichess_board.py:414
+#: orologic_modules/lichess_board.py:487
 msgid "Stallo"
 msgstr "Pat"
 
-#: orologic_modules/lichess_board.py:415 orologic_modules/lichess_board.py:417
+#: orologic_modules/lichess_board.py:488 orologic_modules/lichess_board.py:490
 msgid "Tempo scaduto"
 msgstr "Süre doldu"
 
-#: orologic_modules/lichess_board.py:418
+#: orologic_modules/lichess_board.py:491
 msgid "Vittoria a tavolino (Cheat)"
 msgstr "Hükmen galibiyet (Hile)"
 
-#: orologic_modules/lichess_board.py:419
+#: orologic_modules/lichess_board.py:492
 msgid "Partita non iniziata"
 msgstr "Oyun başlamadı"
 
-#: orologic_modules/lichess_board.py:420
+#: orologic_modules/lichess_board.py:493
 msgid "Fine sconosciuta"
 msgstr "Bilinmeyen son"
 
-#: orologic_modules/lichess_board.py:421
+#: orologic_modules/lichess_board.py:494
 msgid "Patta per materiale insufficiente"
 msgstr "Yetersiz materyal nedeniyle beraberlik"
 
-#: orologic_modules/lichess_board.py:422
+#: orologic_modules/lichess_board.py:495
 msgid "Fine variante"
 msgstr "Varyant sonu"
 
-#: orologic_modules/lichess_board.py:423
+#: orologic_modules/lichess_board.py:496
 msgid "Partita annullata"
 msgstr "Oyun iptal edildi"
 
-#: orologic_modules/lichess_board.py:434
+#: orologic_modules/lichess_board.py:507
 msgid "Il Bianco vince"
 msgstr "Beyaz kazanır"
 
-#: orologic_modules/lichess_board.py:436
+#: orologic_modules/lichess_board.py:509
 msgid "Il Nero vince"
 msgstr "Siyah kazanır"
 
-#: orologic_modules/lichess_board.py:438
+#: orologic_modules/lichess_board.py:511
 msgid "Nessun vincitore"
 msgstr "Kazanan yok"
 
-#: orologic_modules/lichess_board.py:444
+#: orologic_modules/lichess_board.py:517
 #, python-brace-format
 msgid ""
 "\n"
@@ -8903,170 +9354,194 @@ msgstr ""
 "\n"
 "Oyun bitti: {s}. {w}.\n"
 
-#: orologic_modules/lichess_board.py:582
+#: orologic_modules/lichess_board.py:655
 msgid ".1 : Tempo Bianco"
 msgstr ".1 : Beyazın süresi"
 
-#: orologic_modules/lichess_board.py:583
+#: orologic_modules/lichess_board.py:656
 msgid ".2 : Tempo Nero"
 msgstr ".2 : Siyahın süresi"
 
-#: orologic_modules/lichess_board.py:584
+#: orologic_modules/lichess_board.py:657
 msgid ".3 : Tempo di entrambi"
 msgstr ".3 : İki tarafın süresi"
 
-#: orologic_modules/lichess_board.py:585
+#: orologic_modules/lichess_board.py:658
 msgid ".4 : Confronto tempi"
 msgstr ".4 : Süre karşılaştırması"
 
-#: orologic_modules/lichess_board.py:586
+#: orologic_modules/lichess_board.py:659
 msgid ".5 : A chi tocca muovere"
 msgstr ".5 : Hamle sırası kimde"
 
-#: orologic_modules/lichess_board.py:587
+#: orologic_modules/lichess_board.py:660
 msgid ".6 : Modifica timing aggiornamento orologio"
 msgstr ".6 : Saat güncelleme zamanlamasını değiştir"
 
-#: orologic_modules/lichess_board.py:588
+#: orologic_modules/lichess_board.py:661
 msgid ".m : Materiale in gioco"
 msgstr ".m : Oyundaki materyal"
 
-#: orologic_modules/lichess_board.py:589
+#: orologic_modules/lichess_board.py:662
 msgid ".l : Lista mosse"
 msgstr ".l : Hamle listesi"
 
-#: orologic_modules/lichess_board.py:590
+#: orologic_modules/lichess_board.py:663
 msgid ".s oppure .b : Mostra scacchiera"
 msgstr ".s veya .b : Tahtayı göster"
 
-#: orologic_modules/lichess_board.py:593
+#: orologic_modules/lichess_board.py:666
 msgid "- : Riepilogo dei pezzi Bianchi"
 msgstr "- : Beyaz taşların özeti"
 
-#: orologic_modules/lichess_board.py:594
+#: orologic_modules/lichess_board.py:667
 msgid "+ : Riepilogo dei pezzi Neri"
 msgstr "+ : Siyah taşların özeti"
 
-#: orologic_modules/lichess_board.py:595
+#: orologic_modules/lichess_board.py:668
 msgid "-[col|trv|casa] : Esplora colonna, traversa o casa"
 msgstr "-[col|trv|casa] : Bir sütunu, satırı veya kareyi keşfet"
 
-#: orologic_modules/lichess_board.py:596
+#: orologic_modules/lichess_board.py:669
 msgid "/[col] : Esplora diagonale alto-destra"
 msgstr "/[col] : Sağ üst çaprazı keşfet"
 
-#: orologic_modules/lichess_board.py:597
+#: orologic_modules/lichess_board.py:670
 msgid "\\[col] : Esplora diagonale alto-sinistra"
 msgstr "\\[col] : Sol üst çaprazı keşfet"
 
-#: orologic_modules/lichess_board.py:598
+#: orologic_modules/lichess_board.py:671
 msgid ",[P,N,B,R,Q,K] : Posizioni di un pezzo, in minuscolo i neri"
 msgstr ",[P,N,B,R,Q,K] : Bir taşın konumları, siyahlar küçük harfle"
 
-#: orologic_modules/lichess_board.py:608
+#: orologic_modules/lichess_board.py:681
 #, python-brace-format
 msgid ".v : Le tasche e la regola di {variante}"
 msgstr ".v : Cepler ve {variante} kuralı"
 
-#: orologic_modules/lichess_board.py:610
+#: orologic_modules/lichess_board.py:683
 #, python-brace-format
 msgid ".v : Gli scacchi dati e la regola di {variante}"
 msgstr ".v : Çekilen şahlar ve {variante} kuralı"
 
-#: orologic_modules/lichess_board.py:611
+#: orologic_modules/lichess_board.py:684
 #, python-brace-format
 msgid ".v : La regola di {variante}"
 msgstr ".v : {variante} kuralı"
 
-#: orologic_modules/lichess_board.py:616
+#: orologic_modules/lichess_board.py:689
 msgid ".  : Esci"
 msgstr ".  : Çıkış"
 
-#: orologic_modules/lichess_board.py:624
+#: orologic_modules/lichess_board.py:711
+msgid ""
+"In uno svizzero di Lichess la patta non si offre e non si reclama prima "
+"di trenta mosse per parte."
+msgstr ""
+"Lichess'in İsviçre sistemi turnuvalarında iki taraf da otuzar hamle "
+"yapmadan beraberlik teklif veya talep edilemez."
+
+#: orologic_modules/lichess_board.py:713 orologic_modules/lichess_board.py:714
+msgid "In uno svizzero di Lichess le mosse non si ritirano."
+msgstr "Lichess'in İsviçre sistemi turnuvalarında hamleler geri alınamaz."
+
+#: orologic_modules/lichess_board.py:715
+msgid "In uno svizzero di Lichess la partita non si annulla."
+msgstr "Lichess'in İsviçre sistemi turnuvalarında oyun iptal edilemez."
+
+#: orologic_modules/lichess_board.py:716 orologic_modules/lichess_board.py:717
+msgid ""
+"In uno svizzero di Lichess, se l'avversario se ne va, non si reclama: "
+"perde a tempo."
+msgstr ""
+"Lichess'in İsviçre sistemi turnuvalarında rakip ayrılırsa galibiyet veya "
+"beraberlik talep edilemez: süresi bitince kaybeder."
+
+#: orologic_modules/lichess_board.py:727
 msgid "draw : Proponi patta"
 msgstr "draw : Beraberlik teklif et"
 
-#: orologic_modules/lichess_board.py:625
+#: orologic_modules/lichess_board.py:727
 msgid "nodraw : Rifiuta la patta offerta dall'avversario"
 msgstr "nodraw : Rakibin teklif ettiği beraberliği reddet"
 
-#: orologic_modules/lichess_board.py:626
+#: orologic_modules/lichess_board.py:728
 msgid "resign : Abbandona la partita"
 msgstr "resign : Oyundan pes et"
 
-#: orologic_modules/lichess_board.py:627
+#: orologic_modules/lichess_board.py:731
 msgid "takeback : Chiedi di ritirare la mossa"
 msgstr "takeback : Hamleyi geri almayı iste"
 
-#: orologic_modules/lichess_board.py:628
+#: orologic_modules/lichess_board.py:732
 msgid "notakeback : Rifiuta il ritiro chiesto dall'avversario"
 msgstr "notakeback : Rakibin istediği geri almayı reddet"
 
-#: orologic_modules/lichess_board.py:629
+#: orologic_modules/lichess_board.py:733
 msgid "claim : Reclama vittoria per abbandono avversario"
 msgstr "claim : Rakip ayrıldığı için galibiyet talep et"
 
-#: orologic_modules/lichess_board.py:630
+#: orologic_modules/lichess_board.py:734
 msgid "claimdraw : Reclama la patta per abbandono avversario"
 msgstr "claimdraw : Rakip ayrıldığı için beraberlik talep et"
 
-#: orologic_modules/lichess_board.py:631
+#: orologic_modules/lichess_board.py:735
 msgid "abort : Annulla la partita, finche' le prime mosse lo permettono"
 msgstr "abort : Oyunu iptal et, ilk hamleler izin verdiği sürece"
 
-#: orologic_modules/lichess_board.py:634
+#: orologic_modules/lichess_board.py:738
 msgid ".berserk : Dimezza il tuo tempo per un punto in piu', torneo arena"
 msgstr ""
 ".berserk : Sürenizi yarıya indirin, fazladan bir puan için, arena "
 "turnuvası"
 
-#: orologic_modules/lichess_board.py:635
+#: orologic_modules/lichess_board.py:739
 msgid "_[testo] : Invia un messaggio in chat (es. _Ciao)"
 msgstr "_[metin] : Sohbette mesaj gönder (örn. _Merhaba)"
 
-#: orologic_modules/lichess_board.py:636
+#: orologic_modules/lichess_board.py:740
 msgid ".  : Esci dalla visuale (non abbandona la partita)"
 msgstr ".  : Görünümden çık (oyundan ayrılmaz)"
 
-#: orologic_modules/lichess_board.py:697
+#: orologic_modules/lichess_board.py:801
 msgid "Partita terminata o connessione chiusa."
 msgstr "Oyun bitti veya bağlantı kapandı."
 
-#: orologic_modules/lichess_board.py:703
+#: orologic_modules/lichess_board.py:807
 #, python-brace-format
 msgid "Errore durante lo streaming: {e}"
 msgstr "Akış sırasında hata: {e}"
 
-#: orologic_modules/lichess_board.py:730
+#: orologic_modules/lichess_board.py:834
 #, python-brace-format
 msgid ""
 "Mossa {uci} non riconosciuta: la scacchiera torna alla posizione di "
 "Lichess."
 msgstr "{uci} hamlesi tanınmadı: tahta Lichess konumuna geri dönüyor."
 
-#: orologic_modules/lichess_board.py:761 orologic_modules/lichess_board.py:1670
+#: orologic_modules/lichess_board.py:865 orologic_modules/lichess_board.py:1814
 #, python-brace-format
 msgid "{turn} gioca: {desc}\n"
 msgstr "{turn} oynuyor: {desc}\n"
 
-#: orologic_modules/lichess_board.py:790
+#: orologic_modules/lichess_board.py:894
 msgid "Collegamento ripreso: la scacchiera torna alla posizione di Lichess."
 msgstr "Bağlantı yeniden kuruldu: tahta Lichess konumuna geri dönüyor."
 
-#: orologic_modules/lichess_board.py:816 orologic_modules/lichess_board.py:1564
+#: orologic_modules/lichess_board.py:920 orologic_modules/lichess_board.py:1707
 #, python-brace-format
 msgid "Partita: {wp} vs {bp}\n"
 msgstr "Oyun: {wp} - {bp}\n"
 
-#: orologic_modules/lichess_board.py:836
+#: orologic_modules/lichess_board.py:940
 msgid "Partita terminata con 5 o meno mosse. Salto il salvataggio."
 msgstr "Oyun 5 veya daha az hamlede bitti. Kaydı atlıyorum."
 
-#: orologic_modules/lichess_board.py:845
+#: orologic_modules/lichess_board.py:949
 msgid "La scacchiera e' pronta!\n"
 msgstr "Tahta hazır!\n"
 
-#: orologic_modules/lichess_board.py:900
+#: orologic_modules/lichess_board.py:1004
 msgid ""
 "\n"
 "Connessione al tavolo in corso... (Premi ESC o digita . per interrompere "
@@ -9075,7 +9550,7 @@ msgstr ""
 "\n"
 "Masaya bağlanılıyor... (İzlemeyi durdurmak için ESC'ye basın veya . yazın)"
 
-#: orologic_modules/lichess_board.py:924
+#: orologic_modules/lichess_board.py:1028
 msgid ""
 "\n"
 "Osservazione interrotta."
@@ -9083,7 +9558,7 @@ msgstr ""
 "\n"
 "İzleme kesildi."
 
-#: orologic_modules/lichess_board.py:942
+#: orologic_modules/lichess_board.py:1046
 msgid ""
 "\n"
 "Comando non riconosciuto. Usa .? per l'aiuto."
@@ -9091,58 +9566,63 @@ msgstr ""
 "\n"
 "Komut tanınmadı. Yardım için .? kullanın."
 
-#: orologic_modules/lichess_board.py:1013
+#: orologic_modules/lichess_board.py:1149
+#, python-brace-format
+msgid "Hai {s} secondi per la prima mossa: dopo, parte il tuo orologio."
+msgstr "İlk hamle için {s} saniyeniz var: sonrasında saatiniz çalışmaya başlar."
+
+#: orologic_modules/lichess_board.py:1151
 #, python-brace-format
 msgid "Hai {s} secondi per la prima mossa: dopo, perdi la partita."
 msgstr "İlk hamle için {s} saniyeniz var: sonrasında oyunu kaybedersiniz."
 
-#: orologic_modules/lichess_board.py:1014
+#: orologic_modules/lichess_board.py:1152
 #, python-brace-format
 msgid "Hai {s} secondi per la prima mossa: dopo, Lichess annulla la partita."
 msgstr "İlk hamle için {s} saniyeniz var: sonrasında Lichess oyunu iptal eder."
 
-#: orologic_modules/lichess_board.py:1066
+#: orologic_modules/lichess_board.py:1204
 msgid "La partita non e' ancora collegata: riprova fra un attimo."
 msgstr "Oyun henüz bağlı değil: birazdan tekrar deneyin."
 
-#: orologic_modules/lichess_board.py:1069
+#: orologic_modules/lichess_board.py:1207
 msgid "Il berserk vale solo nelle partite dei tornei arena."
 msgstr "Berserk yalnızca arena turnuvası oyunlarında çalışır."
 
-#: orologic_modules/lichess_board.py:1072
+#: orologic_modules/lichess_board.py:1210
 msgid "Sei gia' in berserk."
 msgstr "Zaten berserk yaptınız."
 
-#: orologic_modules/lichess_board.py:1075
+#: orologic_modules/lichess_board.py:1213
 msgid "Il berserk si dichiara prima della tua prima mossa."
 msgstr "Berserk ilk hamlenizden önce bildirilmelidir."
 
-#: orologic_modules/lichess_board.py:1083
+#: orologic_modules/lichess_board.py:1221
 msgid "Berserk: il tuo tempo e' dimezzato, e se vinci prendi un punto in piu'."
 msgstr "Berserk: süreniz yarıya iner ve kazanırsanız fazladan bir puan alırsınız."
 
-#: orologic_modules/lichess_board.py:1090
+#: orologic_modules/lichess_board.py:1228
 #, python-brace-format
 msgid "Berserk non riuscito. {motivo}"
 msgstr "Berserk başarısız oldu. {motivo}"
 
-#: orologic_modules/lichess_board.py:1203
+#: orologic_modules/lichess_board.py:1341
 msgid "Lichess ha mandato una riga che non si legge."
 msgstr "Lichess okunamayan bir satır gönderdi."
 
-#: orologic_modules/lichess_board.py:1205
+#: orologic_modules/lichess_board.py:1343
 msgid "Il collegamento con Lichess si e' interrotto."
 msgstr "Lichess ile bağlantı kesildi."
 
-#: orologic_modules/lichess_board.py:1218
+#: orologic_modules/lichess_board.py:1356
 msgid "Lichess ha chiuso il collegamento."
 msgstr "Lichess bağlantıyı kapattı."
 
-#: orologic_modules/lichess_board.py:1272
+#: orologic_modules/lichess_board.py:1410
 msgid "L'avversario offre patta: draw accetta, nodraw rifiuta."
 msgstr "Rakip beraberlik teklif ediyor: draw kabul eder, nodraw reddeder."
 
-#: orologic_modules/lichess_board.py:1273
+#: orologic_modules/lichess_board.py:1411
 msgid ""
 "L'avversario chiede di ritirare la mossa: takeback accetta, notakeback "
 "rifiuta."
@@ -9150,63 +9630,63 @@ msgstr ""
 "Rakip hamleyi geri almak istiyor: takeback kabul eder, notakeback "
 "reddeder."
 
-#: orologic_modules/lichess_board.py:1328
+#: orologic_modules/lichess_board.py:1466
 #, python-brace-format
 msgid "Tu dici: {testo}"
 msgstr "Siz: {testo}"
 
-#: orologic_modules/lichess_board.py:1328
+#: orologic_modules/lichess_board.py:1466
 msgid "Il messaggio non e' arrivato a Lichess."
 msgstr "Mesaj Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:1409 orologic_modules/rete.py:296
+#: orologic_modules/lichess_board.py:1547 orologic_modules/rete.py:296
 #, python-brace-format
 msgid "Lichess sta limitando le richieste: riprova fra {n} secondi."
 msgstr "Lichess istekleri kısıtlıyor, lütfen {n} saniye sonra tekrar deneyin."
 
-#: orologic_modules/lichess_board.py:1428
+#: orologic_modules/lichess_board.py:1566
 #, python-brace-format
 msgid " [RECLAMA TRA {rem}s] "
 msgstr " [{rem} sn İÇİNDE TALEP] "
 
-#: orologic_modules/lichess_board.py:1430
+#: orologic_modules/lichess_board.py:1568
 msgid " [RECLAMA] "
 msgstr " [TALEP] "
 
-#: orologic_modules/lichess_board.py:1474
+#: orologic_modules/lichess_board.py:1612
 msgid "Connessione al server chiusa."
 msgstr "Sunucu bağlantısı kapandı."
 
-#: orologic_modules/lichess_board.py:1482
+#: orologic_modules/lichess_board.py:1620
 msgid "connessione interrotta"
 msgstr "bağlantı kesildi"
 
-#: orologic_modules/lichess_board.py:1486
+#: orologic_modules/lichess_board.py:1624
 #, python-brace-format
 msgid "Riprovo a collegarmi alla partita, tentativo {n}. {motivo}"
 msgstr "Oyuna yeniden bağlanmayı deniyorum, deneme {n}. {motivo}"
 
-#: orologic_modules/lichess_board.py:1495
+#: orologic_modules/lichess_board.py:1636
 #, python-brace-format
 msgid "Collegamento alla partita perduto. {motivo}"
 msgstr "Oyunla bağlantı koptu. {motivo}"
 
-#: orologic_modules/lichess_board.py:1515
-#: orologic_modules/lichess_board.py:1520
+#: orologic_modules/lichess_board.py:1656
+#: orologic_modules/lichess_board.py:1661
 #, python-brace-format
 msgid "Stockfish livello {level}"
 msgstr "Stockfish düzeyi {level}"
 
-#: orologic_modules/lichess_board.py:1571
+#: orologic_modules/lichess_board.py:1714
 #, python-brace-format
 msgid "Tu sei il {c}!\n"
 msgstr "Siz {c} taşlarla oynuyorsunuz!\n"
 
-#: orologic_modules/lichess_board.py:1605
+#: orologic_modules/lichess_board.py:1749
 msgid "Mosse ritirate: la scacchiera torna alla posizione di Lichess."
 msgstr "Hamleler geri alındı: tahta Lichess konumuna dönüyor."
 
-#: orologic_modules/lichess_board.py:1610
+#: orologic_modules/lichess_board.py:1754
 msgid ""
 "Le mosse di Lichess sono diverse da quelle che avevo: la scacchiera torna"
 " alla posizione di Lichess."
@@ -9214,55 +9694,55 @@ msgstr ""
 "Lichess hamleleri elimdekilerden farklı: tahta Lichess konumuna geri "
 "dönüyor."
 
-#: orologic_modules/lichess_board.py:1740
+#: orologic_modules/lichess_board.py:1889
 msgid "L'avversario e' andato in berserk: il suo tempo e' dimezzato."
 msgstr "Rakibiniz berserk yaptı: süresi yarıya indi."
 
-#: orologic_modules/lichess_board.py:1762
+#: orologic_modules/lichess_board.py:1911
 #, python-brace-format
 msgid "Eseguo premove: {m}...\n"
 msgstr "Ön hamle yürütülüyor: {m}...\n"
 
-#: orologic_modules/lichess_board.py:1766
-#: orologic_modules/lichess_board.py:2210
+#: orologic_modules/lichess_board.py:1915
+#: orologic_modules/lichess_board.py:2383
 #, python-brace-format
 msgid "La mossa {m} non e' arrivata a Lichess."
 msgstr "{m} hamlesi Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:1773
+#: orologic_modules/lichess_board.py:1922
 #, python-brace-format
 msgid "La premove ({m}) non e' piu' valida.\n"
 msgstr "Ön hamle ({m}) artık geçerli değil.\n"
 
-#: orologic_modules/lichess_board.py:1785
+#: orologic_modules/lichess_board.py:1934
 msgid "Sistema"
 msgstr "Sistem"
 
-#: orologic_modules/lichess_board.py:1789
+#: orologic_modules/lichess_board.py:1938
 #, python-brace-format
 msgid "{u} dice: {t}\n"
 msgstr "{u} diyor ki: {t}\n"
 
-#: orologic_modules/lichess_board.py:1805
+#: orologic_modules/lichess_board.py:1954
 msgid ""
 "L'avversario ha lasciato la partita. Puoi reclamare la vittoria (comando:"
 " claim).\n"
 msgstr "Rakip oyundan ayrıldı. Galibiyet talep edebilirsiniz (komut: claim).\n"
 
-#: orologic_modules/lichess_board.py:1818
+#: orologic_modules/lichess_board.py:1967
 msgid "L'avversario e' tornato in partita.\n"
 msgstr "Rakip oyuna geri döndü.\n"
 
-#: orologic_modules/lichess_board.py:1881
+#: orologic_modules/lichess_board.py:2030
 msgid "Recupero Report Partita da Lichess (Attendi...)"
 msgstr "Lichess'ten Oyun Raporu alınıyor (Bekleyin...)"
 
-#: orologic_modules/lichess_board.py:1887
+#: orologic_modules/lichess_board.py:2036
 #, python-brace-format
 msgid "Report della partita non recuperato. {motivo}"
 msgstr "Oyun raporu alınamadı. {motivo}"
 
-#: orologic_modules/lichess_board.py:1892
+#: orologic_modules/lichess_board.py:2041
 msgid ""
 "\n"
 "[Risultato Elo]"
@@ -9270,17 +9750,17 @@ msgstr ""
 "\n"
 "[Elo sonucu]"
 
-#: orologic_modules/lichess_board.py:1903
+#: orologic_modules/lichess_board.py:2052
 #, python-brace-format
 msgid "Bianco ({b})"
 msgstr "Beyaz ({b})"
 
-#: orologic_modules/lichess_board.py:1904
+#: orologic_modules/lichess_board.py:2053
 #, python-brace-format
 msgid "Nero ({n})"
 msgstr "Siyah ({n})"
 
-#: orologic_modules/lichess_board.py:1952
+#: orologic_modules/lichess_board.py:2101
 #, python-brace-format
 msgid ""
 "\n"
@@ -9289,7 +9769,7 @@ msgstr ""
 "\n"
 "{nelo} Elo'su bu listeye daha önce hiç kaydedilmemişti."
 
-#: orologic_modules/lichess_board.py:1958
+#: orologic_modules/lichess_board.py:2107
 #, python-brace-format
 msgid ""
 "\n"
@@ -9298,7 +9778,7 @@ msgstr ""
 "\n"
 "Girilen Elo, {nelo}, bu listede {celo} kez daha geçiyor."
 
-#: orologic_modules/lichess_board.py:1968
+#: orologic_modules/lichess_board.py:2117
 #, python-brace-format
 msgid ""
 "Minimo / Valore inserito (posizionamento) / Massimo:\n"
@@ -9307,11 +9787,11 @@ msgstr ""
 "En düşük / Girilen değer (konum) / En yüksek:\n"
 "\t{min_elo} / {nelo}=(%{pct:.3f}) / {max_elo}."
 
-#: orologic_modules/lichess_board.py:1978
+#: orologic_modules/lichess_board.py:2127
 msgid "Nuovo ELO aggiunto."
 msgstr "Yeni ELO eklendi."
 
-#: orologic_modules/lichess_board.py:1982
+#: orologic_modules/lichess_board.py:2131
 #, python-brace-format
 msgid ""
 "Variazione della media, prima / dopo / differenza:\n"
@@ -9320,11 +9800,11 @@ msgstr ""
 "Ortalamadaki değişim, önce / sonra / fark:\n"
 "\t{omed:.3f} / {nmed:.3f} / {diff:.3f}"
 
-#: orologic_modules/lichess_board.py:1986
+#: orologic_modules/lichess_board.py:2135
 msgid "Partita amichevole (nessuna variazione Elo)."
 msgstr "Dostane oyun (Elo değişmez)."
 
-#: orologic_modules/lichess_board.py:2020
+#: orologic_modules/lichess_board.py:2194
 msgid ""
 "\n"
 "Connessione al tavolo in corso... (Premi ESC o digita . per abbandonare "
@@ -9334,7 +9814,7 @@ msgstr ""
 "Masaya bağlanılıyor... (Görünümden ayrılmak için ESC'ye basın veya . "
 "yazın)"
 
-#: orologic_modules/lichess_board.py:2070
+#: orologic_modules/lichess_board.py:2235
 msgid ""
 "\n"
 "Partita terminata con 5 o meno mosse. Salto l'analisi e il salvataggio."
@@ -9342,11 +9822,11 @@ msgstr ""
 "\n"
 "Oyun 5 veya daha az hamlede bitti. Analiz ve kaydı atlıyorum."
 
-#: orologic_modules/lichess_board.py:2079
+#: orologic_modules/lichess_board.py:2244
 msgid "Premove annullata."
 msgstr "Ön hamle iptal edildi."
 
-#: orologic_modules/lichess_board.py:2085
+#: orologic_modules/lichess_board.py:2250
 msgid ""
 "Vuoi davvero disconnetterti da questa partita? Non la abbandonerai su "
 "Lichess (Invio = Si', Esc = No): "
@@ -9354,72 +9834,72 @@ msgstr ""
 "Bu oyunla bağlantıyı gerçekten kesmek istiyor musunuz? Lichess'te pes "
 "etmiş olmayacaksınız (Enter = Evet, Esc = Hayır): "
 
-#: orologic_modules/lichess_board.py:2101
+#: orologic_modules/lichess_board.py:2274
 msgid "Sei sicuro di voler abbandonare (resign)? (Invio = Si', Esc = No): "
 msgstr "Pes etmek istediğinizden emin misiniz? (Enter = Evet, Esc = Hayır): "
 
-#: orologic_modules/lichess_board.py:2103
+#: orologic_modules/lichess_board.py:2276
 msgid "L'abbandono non e' arrivato a Lichess."
 msgstr "Pes etme Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2108
+#: orologic_modules/lichess_board.py:2281
 msgid "Offerta di patta inviata."
 msgstr "Beraberlik teklifi gönderildi."
 
-#: orologic_modules/lichess_board.py:2108
+#: orologic_modules/lichess_board.py:2281
 msgid "L'offerta di patta non e' arrivata a Lichess."
 msgstr "Beraberlik teklifi Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2117
+#: orologic_modules/lichess_board.py:2290
 msgid "Richiesta di annullamento mossa inviata."
 msgstr "Hamleyi iptal etme isteği gönderildi."
 
-#: orologic_modules/lichess_board.py:2118
+#: orologic_modules/lichess_board.py:2291
 msgid "La richiesta di annullamento non e' arrivata a Lichess."
 msgstr "Geri alma isteği Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2124
+#: orologic_modules/lichess_board.py:2297
 msgid "Patta rifiutata."
 msgstr "Beraberlik reddedildi."
 
-#: orologic_modules/lichess_board.py:2124
+#: orologic_modules/lichess_board.py:2297
 msgid "Il rifiuto della patta non e' arrivato a Lichess."
 msgstr "Beraberlik reddi Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2127
+#: orologic_modules/lichess_board.py:2300
 msgid "Ritiro della mossa rifiutato."
 msgstr "Geri alma reddedildi."
 
-#: orologic_modules/lichess_board.py:2127
+#: orologic_modules/lichess_board.py:2300
 msgid "Il rifiuto del ritiro non e' arrivato a Lichess."
 msgstr "Geri alma reddi Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2130
+#: orologic_modules/lichess_board.py:2303
 msgid "Patta reclamata."
 msgstr "Beraberlik talep edildi."
 
-#: orologic_modules/lichess_board.py:2130
+#: orologic_modules/lichess_board.py:2303
 msgid "Il reclamo della patta non e' arrivato a Lichess."
 msgstr "Beraberlik talebi Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2139
+#: orologic_modules/lichess_board.py:2312
 #, python-brace-format
 msgid "Troppo presto. Potrai reclamare la vittoria tra {s} secondi."
 msgstr "Çok erken. {s} saniye sonra galibiyet talep edebileceksiniz."
 
-#: orologic_modules/lichess_board.py:2143
+#: orologic_modules/lichess_board.py:2316
 msgid "Tentativo di reclamare la vittoria (claim victory)..."
 msgstr "Galibiyet talep ediliyor..."
 
-#: orologic_modules/lichess_board.py:2147
+#: orologic_modules/lichess_board.py:2320
 msgid "Vittoria reclamata con successo!"
 msgstr "Galibiyet başarıyla talep edildi!"
 
-#: orologic_modules/lichess_board.py:2147
+#: orologic_modules/lichess_board.py:2320
 msgid "Impossibile reclamare la vittoria in questo momento."
 msgstr "Şu anda galibiyet talep etmek mümkün değil."
 
-#: orologic_modules/lichess_board.py:2153
+#: orologic_modules/lichess_board.py:2326
 msgid ""
 "Vuoi annullare la partita? Lichess lo permette solo nelle prime mosse "
 "(Invio = Si', Esc = No): "
@@ -9427,15 +9907,15 @@ msgstr ""
 "Oyunu iptal etmek istiyor musunuz? Lichess buna yalnızca ilk hamlelerde "
 "izin verir (Enter = Evet, Esc = Hayır): "
 
-#: orologic_modules/lichess_board.py:2154
+#: orologic_modules/lichess_board.py:2327
 msgid "Richiesta di annullamento inviata."
 msgstr "İptal isteği gönderildi."
 
-#: orologic_modules/lichess_board.py:2154
+#: orologic_modules/lichess_board.py:2327
 msgid "L'annullamento non e' arrivato a Lichess."
 msgstr "İptal Lichess'e ulaşmadı."
 
-#: orologic_modules/lichess_board.py:2166
+#: orologic_modules/lichess_board.py:2339
 msgid ""
 "\n"
 "Comandi disponibili per giocare:"
@@ -9443,21 +9923,21 @@ msgstr ""
 "\n"
 "Oynamak için kullanılabilir komutlar:"
 
-#: orologic_modules/lichess_board.py:2171
+#: orologic_modules/lichess_board.py:2344
 msgid "La partita non e' ancora iniziata!"
 msgstr "Oyun henüz başlamadı!"
 
-#: orologic_modules/lichess_board.py:2186
-#: orologic_modules/lichess_board.py:2214
+#: orologic_modules/lichess_board.py:2359
+#: orologic_modules/lichess_board.py:2387
 msgid "Mossa non valida. Digita .? per l'aiuto."
 msgstr "Geçersiz hamle. Yardım için .? yazın."
 
-#: orologic_modules/lichess_board.py:2191
+#: orologic_modules/lichess_board.py:2364
 #, python-brace-format
 msgid "Premove impostata: {m}. Verra' giocata al tuo turno."
 msgstr "Ön hamle ayarlandı: {m}. Sıranız geldiğinde oynanacak."
 
-#: orologic_modules/lichess_eventi.py:84
+#: orologic_modules/lichess_eventi.py:87
 #, python-brace-format
 msgid ""
 "\n"
@@ -9466,24 +9946,24 @@ msgstr ""
 "\n"
 "{u} kişisinden meydan okuma ({v}, {s}, {r})"
 
-#: orologic_modules/lichess_eventi.py:89
+#: orologic_modules/lichess_eventi.py:92
 msgid "Classificata"
 msgstr "Dereceli"
 
-#: orologic_modules/lichess_eventi.py:89
+#: orologic_modules/lichess_eventi.py:92
 msgid "Amichevole"
 msgstr "Dostane"
 
-#: orologic_modules/lichess_eventi.py:93
+#: orologic_modules/lichess_eventi.py:96
 msgid "La trovi in Sfide, nel menu di Orolichess."
 msgstr "Orolichess menüsünde, Meydan okumalar içinde bulursunuz."
 
-#: orologic_modules/lichess_eventi.py:104
+#: orologic_modules/lichess_eventi.py:107
 #, python-brace-format
 msgid "La sfida di {u} non c'e' piu'."
 msgstr "{u} kişisinin meydan okuması ortadan kalktı."
 
-#: orologic_modules/lichess_eventi.py:128
+#: orologic_modules/lichess_eventi.py:130
 #, python-brace-format
 msgid ""
 "Una tua partita di torneo e' cominciata, contro {u}: la trovi nel menu "
@@ -9492,7 +9972,7 @@ msgstr ""
 "Turnuva oyunlarınızdan biri {u} karşısında başladı: Orolichess'in Oyun "
 "oyna menüsünde, devam eden oyuna dön seçeneğinde bulacaksınız."
 
-#: orologic_modules/lichess_eventi.py:165
+#: orologic_modules/lichess_eventi.py:183
 #, python-brace-format
 msgid "Le sfide e gli abbinamenti di Lichess non arrivano piu': {motivo}"
 msgstr "Lichess meydan okumaları ve eşleşmeleri artık gelmiyor: {motivo}"
@@ -9962,6 +10442,7 @@ msgid "Fai parte di questa squadra."
 msgstr "Bu takımın üyesisiniz."
 
 #: orologic_modules/lichess_squadre.py:123
+#: orologic_modules/lichess_squadre.py:276
 msgid ""
 "Hai gia' chiesto di entrare: la richiesta aspetta, o non e' stata "
 "accettata."
@@ -9991,6 +10472,7 @@ msgid "Ingresso non riuscito. {motivo}"
 msgstr "Katılma başarısız oldu. {motivo}"
 
 #: orologic_modules/lichess_squadre.py:203
+#: orologic_modules/lichess_svizzeri.py:300
 msgid "La password non e' giusta."
 msgstr "Parola doğru değil."
 
@@ -10048,7 +10530,7 @@ msgid "L'indirizzo della squadra negli appunti"
 msgstr "Takım adresi panoya"
 
 #: orologic_modules/lichess_squadre.py:251
-#: orologic_modules/lichess_svizzeri.py:175
+#: orologic_modules/lichess_svizzeri.py:367
 #: orologic_modules/lichess_tornei.py:678
 msgid "Torna all'elenco"
 msgstr "Listeye dön"
@@ -10066,17 +10548,17 @@ msgstr "İstek gönderildi: kararı takımın liderleri verir."
 msgid "Lichess ha ricevuto la richiesta."
 msgstr "Lichess isteği aldı."
 
-#: orologic_modules/lichess_squadre.py:273
+#: orologic_modules/lichess_squadre.py:291
 #: orologic_modules/lichess_tornei.py:816
 msgid "1 torneo."
 msgstr "1 turnuva."
 
-#: orologic_modules/lichess_squadre.py:273
+#: orologic_modules/lichess_squadre.py:291
 #, python-brace-format
 msgid "{n} tornei."
 msgstr "{n} turnuva."
 
-#: orologic_modules/lichess_squadre.py:275
+#: orologic_modules/lichess_squadre.py:293
 msgid ""
 "\n"
 "Scegli un torneo: "
@@ -10084,12 +10566,12 @@ msgstr ""
 "\n"
 "Bir turnuva seçin: "
 
-#: orologic_modules/lichess_squadre.py:288
+#: orologic_modules/lichess_squadre.py:306
 #: orologic_modules/lichess_tornei.py:778
 msgid "Senza filtro di cadenza"
 msgstr "Süre kontrolü filtresi yok"
 
-#: orologic_modules/lichess_squadre.py:295
+#: orologic_modules/lichess_squadre.py:313
 msgid ""
 "\n"
 "Scegli la cadenza: "
@@ -10097,25 +10579,25 @@ msgstr ""
 "\n"
 "Süre kontrolünü seçin: "
 
-#: orologic_modules/lichess_squadre.py:308
+#: orologic_modules/lichess_squadre.py:326
 msgid "Tornei in corso"
 msgstr "Süren turnuvalar"
 
-#: orologic_modules/lichess_squadre.py:309
+#: orologic_modules/lichess_squadre.py:327
 msgid "Tornei in arrivo"
 msgstr "Yaklaşan turnuvalar"
 
-#: orologic_modules/lichess_squadre.py:310
+#: orologic_modules/lichess_squadre.py:328
 msgid "Tornei finiti"
 msgstr "Biten turnuvalar"
 
-#: orologic_modules/lichess_squadre.py:311
+#: orologic_modules/lichess_squadre.py:329
 msgid "Torna alla scheda della squadra"
 msgstr "Takım kartına dön"
 
-#: orologic_modules/lichess_squadre.py:315
-#: orologic_modules/lichess_squadre.py:352
-#: orologic_modules/lichess_svizzeri.py:193
+#: orologic_modules/lichess_squadre.py:333
+#: orologic_modules/lichess_squadre.py:370
+#: orologic_modules/lichess_svizzeri.py:436
 #: orologic_modules/lichess_tornei.py:717
 msgid ""
 "\n"
@@ -10124,45 +10606,45 @@ msgstr ""
 "\n"
 "Seçin: "
 
-#: orologic_modules/lichess_squadre.py:318
+#: orologic_modules/lichess_squadre.py:336
 msgid "Leggo i tornei della squadra, aspetta qualche secondo."
 msgstr "Takımın turnuvalarını okuyorum, birkaç saniye bekleyin."
 
-#: orologic_modules/lichess_squadre.py:322
+#: orologic_modules/lichess_squadre.py:340
 #: orologic_modules/lichess_tornei.py:793
 #, python-brace-format
 msgid "Elenco dei tornei non scaricato. {motivo}"
 msgstr "Turnuva listesi indirilmedi. {motivo}"
 
-#: orologic_modules/lichess_squadre.py:325
+#: orologic_modules/lichess_squadre.py:343
 msgid "Nessun torneo di questo tipo."
 msgstr "Bu türde turnuva yok."
 
-#: orologic_modules/lichess_squadre.py:342 orologic_modules/rete.py:252
+#: orologic_modules/lichess_squadre.py:360 orologic_modules/rete.py:252
 msgid "Non trovato: l'indirizzo richiesto non esiste su Lichess."
 msgstr "Bulunamadı: İstenen adres Lichess'te yok."
 
-#: orologic_modules/lichess_squadre.py:343
+#: orologic_modules/lichess_squadre.py:361
 #, python-brace-format
 msgid "Squadra non scaricata. {motivo}"
 msgstr "Takım indirilemedi. {motivo}"
 
-#: orologic_modules/lichess_squadre.py:359
+#: orologic_modules/lichess_squadre.py:377
 msgid "Link della squadra copiato negli appunti."
 msgstr "Takım bağlantısı panoya kopyalandı."
 
-#: orologic_modules/lichess_squadre.py:389
-#: orologic_modules/lichess_squadre.py:391
-#: orologic_modules/lichess_squadre.py:439
+#: orologic_modules/lichess_squadre.py:407
+#: orologic_modules/lichess_squadre.py:409
+#: orologic_modules/lichess_squadre.py:457
 #, python-brace-format
 msgid "Pagina {p} di {n}"
 msgstr "Sayfa {p} / {n}"
 
-#: orologic_modules/lichess_squadre.py:392
+#: orologic_modules/lichess_squadre.py:410
 msgid "Torna al menu delle squadre"
 msgstr "Takımlar menüsüne dön"
 
-#: orologic_modules/lichess_squadre.py:394
+#: orologic_modules/lichess_squadre.py:412
 msgid ""
 "\n"
 "Scegli una squadra: "
@@ -10170,41 +10652,41 @@ msgstr ""
 "\n"
 "Bir takım seçin: "
 
-#: orologic_modules/lichess_squadre.py:406
+#: orologic_modules/lichess_squadre.py:424
 msgid "Devi prima effettuare il login per vedere le tue squadre."
 msgstr "Takımlarınızı görmek için önce giriş yapmalısınız."
 
-#: orologic_modules/lichess_squadre.py:414
-#: orologic_modules/lichess_squadre.py:431
+#: orologic_modules/lichess_squadre.py:432
+#: orologic_modules/lichess_squadre.py:449
 #, python-brace-format
 msgid "Squadre non scaricate. {motivo}"
 msgstr "Takımlar indirilemedi. {motivo}"
 
-#: orologic_modules/lichess_squadre.py:417
+#: orologic_modules/lichess_squadre.py:435
 msgid "Non fai parte di nessuna squadra: guarda in cerca o in proposte."
 msgstr "Hiçbir takımın üyesi değilsiniz: ara veya öneriler bölümüne bakın."
 
-#: orologic_modules/lichess_squadre.py:423
+#: orologic_modules/lichess_squadre.py:441
 msgid "Nome della squadra da cercare, INVIO per rinunciare: "
 msgstr "Aranacak takımın adı, iptal için ENTER: "
 
-#: orologic_modules/lichess_squadre.py:435
+#: orologic_modules/lichess_squadre.py:453
 msgid "Nessuna squadra trovata."
 msgstr "Takım bulunamadı."
 
-#: orologic_modules/lichess_squadre.py:450
+#: orologic_modules/lichess_squadre.py:468
 msgid "Le squadre di cui fai parte"
 msgstr "Üyesi olduğunuz takımlar"
 
-#: orologic_modules/lichess_squadre.py:451
+#: orologic_modules/lichess_squadre.py:469
 msgid "Cerca una squadra per nome"
 msgstr "Adıyla takım arayın"
 
-#: orologic_modules/lichess_squadre.py:452
+#: orologic_modules/lichess_squadre.py:470
 msgid "Squadre che ti proponiamo, anche di giocatori ciechi"
 msgstr "Önerdiğimiz takımlar, görme engelli oyuncularınkiler de dahil"
 
-#: orologic_modules/lichess_squadre.py:453
+#: orologic_modules/lichess_squadre.py:471
 #: orologic_modules/lichess_tornei.py:782
 msgid "Torna al menu di Orolichess"
 msgstr "Orolichess menüsüne dön"
@@ -10370,200 +10852,322 @@ msgstr ""
 "DEA dizesini, yani karakterlerle grafiği de ister misiniz? (Evet için "
 "ENTER, hayır için ESC): "
 
-#: orologic_modules/lichess_svizzeri.py:38
+#: orologic_modules/lichess_svizzeri.py:44
 msgid "1 turno"
 msgstr "1 tur"
 
-#: orologic_modules/lichess_svizzeri.py:38
+#: orologic_modules/lichess_svizzeri.py:44
 #, python-brace-format
 msgid "{n} turni"
 msgstr "{n} tur"
 
-#: orologic_modules/lichess_svizzeri.py:42
-#, python-brace-format
-msgid "turno {t} di {n}"
-msgstr "tur {t} / {n}"
-
-#: orologic_modules/lichess_svizzeri.py:58
+#: orologic_modules/lichess_svizzeri.py:64
 #, python-brace-format
 msgid "finito, iniziato alle {ora}"
 msgstr "bitti, {ora} saatinde başladı"
 
-#: orologic_modules/lichess_svizzeri.py:58
+#: orologic_modules/lichess_svizzeri.py:64
 #, python-brace-format
 msgid "finito, iniziato {giorno} alle {ora}"
 msgstr "bitti, {giorno} günü {ora} saatinde başladı"
 
-#: orologic_modules/lichess_svizzeri.py:60
+#: orologic_modules/lichess_svizzeri.py:66
 #, python-brace-format
 msgid "iniziato alle {ora}"
 msgstr "{ora} saatinde başladı"
 
-#: orologic_modules/lichess_svizzeri.py:60
+#: orologic_modules/lichess_svizzeri.py:66
 #, python-brace-format
 msgid "iniziato {giorno} alle {ora}"
 msgstr "{giorno} günü {ora} saatinde başladı"
 
-#: orologic_modules/lichess_svizzeri.py:62
+#: orologic_modules/lichess_svizzeri.py:68
 #: orologic_modules/lichess_tornei.py:137
 #, python-brace-format
 msgid "inizia alle {ora}"
 msgstr "{ora} saatinde başlıyor"
 
-#: orologic_modules/lichess_svizzeri.py:62
+#: orologic_modules/lichess_svizzeri.py:68
 #: orologic_modules/lichess_tornei.py:138
 #, python-brace-format
 msgid "inizia {giorno} alle {ora}"
 msgstr "{giorno} günü {ora} saatinde başlıyor"
 
-#: orologic_modules/lichess_svizzeri.py:64
+#: orologic_modules/lichess_svizzeri.py:70
 #: orologic_modules/lichess_tornei.py:142
 msgid "non si gioca su Orologic"
 msgstr "Orologic'te oynanamaz"
 
-#: orologic_modules/lichess_svizzeri.py:78
+#: orologic_modules/lichess_svizzeri.py:101
 #, python-brace-format
 msgid "Finito, iniziato alle {ora}."
 msgstr "Bitti, {ora} saatinde başladı."
 
-#: orologic_modules/lichess_svizzeri.py:78
+#: orologic_modules/lichess_svizzeri.py:101
 #, python-brace-format
 msgid "Finito, iniziato {giorno} alle {ora}."
 msgstr "Bitti, {giorno} günü {ora} saatinde başladı."
 
-#: orologic_modules/lichess_svizzeri.py:80
+#: orologic_modules/lichess_svizzeri.py:103
+#: orologic_modules/lichess_svizzeri.py:171
 #, python-brace-format
 msgid "Inizia alle {ora}"
 msgstr "{ora} saatinde başlıyor"
 
-#: orologic_modules/lichess_svizzeri.py:80
+#: orologic_modules/lichess_svizzeri.py:103
+#: orologic_modules/lichess_svizzeri.py:171
 #, python-brace-format
 msgid "Inizia {giorno} alle {ora}"
 msgstr "{giorno} günü {ora} saatinde başlıyor"
 
-#: orologic_modules/lichess_svizzeri.py:81
+#: orologic_modules/lichess_svizzeri.py:104
 #, python-brace-format
 msgid "{inizio}, fra {t}."
 msgstr "{inizio}, {t} sonra."
 
-#: orologic_modules/lichess_svizzeri.py:86
+#: orologic_modules/lichess_svizzeri.py:109
 msgid "1 partita in corso."
 msgstr "1 oyun sürüyor."
 
-#: orologic_modules/lichess_svizzeri.py:86
+#: orologic_modules/lichess_svizzeri.py:109
 #, python-brace-format
 msgid "{n} partite in corso."
 msgstr "{n} oyun sürüyor."
 
-#: orologic_modules/lichess_svizzeri.py:88
+#: orologic_modules/lichess_svizzeri.py:111
 #, python-brace-format
 msgid "Prossimo turno fra {t}."
 msgstr "Sonraki tur {t} sonra."
 
-#: orologic_modules/lichess_svizzeri.py:90
+#: orologic_modules/lichess_svizzeri.py:113
 msgid "Il prossimo turno lo decide chi organizza."
 msgstr "Sonraki turun ne zaman başlayacağına düzenleyen karar verir."
 
-#: orologic_modules/lichess_svizzeri.py:100
+#: orologic_modules/lichess_svizzeri.py:134
+#: orologic_modules/lichess_tornei.py:232
+#, python-brace-format
+msgid "Sei in pausa nel torneo, al posto {r}."
+msgstr "Turnuvada duraklatıldınız, sıranız {r}."
+
+#: orologic_modules/lichess_svizzeri.py:136
+#: orologic_modules/lichess_tornei.py:234
+#, python-brace-format
+msgid "Sei iscritto, al posto {r}."
+msgstr "Kayıtlısınız, sıranız {r}."
+
+#: orologic_modules/lichess_svizzeri.py:138
+msgid "Sei iscritto."
+msgstr "Kayıtlısınız."
+
+#: orologic_modules/lichess_svizzeri.py:140
+#, python-brace-format
+msgid "Le iscrizioni sono chiuse: si entrava fino al turno {t}."
+msgstr "Kayıtlar kapandı: {t}. tura kadar katılmak mümkündü."
+
+#: orologic_modules/lichess_svizzeri.py:141
+msgid "Per iscriverti devi far parte della squadra."
+msgstr "Kaydolmak için takımın üyesi olmalısınız."
+
+#: orologic_modules/lichess_svizzeri.py:143
+msgid "Per iscriverti serve una password."
+msgstr "Kaydolmak için parola gerekir."
+
+#: orologic_modules/lichess_svizzeri.py:155
 #, python-brace-format
 msgid "Torneo svizzero della squadra {nome}."
 msgstr "{nome} takımının İsviçre sistemi turnuvası."
 
-#: orologic_modules/lichess_svizzeri.py:102
+#: orologic_modules/lichess_svizzeri.py:157
 #, python-brace-format
 msgid "{cadenza} {orologio}, {turni}."
 msgstr "{cadenza} {orologio}, {turni}."
 
-#: orologic_modules/lichess_svizzeri.py:110
+#: orologic_modules/lichess_svizzeri.py:165
 #: orologic_modules/lichess_tornei.py:200
 #, python-brace-format
 msgid "Variante: {v}."
 msgstr "Varyant: {v}."
 
-#: orologic_modules/lichess_svizzeri.py:111
+#: orologic_modules/lichess_svizzeri.py:166
 #: orologic_modules/lichess_tornei.py:202
 msgid "Valido per il punteggio."
 msgstr "Dereceli."
 
-#: orologic_modules/lichess_svizzeri.py:111
+#: orologic_modules/lichess_svizzeri.py:166
 #: orologic_modules/lichess_tornei.py:202
 msgid "Amichevole."
 msgstr "Dostane."
 
-#: orologic_modules/lichess_svizzeri.py:116
+#: orologic_modules/lichess_svizzeri.py:174
 #: orologic_modules/lichess_tornei.py:219
 #, python-brace-format
 msgid "Apertura obbligata: {nome}."
 msgstr "Gerekli açılış: {nome}."
 
-#: orologic_modules/lichess_svizzeri.py:118
+#: orologic_modules/lichess_svizzeri.py:176
 msgid "La partita comincia da una posizione scelta da chi organizza."
 msgstr "Oyun, düzenleyenin seçtiği bir konumdan başlar."
 
-#: orologic_modules/lichess_svizzeri.py:120
+#: orologic_modules/lichess_svizzeri.py:178
 #: orologic_modules/lichess_tornei.py:222
 #, python-brace-format
 msgid "Condizione: {c}."
 msgstr "Koşul: {c}."
 
-#: orologic_modules/lichess_svizzeri.py:121
-msgid "Per iscriverti devi far parte della squadra."
-msgstr "Kaydolmak için takımın üyesi olmalısınız."
-
-#: orologic_modules/lichess_svizzeri.py:123
-msgid "Per iscriverti serve una password."
-msgstr "Kaydolmak için parola gerekir."
-
-#: orologic_modules/lichess_svizzeri.py:136
+#: orologic_modules/lichess_svizzeri.py:192
 msgid "mezzo punto"
 msgstr "yarım puan"
 
-#: orologic_modules/lichess_svizzeri.py:137
+#: orologic_modules/lichess_svizzeri.py:193
 msgid "1 punto e mezzo"
 msgstr "1 buçuk puan"
 
-#: orologic_modules/lichess_svizzeri.py:137
+#: orologic_modules/lichess_svizzeri.py:193
 #, python-brace-format
 msgid "{n} punti e mezzo"
 msgstr "{n} buçuk puan"
 
-#: orologic_modules/lichess_svizzeri.py:146
+#: orologic_modules/lichess_svizzeri.py:202
 #, python-brace-format
 msgid "{nome}, {punti}, spareggio {s}, Elo {elo}"
 msgstr "{nome}, {punti}, eşitlik bozma {s}, Elo {elo}"
 
-#: orologic_modules/lichess_svizzeri.py:153
-msgid "in pausa"
-msgstr "duraklattı"
-
-#: orologic_modules/lichess_svizzeri.py:160
+#: orologic_modules/lichess_svizzeri.py:216
 #: orologic_modules/lichess_tornei.py:647
 #, python-brace-format
 msgid "Classifica non scaricata. {motivo}"
 msgstr "Sıralama indirilmedi. {motivo}"
 
-#: orologic_modules/lichess_svizzeri.py:163
-#: orologic_modules/lichess_tornei.py:650
-msgid "La classifica e' ancora vuota."
-msgstr "Sıralama henüz boş."
+#: orologic_modules/lichess_svizzeri.py:247
+msgid "Non soddisfi le condizioni del torneo."
+msgstr "Turnuvanın koşullarını sağlamıyorsunuz."
 
-#: orologic_modules/lichess_svizzeri.py:173
+#: orologic_modules/lichess_svizzeri.py:248
+msgid "Il torneo non accetta piu' iscritti."
+msgstr "Turnuva artık yeni kayıt kabul etmiyor."
+
+#: orologic_modules/lichess_svizzeri.py:249
+msgid "Ti sei iscritto a troppi tornei in poco tempo: riprova piu' tardi."
+msgstr "Kısa sürede çok fazla turnuvaya kaydoldunuz: daha sonra tekrar deneyin."
+
+#: orologic_modules/lichess_svizzeri.py:250
+#: orologic_modules/lichess_svizzeri.py:263
+msgid "Questo svizzero e' solo per i membri della sua squadra."
+msgstr "Bu İsviçre sistemi turnuvası yalnızca kendi takımının üyelerine açık."
+
+#: orologic_modules/lichess_svizzeri.py:266
+#, python-brace-format
+msgid "Prima entra nella squadra {nome}: lo svizzero e' solo per i suoi membri."
+msgstr ""
+"Önce {nome} takımına katılın: bu İsviçre sistemi turnuvası yalnızca o "
+"takımın üyelerine açık."
+
+#: orologic_modules/lichess_svizzeri.py:267
+msgid ""
+"\r"
+"Vuoi entrare adesso nella squadra? (INVIO per si', ESC per no)\r"
+msgstr ""
+"\r"
+"Takıma şimdi katılmak ister misiniz? (Evet için ENTER, hayır için ESC)\r"
+
+#: orologic_modules/lichess_svizzeri.py:277
+#: orologic_modules/lichess_tornei.py:283
+#: orologic_modules/lichess_tornei.py:312
+#, python-brace-format
+msgid "Iscrizione non riuscita. {motivo}"
+msgstr "Kayıt başarısız oldu. {motivo}"
+
+#: orologic_modules/lichess_svizzeri.py:279
+msgid "Il torneo e' finito: non ci si iscrive piu'."
+msgstr "Turnuva bitti: artık kaydolunamaz."
+
+#: orologic_modules/lichess_svizzeri.py:287
+#: orologic_modules/lichess_tornei.py:288
+msgid "Il torneo e' privato: scrivi la password, INVIO per rinunciare: "
+msgstr "Turnuva özel: parolayı yazın, iptal için ENTER: "
+
+#: orologic_modules/lichess_svizzeri.py:329
+msgid ""
+"La tua partita di questo turno continua: la trovi nel menu gioca di "
+"Orolichess, alla voce riprendi."
+msgstr ""
+"Bu turdaki oyununuz sürüyor: Orolichess'in oyna menüsünde, devam et "
+"öğesinde bulabilirsiniz."
+
+#: orologic_modules/lichess_svizzeri.py:339
+#: orologic_modules/lichess_tornei.py:322
+#, python-brace-format
+msgid "Ritiro non riuscito. {motivo}"
+msgstr "Çekilme başarısız oldu. {motivo}"
+
+#: orologic_modules/lichess_svizzeri.py:342
+msgid "Sei in pausa: i punti restano, e puoi rientrare dalla scheda del torneo."
+msgstr ""
+"Duraklatıldınız: puanlarınız korunuyor ve turnuva sayfasından geri "
+"dönebilirsiniz."
+
+#: orologic_modules/lichess_svizzeri.py:346
+#: orologic_modules/lichess_tornei.py:333
+msgid "Non sei piu' iscritto al torneo."
+msgstr "Artık turnuvaya kayıtlı değilsiniz."
+
+#: orologic_modules/lichess_svizzeri.py:359
+msgid "Entra nel torneo e aspetta il prossimo turno"
+msgstr "Turnuvaya katılın ve sonraki turu bekleyin"
+
+#: orologic_modules/lichess_svizzeri.py:359
+msgid "Iscriviti e aspetta il primo turno"
+msgstr "Kaydolun ve ilk turu bekleyin"
+
+#: orologic_modules/lichess_svizzeri.py:361
+msgid "Rientra e aspetta il prossimo turno"
+msgstr "Geri dönün ve sonraki turu bekleyin"
+
+#: orologic_modules/lichess_svizzeri.py:363
+msgid "Aspetta il prossimo turno"
+msgstr "Sonraki turu bekleyin"
+
+#: orologic_modules/lichess_svizzeri.py:363
+msgid "Aspetta il primo turno"
+msgstr "İlk turu bekleyin"
+
+#: orologic_modules/lichess_svizzeri.py:364
+#: orologic_modules/lichess_tornei.py:672
+msgid "Mettiti in pausa nel torneo"
+msgstr "Turnuvada duraklat"
+
+#: orologic_modules/lichess_svizzeri.py:364
+#: orologic_modules/lichess_tornei.py:674
+msgid "Togli l'iscrizione"
+msgstr "Kaydınızı geri çekin"
+
+#: orologic_modules/lichess_svizzeri.py:365
 #: orologic_modules/lichess_tornei.py:676
 msgid "I punteggi dei giocatori, dal primo"
 msgstr "Oyuncuların puanları, birinciden başlayarak"
 
-#: orologic_modules/lichess_svizzeri.py:174
+#: orologic_modules/lichess_svizzeri.py:366
 #: orologic_modules/lichess_tornei.py:677
 msgid "L'indirizzo del torneo negli appunti"
 msgstr "Turnuva adresi panoya"
 
-#: orologic_modules/lichess_svizzeri.py:184
+#: orologic_modules/lichess_svizzeri.py:390
+#, python-brace-format
+msgid "Sei iscritto al torneo svizzero {nome}."
+msgstr "{nome} İsviçre sistemi turnuvasına kayıtlısınız."
+
+#: orologic_modules/lichess_svizzeri.py:406
 #: orologic_modules/lichess_tornei.py:704
 #, python-brace-format
 msgid "Torneo non scaricato. {motivo}"
 msgstr "Turnuva indirilmedi. {motivo}"
 
-#: orologic_modules/lichess_svizzeri.py:202
+#: orologic_modules/lichess_svizzeri.py:415
+#, python-brace-format
+msgid "Non so se sei iscritto. {motivo}"
+msgstr "Kayıtlı olup olmadığınızı bilmiyorum. {motivo}"
+
+#: orologic_modules/lichess_svizzeri.py:445
 #: orologic_modules/lichess_tornei.py:728
 msgid "Link del torneo copiato negli appunti."
 msgstr "Turnuva bağlantısı panoya kopyalandı."
@@ -10637,16 +11241,6 @@ msgstr "sağlanmadı"
 msgid "Condizione: {c}, {esito}."
 msgstr "Koşul: {c}, {esito}."
 
-#: orologic_modules/lichess_tornei.py:232
-#, python-brace-format
-msgid "Sei in pausa nel torneo, al posto {r}."
-msgstr "Turnuvada duraklatıldınız, sıranız {r}."
-
-#: orologic_modules/lichess_tornei.py:234
-#, python-brace-format
-msgid "Sei iscritto, al posto {r}."
-msgstr "Kayıtlısınız, sıranız {r}."
-
 #: orologic_modules/lichess_tornei.py:238
 #, python-brace-format
 msgid "Podio: {nomi}."
@@ -10669,24 +11263,9 @@ msgstr ""
 "Orologic {variante} varyantını tanımıyor: bu turnuva web sitesinde "
 "oynanır."
 
-#: orologic_modules/lichess_tornei.py:283
-#: orologic_modules/lichess_tornei.py:312
-#, python-brace-format
-msgid "Iscrizione non riuscita. {motivo}"
-msgstr "Kayıt başarısız oldu. {motivo}"
-
-#: orologic_modules/lichess_tornei.py:288
-msgid "Il torneo e' privato: scrivi la password, INVIO per rinunciare: "
-msgstr "Turnuva özel: parolayı yazın, iptal için ENTER: "
-
 #: orologic_modules/lichess_tornei.py:302
 msgid "Torneo a squadre: scegli la tua squadra (ESC per rinunciare): "
 msgstr "Takım turnuvası: takımınızı seçin (iptal için ESC): "
-
-#: orologic_modules/lichess_tornei.py:322
-#, python-brace-format
-msgid "Ritiro non riuscito. {motivo}"
-msgstr "Çekilme başarısız oldu. {motivo}"
 
 #: orologic_modules/lichess_tornei.py:328
 msgid ""
@@ -10695,10 +11274,6 @@ msgid ""
 msgstr ""
 "Turnuvada duraklatıldınız: puanlar ve seri korunuyor. Geri dönmek için "
 "turnuva sayfasında bekleme öğesini seçin."
-
-#: orologic_modules/lichess_tornei.py:333
-msgid "Non sei piu' iscritto al torneo."
-msgstr "Artık turnuvaya kayıtlı değilsiniz."
 
 #: orologic_modules/lichess_tornei.py:343
 #: orologic_modules/lichess_tornei.py:636
@@ -10710,15 +11285,6 @@ msgstr "1 puan"
 #, python-brace-format
 msgid "{n} punti"
 msgstr "{n} puan"
-
-#: orologic_modules/lichess_tornei.py:361
-msgid "Torneo finito."
-msgstr "Turnuva bitti."
-
-#: orologic_modules/lichess_tornei.py:363
-#, python-brace-format
-msgid "Inizia fra {t}"
-msgstr "{t} sonra başlıyor"
 
 #: orologic_modules/lichess_tornei.py:369
 #, python-brace-format
@@ -10735,11 +11301,6 @@ msgstr "Sıra {r}, {t} sonra bitiyor"
 msgid "In attesa, fine fra {t}"
 msgstr "Bekleniyor, {t} sonra bitiyor"
 
-#: orologic_modules/lichess_tornei.py:375
-#, python-brace-format
-msgid "In pausa. {riga}"
-msgstr "Duraklatıldı. {riga}"
-
 #: orologic_modules/lichess_tornei.py:390
 msgid "Attesa del torneo. Lichess ti abbina da solo, e la partita si apre qui."
 msgstr ""
@@ -10754,10 +11315,6 @@ msgstr "c: ilk elli sıralaması"
 msgid "s: scheda del torneo"
 msgstr "s: turnuva sayfası"
 
-#: orologic_modules/lichess_tornei.py:393
-msgid "g: riprendi la tua partita in corso nel torneo"
-msgstr "g: geçerli turnuva oyununuza devam edin"
-
 #: orologic_modules/lichess_tornei.py:394
 msgid "?: questo aiuto"
 msgstr "?: bu yardım"
@@ -10771,10 +11328,6 @@ msgstr "ESC: bekleme odasından ayrılın; turnuva başladıktan sonra sizi dura
 msgid "Abbinamento: giochi contro {u}."
 msgstr "Eşleşme: {u} ile oynuyorsunuz."
 
-#: orologic_modules/lichess_tornei.py:521
-msgid "Hai una partita in corso nel torneo: la riapro."
-msgstr "Turnuvada devam eden bir oyununuz var: yeniden açılıyor."
-
 #: orologic_modules/lichess_tornei.py:524
 msgid "Sei di nuovo nell'attesa del torneo."
 msgstr "Turnuva bekleme odasına geri döndünüz."
@@ -10783,10 +11336,6 @@ msgstr "Turnuva bekleme odasına geri döndünüz."
 #, python-brace-format
 msgid "Il torneo e' finito: sei arrivato al posto {r}."
 msgstr "Turnuva bitti: {r}. sırada bitirdiniz."
-
-#: orologic_modules/lichess_tornei.py:559
-msgid "Il torneo e' finito."
-msgstr "Turnuva bitti."
 
 #: orologic_modules/lichess_tornei.py:572
 #, python-brace-format
@@ -10801,18 +11350,9 @@ msgstr ""
 "Kayıtlı kalıyorsunuz. Turnuva başlayınca bekleme odasına dönün: Lichess "
 "yalnızca hazır bulunan oyuncuları eşleştirir."
 
-#: orologic_modules/lichess_tornei.py:621
-msgid "Non hai partite in corso nel torneo."
-msgstr "Turnuvada devam eden oyununuz yok."
-
 #: orologic_modules/lichess_tornei.py:625
 msgid "Tasto non previsto: ? per l'aiuto."
 msgstr "Beklenmeyen tuş: yardım için ?."
-
-#: orologic_modules/lichess_tornei.py:637
-#, python-brace-format
-msgid "{nome}, {punti}, Elo {elo}"
-msgstr "{nome}, {punti}, Elo {elo}"
 
 #: orologic_modules/lichess_tornei.py:666
 msgid "Entra nel torneo e aspetta l'abbinamento"
@@ -10825,14 +11365,6 @@ msgstr "Geri dönün ve eşleşmeyi bekleyin"
 #: orologic_modules/lichess_tornei.py:670
 msgid "Aspetta il prossimo abbinamento"
 msgstr "Sonraki eşleşmeyi bekleyin"
-
-#: orologic_modules/lichess_tornei.py:672
-msgid "Mettiti in pausa nel torneo"
-msgstr "Turnuvada duraklat"
-
-#: orologic_modules/lichess_tornei.py:674
-msgid "Togli l'iscrizione"
-msgstr "Kaydınızı geri çekin"
 
 #: orologic_modules/lichess_tornei.py:733
 msgid "Sei iscritto al torneo."

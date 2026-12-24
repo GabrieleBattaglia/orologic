@@ -1,13 +1,15 @@
-# Orologic, Orolichess: i tornei svizzeri di Lichess, da consultare.
+# Orologic, Orolichess: i tornei svizzeri di Lichess, scheda e iscrizione.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.6, modalita' auto).
 
-"""I tornei svizzeri di Lichess: riga, scheda e classifica.
+"""I tornei svizzeri di Lichess: riga, scheda, classifica, iscrizione, ritiro.
 
-Issue 57, tappa 4 del piano del 22 dicembre 2026; per giocarli si aspetta la
-tappa 6. Lichess non ha un elenco di tutti gli svizzeri: stanno dentro le
-squadre, e da li' si aprono (lichess_squadre). La scheda che Lichess manda non
-dice di quale squadra e' il torneo, ne' quanto passa fra un turno e l'altro:
-la squadra la passa chi apre la scheda, l'intervallo non si puo' sapere.
+Issue 57, tappe 4 e 6 del piano del 22 dicembre 2026; si giocano dall'attesa
+del torneo, lichess_attesa_svizzera. Lichess non ha un elenco di tutti gli
+svizzeri: stanno dentro le squadre, e da li' si aprono (lichess_squadre). La
+scheda che Lichess manda non dice di quale squadra e' il torneo, ne' quanto
+passa fra un turno e l'altro: la squadra la passa chi apre la scheda. Non dice
+nemmeno se chi la legge e' iscritto, e a che posto: lo dice la scheda del
+giocatore nel torneo, che sta sul sito, fuori da /api, ed e' pubblica.
 
 La forma e' diversa da quella delle arene: il nome sta in name, l'inizio e'
 una data ISO e non i millisecondi, lo stato e' una parola, la variante e' la
@@ -16,16 +18,20 @@ giocabilita' vengono da lichess_tornei.
 """
 
 import datetime
+import time
 
-from GBUtils import menu
+from GBUtils import Acusticator, dgt, enter_escape, menu
 
-from . import frequenze_dei_menu, lichess_tornei, rete, tempo, ui
+from . import config, frequenze_dei_menu, lichess_tornei, rete, tempo, ui
 from .config import _
 
 URL_DELLA_SQUADRA = "https://lichess.org/api/team/{id}/swiss?status={stato}&max={quanti}"
 URL_TORNEO = "https://lichess.org/api/swiss/{id}"
 URL_CLASSIFICA = "https://lichess.org/api/swiss/{id}/results?nb={nb}"
 URL_PAGINA = "https://lichess.org/swiss/{id}"
+URL_ISCRIZIONE = "https://lichess.org/api/swiss/{id}/join"
+URL_RITIRO = "https://lichess.org/api/swiss/{id}/withdraw"
+URL_DEL_GIOCATORE = "https://lichess.org/swiss/{id}/player/{utente}"
 
 
 def _inizio(torneo, oggi, altro_giorno):
@@ -70,9 +76,26 @@ def _fra(secondi):
     return tempo.parlato(secondi if secondi < 3600 else secondi // 60 * 60)
 
 
+def istante(testo):
+    """I secondi dall'epoca di una data ISO di Lichess, o None."""
+    try:
+        return datetime.datetime.fromisoformat(testo).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def _al_prossimo_turno(torneo):
+    """I secondi al prossimo turno, o None. Lichess li scrive anche gia'
+    contati, ma nella copia che tiene per un minuto: nel rapid e' tutto
+    l'intervallo. Dall'ora del turno si ricavano adesso."""
+    prossimo = torneo.get("nextRound") or {}
+    quando = istante(prossimo.get("at"))
+    return prossimo.get("in") if quando is None else max(0, int(quando - time.time()))
+
+
 def _righe_dello_stato(torneo):
     """A che punto e' il torneo: l'inizio, il turno, o la fine."""
-    prossimo = (torneo.get("nextRound") or {}).get("in")
+    prossimo = _al_prossimo_turno(torneo)
     stato = torneo.get("status")
     if stato == "finished":
         return [_inizio(torneo, _("Finito, iniziato alle {ora}."), _("Finito, iniziato {giorno} alle {ora}."))]
@@ -91,10 +114,42 @@ def _righe_dello_stato(torneo):
     return righe
 
 
-def righe_scheda(torneo, squadra=None):
+def iscrizioni_aperte(torneo):
+    """Vero se ci si puo' ancora iscrivere: finche' il turno in corso non
+    supera la meta' (Swiss.isEnterable nel sorgente di Lichess, 24 dicembre
+    2026). Chi e' gia' iscritto rientra sempre."""
+    return torneo.get("status") != "finished" and torneo.get("round", 0) <= torneo.get("nbRounds", 0) // 2
+
+
+# Il giocatore di cui non si sa se e' iscritto, perche' la sua scheda non si e'
+# letta: trattarlo da non iscritto gli toglieva l'attesa e la pausa.
+NON_SI_SA = {"ignoto": True}
+
+
+def _righe_dell_iscrizione(torneo, io, connesso):
+    """Se si e' iscritti, o che cosa serve per iscriversi."""
+    if io and io.get("ignoto"):
+        return []
+    if io and io.get("absent"):
+        return [_("Sei in pausa nel torneo, al posto {r}.").format(r=io.get("rank", "?"))]
+    if io and torneo.get("status") == "started":
+        return [_("Sei iscritto, al posto {r}.").format(r=io.get("rank", "?"))]
+    if io:
+        return [_("Sei iscritto.")]
+    if connesso and not iscrizioni_aperte(torneo):
+        return [_("Le iscrizioni sono chiuse: si entrava fino al turno {t}.").format(t=torneo.get("nbRounds", 0) // 2)]
+    righe = [_("Per iscriverti devi far parte della squadra.")]
+    if torneo.get("password"):
+        righe.append(_("Per iscriverti serve una password."))
+    return righe
+
+
+def righe_scheda(torneo, squadra=None, io=None, connesso=False, dal_vivo=False):
     """La scheda di uno svizzero, una riga per informazione. squadra e' il
-    nome della squadra, quando si sa. Le condizioni si leggono senza dire se
-    sono soddisfatte: Lichess qui le da' per buone a tutti."""
+    nome della squadra, quando si sa; io e' la scheda del giocatore, se e'
+    iscritto. Le condizioni si leggono senza dire se sono soddisfatte: Lichess
+    qui le da' per buone a tutti. dal_vivo, per l'attesa: a che punto e' il
+    torneo lo dicono gia' le sue righe, che sono piu' fresche."""
     righe = [torneo.get("name", "?")]
     if squadra:
         righe.append(_("Torneo svizzero della squadra {nome}.").format(nome=squadra))
@@ -110,7 +165,10 @@ def righe_scheda(torneo, squadra=None):
         righe.append(_("Variante: {v}.").format(v=nome))
     righe.append(_("Valido per il punteggio.") if torneo.get("rated", True) else _("Amichevole."))
     righe.append(lichess_tornei._giocatori(torneo.get("nbPlayers", 0)) + ".")
-    righe += _righe_dello_stato(torneo)
+    if not dal_vivo:
+        righe += _righe_dello_stato(torneo)
+    elif torneo.get("status") == "created":
+        righe.append(_inizio(torneo, _("Inizia alle {ora}"), _("Inizia {giorno} alle {ora}")) + ".")
     posizione = torneo.get("position") or {}
     if posizione.get("name"):
         righe.append(_("Apertura obbligata: {nome}.").format(nome=posizione["name"]))
@@ -118,9 +176,7 @@ def righe_scheda(torneo, squadra=None):
         righe.append(_("La partita comincia da una posizione scelta da chi organizza."))
     if torneo.get("status") != "finished":
         righe += [_("Condizione: {c}.").format(c=v.get("condition")) for v in (torneo.get("verdicts") or {}).get("list", [])]
-        righe.append(_("Per iscriverti devi far parte della squadra."))
-        if torneo.get("password"):
-            righe.append(_("Per iscriverti serve una password."))
+        righe += _righe_dell_iscrizione(torneo, io, connesso)
         motivo = lichess_tornei.perche_non_si_gioca(torneo)
         if motivo:
             righe.append(motivo)
@@ -167,27 +223,214 @@ def _classifica(torneo):
     menu(righe, show_only=True, ordered=False)
 
 
-def voci_scheda():
-    """Le voci della scheda di uno svizzero."""
-    return {
-        "classifica": _("I punteggi dei giocatori, dal primo"),
-        "link": _("L'indirizzo del torneo negli appunti"),
-        ".": _("Torna all'elenco"),
-    }
+def scheda_del_giocatore(id_torneo, username):
+    """Il giocatore nel torneo, con (dati, errore): posto, punti, pausa e i
+    suoi turni. (None, None) se non e' iscritto."""
+    dati, errore = rete.leggi_json(URL_DEL_GIOCATORE.format(id=id_torneo, utente=username.lower()))
+    if errore:
+        return None, None if getattr(errore, "codice", None) == 404 else errore
+    return (dati, None) if isinstance(dati, dict) else (None, None)
 
 
-def scheda(id_torneo, db, squadra=None):
-    """La scheda di uno svizzero e il suo menu. Lichess la tiene uguale per un
-    minuto: rileggerla prima non serve."""
+def _non_riuscito(frase, errore):
+    Acusticator([400.0, 0.2, 0, config.VOLUME], kind=1)
+    print(frase.format(motivo=errore))
+    return False
+
+
+def spiega_il_rifiuto(errore):
+    """Il rifiuto di un'iscrizione nella lingua di chi gioca: Lichess lo
+    scrive in inglese (SwissApi.join nel sorgente, 24 dicembre 2026). Un
+    motivo che non si conosce resta com'e'."""
+    motivo = getattr(errore, "motivo", "").lower()
+    for inizio, frase in (
+        ("you don't satisfy", _("Non soddisfi le condizioni del torneo.")),
+        ("this tournament cannot be entered", _("Il torneo non accetta piu' iscritti.")),
+        ("you are joining too many", _("Ti sei iscritto a troppi tornei in poco tempo: riprova piu' tardi.")),
+        ("you are not in the team", _("Questo svizzero e' solo per i membri della sua squadra.")),
+    ):
+        if motivo.startswith(inizio):
+            return frase
+    return lichess_tornei.spiega_errore(errore)
+
+
+def _entra_nella_squadra(squadra, token):
+    """A chi non e' nella squadra del torneo, l'offerta di entrarci da qui.
+    Vero se adesso ne fa parte: una squadra chiusa risponde dopo."""
+    from . import lichess_squadre
+
+    if not squadra or not squadra.get("id"):
+        print(_("Questo svizzero e' solo per i membri della sua squadra."))
+        return False
+    nome = squadra.get("name") or squadra["id"]
+    print(_("Prima entra nella squadra {nome}: lo svizzero e' solo per i suoi membri.").format(nome=nome))
+    if not enter_escape(_("\rVuoi entrare adesso nella squadra? (INVIO per si', ESC per no)\r")):
+        return False
+    return lichess_squadre.entra_e_dillo(squadra, token)
+
+
+def iscriviti(torneo, token, squadra=None):
+    """Iscrive al torneo, o riprende dopo una pausa. Chiede la password se il
+    torneo ne ha una, e la squadra a chi non ne fa parte. Vero se Lichess ha
+    accettato. Un torneo finito si riconosce prima: Lichess direbbe di si'
+    anche li'."""
+    non_riuscita = _("Iscrizione non riuscita. {motivo}")
+    if torneo.get("status") == "finished":
+        return _non_riuscito(non_riuscita, _("Il torneo e' finito: non ci si iscrive piu'."))
+    manca = rete.manca_il_permesso(token, "tournament:write")
+    if manca:
+        return _non_riuscito(non_riuscita, manca)
+    dati = {}
+    while True:
+        if torneo.get("password") and "password" not in dati:
+            dati["password"] = dgt(
+                _("Il torneo e' privato: scrivi la password, INVIO per rinunciare: "),
+                kind="s",
+                default="",
+            ).strip()
+            if not dati["password"]:
+                return False
+        # Un tipo solo nell'intestazione Accept, application/json: con due
+        # Lichess esegue la richiesta e poi risponde 406.
+        _esito, errore = rete.leggi_json(URL_ISCRIZIONE.format(id=torneo["id"]), token=token, metodo="POST", dati=dati)
+        if not errore:
+            return True
+        motivo = getattr(errore, "motivo", "").lower()
+        if motivo.startswith("wrong entry code"):
+            print(_("La password non e' giusta."))
+            dati.pop("password", None)
+            # Il torneo ha preso una password dopo la lettura della scheda.
+            torneo["password"] = True
+        elif motivo.startswith("you are not in the team") and squadra is not None:
+            if not _entra_nella_squadra(squadra, token):
+                return False
+            # Una volta sola: se il rifiuto torna, lo si dice.
+            squadra = None
+        else:
+            return _non_riuscito(non_riuscita, spiega_il_rifiuto(errore))
+
+
+def _cominciato(torneo):
+    """Vero se il torneo e' cominciato, anche se la scheda e' di prima. Conta
+    l'ora del primo turno: quando gli iscritti sono meno di due Lichess sposta
+    quella, e startsAt resta com'era."""
+    inizio = istante((torneo.get("nextRound") or {}).get("at")) or istante(torneo.get("startsAt"))
+    return torneo.get("status") == "started" or (inizio is not None and inizio <= time.time())
+
+
+def _ha_una_partita_in_corso(torneo, token):
+    from .lichess_app import leggi_le_partite_attive
+
+    partite, _errore = leggi_le_partite_attive(token)
+    return any(partita.get("swissId") == torneo["id"] for partita in partite or ())
+
+
+def di_che_la_partita_continua():
+    return _("La tua partita di questo turno continua: la trovi nel menu gioca di Orolichess, alla voce riprendi.")
+
+
+def ritirati(torneo, token, dall_attesa=False):
+    """Toglie l'iscrizione a un torneo che non e' cominciato, o mette in
+    pausa in uno in corso: i punti restano. Vero se Lichess ha accettato. La
+    partita gia' cominciata va avanti, e lo si dice; dall'attesa no, perche'
+    lei la apre."""
+    _esito, errore = rete.leggi_json(URL_RITIRO.format(id=torneo["id"]), token=token, metodo="POST")
+    if errore:
+        return _non_riuscito(_("Ritiro non riuscito. {motivo}"), lichess_tornei.spiega_errore(errore))
+    Acusticator.play("orologic_torneo_ritiro", volume=config.VOLUME)
+    if _cominciato(torneo):
+        print(_("Sei in pausa: i punti restano, e puoi rientrare dalla scheda del torneo."))
+        if not dall_attesa and _ha_una_partita_in_corso(torneo, token):
+            print(di_che_la_partita_continua())
+    else:
+        print(_("Non sei piu' iscritto al torneo."))
+    return True
+
+
+def voci_scheda(torneo=None, io=None, connesso=False):
+    """Le voci della scheda di uno svizzero: iscrizione, attesa e ritiro solo
+    a chi e' connesso, in un torneo non finito che Orologic puo' giocare."""
+    voci = {}
+    torneo = torneo or {}
+    if connesso and torneo.get("status") in ("created", "started") and lichess_tornei.giocabile(torneo):
+        iniziato = torneo["status"] == "started"
+        if not io:
+            if iscrizioni_aperte(torneo):
+                voci["iscriviti"] = _("Entra nel torneo e aspetta il prossimo turno") if iniziato else _("Iscriviti e aspetta il primo turno")
+        elif io.get("absent"):
+            voci["attesa"] = _("Rientra e aspetta il prossimo turno")
+        else:
+            voci["attesa"] = _("Aspetta il prossimo turno") if iniziato else _("Aspetta il primo turno")
+            voci["ritirati"] = _("Mettiti in pausa nel torneo") if iniziato else _("Togli l'iscrizione")
+    voci["classifica"] = _("I punteggi dei giocatori, dal primo")
+    voci["link"] = _("L'indirizzo del torneo negli appunti")
+    voci["."] = _("Torna all'elenco")
+    return voci
+
+
+def _in_attesa(torneo, token, username, db, detto=None):
+    from . import lichess_attesa_svizzera
+
+    lichess_attesa_svizzera.attesa(torneo, token, username, db, detto=detto)
+
+
+def _dopo_la_scelta(scelta, torneo, io, squadra, token, username, db):
+    """Le voci che cambiano la scheda. Vero se va riletta."""
+    if scelta == "ritirati":
+        return ritirati(torneo, token)
+    detto = None
+    # Per chi e' gia' iscritto iscriversi di nuovo e' innocuo, e toglie la
+    # pausa: vale anche quando non si sa.
+    if scelta == "iscriviti" or (io and (io.get("absent") or io.get("ignoto"))):
+        if not iscriviti(torneo, token, squadra or {}):
+            return False
+        Acusticator.play("orologic_torneo_iscrizione", volume=config.VOLUME)
+        # Lo dice l'attesa, fra i suoi messaggi: stampato prima, spariva
+        # dall'area appena lei la prende.
+        detto = _("Sei iscritto al torneo svizzero {nome}.").format(nome=torneo.get("name", "?"))
+    _in_attesa(torneo, token, username, db, detto)
+    return True
+
+
+def _dopo_il_ritiro(torneo, io):
+    """La scheda del giocatore dopo un ritiro riuscito. Non si rilegge:
+    Lichess ne tiene una copia per cinque secondi, e quella di prima offriva
+    ancora l'attesa a chi non e' piu' iscritto."""
+    return {**(io or {}), "ignoto": False, "absent": True} if _cominciato(torneo) else None
+
+
+def _leggi_scheda(id_torneo, squadra, token, username, dilla=True):
+    """La scheda, letta e detta: (torneo, io), o None se non si legge."""
     torneo, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo))
     if errore:
         print(_("Torneo non scaricato. {motivo}").format(motivo=errore))
+        return None
+    torneo.setdefault("id", id_torneo)
+    io = None
+    connesso = bool(token and username)
+    if connesso and torneo.get("status") != "finished":
+        io, errore = scheda_del_giocatore(id_torneo, username)
+        if errore:
+            io = NON_SI_SA
+            print(_("Non so se sei iscritto. {motivo}").format(motivo=errore))
+    if dilla:
+        for riga in righe_scheda(torneo, (squadra or {}).get("name"), io, connesso):
+            print(riga)
+    return torneo, io
+
+
+def scheda(id_torneo, db, squadra=None, token=None, username=None):
+    """La scheda di uno svizzero e il suo menu. squadra e' quella da cui e'
+    stata aperta, come la da' Lichess. Lichess tiene la scheda uguale per un
+    minuto: si rilegge solo dopo un'iscrizione, un'attesa o un ritiro, che la
+    cambiano."""
+    letta = _leggi_scheda(id_torneo, squadra, token, username)
+    if letta is None:
         return
-    for riga in righe_scheda(torneo, squadra):
-        print(riga)
+    torneo, io = letta
     while True:
         scelta = menu(
-            voci_scheda(),
+            voci_scheda(torneo, io, bool(token and username)),
             show=True,
             keyslist=True,
             p=_("\nScegli: "),
@@ -200,3 +443,11 @@ def scheda(id_torneo, db, squadra=None):
             _classifica(torneo)
         elif scelta == "link":
             ui.copia_negli_appunti(URL_PAGINA.format(id=id_torneo), _("Link del torneo copiato negli appunti."))
+        elif scelta in ("iscriviti", "attesa", "ritirati") and _dopo_la_scelta(scelta, torneo, io, squadra, token, username, db):
+            if scelta == "ritirati":
+                io = _dopo_il_ritiro(torneo, io)
+                continue
+            letta = _leggi_scheda(id_torneo, squadra, token, username, dilla=False)
+            if letta is None:
+                return
+            torneo, io = letta

@@ -291,3 +291,51 @@ def test_un_cambio_dell_impostazione_vale_subito(monkeypatch):
     monkeypatch.setattr(lichess_tornei, "_tutte_le_arene", lambda: next(valori))
     prima, _elenco, dopo = _elenco_ufficiale(monkeypatch, True, False, "tutte", None)
     assert "bullet" not in prima and "bullet" in dopo
+
+
+def test_le_partite_degli_svizzeri_arrivano_dal_flusso(monkeypatch):
+    """Issue 57: il flusso degli eventi mette gli svizzeri in swissId, e la
+    partita cominciava senza che Orologic lo dicesse."""
+    from orologic_modules import lichess_eventi
+
+    scritti, suoni = [], []
+    monkeypatch.setattr(lichess_eventi, "_scrivi", scritti.append)
+    monkeypatch.setattr(lichess_eventi.Acusticator, "play", lambda nome, **_opzioni: suoni.append(nome))
+    monkeypatch.setattr(lichess_eventi, "_partite_viste", set())
+    partita = {"gameId": "g1", "swissId": "s1", "source": "swiss", "opponent": {"username": "Rossi"}}
+    lichess_eventi._partita_iniziata(partita)
+    lichess_eventi._partita_iniziata(partita)
+    assert len(scritti) == 1 and "contro Rossi" in scritti[0] and suoni == ["orologic_torneo_abbinamento"]
+    lichess_eventi.entra_in_attesa("s1")
+    try:
+        lichess_eventi._partita_iniziata({**partita, "gameId": "g2"})
+        assert lichess_eventi.partita_di_torneo()["gameId"] == "g2" and len(scritti) == 1
+        # Una partita gia' trovata dall'attesa non si annuncia di nuovo.
+        assert lichess_eventi.gia_vista("g2") and not lichess_eventi.gia_vista("g3")
+        lichess_eventi._partita_iniziata({**partita, "gameId": "g3"})
+        assert lichess_eventi.partita_di_torneo() is None and len(suoni) == 2
+    finally:
+        lichess_eventi.esci_dall_attesa()
+    # Una partita qualunque non riguarda i tornei.
+    lichess_eventi._partita_iniziata({"gameId": "g4"})
+    assert len(suoni) == 2
+
+
+def test_la_partita_di_torneo_cominciata_mentre_se_ne_gioca_un_altra(monkeypatch):
+    """Issue 57: uno svizzero abbina anche chi e' uscito dall'attesa. Durante
+    un'altra partita suona soltanto, e la frase arriva alla fine; quella della
+    partita che si sta giocando no."""
+    from orologic_modules import lichess_eventi
+
+    scritti, suoni = [], []
+    monkeypatch.setattr(lichess_eventi, "_scrivi", scritti.append)
+    monkeypatch.setattr(lichess_eventi.Acusticator, "play", lambda nome, **_opzioni: suoni.append(nome))
+    monkeypatch.setattr(lichess_eventi, "_partite_viste", set())
+    with lichess_eventi.solo_suono("questa"):
+        for identificativo, avversario in (("questa", "Bianchi"), ("altra", "Rossi")):
+            lichess_eventi._partita_iniziata({"gameId": identificativo, "swissId": "s1", "opponent": {"username": avversario}})
+        assert not scritti and len(suoni) == 2
+    assert len(scritti) == 1 and "contro Rossi" in scritti[0]
+    with lichess_eventi.solo_suono():
+        pass
+    assert len(scritti) == 1
