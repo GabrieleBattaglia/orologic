@@ -261,6 +261,42 @@ def test_le_voci_della_scheda_seguono_l_iscrizione():
     assert voci(clock={"limit": 180, "increment": 0}) == sempre
 
 
+def test_gestisci_solo_a_chi_ha_creato_il_torneo(lichess, monkeypatch):
+    """createdBy e' l'identificativo, minuscolo; il nome dell'utente no."""
+    mio = _svizzero(createdBy="prova")
+    assert lichess_svizzeri.creato_da(mio, "Prova") and not lichess_svizzeri.creato_da(_svizzero(), "Prova")
+    assert not lichess_svizzeri.creato_da(mio, None) and not lichess_svizzeri.creato_da({}, "Prova")
+
+    def voci(**campi):
+        return list(lichess_svizzeri.voci_scheda({**mio, **campi}, None, True, True))
+
+    assert voci() == ["iscriviti", "classifica", "gestisci", "link", "."]
+    assert "gestisci" in voci(status="started", round=9) and "gestisci" not in voci(status="finished")
+    # Anche un torneo che Orologic non gioca.
+    assert "gestisci" in voci(clock={"limit": 60, "increment": 0})
+
+
+@pytest.mark.parametrize("sparito", [True, False])
+def test_dalla_scheda_a_gestisci(lichess, monkeypatch, sparito):
+    from orologic_modules import lichess_organizza
+
+    mio = _svizzero(createdBy="prova")
+    monkeypatch.setattr(lichess_svizzeri, "_leggi_scheda", lambda *_a, **_o: (mio, None))
+    monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
+    monkeypatch.setattr(lichess_organizza, "gestisci", lambda torneo, _db, token: None if sparito else {**torneo, "status": "finished"})
+    menu = []
+
+    def scegli(voci, **_opzioni):
+        menu.append(list(voci))
+        return "gestisci" if len(menu) == 1 else "."
+
+    monkeypatch.setattr(lichess_svizzeri, "menu", scegli)
+    lichess_svizzeri.scheda("s1", {}, None, "gettone", "Prova")
+    # Un torneo sparito chiude la scheda; uno finito resta, senza gestisci.
+    assert len(menu) == (1 if sparito else 2)
+    assert sparito or "gestisci" not in menu[1]
+
+
 def test_la_scheda_dice_se_sei_iscritto():
     def ultima(io=None, **campi):
         return lichess_svizzeri.righe_scheda(_svizzero(verdicts={}, **campi), io=io, connesso=True)[-1]

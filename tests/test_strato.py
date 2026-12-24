@@ -101,6 +101,14 @@ def test_le_funzioni_delegano_alla_faccia(faccia_finta):
     assert not strato.kbhit()
 
 
+def test_nel_terminale_i_tasti_nuovi_svuotano_la_tastiera(monkeypatch):
+    faccia = strato.FacciaTerminale()
+    svuotate = []
+    monkeypatch.setattr(faccia, "svuota_tastiera", lambda: svuotate.append(1))
+    faccia.solo_i_tasti_nuovi()
+    assert svuotate == [1]
+
+
 def test_pulisci_riga_usa_la_larghezza_dello_strato(faccia_finta):
     faccia_finta.colonne = 12
     uscita = io.StringIO()

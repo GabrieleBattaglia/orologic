@@ -80,7 +80,8 @@ MENU = {
     "scheda_della_squadra": ("entra", "esci", "svizzeri", "arene", "organizza", "link"),
     "organizza": ("crea",),
     "tornei_della_squadra": ("in_corso", "in_arrivo", "finiti"),
-    "scheda_dello_svizzero": ("iscriviti", "attesa", "ritirati", "classifica", "link"),
+    "scheda_dello_svizzero": ("iscriviti", "attesa", "ritirati", "classifica", "gestisci", "link"),
+    "gestisci_lo_svizzero": ("modifica", "chiudi"),
     "domanda": ("INVIO",),
 }
 
@@ -121,6 +122,7 @@ def _nomi():
         "casuale": pgettext("chiave di menu", "casuale"),
         "cavalli": pgettext("chiave di menu", "cavalli"),
         "cerca": pgettext("chiave di menu", "cerca"),
+        "chiudi": pgettext("chiave di menu", "chiudi"),
         "classifica": pgettext("chiave di menu", "classifica"),
         "classifiche": pgettext("chiave di menu", "classifiche"),
         "colori": pgettext("chiave di menu", "colori"),
@@ -134,6 +136,7 @@ def _nomi():
         "esci": pgettext("chiave di menu", "esci"),
         "evento": pgettext("chiave di menu", "evento"),
         "finiti": pgettext("chiave di menu", "finiti"),
+        "gestisci": pgettext("chiave di menu", "gestisci"),
         "gioca": pgettext("chiave di menu", "gioca"),
         "giocatore": pgettext("chiave di menu", "giocatore"),
         "giorno": pgettext("chiave di menu", "giorno"),
@@ -158,6 +161,7 @@ def _nomi():
         "mie": pgettext("chiave di menu", "mie"),
         "mista": pgettext("chiave di menu", "mista"),
         "modello": pgettext("chiave di menu", "modello"),
+        "modifica": pgettext("chiave di menu", "modifica"),
         "motore": pgettext("chiave di menu", "motore"),
         "nero": pgettext("chiave di menu", "nero"),
         "nomi": pgettext("chiave di menu", "nomi"),

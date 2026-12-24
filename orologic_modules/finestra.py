@@ -298,13 +298,15 @@ class ApriTag(ApriImpostazioni):
 
 
 class ApriSvizzero(ApriImpostazioni):
-    """Nella fila del testo, il modulo per creare uno svizzero di Lichess;
-    alla chiusura esito sono i dati scritti, o None se si e' rinunciato."""
+    """Nella fila del testo, il modulo per creare uno svizzero di Lichess, o
+    per cambiare quello della scheda; alla chiusura esito sono i dati
+    scritti, o None se si e' rinunciato."""
 
-    def __init__(self, torneo, campo):
+    def __init__(self, torneo, campo, scheda):
         super().__init__()
         self.torneo = torneo
         self.campo = campo
+        self.scheda = scheda
         self.esito = None
 
 
@@ -387,6 +389,9 @@ class FacciaFinestra:
         # periodico del prompt, che la finestra non annuncia.
         self._rinfresco = False
         self.avvisa = None
+        # La guardia dell'Invio prima di una conferma che non si annulla: la
+        # accende solo_i_tasti_nuovi, e il primo Invio buono la toglie.
+        self._guardia = None
 
     # Il lato del nucleo.
 
@@ -570,10 +575,10 @@ class FacciaFinestra:
         self._apri_e_aspetta(richiesta)
         return richiesta.esito
 
-    def modulo_dello_svizzero(self, torneo, campo):
-        """Il modulo per creare uno svizzero di Lichess: i dati scritti, o
-        None se si e' rinunciato."""
-        richiesta = ApriSvizzero(torneo, campo)
+    def modulo_dello_svizzero(self, torneo, campo, scheda):
+        """Il modulo per creare o cambiare uno svizzero di Lichess: i dati
+        scritti, o None se si e' rinunciato."""
+        richiesta = ApriSvizzero(torneo, campo, scheda)
         self._apri_e_aspetta(richiesta)
         return richiesta.esito
 
@@ -621,6 +626,22 @@ class FacciaFinestra:
                 self._tasti.get_nowait()
             except queue.Empty:
                 return
+
+    def solo_i_tasti_nuovi(self):
+        """Prima la guardia e poi la coda. Dopo un modulo la chiama anche il
+        filo della finestra, prima di svegliare il nucleo: se no un Invio gia'
+        fatto passare arriverebbe in coda dopo lo svuotamento."""
+        self._guardia = GuardiaInvio()
+        self.svuota_tastiera()
+
+    def invio_buono(self, evento=None):
+        """Dal filo della finestra: falso per l'Invio tenuto giu' da prima
+        della domanda."""
+        guardia = self._guardia
+        if guardia is not None and not guardia.vale(evento):
+            return False
+        self._guardia = None
+        return True
 
     def larghezza(self):
         return COLONNE
@@ -915,9 +936,6 @@ class Finestra(wx.Frame):
         self.dialogo_aperture = None
         self.dialogo_consulta = None
         self.dialogo_broadcast = None
-        # Dopo il modulo di uno svizzero, la guardia dell'Invio che lo ha
-        # chiuso: finche' il tasto resta giu' non risponde alla conferma.
-        self.guardia_del_modulo = None
         # La scacchiera interattiva: aperta, o da riaprire quando il nucleo
         # torna al prompt delle mosse dopo una domanda; e i caratteri scritti
         # nella riga del prompt, perche' lo spazio la apra solo a riga vuota.
@@ -1108,11 +1126,8 @@ class Finestra(wx.Frame):
         if codice == wx.WXK_SPACE and not evento.HasAnyModifiers() and self.si_apre_la_scacchiera():
             self.apri_la_scacchiera()
         elif codice == wx.WXK_RETURN:
-            if self.guardia_del_modulo is not None:
-                if not self.guardia_del_modulo.vale(evento):
-                    return
-                self.guardia_del_modulo = None
-            self._manda("\r")
+            if self.faccia.invio_buono(evento):
+                self._manda("\r")
         elif codice == wx.WXK_BACK:
             self._manda("\x08")
         elif codice != wx.WXK_NONE and codice >= 32:
@@ -1985,7 +2000,8 @@ class Finestra(wx.Frame):
             else:
                 self._scegli(indice, chiave)
         elif dati[0] == "sino" and self.attesa.tipo == "sino":
-            self.faccia.premi(dati[1])
+            if dati[1] != "\r" or self.faccia.invio_buono():
+                self.faccia.premi(dati[1])
         elif dati[0] == "comando":
             _tipo, nodo, cammino = dati
             if nodo.figli:
@@ -2378,19 +2394,17 @@ class Finestra(wx.Frame):
             richiesta.chiuse.set()
 
     def _svizzero_dal_nucleo(self, richiesta):
-        """Il modulo per creare uno svizzero di Lichess (issue 57)."""
+        """Il modulo per creare o cambiare uno svizzero di Lichess (issue
+        57)."""
         try:
             if self:
                 from . import finestra_svizzero
 
-                with finestra_svizzero.FinestraSvizzero(self, richiesta.torneo, self.avvisa, richiesta.campo) as dialogo:
+                with finestra_svizzero.FinestraSvizzero(self, richiesta.torneo, self.avvisa, richiesta.campo, richiesta.scheda) as dialogo:
                     dialogo.ShowModal()
                     richiesta.esito = dialogo.esito
                 if richiesta.esito is not None:
-                    # Segue la conferma, che crea un torneo vero: l'Invio
-                    # tenuto giu' sul pulsante l'avrebbe data prima che la
-                    # rilettura si sentisse.
-                    self.guardia_del_modulo = GuardiaInvio()
+                    self.faccia.solo_i_tasti_nuovi()
                 self._rimetti_il_fuoco()
         finally:
             richiesta.chiuse.set()

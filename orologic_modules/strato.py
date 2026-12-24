@@ -144,9 +144,13 @@ class FacciaTerminale:
         """Il terminale ha le domande di .pt."""
         return None
 
-    def modulo_dello_svizzero(self, torneo, campo):
-        """Creare uno svizzero si puo' solo nella finestra."""
+    def modulo_dello_svizzero(self, torneo, campo, scheda):
+        """Creare e cambiare uno svizzero si puo' solo nella finestra."""
         return None
+
+    def solo_i_tasti_nuovi(self):
+        """Nel terminale basta buttare i tasti rimasti."""
+        self.svuota_tastiera()
 
 
 _faccia = FacciaTerminale()
@@ -500,12 +504,19 @@ def tag_pgn(game):
     return _faccia.tag_pgn(game)
 
 
-def modulo_dello_svizzero(torneo, campo=None):
-    """Nella finestra, il modulo di uno svizzero di Lichess da creare, coi
-    dati di torneo, e il fuoco su campo se qualcosa e' da correggere; il
-    nucleo aspetta che si chiuda, e riceve i dati scritti, o None se si
-    rinuncia. Nel terminale non c'e'."""
-    return _faccia.modulo_dello_svizzero(torneo, campo)
+def modulo_dello_svizzero(torneo, campo=None, scheda=None):
+    """Nella finestra, il modulo di uno svizzero di Lichess da creare, o con
+    la sua scheda da cambiare, coi dati di torneo, e il fuoco su campo se
+    qualcosa e' da correggere; il nucleo aspetta che si chiuda, e riceve i
+    dati scritti, o None se si rinuncia. Nel terminale non c'e'."""
+    return _faccia.modulo_dello_svizzero(torneo, campo, scheda)
+
+
+def solo_i_tasti_nuovi():
+    """Prima di una conferma che non si puo' annullare: i tasti rimasti si
+    buttano, e nella finestra un Invio tenuto giu' da prima non risponde
+    finche' non lo si rilascia (issue 57)."""
+    _faccia.solo_i_tasti_nuovi()
 
 
 def editor_della_scacchiera(fen):

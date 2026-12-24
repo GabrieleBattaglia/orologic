@@ -84,6 +84,7 @@ RAMI = {
     ("lichess_squadre.py", "_tornei"): {"in_corso", "in_arrivo", "finiti"},
     ("lichess_squadre.py", "_scegli_la_cadenza"): lambda chiave, chiavi: chiave != ".",
     ("lichess_squadre.py", "_scegli_un_torneo"): lambda chiave, chiavi: chiave != ".",
+    ("lichess_svizzeri.py", "scheda"): {"gestisci"},
     ("memoboard_app.py", "main"): {"classifiche"},
     ("pgn_search.py", "_menu_filtri"): {"risultato"},
 }

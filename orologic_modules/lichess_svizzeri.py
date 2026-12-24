@@ -19,6 +19,7 @@ sola chiave. L'orologio invece e' lo stesso, e cadenza, tempo, variante e
 giocabilita' vengono da lichess_tornei.
 """
 
+import copy
 import datetime
 import time
 
@@ -36,6 +37,35 @@ URL_RITIRO = "https://lichess.org/api/swiss/{id}/withdraw"
 URL_RISULTATI = "https://lichess.org/api/swiss/{id}/results"
 # Lichess manda cinquanta giocatori al secondo: oltre questi l'attesa si dice.
 TANTI_GIOCATORI = 100
+# Per quanti secondi Lichess puo' dare ancora la scheda di prima.
+COPIA_DELLA_SCHEDA = 60
+# I tornei appena cambiati o chiusi da qui: per identificativo, quando e la
+# scheda nuova, o None se il torneo non c'e' piu'.
+_appena_cambiati = {}
+
+
+def ricorda(id_torneo, scheda):
+    """La scheda uscita da una modifica, o None per un torneo sparito: la
+    copia che Lichess tiene per un minuto direbbe ancora quella di prima."""
+    _appena_cambiati[id_torneo] = (time.time(), copy.deepcopy(scheda))
+
+
+def leggi_il_torneo(id_torneo):
+    """La scheda piu' fresca che c'e', con (scheda, errore)."""
+    if id_torneo in _appena_cambiati:
+        quando, scheda = _appena_cambiati[id_torneo]
+        if scheda is None:
+            return None, non_c_e_piu()
+        if time.time() - quando < COPIA_DELLA_SCHEDA:
+            return copy.deepcopy(scheda), None
+    scheda, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo))
+    if errore:
+        return None, non_c_e_piu() if getattr(errore, "codice", None) == 404 else errore
+    return {"id": id_torneo, **scheda}, None
+
+
+def non_c_e_piu():
+    return _("Il torneo non c'e' piu'.")
 
 
 def _inizio(torneo, oggi, altro_giorno):
@@ -357,9 +387,16 @@ def ritirati(torneo, token, dall_attesa=False):
     return True
 
 
-def voci_scheda(torneo=None, io=None, connesso=False):
+def creato_da(torneo, username):
+    """Vero se il torneo lo ha creato il giocatore: solo lui lo puo' cambiare.
+    createdBy e' il suo identificativo, sempre minuscolo."""
+    return bool(username) and torneo.get("createdBy") == username.lower()
+
+
+def voci_scheda(torneo=None, io=None, connesso=False, mio=False):
     """Le voci della scheda di uno svizzero: iscrizione, attesa e ritiro solo
-    a chi e' connesso, in un torneo non finito che Orologic puo' giocare."""
+    a chi e' connesso, in un torneo non finito che Orologic puo' giocare;
+    gestisci solo a chi l'ha creato, finche' non e' finito."""
     voci = {}
     torneo = torneo or {}
     if connesso and torneo.get("status") in ("created", "started") and lichess_tornei.giocabile(torneo):
@@ -373,6 +410,8 @@ def voci_scheda(torneo=None, io=None, connesso=False):
             voci["attesa"] = _("Aspetta il prossimo turno") if iniziato else _("Aspetta il primo turno")
             voci["ritirati"] = _("Mettiti in pausa nel torneo") if iniziato else _("Togli l'iscrizione")
     voci["classifica"] = _("I punteggi dei giocatori, dal primo")
+    if connesso and mio and torneo.get("status") in ("created", "started"):
+        voci["gestisci"] = _("Cambia o chiudi il torneo che hai creato")
     voci["link"] = _("L'indirizzo del torneo negli appunti")
     voci["."] = _("Torna all'elenco")
     return voci
@@ -413,11 +452,10 @@ def _dopo_il_ritiro(torneo, io):
 
 def _leggi_scheda(id_torneo, squadra, token, username, dilla=True):
     """La scheda, letta e detta: (torneo, io), o None se non si legge."""
-    torneo, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo))
+    torneo, errore = leggi_il_torneo(id_torneo)
     if errore:
         print(_("Torneo non scaricato. {motivo}").format(motivo=errore))
         return None
-    torneo.setdefault("id", id_torneo)
     io = None
     connesso = bool(token and username)
     if connesso and torneo.get("status") != "finished":
@@ -442,7 +480,7 @@ def scheda(id_torneo, db, squadra=None, token=None, username=None):
     torneo, io = letta
     while True:
         scelta = menu(
-            voci_scheda(torneo, io, bool(token and username)),
+            voci_scheda(torneo, io, bool(token and username), creato_da(torneo, username)),
             show=True,
             keyslist=True,
             p=_("\nScegli: "),
@@ -455,6 +493,13 @@ def scheda(id_torneo, db, squadra=None, token=None, username=None):
             _classifica(torneo)
         elif scelta == "link":
             ui.copia_negli_appunti(URL_PAGINA.format(id=id_torneo), _("Link del torneo copiato negli appunti."))
+        elif scelta == "gestisci":
+            from . import lichess_organizza
+
+            torneo = lichess_organizza.gestisci(torneo, db, token)
+            if torneo is None:
+                # Chiuso prima dell'inizio: non c'e' piu' niente da leggere.
+                return
         elif scelta in ("iscriviti", "attesa", "ritirati") and _dopo_la_scelta(scelta, torneo, io, squadra, token, username, db):
             if scelta == "ritirati":
                 io = _dopo_il_ritiro(torneo, io)
