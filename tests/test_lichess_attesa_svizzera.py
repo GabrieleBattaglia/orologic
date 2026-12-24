@@ -1170,6 +1170,19 @@ def test_i_tasti_cambiano_la_vista(ciclo, capsys):
         assert frase in uscita
 
 
+def test_i_tre_suoni_dell_attesa_sono_diversi_da_tutti_e_firmati():
+    """Approvati da Gabriele all'ascolto il 24 dicembre 2026; stanno nella
+    collezione di GBUtils dalla V348."""
+    from GBUtils import Acusticator
+
+    nomi = [lichess_attesa_svizzera.SUONO_DELL_ULTIMA, lichess_attesa_svizzera.SUONO_DI_FINE_TURNO, lichess_attesa_svizzera.SUONO_DEL_RIPOSO]
+    impronte = {repr(Acusticator.preset(nome)) for nome in nomi}
+    assert len(impronte) == 3 and repr((None, None, None)) not in impronte
+    altri = {repr(Acusticator.preset(nome)) for nome in Acusticator.usati_da("orologic") if nome not in nomi}
+    assert altri and not impronte & altri
+    assert all("orologic" in Acusticator.usato_da(nome) for nome in nomi)
+
+
 # La fine del torneo.
 
 
