@@ -6,6 +6,7 @@
 con Lichess finto: la rete non si tocca."""
 
 import pytest
+from conftest import pompa
 
 from orologic_modules import lichess_tornei
 
@@ -133,12 +134,12 @@ def test_l_attesa_si_riscrive_senza_annunciarsi_quando_cambiano_solo_i_secondi(m
         finally:
             nel_rinfresco.pop()
 
-    tasti = ["?", "?", "?", "\x1b"]
+    # Fra i tasti, una freccia: ha un nome, e l'attesa non la guarda.
+    tasti = ["?", "up", "?", "\x1b"]
     monkeypatch.setattr(lichess_tornei, "_in_vista", lambda _torneo, _partenza: viste.pop(0) if len(viste) > 1 else viste[0])
     monkeypatch.setattr(lichess_tornei, "_scrivi_riga", lambda riga: scritte.append((riga, bool(nel_rinfresco))))
     monkeypatch.setattr(lichess_tornei.strato, "rinfresco", rinfresco)
-    monkeypatch.setattr(lichess_tornei.strato, "kbhit", lambda: True)
-    monkeypatch.setattr(lichess_tornei.strato, "getwch", lambda: tasti.pop(0))
+    monkeypatch.setattr(lichess_tornei, "key", lambda attesa: tasti.pop(0))
     monkeypatch.setattr(lichess_tornei, "_aiuto_attesa", lambda: None)
     monkeypatch.setattr(lichess_tornei, "_aggiorna", lambda *_argomenti: None)
     monkeypatch.setattr(lichess_tornei, "_rinnova", lambda *_argomenti: (True, None))
@@ -148,6 +149,40 @@ def test_l_attesa_si_riscrive_senza_annunciarsi_quando_cambiano_solo_i_secondi(m
     assert strato is lichess_tornei.strato
     lichess_tornei.attesa({"id": "t1", "isStarted": False}, "token", "prova", {})
     assert [silenziosa for _riga, silenziosa in scritte] == [False, True, False, True]
+
+
+def test_nella_finestra_la_voce_dice_i_cambi_di_posto_e_di_punti(finestra, monkeypatch):
+    """Issue 96: l'attesa leggeva i tasti come il prompt delle mosse, che la
+    finestra riscrive senza annunciarlo: la voce taceva anche quando
+    cambiavano posto e punti. I secondi restano muti, e quello che arriva da
+    se' si accoda, anche dopo un tasto."""
+    from orologic_modules import lichess_eventi, rete
+
+    def torneo(posto, punti):
+        return {**_in_corso(posto, [{"name": "Prova", "rank": posto, "score": punti}]), "secondsToFinish": 3000}
+
+    adesso = {"torneo": torneo(9, 2)}
+    monkeypatch.setattr(rete, "leggi_json", lambda *_argomenti, **_opzioni: (dict(adesso["torneo"]), None))
+    monkeypatch.setattr(rete, "invia", lambda *_argomenti, **_opzioni: (True, None))
+    monkeypatch.setattr(lichess_tornei, "AGGIORNA_TORNEO", 0.2)
+    for nome in ("avvia", "entra_in_attesa", "esci_dall_attesa"):
+        monkeypatch.setattr(lichess_eventi, nome, lambda *_argomenti: None)
+
+    def detti(inizio):
+        return [(testo, interrompi) for testo, interrompi in finestra.sintesi.detti if inizio in testo]
+
+    finestra.avvia_il_nucleo(lambda: lichess_tornei.attesa(torneo(9, 2), "token", "Prova", {}))
+    assert pompa(lambda: detti("Posto 9, 2 punti"))
+    pompa(lambda: False, 2.2)
+    assert len(detti("Posto 9")) == 1
+    finestra.faccia.premi("?")
+    assert pompa(lambda: detti("Attesa del torneo."))
+    pompa(lambda: False, 1.2)
+    adesso["torneo"] = torneo(4, 6)
+    assert pompa(lambda: detti("Posto 4, 6 punti"))
+    assert detti("Posto 4, 6 punti")[0][1] is False
+    finestra.faccia.premi("\x1b")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
 
 
 def test_un_401_degli_eventi_durante_la_partita_si_dice_alla_fine(monkeypatch):

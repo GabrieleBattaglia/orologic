@@ -21,7 +21,7 @@ import datetime
 import sys
 import time
 
-from GBUtils import Acusticator, dgt, menu
+from GBUtils import Acusticator, dgt, key, menu
 
 from . import (
     config,
@@ -484,7 +484,10 @@ def _in_vista(torneo, partenza):
 def attesa(torneo, token, username, db):
     """L'attesa del torneo: rinnova la richiesta di abbinamento, apre le
     partite che Lichess abbina e si riscrive su una riga con il tempo che
-    corre. All'uscita, a torneo iniziato, mette in pausa."""
+    corre. All'uscita, a torneo iniziato, mette in pausa. I tasti li legge
+    key: con kbhit la finestra la prendeva per il prompt delle mosse, che si
+    riscrive senza dirlo, e la voce taceva anche sui cambi di posto e di punti
+    (issue 96)."""
     id_torneo = torneo["id"]
     if username:
         lichess_eventi.avvia(token, username)
@@ -584,18 +587,11 @@ def attesa(torneo, token, username, db):
             else:
                 ultima_forma = forma
                 _scrivi_riga(riga)
-            fine = time.monotonic() + 1
-            while time.monotonic() < fine:
-                if strato.kbhit():
-                    break
-                time.sleep(0.05)
-            if not strato.kbhit():
+            tasto = key(attesa=1).lower()
+            # Vuoto se il secondo passa senza tasti; le frecce e gli altri
+            # tasti speciali hanno un nome, e qui non servono.
+            if len(tasto) != 1:
                 continue
-            tasto = strato.getwch()
-            if tasto in ("\x00", "\xe0"):
-                strato.getwch()
-                continue
-            tasto = tasto.lower()
             print()
             if tasto in ("\x1b", "."):
                 if torneo.get("isStarted") and not torneo.get("isFinished"):
