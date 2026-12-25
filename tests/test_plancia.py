@@ -891,8 +891,12 @@ def test_le_voci_cambiano_anche_mentre_si_esce(finestra):
     assert isinstance(modulo.VociCambiate({"a": "b"}).nuove, dict)
 
 
-def test_un_invio_tenuto_giu_sceglie_una_volta_sola(finestra):
-    """Il messaggio vero di Windows, col segno del tasto che si ripete."""
+INVIO, NUOVO, RIPETUTO = 0x0D, 0x001C0001, 0x401C0001
+
+
+def _coi_tasti_veri(finestra):
+    """Un menu, il cursore sulla prima voce, e una funzione che manda alla
+    plancia l'Invio come lo manda Windows: nuovo o ripetuto."""
     import ctypes
 
     esiti = []
@@ -906,20 +910,72 @@ def test_un_invio_tenuto_giu_sceglie_una_volta_sola(finestra):
     finestra.vai_alla_plancia()
     assert pompa(lambda: wx.Window.FindFocus() is finestra.plancia)
     finestra.plancia.SelectItem(voce_della_plancia(finestra, "a: Prima"))
-    manda = ctypes.WinDLL("user32").PostMessageW
-    manda.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
-    invio, premuto, ripetuto = 0x0D, 0x001C0001, 0x401C0001
-    # Tenuto giu' da prima: nessuna scelta.
-    for _volta in range(3):
-        manda(finestra.plancia.GetHandle(), 0x0100, invio, ripetuto)
-        pompa(lambda: False, 0.05)
-    assert esiti == []
-    # Premuto adesso, e tenuto: una.
-    manda(finestra.plancia.GetHandle(), 0x0100, invio, premuto)
-    for _volta in range(3):
-        assert pompa(lambda: finestra.attesa.tipo == "menu")
-        manda(finestra.plancia.GetHandle(), 0x0100, invio, ripetuto)
-        pompa(lambda: False, 0.05)
-    assert pompa(lambda: esiti == ["a"], 2)
-    pompa(lambda: False, 0.1)
+    posta = ctypes.WinDLL("user32").PostMessageW
+    posta.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+
+    def manda(*come):
+        for segno in come:
+            assert pompa(lambda: finestra.attesa.tipo == "menu")
+            posta(finestra.plancia.GetHandle(), 0x0100, INVIO, segno)
+            pompa(lambda: False, 0.03)
+
+    return esiti, manda
+
+
+def test_un_invio_tenuto_giu_sceglie_una_volta_sola(finestra):
+    esiti, manda = _coi_tasti_veri(finestra)
+    manda(NUOVO, RIPETUTO, RIPETUTO, RIPETUTO)
     assert esiti == ["a"]
+    # Due pressioni vere, anche svelte, valgono tutte e due.
+    manda(NUOVO, RIPETUTO, NUOVO)
+    assert pompa(lambda: esiti == ["a"] * 3, 2)
+
+
+@pytest.mark.parametrize("con_nvda", [False, True])
+def test_l_invio_tenuto_giu_dall_area_non_sceglie(finestra, con_nvda):
+    """Alla domanda si risponde nell'area, e il tasto e' ancora giu' quando il
+    fuoco arriva alla plancia. Con NVDA il primo che ci arriva sembra nuovo, e
+    dopo il rilascio il primo vero sembra ripetuto."""
+    esiti, manda = _coi_tasti_veri(finestra)
+    finestra.grazia_dell_invio = 0.4
+    evento = wx.KeyEvent(wx.wxEVT_CHAR)
+    evento.SetUnicodeKey(wx.WXK_RETURN)
+    finestra._manda = lambda _testo: None
+    finestra._carattere(evento)
+    manda(NUOVO if con_nvda else RIPETUTO, RIPETUTO, RIPETUTO)
+    assert esiti == []
+    pompa(lambda: False, 0.45)
+    manda(RIPETUTO if con_nvda else NUOVO)
+    assert pompa(lambda: esiti == ["a"], 2)
+
+
+def test_anche_l_invio_del_tastierino(finestra):
+    esiti = []
+    finestra._l_invio_vale = lambda evento: esiti.append(evento.GetKeyCode())
+    for codice in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_DOWN):
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(codice)
+        finestra._tasto_della_plancia(evento)
+    assert esiti == [wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER]
+
+
+def test_chiuso_il_menu_della_voce_si_torna_al_ramo_di_prima(finestra, monkeypatch):
+    """L'unico torneo dell'elenco non c'e' piu': il suo menu si chiude da se',
+    e il cursore torna su in arrivo, non sulla prima voce."""
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "nucleo"), {"in_corso", "in_arrivo"})
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "elenco"), {"torneo"})
+
+    def elenco():
+        menu({"torneo": "", ".": "Indietro"})
+
+    def nucleo():
+        while menu({"in_corso": "In corso", "in_arrivo": "In arrivo", ".": "Esci"}, ordered=False) == "in_arrivo":
+            elenco()
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    _apri(finestra, "in_arrivo: In arrivo")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 4)
+    _apri(finestra, "torneo")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
+    assert _selezionata(finestra) == "in_arrivo: In arrivo"

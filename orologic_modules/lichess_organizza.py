@@ -724,6 +724,8 @@ def gestisci(scheda, db, token, squadra=None, cambiato=None):
         adesso, errore = lichess_svizzeri.leggi_il_torneo(scheda["id"])
         if errore:
             print(_("Torneo non scaricato. {motivo}").format(motivo=errore))
+            if lichess_svizzeri.sparito(scheda["id"]):
+                return None
             continue
         scheda = adesso
         if scheda.get("status") == "finished":

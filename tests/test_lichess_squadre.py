@@ -655,6 +655,17 @@ def test_anche_sotto_le_cadenze_l_elenco_si_tiene_aggiornato(lichess, scelte, mo
     assert len(scelte.menu[6]) == 61 and riga(blitz) in scelte.menu[6] and cambiate == [{riga(rapid): riga(blitz)}]
 
 
+def test_spariti_tutti_sotto_le_cadenze_si_torna_su(lichess, scelte, monkeypatch, cambiate):
+    tornei = [_svizzero(n) for n in range(21)]
+    lichess.tornei["swiss", "created"] = tornei
+    riga = lichess_svizzeri.riga_elenco
+    _la_scheda_fa(monkeypatch, *([None] for _t in tornei))
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", "tutte", *(riga(t) for t in tornei))
+    # La scheda della squadra, gli stati e le cadenze; poi un elenco a testa, e
+    # di nuovo gli stati.
+    assert "in_arrivo" in scelte.menu[3 + len(tornei)] and cambiate == []
+
+
 def test_due_tornei_uguali_restano_due(lichess, scelte):
     primo = _svizzero(1)
     lichess.tornei["swiss", "created"] = [primo, {**primo, "id": "gemello"}]

@@ -79,7 +79,7 @@ import traceback
 import wx
 from GBsintesi import AUTOMATICA, CON_IL_BRAILLE, Coda, Sintesi
 from GBUtils import Acusticator, sorgente_dei_tasti, sorgente_delle_scelte
-from GBwx import GuardiaInvio
+from GBwx import GuardiaInvio, grazia_invio
 
 from . import (
     annunci,
@@ -987,6 +987,11 @@ class Finestra(wx.Frame):
         # I caratteri della riga che il nucleo sta leggendo, per Ctrl e
         # Backspace, che toglie l'ultima parola (R86).
         self.scritti = []
+        # L'ultimo Invio arrivato all'area o alla plancia, per riconoscere
+        # quello tenuto giu'.
+        self.ultimo_invio = 0.0
+        self.invio_dall_area = False
+        self.grazia_dell_invio = grazia_invio()
         self.nucleo = None
         self.chiudendo = False
         # Finito il nucleo la finestra si chiude; le prove la tengono aperta
@@ -1171,6 +1176,7 @@ class Finestra(wx.Frame):
         if codice == wx.WXK_SPACE and not evento.HasAnyModifiers() and self.si_apre_la_scacchiera():
             self.apri_la_scacchiera()
         elif codice == wx.WXK_RETURN:
+            self.ultimo_invio, self.invio_dall_area = time.monotonic(), True
             if self.faccia.invio_buono(evento):
                 self._manda("\r")
         elif codice == wx.WXK_BACK:
@@ -1965,6 +1971,10 @@ class Finestra(wx.Frame):
         livelli = self.albero.livelli
         voluta = self.da_selezionare
         self.da_selezionare = None
+        if voluta is not None and voluta[0] >= len(livelli):
+            # Il menu di quella voce si e' chiuso da se': un elenco rimasto
+            # vuoto.
+            voluta = None
         if voluta is None and livelli:
             adesso = len(livelli) - 1
             livello = livelli[adesso]
@@ -2189,6 +2199,22 @@ class Finestra(wx.Frame):
             else:
                 self.vai_all_area()
 
+    def _l_invio_vale(self, evento):
+        """Falso per un Invio tenuto giu': rispondendo a una domanda nell'area
+        e restando premuto sceglieva poi la voce col cursore, e quella dopo
+        (Gabriele, prova dal vivo degli svizzeri, 25 dicembre 2026).
+        Nella plancia Windows segna le ripetizioni. Nell'area NVDA rimanda il
+        tasto tenuto giu' come pressioni nuove: il primo che arriva qui sembra
+        nuovo, e quello dopo il rilascio puo' sembrare ripetuto. Percio' conta
+        il tempo, come in GuardiaInvio: passata la grazia vale sempre; prima,
+        no se e' segnato, o se l'Invio di prima era dell'area."""
+        adesso = time.monotonic()
+        trascorso, self.ultimo_invio = adesso - self.ultimo_invio, adesso
+        if trascorso >= self.grazia_dell_invio:
+            self.invio_dall_area = False
+            return True
+        return not evento.IsAutoRepeat() and not self.invio_dall_area
+
     def _tasto_della_plancia(self, evento):
         """Esc nella plancia vale come Esc nel menu che aspetta, e come Esc
         nella domanda Invio o Esc, su qualunque voce sia il cursore: prima
@@ -2196,11 +2222,8 @@ class Finestra(wx.Frame):
         Dentro un ramo Esc lo chiude, come freccia sinistra sulla voce del
         ramo, e il fuoco torna su quella voce: la voce punto, che prima lo
         chiudeva, dentro i rami non si vede piu' (Gabriele, 16 dicembre
-        2026). Nel menu principale Esc resta l'Esc del menu.
-        Un Invio tenuto giu' vale una volta sola: rispondendo a una domanda e
-        restando premuto sceglieva poi la voce col cursore, e quella dopo
-        (Gabriele, prova dal vivo degli svizzeri, 25 dicembre 2026)."""
-        if evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and evento.IsAutoRepeat():
+        2026). Nel menu principale Esc resta l'Esc del menu."""
+        if evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and not self._l_invio_vale(evento):
             return
         if evento.GetKeyCode() == wx.WXK_ESCAPE and not evento.HasAnyModifiers():
             livelli = self.albero.livelli

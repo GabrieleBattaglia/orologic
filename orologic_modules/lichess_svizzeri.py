@@ -21,6 +21,7 @@ giocabilita' vengono da lichess_tornei.
 
 import copy
 import datetime
+import re
 import time
 
 from GBUtils import Acusticator, dgt, enter_escape, menu
@@ -38,6 +39,8 @@ URL_RISULTATI = "https://lichess.org/api/swiss/{id}/results"
 URL_PROFILO = "https://lichess.org/api/account"
 # Come comincia il rifiuto a chi non soddisfa le condizioni, minuscolo.
 CONDIZIONI_NON_SODDISFATTE = "you don't satisfy"
+# Sotto questo numero una condizione non parla di Elo, ma di partite.
+ELO_PIU_BASSO = 600
 # Lichess manda cinquanta giocatori al secondo: oltre questi l'attesa si dice.
 TANTI_GIOCATORI = 100
 # Per quanti secondi Lichess puo' dare ancora la scheda di prima.
@@ -294,17 +297,21 @@ def _perche_non_le_soddisfi(torneo, token):
     """Che cosa manca a chi non soddisfa le condizioni. Con una condizione
     sull'Elo Lichess rifiuta sempre un punteggio provvisorio, anche dentro i
     limiti, e non lo dice (Condition.scala nel sorgente; Gabriele, prova dal
-    vivo del 25 dicembre 2026). Se il punteggio non c'entra, o non si legge,
-    si ripetono le condizioni."""
+    vivo del 25 dicembre 2026). Il profilo non ha le varianti mai giocate, e
+    li' il punteggio e' provvisorio. Se il punteggio non c'entra, o non si
+    legge, si ripetono le condizioni."""
     condizioni = [str(v.get("condition")) for v in (torneo.get("verdicts") or {}).get("list", [])]
-    if any(segno in c for c in condizioni for segno in "\u2264\u2265"):
+    # Lo stesso segno e' anche di quante partite servono, al massimo 200: un
+    # limite sull'Elo e' piu' grande.
+    limiti = [int(n) for c in condizioni for n in re.findall(r"[\u2264\u2265]\s*(\d+)", c)]
+    if any(n >= ELO_PIU_BASSO for n in limiti):
         io, _errore = rete.leggi_json(URL_PROFILO, token=token)
         chiave, nome = lichess_tornei._variante(torneo)
         if chiave == "standard":
             chiave = lichess_tornei.cadenza(torneo)
             nome = lichess_tornei._nomi_delle_cadenze()[chiave]
         perfs = io.get("perfs") if isinstance(io, dict) else None
-        if ((perfs or {}).get(chiave) or {}).get("prov"):
+        if perfs and perfs.get(chiave, {"prov": True}).get("prov"):
             return _("Il tuo punteggio {nome} e' ancora provvisorio: finche' lo e', Lichess non ti fa entrare dove c'e' una condizione sull'Elo.").format(nome=nome)
     return " ".join(_("Condizione: {c}.").format(c=c) for c in condizioni)
 
@@ -503,22 +510,13 @@ def _leggi_scheda(id_torneo, squadra, token, username, dilla=True):
     return torneo, io
 
 
-def _ridici_se_e_cambiata(prima, torneo, squadra, io, connesso):
-    """Tornando da gestisci la scheda si ridice, se dice altro."""
-    nome = (squadra or {}).get("name")
-    righe = righe_scheda(torneo, nome, io, connesso)
-    if righe != righe_scheda(prima, nome, io, connesso):
-        for riga in righe:
-            print(riga)
-
-
 def scheda(id_torneo, db, squadra=None, token=None, username=None, cambiato=None):
     """La scheda di uno svizzero e il suo menu. squadra e' quella da cui e'
     stata aperta, come la da' Lichess. Lichess tiene la scheda uguale per un
     minuto: si rilegge solo dopo un'iscrizione, un'attesa o un ritiro, che la
     cambiano. cambiato e' dell'elenco che l'ha aperta, per la sua riga: riceve
-    la scheda ogni volta che si legge o si cambia, e None quando il torneo non
-    c'e' piu'."""
+    la scheda quando cambia, e None quando il torneo non c'e' piu'. La prima
+    lettura no, perche' puo' essere piu' vecchia dell'elenco."""
     cambiato = cambiato or (lambda _torneo: None)
     letta = _leggi_scheda(id_torneo, squadra, token, username)
     if letta is None:
@@ -526,7 +524,6 @@ def scheda(id_torneo, db, squadra=None, token=None, username=None, cambiato=None
             cambiato(None)
         return
     torneo, io = letta
-    cambiato(torneo)
     while True:
         scelta = menu(
             voci_scheda(torneo, io, bool(token and username), creato_da(torneo, username)),
@@ -545,13 +542,14 @@ def scheda(id_torneo, db, squadra=None, token=None, username=None, cambiato=None
         elif scelta == "gestisci":
             from . import lichess_organizza
 
-            prima = torneo
             torneo = lichess_organizza.gestisci(torneo, db, token, squadra, cambiato)
-            cambiato(torneo)
             if torneo is None:
-                # Chiuso prima dell'inizio: non c'e' piu' niente da leggere.
+                # Chiuso prima dell'inizio, o quando non si sapeva se era
+                # cominciato: quello puo' esserci ancora, e resta in elenco.
+                if sparito(id_torneo):
+                    cambiato(None)
                 return
-            _ridici_se_e_cambiata(prima, torneo, squadra, io, bool(token and username))
+            cambiato(torneo)
         elif scelta in ("iscriviti", "attesa", "ritirati") and _dopo_la_scelta(scelta, torneo, io, squadra, token, username, db):
             if scelta == "ritirati":
                 io = _dopo_il_ritiro(torneo, io)

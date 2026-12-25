@@ -109,6 +109,11 @@ def test_nel_terminale_i_tasti_nuovi_svuotano_la_tastiera(monkeypatch):
     assert svuotate == [1]
 
 
+def test_nel_terminale_le_voci_cambiate_non_fanno_niente():
+    """L'elenco si riscrive ogni volta che si mostra."""
+    assert strato.FacciaTerminale().voci_cambiate({"a": "b"}) is None
+
+
 def test_pulisci_riga_usa_la_larghezza_dello_strato(faccia_finta):
     faccia_finta.colonne = 12
     uscita = io.StringIO()

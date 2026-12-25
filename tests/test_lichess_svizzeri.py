@@ -295,8 +295,9 @@ def test_dalla_scheda_a_gestisci(lichess, monkeypatch, sparito):
     detti = []
     lichess_svizzeri.scheda("s1", {}, {"id": "prova"}, "gettone", "Prova", detti.append)
     assert visti == [{"id": "prova"}]
-    # L'elenco sa com'e' il torneo quando si apre, e com'e' alla fine.
-    assert [t and t["status"] for t in detti] == ["created", None if sparito else "finished"]
+    # L'elenco sa com'e' alla fine. Di un torneo che non si sa se c'e' ancora
+    # non gli si dice niente.
+    assert [t and t["status"] for t in detti] == ([] if sparito else ["finished"])
     # Un torneo sparito chiude la scheda; uno finito resta, senza gestisci.
     assert len(menu) == (1 if sparito else 2)
     assert sparito or "gestisci" not in menu[1]
@@ -476,6 +477,8 @@ def test_chi_entra_a_turno_cominciato_sa_da_quando_gioca(lichess, monkeypatch, c
 
 # Dalla prova dal vivo di Gabriele, 25 dicembre 2026.
 
+PROVVISORIO = " Il tuo punteggio {} e' ancora provvisorio: finche' lo e', Lichess non ti fa entrare dove c'e' una condizione sull'Elo."
+
 
 @pytest.mark.parametrize(
     ("condizioni", "perfs", "fine"),
@@ -484,14 +487,19 @@ def test_chi_entra_a_turno_cominciato_sa_da_quando_gioca(lichess, monkeypatch, c
         (
             ["Rated \u2264 2000 in Rapid for the last week", "Rated \u2265 1000 in Rapid"],
             {"rapid": {"rating": 1173, "prov": True}},
-            " Il tuo punteggio Rapido e' ancora provvisorio: finche' lo e', Lichess non ti fa entrare dove c'e' una condizione sull'Elo.",
+            PROVVISORIO.format("Rapido"),
         ),
         # Provvisorio in un'altra cadenza, o punteggio fuori dai limiti: le
         # condizioni si ripetono.
         (["Rated \u2265 1800 in Rapid"], {"blitz": {"prov": True}, "rapid": {"rating": 1500}}, " Condizione: Rated \u2265 1800 in Rapid."),
         (["Rated \u2265 1800 in Rapid"], None, " Condizione: Rated \u2265 1800 in Rapid."),
-        # Senza condizioni sull'Elo il profilo non si chiede.
+        # Un limite solo, in alto o in basso, basta.
+        (["Rated \u2265 1000 in Rapid"], {"rapid": {"prov": True}}, PROVVISORIO.format("Rapido")),
+        (["Rated \u2264 800 in Rapid for the last week"], {"rapid": {"prov": True}}, PROVVISORIO.format("Rapido")),
+        # Senza condizioni sull'Elo il profilo non si chiede: lo stesso segno
+        # e' anche di quante partite servono.
         (["Play your games"], "non si chiede", " Condizione: Play your games."),
+        (["\u2265 200 rated Rapid games"], "non si chiede", " Condizione: \u2265 200 rated Rapid games."),
         ([], "non si chiede", ""),
     ],
 )
@@ -511,19 +519,51 @@ def test_perche_non_si_soddisfano_le_condizioni(lichess, monkeypatch, capsys, co
     assert capsys.readouterr().out.strip() == "Iscrizione non riuscita. Non soddisfi le condizioni del torneo." + fine
 
 
-def test_tornando_da_gestisci_la_scheda_si_ridice_se_e_cambiata(lichess, monkeypatch, capsys):
+def test_il_punteggio_provvisorio_di_una_variante(lichess, monkeypatch, capsys):
+    """Il profilo di Lichess non ha le varianti mai giocate."""
+    perfs = {"rapid": {"rating": 1500}}
+    dal_finto = lichess.leggi_json
+    monkeypatch.setattr(rete, "leggi_json", lambda url, **o: ({"perfs": perfs}, None) if url == lichess_svizzeri.URL_PROFILO else dal_finto(url, **o))
+    torneo = _svizzero(variant="chess960", verdicts={"list": [{"condition": "Rated \u2265 1000 in Chess960"}]})
+    for gia_giocata, attesa in ((None, True), ({"prov": True}, True), ({"rating": 900}, False)):
+        if gia_giocata:
+            perfs["chess960"] = gia_giocata
+        lichess.rifiuti = ["You don't satisfy the tournament requirements"]
+        assert lichess_svizzeri.iscriviti(torneo, "token") is False
+        assert (PROVVISORIO.format("Chess960") in capsys.readouterr().out) is attesa
+
+
+def test_la_riga_cambia_subito_dopo_la_modifica(lichess, monkeypatch):
+    """Prima di tornare alla scheda: da gestisci l'elenco dietro si vede. E se
+    gestisci scopre che il torneo non c'e' piu', lo sa anche l'elenco."""
     from orologic_modules import lichess_organizza
 
     mio = _svizzero(createdBy="prova")
-    alla_fine = [{**mio, "nbRounds": 7}, {**mio, "nbRounds": 7}]
-    monkeypatch.setattr(lichess_svizzeri, "_leggi_scheda", lambda *_a, **_o: (mio, None))
-    monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
-    monkeypatch.setattr(lichess_organizza, "gestisci", lambda *_a: alla_fine.pop(0))
-    risposte = ["gestisci", "gestisci", "."]
-    monkeypatch.setattr(lichess_svizzeri, "menu", lambda *_a, **_o: risposte.pop(0))
-    lichess_svizzeri.scheda("s1", {}, None, "gettone", "Prova")
-    # Una volta, coi turni nuovi; la seconda non e' cambiato niente.
-    assert capsys.readouterr().out.count("Rapido 10+0, 7 turni.") == 1
+    lichess.torneo = mio
+    monkeypatch.setattr(lichess_svizzeri, "_appena_cambiati", {})
+    for modulo in (lichess_svizzeri, lichess_organizza):
+        monkeypatch.setattr(modulo.frequenze_dei_menu, "ordine", lambda *_a: True)
+    detti = []
+    monkeypatch.setattr(lichess_organizza, "cambia_un_torneo", lambda scheda, _token: {**scheda, "nbRounds": 7})
+    monkeypatch.setattr(lichess_svizzeri, "menu", lambda voci, **_o: "gestisci" if "gestisci" in voci and len(detti) < 3 else ".")
+
+    chieste = []
+
+    def in_gestisci(_voci, **_opzioni):
+        chieste.append(1)
+        assert len(chieste) < 6, "gestisci non finisce"
+        if not detti:
+            return "modifica"
+        if len(detti) == 1:
+            # La riga e' gia' cambiata, e si e' ancora in gestisci.
+            assert detti[0]["nbRounds"] == 7
+            return "."
+        monkeypatch.setattr(rete, "leggi_json", lambda _url, **_o: (None, rete.ErroreDiRete("non trovato", 404)))
+        return "chiudi"
+
+    monkeypatch.setattr(lichess_organizza, "menu", in_gestisci)
+    lichess_svizzeri.scheda("s1", {}, None, "token", "Prova", detti.append)
+    assert [d and d["nbRounds"] for d in detti] == [7, 7, None]
 
 
 def test_un_torneo_non_trovato_lo_sa_anche_l_elenco(lichess, monkeypatch):
