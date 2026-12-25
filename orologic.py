@@ -274,6 +274,30 @@ def riprendi_dal_salvataggio(percorso):
         game_flow.gioca_la_ripresa(*ripresa)
 
 
+def chiedi_della_partita_in_sospeso(db):
+    """La domanda sulla partita rimasta nel salvataggio automatico, se c'e':
+    con Invio si riprende e si gioca, con Esc il salvataggio si toglie. Vero
+    se la partita e' stata ripresa."""
+    autosave_file_path = config.percorso_salvataggio(
+        os.path.join("settings", "autosave.json")
+    )
+    if not db.get("autosave_enabled", False) or not os.path.exists(autosave_file_path):
+        return False
+    print(_("\nRipristino della partita."))
+    if enter_escape(
+        _(
+            "E' stata rilevata una partita di arbitraggio in sospeso. Desideri riprenderla? (INVIO per si', ESC per no): "
+        )
+    ):
+        riprendi_dal_salvataggio(autosave_file_path)
+        return True
+    try:
+        os.remove(autosave_file_path)
+    except OSError:
+        pass
+    return False
+
+
 def _voci_del_menu_principale():
     """Le voci del menu principale; nella finestra anche archivi, PGN
     gestione archivi con pgn-extract (issue 74), e aperture, l'albero delle
@@ -379,28 +403,16 @@ def Main():
         aperture_lichess.controlla_ogni_trenta_giorni()
     else:
         partita_di_tornello.arbitra(da_tornello)
-        # Da qui Orologic resta aperto, per la partita dopo o per altro. La
-        # domanda sulla partita in sospeso, qui sotto, si fa lo stesso: una
-        # partita nuova coprirebbe il suo salvataggio.
+        # Da qui Orologic resta aperto, per la partita dopo o per altro.
         engine.InitEngine()
 
-    # Controllo salvataggio automatico (Ripristino)
-    autosave_file_path = config.percorso_salvataggio(
-        os.path.join("settings", "autosave.json")
-    )
-    if db.get("autosave_enabled", False) and os.path.exists(autosave_file_path):
-        print(_("\nRipristino della partita."))
-        if enter_escape(
-            _(
-                "E' stata rilevata una partita di arbitraggio in sospeso. Desideri riprenderla? (INVIO per si', ESC per no): "
-            )
-        ):
-            riprendi_dal_salvataggio(autosave_file_path)
-        else:
-            try:
-                os.remove(autosave_file_path)
-            except OSError:
-                pass
+    # Controllo salvataggio automatico (Ripristino). Dopo una partita di
+    # Tornello la domanda aspetta la voce arbitra, la sola che coprirebbe il
+    # salvataggio: qui un Esc di troppo, premuto per la domanda di prima, lo
+    # cancellerebbe, e Orologic, dietro Tornello, resterebbe occupato.
+    sospesa_da_chiedere = da_tornello is not None
+    if not sospesa_da_chiedere:
+        chiedi_della_partita_in_sospeso(db)
 
     # Loop Principale
     while True:
@@ -413,15 +425,22 @@ def Main():
         # Fermo qui, e solo qui, Orologic puo' ricevere una partita da
         # Tornello, che interrompe il menu.
         partita_di_tornello.SPORTELLO.apri()
-        with strato.scelta_interrompibile(partita_di_tornello.SPORTELLO.arrivata):
-            scelta = menu(
-                _voci_del_menu_principale(),
-                show=True,
-                keyslist=True,
-                p=_("\nScegli un'azione: "),
-                numbered=db.get("menu_numerati", False),
-                ordered=frequenze_dei_menu.ordine("principale", db.get("menu_numerati", False)),
-            )
+        try:
+            with strato.scelta_interrompibile(partita_di_tornello.SPORTELLO.arrivata):
+                scelta = menu(
+                    _voci_del_menu_principale(),
+                    show=True,
+                    keyslist=True,
+                    p=_("\nScegli un'azione: "),
+                    numbered=db.get("menu_numerati", False),
+                    ordered=frequenze_dei_menu.ordine("principale", db.get("menu_numerati", False)),
+                )
+        except BaseException:
+            # Orologic si chiude proprio mentre la partita arriva.
+            arrivata = partita_di_tornello.SPORTELLO.chiudi()
+            if arrivata is not None:
+                partita_di_tornello.rifiuta(arrivata)
+            raise
         arrivata = partita_di_tornello.SPORTELLO.chiudi()
         if scelta is strato.SCELTA_INTERROTTA:
             if arrivata is not None:
@@ -511,6 +530,11 @@ def Main():
         elif scelta == "arbitra":
             _suona("arbitra")
             db = storage.LoadDB()
+            if sospesa_da_chiedere:
+                sospesa_da_chiedere = False
+                strato.solo_i_tasti_nuovi()
+                if chiedi_della_partita_in_sospeso(db):
+                    continue
             clock_config = clock.SelectClock(db)
             if clock_config:
                 game_flow.StartGame(clock_config)

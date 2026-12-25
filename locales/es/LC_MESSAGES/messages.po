@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-25 20:39+0100\n"
+"POT-Creation-Date: 2026-12-25 20:58+0100\n"
 "PO-Revision-Date: 2025-06-28 14:26+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language: es\n"
@@ -177,68 +177,7 @@ msgstr "No se pudo restaurar la partida: {e}"
 msgid "Il file di ripresa e' stato messo da parte: {copia}"
 msgstr "El archivo de reanudación se ha apartado: {copia}"
 
-#: orologic.py:310
-msgid "Controllo aggiornamenti."
-msgstr "Comprobando actualizaciones."
-
-#: orologic.py:311
-msgid "Hai gia' l'ultima versione,"
-msgstr "Ya tienes la última versión,"
-
-#: orologic.py:312
-msgid "Controllo non riuscito, si prosegue."
-msgstr "Comprobación fallida, se continúa."
-
-#: orologic.py:313
-msgid "Disponibile la versione"
-msgstr "Disponible la versión"
-
-#: orologic.py:314
-msgid "ma il pacchetto non e' ancora pronto."
-msgstr "pero el paquete aún no está listo."
-
-#: orologic.py:315
-msgid "Tu hai la"
-msgstr "Tú tienes la"
-
-#: orologic.py:316
-msgid "Novita' di questa versione:"
-msgstr "Novedades de esta versión:"
-
-#: orologic.py:317
-msgid "Novita'"
-msgstr "Novedades"
-
-#: orologic.py:318
-msgid "Vuoi aggiornare adesso?"
-msgstr "¿Quieres actualizar ahora?"
-
-#: orologic.py:319
-msgid "Aggiornamento rimandato."
-msgstr "Actualización pospuesta."
-
-#: orologic.py:320
-msgid "Scarico l'aggiornamento."
-msgstr "Descargando la actualización."
-
-#: orologic.py:323
-#, python-brace-format
-msgid "{percento}%, {fatti} MB su {tutti}."
-msgstr "{percento}%, {fatti} MB de {tutti}."
-
-#: orologic.py:324
-msgid "Aggiornamento pronto, il programma si chiude per applicarlo."
-msgstr "Actualización lista, el programa se cierra para aplicarla."
-
-#: orologic.py:325
-msgid "Aggiornamento non riuscito, si prosegue con questa versione."
-msgstr "Actualización fallida, se continúa con esta versión."
-
-#: orologic.py:326
-msgid "Nessuna risposta."
-msgstr "Sin respuesta."
-
-#: orologic.py:392
+#: orologic.py:286
 msgid ""
 "\n"
 "Ripristino della partita."
@@ -246,7 +185,7 @@ msgstr ""
 "\n"
 "Restaurando la partida."
 
-#: orologic.py:395
+#: orologic.py:289
 msgid ""
 "E' stata rilevata una partita di arbitraggio in sospeso. Desideri "
 "riprenderla? (INVIO per si', ESC per no): "
@@ -254,7 +193,68 @@ msgstr ""
 "Se ha detectado una partida de arbitraje pendiente. ¿Quieres reanudarla? "
 "(ENTER para sí, ESC para no): "
 
-#: orologic.py:421 orologic_modules/lichess_app.py:559
+#: orologic.py:334
+msgid "Controllo aggiornamenti."
+msgstr "Comprobando actualizaciones."
+
+#: orologic.py:335
+msgid "Hai gia' l'ultima versione,"
+msgstr "Ya tienes la última versión,"
+
+#: orologic.py:336
+msgid "Controllo non riuscito, si prosegue."
+msgstr "Comprobación fallida, se continúa."
+
+#: orologic.py:337
+msgid "Disponibile la versione"
+msgstr "Disponible la versión"
+
+#: orologic.py:338
+msgid "ma il pacchetto non e' ancora pronto."
+msgstr "pero el paquete aún no está listo."
+
+#: orologic.py:339
+msgid "Tu hai la"
+msgstr "Tú tienes la"
+
+#: orologic.py:340
+msgid "Novita' di questa versione:"
+msgstr "Novedades de esta versión:"
+
+#: orologic.py:341
+msgid "Novita'"
+msgstr "Novedades"
+
+#: orologic.py:342
+msgid "Vuoi aggiornare adesso?"
+msgstr "¿Quieres actualizar ahora?"
+
+#: orologic.py:343
+msgid "Aggiornamento rimandato."
+msgstr "Actualización pospuesta."
+
+#: orologic.py:344
+msgid "Scarico l'aggiornamento."
+msgstr "Descargando la actualización."
+
+#: orologic.py:347
+#, python-brace-format
+msgid "{percento}%, {fatti} MB su {tutti}."
+msgstr "{percento}%, {fatti} MB de {tutti}."
+
+#: orologic.py:348
+msgid "Aggiornamento pronto, il programma si chiude per applicarlo."
+msgstr "Actualización lista, el programa se cierra para aplicarla."
+
+#: orologic.py:349
+msgid "Aggiornamento non riuscito, si prosegue con questa versione."
+msgstr "Actualización fallida, se continúa con esta versión."
+
+#: orologic.py:350
+msgid "Nessuna risposta."
+msgstr "Sin respuesta."
+
+#: orologic.py:434 orologic_modules/lichess_app.py:559
 #: orologic_modules/lichess_app.py:2454 orologic_modules/lichess_squadre.py:576
 msgid ""
 "\n"
@@ -263,7 +263,7 @@ msgstr ""
 "\n"
 "Elige una acción: "
 
-#: orologic.py:441
+#: orologic.py:460
 msgid ""
 "\n"
 "Caricamento partita dagli appunti..."
@@ -271,7 +271,7 @@ msgstr ""
 "\n"
 "Cargando la partida desde el portapapeles..."
 
-#: orologic.py:448 orologic_modules/game_flow.py:966
+#: orologic.py:467 orologic_modules/game_flow.py:966
 #: orologic_modules/gioca.py:101 orologic_modules/pgn_search.py:1419
 msgid ""
 "Il motore scacchistico non e' configurato. Vuoi configurarlo ora? (INVIO "
@@ -280,22 +280,22 @@ msgstr ""
 "El motor de ajedrez no está configurado. ¿Quieres configurarlo ahora? "
 "(ENTER para sí, ESC para no): "
 
-#: orologic.py:454 orologic_modules/game_flow.py:978
+#: orologic.py:473 orologic_modules/game_flow.py:978
 #: orologic_modules/pgn_search.py:1425
 msgid "Impossibile inizializzare il motore. Analisi annullata."
 msgstr "No se puede inicializar el motor. Análisis cancelado."
 
-#: orologic.py:460 orologic_modules/game_flow.py:986
+#: orologic.py:479 orologic_modules/game_flow.py:986
 #: orologic_modules/pgn_search.py:1432
 msgid "Desideri l'analisi automatica? (INVIO per si', ESC per manuale): "
 msgstr "¿Quieres análisis automático? (ENTER para sí, ESC para manual): "
 
-#: orologic.py:543 orologic_modules/easyfish/drawing.py:87
+#: orologic.py:567 orologic_modules/easyfish/drawing.py:87
 #: orologic_modules/lichess_app.py:2274
 msgid "sconosciuto"
 msgstr "desconocido"
 
-#: orologic.py:546
+#: orologic.py:570
 #, python-brace-format
 msgid ""
 "\n"
@@ -306,7 +306,7 @@ msgstr ""
 "Adiós de parte de Orologic {v}.\n"
 "Esta fue nuestra {lc}ª vez y nos divertimos juntos durante: {d}"
 
-#: orologic.py:559
+#: orologic.py:583
 msgid ""
 "\n"
 "Interruzione richiesta, chiudo Orologic."
@@ -314,7 +314,7 @@ msgstr ""
 "\n"
 "Interrupción solicitada, estoy cerrando Orologic."
 
-#: orologic.py:571
+#: orologic.py:595
 msgid ""
 "\n"
 "Premi un tasto per uscire..."
@@ -3008,7 +3008,7 @@ msgstr "Fondo del panel"
 msgid "Sfondo area"
 msgstr "Fondo del área"
 
-#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:900
+#: orologic_modules/dialoghi.py:892 orologic_modules/finestra.py:903
 msgid "Plancia"
 msgstr "Panel"
 
@@ -4295,46 +4295,46 @@ msgstr ""
 "Hasta ahora: {p} posiciones consultadas, {a} partidas abiertas, {r} "
 "partidas recogidas."
 
-#: orologic_modules/finestra.py:893
+#: orologic_modules/finestra.py:896
 #, python-brace-format
 msgid "Orologic {versione}"
 msgstr "Orologic {versione}"
 
-#: orologic_modules/finestra.py:903
+#: orologic_modules/finestra.py:906
 msgid "Console"
 msgstr "Consola"
 
-#: orologic_modules/finestra.py:1285
+#: orologic_modules/finestra.py:1291
 msgid "Copia"
 msgstr "Copiar"
 
-#: orologic_modules/finestra.py:1286
+#: orologic_modules/finestra.py:1292
 msgid "Seleziona tutto"
 msgstr "Seleccionar todo"
 
-#: orologic_modules/finestra.py:1734
+#: orologic_modules/finestra.py:1740
 msgid "Un'altra riga nell'area."
 msgstr "Otra línea en el área."
 
-#: orologic_modules/finestra.py:1734
+#: orologic_modules/finestra.py:1740
 #, python-brace-format
 msgid "Altre {n} righe nell'area."
 msgstr "Otras {n} líneas en el área."
 
-#: orologic_modules/finestra.py:1973
+#: orologic_modules/finestra.py:1979
 msgid "Spazio: per accedere alla scacchiera interattiva"
 msgstr "Espacio: para acceder al tablero interactivo"
 
-#: orologic_modules/finestra.py:2852
+#: orologic_modules/finestra.py:2859
 msgid "Orologic si e' fermato per un errore."
 msgstr "Orologic se ha detenido por un error."
 
-#: orologic_modules/finestra.py:2854
+#: orologic_modules/finestra.py:2861
 #, python-brace-format
 msgid "Il testo resta nel registro degli errori: {file}"
 msgstr "El texto queda en el registro de errores: {file}"
 
-#: orologic_modules/finestra.py:2861
+#: orologic_modules/finestra.py:2868
 msgid "Errore di Orologic"
 msgstr "Error de Orologic"
 
@@ -5581,7 +5581,7 @@ msgid "&Salva"
 msgstr "&Guardar"
 
 #: orologic_modules/finestra_orologi.py:330
-#: orologic_modules/partita_di_tornello.py:280
+#: orologic_modules/partita_di_tornello.py:288
 msgid "Crea nuovo"
 msgstr "Crear nuevo"
 
@@ -13395,8 +13395,8 @@ msgid "In Tornello questa partita e' stata annullata."
 msgstr "Esta partida se ha anulado en Tornello."
 
 #: orologic_modules/partita_di_tornello.py:124
-#: orologic_modules/partita_di_tornello.py:302
-#: orologic_modules/partita_di_tornello.py:343
+#: orologic_modules/partita_di_tornello.py:310
+#: orologic_modules/partita_di_tornello.py:352
 #, python-brace-format
 msgid "Non riesco a scrivere nella cartella di Tornello: {errore}"
 msgstr "No consigo escribir en la carpeta de Tornello: {errore}"
@@ -13481,26 +13481,26 @@ msgstr ""
 msgid "Partita non cominciata: in Tornello resta da giocare."
 msgstr "Partida no empezada: en Tornello sigue pendiente de jugar."
 
-#: orologic_modules/partita_di_tornello.py:251
+#: orologic_modules/partita_di_tornello.py:259
 #, python-brace-format
 msgid "L'orologio {nome} ha un altro tempo: ne propongo uno di nome {proposto}."
 msgstr "El reloj {nome} tiene otro tiempo: propongo uno llamado {proposto}."
 
-#: orologic_modules/partita_di_tornello.py:269
+#: orologic_modules/partita_di_tornello.py:277
 msgid "Nessun orologio salvato ha il tempo del torneo: se ne crea uno."
 msgstr "Ningún reloj guardado tiene el tiempo del torneo: se crea uno."
 
-#: orologic_modules/partita_di_tornello.py:277
+#: orologic_modules/partita_di_tornello.py:285
 msgid ""
-"Nessun orologio si chiama come il torneo: scegline uno con lo stesso "
-"tempo."
-msgstr "Ningún reloj se llama como el torneo: elige uno con el mismo tiempo."
+"Nessun orologio col tempo del torneo si chiama come il torneo: scegline "
+"uno."
+msgstr "Ningún reloj con el tiempo del torneo se llama como el torneo: elige uno."
 
-#: orologic_modules/partita_di_tornello.py:280
+#: orologic_modules/partita_di_tornello.py:288
 msgid "un orologio col tempo del torneo"
 msgstr "un reloj con el tiempo del torneo"
 
-#: orologic_modules/partita_di_tornello.py:282
+#: orologic_modules/partita_di_tornello.py:290
 msgid ""
 "\n"
 "Scegli l'orologio: "
@@ -13508,11 +13508,11 @@ msgstr ""
 "\n"
 "Elige el reloj: "
 
-#: orologic_modules/partita_di_tornello.py:329
+#: orologic_modules/partita_di_tornello.py:338
 msgid "La partita e' senza risultato: a Tornello non arriva niente."
 msgstr "La partida no tiene resultado: a Tornello no llega nada."
 
-#: orologic_modules/partita_di_tornello.py:334
+#: orologic_modules/partita_di_tornello.py:343
 #, python-brace-format
 msgid ""
 "\r"
@@ -13523,20 +13523,20 @@ msgstr ""
 "¿Quieres guardar en Tornello el resultado {risultato}? (ENTER para sí, "
 "ESC para no)\r"
 
-#: orologic_modules/partita_di_tornello.py:336
+#: orologic_modules/partita_di_tornello.py:345
 msgid "A Tornello non arriva niente: la partita li' resta senza risultato."
 msgstr "A Tornello no llega nada: allí la partida se queda sin resultado."
 
-#: orologic_modules/partita_di_tornello.py:359
+#: orologic_modules/partita_di_tornello.py:368
 msgid "Consegno il risultato a Tornello."
 msgstr "Entrego el resultado a Tornello."
 
-#: orologic_modules/partita_di_tornello.py:363
+#: orologic_modules/partita_di_tornello.py:372
 #, python-brace-format
 msgid "Il risultato {risultato} e' arrivato a Tornello."
 msgstr "El resultado {risultato} ha llegado a Tornello."
 
-#: orologic_modules/partita_di_tornello.py:365
+#: orologic_modules/partita_di_tornello.py:374
 msgid ""
 "In Tornello questa partita e' stata annullata: il risultato li' non "
 "entra. Il PGN resta in Orologic."
@@ -13544,22 +13544,22 @@ msgstr ""
 "Esta partida se ha anulado en Tornello: el resultado no entra allí. El "
 "PGN se queda en Orologic."
 
-#: orologic_modules/partita_di_tornello.py:367
+#: orologic_modules/partita_di_tornello.py:376
 msgid "Tornello non risponde"
 msgstr "Tornello no responde"
 
-#: orologic_modules/partita_di_tornello.py:367
+#: orologic_modules/partita_di_tornello.py:376
 msgid "Tornello e' chiuso"
 msgstr "Tornello está cerrado"
 
-#: orologic_modules/partita_di_tornello.py:368
+#: orologic_modules/partita_di_tornello.py:377
 #, python-brace-format
 msgid "{stato}: il risultato e' al sicuro, e lo trovera' quando lo riapri."
 msgstr ""
 "{stato}: el resultado está a salvo, y lo encontrará cuando lo vuelvas a "
 "abrir."
 
-#: orologic_modules/partita_di_tornello.py:370
+#: orologic_modules/partita_di_tornello.py:379
 msgid ""
 "\r"
 "INVIO chiude Orologic, ESC lo lascia aperto\r"

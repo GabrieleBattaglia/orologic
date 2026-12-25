@@ -490,6 +490,27 @@ def test_rinunciare_all_orologio_nuovo(banco, monkeypatch):
     assert [o["name"] for o in storage.LoadDB()["clocks"]] == [TORNEO]
 
 
+def test_un_nome_quasi_uguale_con_un_altro_tempo_non_fa_un_doppione(banco, monkeypatch):
+    """Primavera2 e Primavera 2 a orecchio sono lo stesso nome: il nuovo ha il
+    tempo in coda."""
+    banco.dati["tag"]["Event"] = "Primavera 2"
+    storage.SetValue("clocks", [_orologio("Primavera2", 30, 0)])
+    monkeypatch.setattr(finestra_orologi, "suona", lambda _evento: None)
+    nomi = []
+    banco.parte()
+    banco.nel_dialogo(lambda dialogo: nomi.append(dialogo.nome.GetValue()))
+    assert nomi == ["Primavera 2 45+15"]
+    assert "L'orologio Primavera2 ha un altro tempo" in banco.testo()
+
+
+def test_un_torneo_dal_nome_lunghissimo_ritrova_il_suo_orologio(banco):
+    banco.dati["tag"]["Event"] = "Torneo sociale di primavera della Città di Ferrara, memorial Mario Rossi 2027"
+    storage.SetValue("clocks", [_orologio("Altro"), _orologio(banco.dati["tag"]["Event"][:60].rstrip())])
+    banco.parte()
+    banco.domanda("INVIO fa partire")
+    assert "Orologio: Torneo sociale di primavera" in banco.testo()
+
+
 def test_la_finestra_degli_orologi_di_sempre_non_cambia(finestra, monkeypatch, impostazioni_rimesse):
     monkeypatch.setattr(finestra_orologi, "suona", lambda _evento: None)
     dialogo = finestra_orologi.FinestraOrologi(finestra, lambda *_a: True, lambda *_a: None)
@@ -629,6 +650,105 @@ def test_lanciato_con_una_partita_va_dritto_a_quella(banco, monkeypatch):
     assert not avvio.con_una_partita()
 
 
+def test_la_partita_in_sospeso_aspetta_la_voce_arbitra(banco, monkeypatch):
+    """Dalla revisione: dopo la partita di Tornello un Esc di troppo, premuto
+    mentre il motore parte, cancellava il salvataggio di una partita vera, e
+    con quella domanda aperta Orologic restava occupato."""
+    from orologic_modules import avvio
+
+    storage.SetValue("autosave_enabled", True)
+    sospesa = pathlib.Path(config.percorso_salvataggio("settings")) / "autosave.json"
+    sospesa.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(orologic.aperture_lichess, "mostra_l_esito", lambda: None)
+    monkeypatch.setattr(orologic.engine, "InitEngine", lambda: time.sleep(0.5))
+    riprese = []
+    monkeypatch.setattr(orologic, "riprendi_dal_salvataggio", riprese.append)
+    banco.scrivi()
+    monkeypatch.setitem(avvio._TORNELLO, "incarico", banco.percorso)
+    banco.finestra.avvia_il_nucleo(orologic.Main)
+    banco.domanda("INVIO fa partire")
+    banco.premi("\x1b\x1b\x1b")
+    assert pompa(lambda: banco.finestra.attesa.tipo == "menu" and banco.finestra.attesa.alla_radice)
+    assert sospesa.exists() and riprese == []
+    # La voce arbitra la coprirebbe: qui si chiede, una volta sola.
+    banco.finestra.faccia.scegli("arbitra")
+    banco.domanda("partita di arbitraggio in sospeso")
+    banco.premi("\r")
+    assert pompa(lambda: banco.finestra.attesa.tipo == "menu" and banco.finestra.attesa.alla_radice)
+    assert riprese == [str(sospesa)]
+
+
+def test_un_esc_tenuto_giu_non_risponde_no_a_tornello(banco):
+    """Dalla revisione: l'Esc del no all'analisi, ripetuto dalla tastiera,
+    chiudeva l'incarico senza rimedio."""
+    banco.parte()
+    banco.al_via()
+    banco.mossa("e4")
+    banco.premi(".1-0\r")
+    assert pompa(lambda: banco.finestra.attesa.tipo == "sino" and "Vuoi salvare" in banco.finestra.attesa.prompt)
+
+    class Esc:
+        def __init__(self, ripetuto):
+            self.ripetuto = ripetuto
+
+        def GetKeyCode(self):
+            return wx.WXK_ESCAPE
+
+        def HasAnyModifiers(self):
+            return False
+
+        def IsAutoRepeat(self):
+            return self.ripetuto
+
+        def Skip(self):
+            pass
+
+    for gestore in (banco.finestra._tasto_giu, banco.finestra._tasto_della_plancia):
+        gestore(Esc(True))
+    pompa(lambda: False, 0.3)
+    assert banco.file("chiuso") is None and banco.finestra.attesa.tipo == "sino"
+    # Rilasciato, un Esc vero vale.
+    banco.finestra.faccia._guardia.ultimo = 0
+    banco.finestra._tasto_giu(Esc(False))
+    assert banco.tornato() == "aperto" and banco.file("chiuso")["motivo"] == "non_salvata"
+
+
+def test_l_analisi_manuale_non_cambia_quello_che_va_a_tornello(banco, monkeypatch):
+    """Dalla revisione: una variante messa dopo l'ultima mossa allunga la linea
+    della partita, e il conto delle semimosse non era piu' quello del PGN."""
+
+    def analizza(stato, _autosave):
+        stato.testo_del_pgn = commissione_pgn(stato)
+        stato.pgn_salvato = True
+        stato.pgn_game.end().add_line([stato.board.parse_san("d5")])
+
+    def commissione_pgn(stato):
+        from orologic_modules import compat_chess
+
+        return compat_chess.testo_pgn(stato.pgn_game)
+
+    monkeypatch.setattr(game_flow, "_finalizza_partita", analizza)
+    banco.tornello_risponde()
+    banco.parte()
+    banco.al_via()
+    banco.mossa("e4")
+    banco.premi(".1-0\r")
+    banco.domanda("Vuoi salvare in Tornello")
+    banco.premi("\r")
+    banco.domanda("INVIO chiude Orologic")
+    assert banco.file("esito")["semimosse"] == 1 and "d5" not in banco.file("esito")["pgn"]
+
+
+def test_chiudere_mentre_la_partita_arriva_la_rifiuta(al_menu):
+    """L'offerta c'e' gia' e il nucleo non l'ha ancora vista."""
+    banco = al_menu
+    banco.finestra.faccia._interruttore = None
+    assert partita_di_tornello.SPORTELLO.offri(banco.percorso)
+    banco.finestra.faccia.chiudi()
+    banco.finestra.nucleo.join(5)
+    assert banco.file("chiuso")["motivo"] == "occupato"
+
+
 def test_nel_terminale_non_c_e_niente():
     faccia = strato.FacciaTerminale()
     assert faccia.maniglia() is None and faccia.titolo("x") is None
@@ -695,6 +815,30 @@ def test_con_un_orologic_muto_la_partita_si_rifiuta(ascolto, monkeypatch, tmp_pa
     percorso.write_text('{"id": "x"}', encoding="utf-8")
     assert ascolto.ascolta_tornello(["orologic.py", "--incarico", str(percorso)]) is False
     assert incarico.leggi_json(str(tmp_path / "x.chiuso.json"))["motivo"] == "occupato"
+
+
+def test_il_secondo_orologic_ascolta_quando_il_primo_si_chiude(monkeypatch):
+    from GBUtils import IstanzaUnica
+
+    from orologic_modules import avvio
+
+    primo, secondo, arrivati = IstanzaUnica("Orologic"), IstanzaUnica("Orologic"), []
+    monkeypatch.setitem(avvio._TORNELLO, "istanza", None)
+    assert avvio.riprova_l_ascolto(arrivati.append) is True
+    assert primo.ascolta() and not secondo.ascolta()
+    monkeypatch.setitem(avvio._TORNELLO, "istanza", secondo)
+    try:
+        assert avvio.riprova_l_ascolto(arrivati.append) is False
+        primo.ferma()
+        assert avvio.riprova_l_ascolto(arrivati.append) is True
+        assert IstanzaUnica("Orologic").manda({"incarico": "x"})
+        fine = time.monotonic() + 5
+        while not arrivati and time.monotonic() < fine:
+            time.sleep(0.01)
+        assert arrivati == [{"incarico": "x"}]
+    finally:
+        primo.ferma()
+        secondo.ferma()
 
 
 def test_l_ascolto_vero_fra_due_istanze(monkeypatch, tmp_path):

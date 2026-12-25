@@ -85,6 +85,15 @@ def consegna_a(ricevi):
             ricevi(messaggio)
 
 
+def riprova_l_ascolto(ricevi):
+    """Vero se questa copia ascolta Tornello, o se non c'e' niente da
+    ascoltare. Se un altro Orologic ha gia' la pipe ci riprova, e riesce
+    quando quello si chiude: se no l'unico rimasto resterebbe sordo, e per
+    Tornello sempre occupato."""
+    istanza = _TORNELLO["istanza"]
+    return istanza is None or istanza.attiva or istanza.ascolta(ricevi)
+
+
 def cartella_dei_cataloghi():
     return percorsi.resource_path("locales")
 

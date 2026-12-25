@@ -158,6 +158,9 @@ TASTI_CON_ALT = frozenset((
 ))
 # Quanti secondi il nucleo ha per chiudersi da solo, quando si chiude la finestra.
 ATTESA_DELLA_CHIUSURA = 5.0
+# Ogni quanti millesimi il secondo Orologic aperto riprova ad ascoltare
+# Tornello, che finche' il primo c'e' parla con quello.
+RIPROVA_L_ASCOLTO = 5000
 # Quanti secondi hanno i salvataggi d'emergenza, uscendo col nucleo fermo,
 # prima che Orologic esca comunque: un salvataggio fermo, per esempio su un
 # disco di rete, teneva vivo il processo per sempre (R157).
@@ -708,8 +711,8 @@ class FacciaFinestra:
         self.svuota_tastiera()
 
     def invio_buono(self, evento=None):
-        """Dal filo della finestra: falso per l'Invio tenuto giu' da prima
-        della domanda."""
+        """Dal filo della finestra: falso per l'Invio, o l'Esc, tenuto giu' da
+        prima della domanda."""
         guardia = self._guardia
         if guardia is not None and not guardia.vale(evento):
             return False
@@ -1236,7 +1239,10 @@ class Finestra(wx.Frame):
         # riceveva in nessuna domanda (diario dei tasti, Gabriele, memoboard,
         # 23 novembre 2026). Si prende qui, alla pressione.
         if codice == wx.WXK_ESCAPE and not evento.HasAnyModifiers():
-            self._manda("\x1b")
+            # Dopo solo_i_tasti_nuovi anche l'Esc tenuto giu' non risponde: un
+            # no a Vuoi salvare in Tornello? non si riprende.
+            if self.faccia.invio_buono(evento):
+                self._manda("\x1b")
             return
         ctrl, shift = evento.ControlDown(), evento.ShiftDown()
         # Anche Maiusc+Ins del tastierino, col blocco numerico spento: prima
@@ -2285,7 +2291,8 @@ class Finestra(wx.Frame):
                 self.faccia.scegli(None)
                 return
             if self.attesa.tipo == "sino":
-                self.faccia.premi("\x1b")
+                if self.faccia.invio_buono(evento):
+                    self.faccia.premi("\x1b")
                 return
             # Dove la modalita' vuole proprio Esc, come l'attesa di uno
             # svizzero, che legge un tasto solo, le arriva quello (issue 57).
@@ -2452,9 +2459,9 @@ class Finestra(wx.Frame):
         from . import partita_di_tornello
 
         percorso = messaggio.get("incarico")
-        if not self or not isinstance(percorso, str):
+        if not isinstance(percorso, str):
             return
-        if self.chiudendo or _dialoghi_aperti() or not partita_di_tornello.SPORTELLO.offri(percorso):
+        if not self or self.chiudendo or _dialoghi_aperti() or not partita_di_tornello.SPORTELLO.offri(percorso):
             partita_di_tornello.rifiuta(percorso)
             return
         self.vieni_davanti()
@@ -3000,7 +3007,25 @@ def avvia(corpo):
         finestra.primo_menu = False
     finestra.Show()
     finestra.avvia_il_nucleo(corpo)
-    avvio.consegna_a(lambda messaggio: wx.CallAfter(finestra.arriva_da_tornello, messaggio))
+
+    def ricevi(messaggio):
+        """Nel filo dell'ascolto. Con Orologic che si chiude il filo di wx puo'
+        non arrivarci piu': si rifiuta da qui."""
+        if finestra and not finestra.chiudendo:
+            wx.CallAfter(finestra.arriva_da_tornello, messaggio)
+        elif isinstance(messaggio.get("incarico"), str):
+            from . import partita_di_tornello
+
+            partita_di_tornello.rifiuta(messaggio["incarico"])
+
+    def riascolta():
+        """Il secondo di due Orologic comincia ad ascoltare quando il primo
+        si chiude."""
+        if finestra and not finestra.chiudendo and not avvio.riprova_l_ascolto(ricevi):
+            wx.CallLater(RIPROVA_L_ASCOLTO, riascolta)
+
+    avvio.consegna_a(ricevi)
+    riascolta()
     app.MainLoop()
     # Il motore si chiude anche quando il nucleo e' rimasto fermo dove non
     # legge tasti, come in rete: il filo di SimpleEngine, che non e' daemon,

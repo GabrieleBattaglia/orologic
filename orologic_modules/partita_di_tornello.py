@@ -235,20 +235,28 @@ class Commissione:
         identico = next((o for o in orologi if o["name"] == torneo), None)
         if identico is not None:
             return identico
-        for nome in (torneo, self._col_tempo(torneo)):
+        # Il nome tagliato e' quello dell'orologio che ha creato Orologic,
+        # quando il torneo ne ha uno piu' lungo dei campi.
+        for nome in (torneo, self._nome_corto(), self._col_tempo(self._nome_corto())):
             simile = next((o for o in orologi if nome_ridotto(o["name"]) == nome_ridotto(nome)), None)
             if simile is not None:
                 return simile
         return None
 
+    def _nome_corto(self):
+        """Il nome del torneo come sta nel campo della finestra degli orologi."""
+        return self.incarico.torneo[:LUNGHEZZA_DEL_NOME].rstrip()
+
     def _nome_proposto(self, orologi):
         """Il nome per l'orologio nuovo: quello del torneo, o quello col tempo
-        in coda se il primo e' gia' preso, e allora lo si dice."""
-        nome = " ".join(self.incarico.torneo.split())[:LUNGHEZZA_DEL_NOME].rstrip()
-        if not any(o["name"] == nome for o in orologi):
+        in coda se il primo, o uno che a orecchio e' lo stesso, e' gia' di un
+        orologio con un altro tempo, e allora lo si dice."""
+        nome = self._nome_corto()
+        preso = next((o["name"] for o in orologi if nome_ridotto(o["name"]) == nome_ridotto(nome)), None)
+        if preso is None:
             return nome
         proposto = self._col_tempo(nome)
-        print(_("L'orologio {nome} ha un altro tempo: ne propongo uno di nome {proposto}.").format(nome=nome, proposto=proposto))
+        print(_("L'orologio {nome} ha un altro tempo: ne propongo uno di nome {proposto}.").format(nome=preso, proposto=proposto))
         return proposto
 
     def _scegli_l_orologio(self):
@@ -274,7 +282,7 @@ class Commissione:
     def _scegli_fra(self, adatti):
         """Un orologio fra quelli col tempo del torneo, CREA per uno nuovo, o
         None con Esc."""
-        print(_("Nessun orologio si chiama come il torneo: scegline uno con lo stesso tempo."))
+        print(_("Nessun orologio col tempo del torneo si chiama come il torneo: scegline uno."))
         voci = {orologio["name"]: self._sommario(orologio) for orologio in adatti}
         # Un orologio che si chiamasse come la voce vince lui.
         voci.setdefault(_("Crea nuovo"), _("un orologio col tempo del torneo"))
@@ -308,8 +316,9 @@ class Commissione:
         return getattr(stato, "testo_del_pgn", None) or board_utils.format_pgn_comments(compat_chess.testo_pgn(stato.pgn_game))
 
     def _consegna(self, stato, confermato):
-        semimosse = sum(1 for _mossa in stato.pgn_game.mainline_moves())
-        return self.incarico.consegna(stato.pgn_game.headers["Result"], self._pgn(stato), semimosse, confermato)
+        # Le mosse giocate, come nel PGN salvato: l'analisi manuale puo'
+        # allungare la linea della partita dopo l'ultima mossa.
+        return self.incarico.consegna(stato.pgn_game.headers["Result"], self._pgn(stato), len(stato.move_history), confermato)
 
     def a_orologic_chiuso(self):
         """Orologic si chiude prima della risposta, anche dal filo della
