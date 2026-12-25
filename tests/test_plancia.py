@@ -831,3 +831,95 @@ def test_il_beep_vero_e_i_due_preset(finestra, monkeypatch):
     # I preset ci sono, e il mixer vero dice quante voci suonano.
     assert all(vero.preset(nome) and vero.preset(nome)[0] for nome in (plancia.RAMO_APERTO, plancia.RAMO_CHIUSO))
     assert isinstance(vero.stato()["voci_attive"], int)
+
+
+# Dalla prova dal vivo degli svizzeri di Gabriele, 25 dicembre 2026.
+
+
+def test_le_voci_di_un_menu_aperto_cambiano_dove_sono(finestra, monkeypatch):
+    """La riga del torneo, cambiato dalla sua scheda, senza richiudere il ramo
+    e senza muovere il cursore."""
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "nucleo"), {"test1, 5 turni", "test1, 7 turni"})
+    scelte = []
+
+    def dentro():
+        while menu({"modifica": "Cambia", ".": "Indietro"}) == "modifica":
+            strato.voci_cambiate({"test1, 5 turni": "test1, 7 turni"})
+
+    def nucleo():
+        voci = {"test0, 5 turni": "", "test1, 5 turni": "", ".": "Esci"}
+        while (scelta := menu(voci, ordered=False)) != ".":
+            scelte.append(scelta)
+            dentro()
+            voci = {"test0, 5 turni": "", "test1, 7 turni": "", ".": "Esci"}
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    _apri(finestra, "test1, 5 turni")
+    assert pompa(lambda: "modifica: Cambia" in [r for _p, r in rami_della_plancia(finestra)])
+    attiva(finestra, "modifica: Cambia")
+    assert pompa(lambda: "test1, 7 turni" in [r for _p, r in rami_della_plancia(finestra)] and finestra.attesa.tipo == "menu")
+    assert rami_della_plancia(finestra) == [(0, "test0, 5 turni"), (0, "test1, 7 turni"), (1, "modifica: Cambia"), (0, ".: Esci")]
+    assert finestra.plancia.IsExpanded(voce_della_plancia(finestra, "test1, 7 turni")) and _selezionata(finestra) == "modifica: Cambia"
+    # Uscendo dal ramo il cursore torna sulla voce, col nome nuovo.
+    _esc(finestra)
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
+    assert _selezionata(finestra) == "test1, 7 turni" and scelte == ["test1, 5 turni"]
+
+
+def test_le_voci_cambiano_anche_mentre_si_esce(finestra):
+    """Il nome nuovo arriva quando il cursore e' gia' da un'altra parte, o la
+    strada passa da li'."""
+    from orologic_modules import finestra as modulo
+
+    finestra.albero.menu(("a.py", "a", 1), [("vecchia", ""), ("altra", "")])
+    finestra.albero.scelto("vecchia")
+    finestra.albero.menu(("b.py", "b", 1), [("vecchia", ""), ("x", "")])
+    finestra.ultime_scelte = {("a.py", "a", 1): "vecchia"}
+    finestra.da_selezionare = (0, "vecchia")
+    finestra.ramo_in_moto = (False, 0, "vecchia")
+    finestra.meta = (("vecchia",), "altra")
+    finestra._cambia_le_voci({"vecchia": "nuova"})
+    assert finestra.albero.livelli[0].voci == [("nuova", ""), ("altra", "")] and finestra.albero.percorso() == ("nuova",)
+    assert finestra.ultime_scelte == {("a.py", "a", 1): "nuova"} and finestra.da_selezionare == (0, "nuova")
+    assert finestra.ramo_in_moto == (False, 0, "nuova") and finestra.meta == (("nuova",), "altra")
+    # Una chiave che non c'e' in nessun menu non cambia niente.
+    prima = [list(livello.voci) for livello in finestra.albero.livelli]
+    finestra._cambia_le_voci({"mai vista": "boh"})
+    assert [livello.voci for livello in finestra.albero.livelli] == prima
+    finestra.meta = finestra.da_selezionare = finestra.ramo_in_moto = None
+    assert isinstance(modulo.VociCambiate({"a": "b"}).nuove, dict)
+
+
+def test_un_invio_tenuto_giu_sceglie_una_volta_sola(finestra):
+    """Il messaggio vero di Windows, col segno del tasto che si ripete."""
+    import ctypes
+
+    esiti = []
+
+    def nucleo():
+        while (scelta := menu({"a": "Prima", "b": "Seconda", ".": "Esci"})) != ".":
+            esiti.append(scelta)
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    finestra.vai_alla_plancia()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.plancia)
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "a: Prima"))
+    manda = ctypes.WinDLL("user32").PostMessageW
+    manda.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+    invio, premuto, ripetuto = 0x0D, 0x001C0001, 0x401C0001
+    # Tenuto giu' da prima: nessuna scelta.
+    for _volta in range(3):
+        manda(finestra.plancia.GetHandle(), 0x0100, invio, ripetuto)
+        pompa(lambda: False, 0.05)
+    assert esiti == []
+    # Premuto adesso, e tenuto: una.
+    manda(finestra.plancia.GetHandle(), 0x0100, invio, premuto)
+    for _volta in range(3):
+        assert pompa(lambda: finestra.attesa.tipo == "menu")
+        manda(finestra.plancia.GetHandle(), 0x0100, invio, ripetuto)
+        pompa(lambda: False, 0.05)
+    assert pompa(lambda: esiti == ["a"], 2)
+    pompa(lambda: False, 0.1)
+    assert esiti == ["a"]

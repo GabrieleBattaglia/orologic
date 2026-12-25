@@ -152,6 +152,9 @@ class FacciaTerminale:
         """Scrivere a una squadra si puo' solo nella finestra."""
         return None
 
+    def voci_cambiate(self, nuove):
+        """Il terminale riscrive l'elenco ogni volta che lo mostra."""
+
     def solo_i_tasti_nuovi(self):
         """Nel terminale basta buttare i tasti rimasti."""
         self.svuota_tastiera()
@@ -523,6 +526,14 @@ def messaggio_alla_squadra(nome, testo="", partenza=None):
     quando si riapre: quello che c'e' in piu' non si butta senza chiedere. Nel
     terminale non c'e'."""
     return _faccia.messaggio_alla_squadra(nome, testo, partenza)
+
+
+def voci_cambiate(nuove):
+    """Nella finestra, le voci di un menu gia' aperto che hanno preso un nome
+    nuovo, per esempio la riga di un torneo appena cambiato: nuove va dalla
+    chiave di prima a quella di adesso. La plancia le cambia senza aspettare
+    che si torni a quel menu; chi lo chiama gli da' poi le stesse."""
+    _faccia.voci_cambiate(nuove)
 
 
 def solo_i_tasti_nuovi():

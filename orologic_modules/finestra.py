@@ -340,6 +340,14 @@ class CambioDiForma:
         self.esc = esc
 
 
+class VociCambiate:
+    """Nella fila del testo, le voci dei menu aperti che hanno un nome nuovo:
+    dalla chiave di prima a quella di adesso."""
+
+    def __init__(self, nuove):
+        self.nuove = dict(nuove)
+
+
 class Attesa:
     """Nella fila del testo, cio' che il nucleo aspetta da qui in poi:
     "menu", una scelta della plancia, con le voci; "sino", il tasto di una
@@ -651,6 +659,9 @@ class FacciaFinestra:
                 self._tasti.get_nowait()
             except queue.Empty:
                 return
+
+    def voci_cambiate(self, nuove):
+        self._metti(VociCambiate(nuove))
 
     def solo_i_tasti_nuovi(self):
         """Prima la guardia e poi la coda. Dopo un modulo la chiama anche il
@@ -1350,6 +1361,9 @@ class Finestra(wx.Frame):
             if isinstance(testo, ApriImpostazioni):
                 wx.CallAfter(self._impostazioni_dal_nucleo, testo)
                 continue
+            if isinstance(testo, VociCambiate):
+                self._senza_cadere(self._cambia_le_voci, testo.nuove)
+                continue
             if isinstance(testo, Attesa):
                 self._senza_cadere(self._mostra_nella_forma, chiuse, messaggi)
                 chiuse, messaggi = [], []
@@ -1920,6 +1934,32 @@ class Finestra(wx.Frame):
         self._ramo_arrivato()
         wx.CallAfter(self._controlla_il_livello)
 
+    def _cambia_le_voci(self, nuove):
+        """Le voci dei menu aperti che hanno un nome nuovo lo prendono, con le
+        scelte che le ricordano. La plancia lo mostra quando si riscrive, alla
+        prossima domanda del nucleo."""
+
+        def nuova(chiave):
+            return nuove.get(chiave, chiave)
+
+        toccati = set()
+        for indice, livello in enumerate(self.albero.livelli):
+            if not nuove.keys() & set(livello.chiavi()):
+                continue
+            toccati.add(indice)
+            livello.voci = [(nuova(chiave), descrizione) for chiave, descrizione in livello.voci]
+            livello.scelta = nuova(livello.scelta)
+            if livello.sito in self.ultime_scelte:
+                self.ultime_scelte[livello.sito] = nuova(self.ultime_scelte[livello.sito])
+        if self.da_selezionare is not None and self.da_selezionare[0] in toccati:
+            self.da_selezionare = (self.da_selezionare[0], nuova(self.da_selezionare[1]))
+        if self.ramo_in_moto is not None and self.ramo_in_moto[1] in toccati:
+            apre, indice, chiave = self.ramo_in_moto
+            self.ramo_in_moto = (apre, indice, nuova(chiave))
+        if self.meta is not None:
+            verso, finale = self.meta
+            self.meta = tuple(nuova(chiave) if indice in toccati else chiave for indice, chiave in enumerate(verso)), nuova(finale)
+
     def _metti_i_menu(self, radice):
         albero = self.plancia
         livelli = self.albero.livelli
@@ -2156,7 +2196,12 @@ class Finestra(wx.Frame):
         Dentro un ramo Esc lo chiude, come freccia sinistra sulla voce del
         ramo, e il fuoco torna su quella voce: la voce punto, che prima lo
         chiudeva, dentro i rami non si vede piu' (Gabriele, 16 dicembre
-        2026). Nel menu principale Esc resta l'Esc del menu."""
+        2026). Nel menu principale Esc resta l'Esc del menu.
+        Un Invio tenuto giu' vale una volta sola: rispondendo a una domanda e
+        restando premuto sceglieva poi la voce col cursore, e quella dopo
+        (Gabriele, prova dal vivo degli svizzeri, 25 dicembre 2026)."""
+        if evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and evento.IsAutoRepeat():
+            return
         if evento.GetKeyCode() == wx.WXK_ESCAPE and not evento.HasAnyModifiers():
             livelli = self.albero.livelli
             if self.attesa.tipo == "menu" and len(livelli) > 1:

@@ -590,6 +590,71 @@ def test_quando_sono_tanti_prima_la_cadenza(lichess, scelte, capsys):
     assert list(scelte.menu[3])[:3] == vicini
 
 
+@pytest.fixture
+def cambiate(monkeypatch):
+    """Quello che arriva alla plancia."""
+    arrivate = []
+    monkeypatch.setattr(lichess_squadre.strato, "voci_cambiate", arrivate.append)
+    return arrivate
+
+
+def _la_scheda_fa(monkeypatch, *esiti):
+    """La scheda, finta, che dice all'elenco com'e' adesso il torneo."""
+    esiti = list(esiti)
+    monkeypatch.setattr(lichess_svizzeri, "scheda", lambda _id, _db, _squadra, _token, _chi, cambiato: [cambiato(t) for t in esiti.pop(0)])
+
+
+def test_il_torneo_cambiato_cambia_la_sua_riga(lichess, scelte, monkeypatch, cambiate):
+    """Prova dal vivo di Gabriele, 25 dicembre 2026: i turni erano 7 e
+    l'elenco diceva ancora 5, finche' non si richiudeva il ramo."""
+    primo, secondo = _svizzero(1, nbRounds=5), _svizzero(2)
+    dopo = {**primo, "nbRounds": 7}
+    lichess.tornei["swiss", "created"] = [primo, secondo]
+    _la_scheda_fa(monkeypatch, [primo, dopo, dopo])
+    riga = lichess_svizzeri.riga_elenco
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", riga(primo))
+    # Subito nella plancia, una volta sola, e poi nel menu, allo stesso posto.
+    assert cambiate == [{riga(primo): riga(dopo)}]
+    assert list(scelte.menu[2]) == [riga(primo), riga(secondo), "."] and list(scelte.menu[3]) == [riga(dopo), riga(secondo), "."]
+
+
+def test_il_torneo_chiuso_esce_dall_elenco(lichess, scelte, monkeypatch, cambiate, capsys):
+    primo, secondo = _svizzero(1), _svizzero(2)
+    lichess.tornei["swiss", "created"] = [primo, secondo]
+    _la_scheda_fa(monkeypatch, [primo, None, None], [secondo, None])
+    riga = lichess_svizzeri.riga_elenco
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", riga(primo), riga(secondo))
+    assert cambiate == [] and list(scelte.menu[3]) == [riga(secondo), "."]
+    # Chiuso anche l'ultimo non c'e' piu' niente da scegliere: si torna su.
+    assert "in_arrivo" in scelte.menu[4]
+    assert "2 tornei." in capsys.readouterr().out
+
+
+def test_fra_due_righe_uguali_cambiano_tutte_e_due(lichess, scelte, monkeypatch, cambiate):
+    """Quella col suo identificativo in fondo, sparita la gemella, lo perde."""
+    primo = _svizzero(1)
+    gemello = {**primo, "id": "gemello"}
+    lichess.tornei["swiss", "created"] = [primo, gemello]
+    _la_scheda_fa(monkeypatch, [primo, None])
+    riga = lichess_svizzeri.riga_elenco(primo)
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", riga)
+    assert cambiate == [{f"{riga}, gemello": riga}] and list(scelte.menu[3]) == [riga, "."]
+
+
+def test_anche_sotto_le_cadenze_l_elenco_si_tiene_aggiornato(lichess, scelte, monkeypatch, cambiate):
+    tornei = [_svizzero(n, limite=180) for n in range(1, 60)] + [_svizzero(0)]
+    lichess.tornei["swiss", "created"] = tornei
+    rapid = tornei[-1]
+    blitz = {**rapid, "clock": {"limit": 180, "increment": 0}}
+    _la_scheda_fa(monkeypatch, [rapid, blitz])
+    riga = lichess_svizzeri.riga_elenco
+    _apri_la_scheda(lichess, scelte, _squadra(), "svizzeri", "in_arrivo", "rapid", riga(rapid), ".", "tutte")
+    assert list(scelte.menu[2]) == ["blitz", "rapid", "tutte", "."]
+    # Di rapid non ce ne sono piu', e il cambiato sta fra tutti.
+    assert list(scelte.menu[5]) == ["blitz", "tutte", "."]
+    assert len(scelte.menu[6]) == 61 and riga(blitz) in scelte.menu[6] and cambiate == [{riga(rapid): riga(blitz)}]
+
+
 def test_due_tornei_uguali_restano_due(lichess, scelte):
     primo = _svizzero(1)
     lichess.tornei["swiss", "created"] = [primo, {**primo, "id": "gemello"}]

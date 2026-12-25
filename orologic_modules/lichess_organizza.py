@@ -692,10 +692,11 @@ def chiudi_un_torneo(scheda, token):
     return finita
 
 
-def gestisci(scheda, db, token, squadra=None):
+def gestisci(scheda, db, token, squadra=None, cambiato=None):
     """Quello che puo' fare chi ha creato il torneo. squadra e' quella del
     torneo, quando si sa. Restituisce la scheda com'e' alla fine, o None se il
-    torneo non c'e' piu'."""
+    torneo non c'e' piu'. cambiato riceve la scheda dopo ogni modifica, per la
+    riga dell'elenco, che dietro si vede ancora."""
     voci = {
         "modifica": _("Cambia i dati del torneo"),
         "chiudi": _("Chiudi il torneo"),
@@ -732,6 +733,8 @@ def gestisci(scheda, db, token, squadra=None):
             scrivi_alla_squadra(squadra, db, token, annuncio(scheda))
         elif scelta == "modifica":
             scheda = cambia_un_torneo(scheda, token)
+            if cambiato is not None:
+                cambiato(scheda)
         else:
             alla_fine = chiudi_un_torneo(scheda, token)
             if alla_fine is not scheda:

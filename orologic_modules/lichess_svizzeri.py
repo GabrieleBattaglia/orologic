@@ -35,6 +35,9 @@ URL_PAGINA = "https://lichess.org/swiss/{id}"
 URL_ISCRIZIONE = "https://lichess.org/api/swiss/{id}/join"
 URL_RITIRO = "https://lichess.org/api/swiss/{id}/withdraw"
 URL_RISULTATI = "https://lichess.org/api/swiss/{id}/results"
+URL_PROFILO = "https://lichess.org/api/account"
+# Come comincia il rifiuto a chi non soddisfa le condizioni, minuscolo.
+CONDIZIONI_NON_SODDISFATTE = "you don't satisfy"
 # Lichess manda cinquanta giocatori al secondo: oltre questi l'attesa si dice.
 TANTI_GIOCATORI = 100
 # Per quanti secondi Lichess puo' dare ancora la scheda di prima.
@@ -59,9 +62,18 @@ def leggi_il_torneo(id_torneo):
         if time.time() - quando < COPIA_DELLA_SCHEDA:
             return copy.deepcopy(scheda), None
     scheda, errore = rete.leggi_json(URL_TORNEO.format(id=id_torneo))
+    if getattr(errore, "codice", None) == 404:
+        ricorda(id_torneo, None)
+        return None, non_c_e_piu()
     if errore:
-        return None, non_c_e_piu() if getattr(errore, "codice", None) == 404 else errore
+        return None, errore
     return {"id": id_torneo, **scheda}, None
+
+
+def sparito(id_torneo):
+    """Vero se si sa che il torneo non c'e' piu': chiuso da qui, o non
+    trovato."""
+    return id_torneo in _appena_cambiati and _appena_cambiati[id_torneo][1] is None
 
 
 def non_c_e_piu():
@@ -278,13 +290,32 @@ def _non_riuscito(frase, errore):
     return False
 
 
+def _perche_non_le_soddisfi(torneo, token):
+    """Che cosa manca a chi non soddisfa le condizioni. Con una condizione
+    sull'Elo Lichess rifiuta sempre un punteggio provvisorio, anche dentro i
+    limiti, e non lo dice (Condition.scala nel sorgente; Gabriele, prova dal
+    vivo del 25 dicembre 2026). Se il punteggio non c'entra, o non si legge,
+    si ripetono le condizioni."""
+    condizioni = [str(v.get("condition")) for v in (torneo.get("verdicts") or {}).get("list", [])]
+    if any(segno in c for c in condizioni for segno in "\u2264\u2265"):
+        io, _errore = rete.leggi_json(URL_PROFILO, token=token)
+        chiave, nome = lichess_tornei._variante(torneo)
+        if chiave == "standard":
+            chiave = lichess_tornei.cadenza(torneo)
+            nome = lichess_tornei._nomi_delle_cadenze()[chiave]
+        perfs = io.get("perfs") if isinstance(io, dict) else None
+        if ((perfs or {}).get(chiave) or {}).get("prov"):
+            return _("Il tuo punteggio {nome} e' ancora provvisorio: finche' lo e', Lichess non ti fa entrare dove c'e' una condizione sull'Elo.").format(nome=nome)
+    return " ".join(_("Condizione: {c}.").format(c=c) for c in condizioni)
+
+
 def spiega_il_rifiuto(errore):
     """Il rifiuto di un'iscrizione nella lingua di chi gioca: Lichess lo
     scrive in inglese (SwissApi.join nel sorgente, 24 dicembre 2026). Un
     motivo che non si conosce resta com'e'."""
     motivo = getattr(errore, "motivo", "").lower()
     for inizio, frase in (
-        ("you don't satisfy", _("Non soddisfi le condizioni del torneo.")),
+        (CONDIZIONI_NON_SODDISFATTE, _("Non soddisfi le condizioni del torneo.")),
         ("this tournament cannot be entered", _("Il torneo non accetta piu' iscritti.")),
         ("you are joining too many", _("Ti sei iscritto a troppi tornei in poco tempo: riprova piu' tardi.")),
         ("you are not in the team", _("Questo svizzero e' solo per i membri della sua squadra.")),
@@ -347,7 +378,10 @@ def iscriviti(torneo, token, squadra=None):
             # Una volta sola: se il rifiuto torna, lo si dice.
             squadra = None
         else:
-            return _non_riuscito(non_riuscita, spiega_il_rifiuto(errore))
+            frase = str(spiega_il_rifiuto(errore))
+            if motivo.startswith(CONDIZIONI_NON_SODDISFATTE):
+                frase = f"{frase} {_perche_non_le_soddisfi(torneo, token)}".strip()
+            return _non_riuscito(non_riuscita, frase)
 
 
 def _cominciato(torneo):
@@ -469,15 +503,30 @@ def _leggi_scheda(id_torneo, squadra, token, username, dilla=True):
     return torneo, io
 
 
-def scheda(id_torneo, db, squadra=None, token=None, username=None):
+def _ridici_se_e_cambiata(prima, torneo, squadra, io, connesso):
+    """Tornando da gestisci la scheda si ridice, se dice altro."""
+    nome = (squadra or {}).get("name")
+    righe = righe_scheda(torneo, nome, io, connesso)
+    if righe != righe_scheda(prima, nome, io, connesso):
+        for riga in righe:
+            print(riga)
+
+
+def scheda(id_torneo, db, squadra=None, token=None, username=None, cambiato=None):
     """La scheda di uno svizzero e il suo menu. squadra e' quella da cui e'
     stata aperta, come la da' Lichess. Lichess tiene la scheda uguale per un
     minuto: si rilegge solo dopo un'iscrizione, un'attesa o un ritiro, che la
-    cambiano."""
+    cambiano. cambiato e' dell'elenco che l'ha aperta, per la sua riga: riceve
+    la scheda ogni volta che si legge o si cambia, e None quando il torneo non
+    c'e' piu'."""
+    cambiato = cambiato or (lambda _torneo: None)
     letta = _leggi_scheda(id_torneo, squadra, token, username)
     if letta is None:
+        if sparito(id_torneo):
+            cambiato(None)
         return
     torneo, io = letta
+    cambiato(torneo)
     while True:
         scelta = menu(
             voci_scheda(torneo, io, bool(token and username), creato_da(torneo, username)),
@@ -496,15 +545,21 @@ def scheda(id_torneo, db, squadra=None, token=None, username=None):
         elif scelta == "gestisci":
             from . import lichess_organizza
 
-            torneo = lichess_organizza.gestisci(torneo, db, token, squadra)
+            prima = torneo
+            torneo = lichess_organizza.gestisci(torneo, db, token, squadra, cambiato)
+            cambiato(torneo)
             if torneo is None:
                 # Chiuso prima dell'inizio: non c'e' piu' niente da leggere.
                 return
+            _ridici_se_e_cambiata(prima, torneo, squadra, io, bool(token and username))
         elif scelta in ("iscriviti", "attesa", "ritirati") and _dopo_la_scelta(scelta, torneo, io, squadra, token, username, db):
             if scelta == "ritirati":
                 io = _dopo_il_ritiro(torneo, io)
                 continue
             letta = _leggi_scheda(id_torneo, squadra, token, username, dilla=False)
             if letta is None:
+                if sparito(id_torneo):
+                    cambiato(None)
                 return
             torneo, io = letta
+            cambiato(torneo)

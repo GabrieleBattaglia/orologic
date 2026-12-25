@@ -284,7 +284,7 @@ def test_dalla_scheda_a_gestisci(lichess, monkeypatch, sparito):
     mio = _svizzero(createdBy="prova")
     monkeypatch.setattr(lichess_svizzeri, "_leggi_scheda", lambda *_a, **_o: (mio, None))
     monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
-    monkeypatch.setattr(lichess_organizza, "gestisci", lambda torneo, _db, token, squadra: visti.append(squadra) or (None if sparito else {**torneo, "status": "finished"}))
+    monkeypatch.setattr(lichess_organizza, "gestisci", lambda torneo, _db, token, squadra, _cambiato: visti.append(squadra) or (None if sparito else {**torneo, "status": "finished"}))
     menu = []
 
     def scegli(voci, **_opzioni):
@@ -292,8 +292,11 @@ def test_dalla_scheda_a_gestisci(lichess, monkeypatch, sparito):
         return "gestisci" if len(menu) == 1 else "."
 
     monkeypatch.setattr(lichess_svizzeri, "menu", scegli)
-    lichess_svizzeri.scheda("s1", {}, {"id": "prova"}, "gettone", "Prova")
+    detti = []
+    lichess_svizzeri.scheda("s1", {}, {"id": "prova"}, "gettone", "Prova", detti.append)
     assert visti == [{"id": "prova"}]
+    # L'elenco sa com'e' il torneo quando si apre, e com'e' alla fine.
+    assert [t and t["status"] for t in detti] == ["created", None if sparito else "finished"]
     # Un torneo sparito chiude la scheda; uno finito resta, senza gestisci.
     assert len(menu) == (1 if sparito else 2)
     assert sparito or "gestisci" not in menu[1]
@@ -469,3 +472,71 @@ def test_chi_entra_a_turno_cominciato_sa_da_quando_gioca(lichess, monkeypatch, c
     ]
     # In un torneo grande la classifica ci mette qualche secondo, e lo si dice.
     assert "Cerco la tua iscrizione, aspetta qualche secondo." in capsys.readouterr().out
+
+
+# Dalla prova dal vivo di Gabriele, 25 dicembre 2026.
+
+
+@pytest.mark.parametrize(
+    ("condizioni", "perfs", "fine"),
+    [
+        # Il suo caso: 1173, dentro i limiti, ma provvisorio.
+        (
+            ["Rated \u2264 2000 in Rapid for the last week", "Rated \u2265 1000 in Rapid"],
+            {"rapid": {"rating": 1173, "prov": True}},
+            " Il tuo punteggio Rapido e' ancora provvisorio: finche' lo e', Lichess non ti fa entrare dove c'e' una condizione sull'Elo.",
+        ),
+        # Provvisorio in un'altra cadenza, o punteggio fuori dai limiti: le
+        # condizioni si ripetono.
+        (["Rated \u2265 1800 in Rapid"], {"blitz": {"prov": True}, "rapid": {"rating": 1500}}, " Condizione: Rated \u2265 1800 in Rapid."),
+        (["Rated \u2265 1800 in Rapid"], None, " Condizione: Rated \u2265 1800 in Rapid."),
+        # Senza condizioni sull'Elo il profilo non si chiede.
+        (["Play your games"], "non si chiede", " Condizione: Play your games."),
+        ([], "non si chiede", ""),
+    ],
+)
+def test_perche_non_si_soddisfano_le_condizioni(lichess, monkeypatch, capsys, condizioni, perfs, fine):
+    dal_finto = lichess.leggi_json
+
+    def leggi_json(url, **opzioni):
+        if url != lichess_svizzeri.URL_PROFILO:
+            return dal_finto(url, **opzioni)
+        assert perfs != "non si chiede" and opzioni == {"token": "token"}
+        return ({"perfs": perfs}, None) if perfs else (None, rete.ErroreDiRete("niente rete"))
+
+    monkeypatch.setattr(rete, "leggi_json", leggi_json)
+    lichess.rifiuti = ["You don't satisfy the tournament requirements"]
+    torneo = _svizzero(verdicts={"list": [{"condition": c, "verdict": "ok"} for c in condizioni], "accepted": True})
+    assert lichess_svizzeri.iscriviti(torneo, "token") is False
+    assert capsys.readouterr().out.strip() == "Iscrizione non riuscita. Non soddisfi le condizioni del torneo." + fine
+
+
+def test_tornando_da_gestisci_la_scheda_si_ridice_se_e_cambiata(lichess, monkeypatch, capsys):
+    from orologic_modules import lichess_organizza
+
+    mio = _svizzero(createdBy="prova")
+    alla_fine = [{**mio, "nbRounds": 7}, {**mio, "nbRounds": 7}]
+    monkeypatch.setattr(lichess_svizzeri, "_leggi_scheda", lambda *_a, **_o: (mio, None))
+    monkeypatch.setattr(lichess_svizzeri.frequenze_dei_menu, "ordine", lambda *_a: True)
+    monkeypatch.setattr(lichess_organizza, "gestisci", lambda *_a: alla_fine.pop(0))
+    risposte = ["gestisci", "gestisci", "."]
+    monkeypatch.setattr(lichess_svizzeri, "menu", lambda *_a, **_o: risposte.pop(0))
+    lichess_svizzeri.scheda("s1", {}, None, "gettone", "Prova")
+    # Una volta, coi turni nuovi; la seconda non e' cambiato niente.
+    assert capsys.readouterr().out.count("Rapido 10+0, 7 turni.") == 1
+
+
+def test_un_torneo_non_trovato_lo_sa_anche_l_elenco(lichess, monkeypatch):
+    def leggi_json(_url, **_opzioni):
+        return None, rete.ErroreDiRete("non trovato", 404)
+
+    monkeypatch.setattr(lichess_svizzeri, "_appena_cambiati", {})
+    monkeypatch.setattr(rete, "leggi_json", leggi_json)
+    detti = []
+    lichess_svizzeri.scheda("s1", {}, None, "token", "Prova", detti.append)
+    assert detti == [None]
+    # Un errore di rete non vuol dire che il torneo e' sparito.
+    monkeypatch.setattr(lichess_svizzeri, "_appena_cambiati", {})
+    monkeypatch.setattr(rete, "leggi_json", lambda _url, **_opzioni: (None, rete.ErroreDiRete("niente rete")))
+    lichess_svizzeri.scheda("s1", {}, None, "token", "Prova", detti.append)
+    assert detti == [None]

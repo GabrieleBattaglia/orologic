@@ -27,6 +27,7 @@ scrivere ai membri (lichess_organizza). Lichess dice soltanto chi ha creato la s
 guida in modo visibile: gli altri non si riconoscono.
 """
 
+import functools
 import re
 import urllib.parse
 import webbrowser
@@ -40,6 +41,7 @@ from . import (
     lichess_svizzeri,
     lichess_tornei,
     rete,
+    strato,
     ui,
 )
 from .config import _
@@ -299,29 +301,45 @@ def entra_e_dillo(squadra, token):
 
 
 def _scegli_un_torneo(tornei, tipo, squadra, db, token, username):
-    """L'elenco dei tornei, da cui si apre la scheda."""
-    voci, scelti = lichess_tornei.voci_per_riga(
-        tornei, lichess_svizzeri.riga_elenco if tipo == "svizzeri" else lambda torneo: lichess_tornei.riga_elenco(torneo, segna=True)
-    )
-    voci["."] = _("Torna indietro")
+    """L'elenco dei tornei, da cui si apre la scheda. Uno svizzero che cambia
+    mentre se ne guarda la scheda cambia subito la sua riga, e uno che non
+    c'e' piu' esce dall'elenco (Gabriele, prova dal vivo del 25 dicembre
+    2026). tornei e' la lista di chi chiama, e si tiene aggiornata."""
+    riga = lichess_svizzeri.riga_elenco if tipo == "svizzeri" else lambda torneo: lichess_tornei.riga_elenco(torneo, segna=True)
+    voci, scelti = lichess_tornei.voci_per_riga(tornei, riga)
+
+    def cambiato(id_torneo, torneo):
+        nonlocal voci, scelti
+        posto = next((i for i, t in enumerate(tornei) if t["id"] == id_torneo), None)
+        if posto is None:
+            return
+        tornei[posto : posto + 1] = [torneo] if torneo else []
+        prima = {t["id"]: chiave for chiave, t in scelti.items()}
+        voci, scelti = lichess_tornei.voci_per_riga(tornei, riga)
+        nuove = {prima[t["id"]]: chiave for chiave, t in scelti.items() if prima[t["id"]] != chiave}
+        if nuove:
+            strato.voci_cambiate(nuove)
+
     print(_("1 torneo.") if len(tornei) == 1 else _("{n} tornei.").format(n=len(tornei)))
-    while True:
+    while tornei:
+        voci["."] = _("Torna indietro")
         scelta = menu(voci, show=True, keyslist=True, ordered=False, p=_("\nScegli un torneo: "))
         if scelta in (".", None):
             return
         if tipo == "svizzeri":
-            lichess_svizzeri.scheda(scelti[scelta]["id"], db, squadra, token, username)
+            aperto = scelti[scelta]["id"]
+            lichess_svizzeri.scheda(aperto, db, squadra, token, username, functools.partial(cambiato, aperto))
         else:
             lichess_tornei._scheda(scelti[scelta], token, db, username)
 
 
 def _scegli_la_cadenza(tornei, tipo, squadra, db, token, username):
     """Quando i tornei sono tanti, prima la cadenza, fra quelle che ci sono."""
-    presenti = {lichess_tornei.cadenza(torneo) for torneo in tornei}
-    voci = {chiave: testo for chiave, testo in lichess_tornei._cadenze_del_menu().items() if chiave in presenti}
-    voci["tutte"] = _("Senza filtro di cadenza")
-    voci["."] = _("Torna indietro")
-    while True:
+    while tornei:
+        presenti = {lichess_tornei.cadenza(torneo) for torneo in tornei}
+        voci = {chiave: testo for chiave, testo in lichess_tornei._cadenze_del_menu().items() if chiave in presenti}
+        voci["tutte"] = _("Senza filtro di cadenza")
+        voci["."] = _("Torna indietro")
         scelta = menu(
             voci,
             show=True,
@@ -333,7 +351,11 @@ def _scegli_la_cadenza(tornei, tipo, squadra, db, token, username):
         if scelta in (".", None):
             return
         scelti = [torneo for torneo in tornei if scelta in ("tutte", lichess_tornei.cadenza(torneo))]
+        guardati = {torneo["id"] for torneo in scelti}
         _scegli_un_torneo(scelti, tipo, squadra, db, token, username)
+        # Quelli cambiati, e senza quelli spariti.
+        restano = {torneo["id"]: torneo for torneo in scelti}
+        tornei = [restano.get(torneo["id"], torneo) for torneo in tornei if torneo["id"] in restano or torneo["id"] not in guardati]
 
 
 def _tornei(tipo, squadra, db, token, username):
