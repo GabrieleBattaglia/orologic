@@ -198,6 +198,11 @@ def _gioca_e_finalizza(game_state, eco_database, autosave_is_on):
     with strato.salvataggio_d_emergenza(lambda: _salvataggio_d_emergenza(game_state)):
         _loop_principale_partita(game_state, eco_database, autosave_is_on)
         _finalizza_partita(game_state, autosave_is_on)
+        # Qui e non in fondo a _finalizza_partita, che ha piu' uscite: la
+        # domanda di Tornello arriva comunque finiscano quelle di sempre.
+        commissione = getattr(game_state, "commissione", None)
+        if commissione is not None:
+            commissione.a_partita_finita(game_state)
 
 
 def _salvataggio_d_emergenza(game_state):
@@ -911,6 +916,8 @@ def _finalizza_partita(game_state, autosave_is_on):
         game_state.pgn_game.headers.update(board_utils.intestazioni_dell_apertura(apertura))
     pgn_str = compat_chess.testo_pgn(game_state.pgn_game)
     pgn_str = board_utils.format_pgn_comments(pgn_str)
+    # Quello che va a Tornello: l'analisi manuale, dopo, scrive nella partita.
+    game_state.testo_del_pgn = pgn_str
     base_filename = "{white}-{black}-{result}-{timestamp}.pgn".format(
         white=game_state.pgn_game.headers.get("White"),
         black=game_state.pgn_game.headers.get("Black"),
@@ -964,7 +971,8 @@ def _finalizza_partita(game_state, autosave_is_on):
                 # copia caricata prima della configurazione appena fatta.
                 engine_config = storage.LoadEngine()
                 if not engine_config or not engine_config.get("engine_path"):
-                    print(_("Motore non configurato. Ritorno al menu'."))
+                    # Con una partita di Tornello c'e' ancora la sua domanda.
+                    print(_("Motore non configurato.") if hasattr(game_state, "commissione") else _("Motore non configurato. Ritorno al menu'."))
                     return
             if engine.ENGINE is None and not engine.InitEngine():
                 print(_("Impossibile inizializzare il motore. Analisi annullata."))
@@ -977,7 +985,10 @@ def _finalizza_partita(game_state, autosave_is_on):
             if ui.enter_escape(
                 _("Desideri l'analisi automatica? (INVIO per si', ESC per manuale): ")
             ):
-                engine.AnalisiAutomatica(board_utils.CopyPgnGame(game_state.pgn_game))
+                if hasattr(game_state, "commissione"):
+                    engine.AnalisiAutomatica(board_utils.CopyPgnGame(game_state.pgn_game), ritorno=_("Analisi finita."))
+                else:
+                    engine.AnalisiAutomatica(board_utils.CopyPgnGame(game_state.pgn_game))
             else:
                 engine.AnalyzeGame(game_state.pgn_game)
         else:
@@ -1076,30 +1087,31 @@ def StartGame(clock_config):
             adsr=[0, 0, 100, 5],
         )
 
-    white_player = intestazione["White"]
-    black_player = intestazione["Black"]
-    white_elo = intestazione["WhiteElo"]
-    black_elo = intestazione["BlackElo"]
-    event = intestazione["Event"]
-    site = intestazione["Site"]
-    round_ = intestazione["Round"]
-
     storage.SetValue(
         "default_pgn",
-        {
-            "Event": event,
-            "Site": site,
-            "Round": round_,
-            "White": white_player,
-            "Black": black_player,
-            "WhiteElo": white_elo,
-            "BlackElo": black_elo,
-        },
+        {chiave: intestazione[chiave] for chiave in ("Event", "Site", "Round", "White", "Black", "WhiteElo", "BlackElo")},
     )
     key(
         _("Premi un tasto qualsiasi per iniziare la partita quando sei pronto..."),
         attesa=7200,
     )
+    posizione = (starting_board, starting_fen, numero_posizione) if is_fischer_random else None
+    _dal_via(clock_config, intestazione, eco_database, autosave_is_on, posizione)
+
+
+def gioca_per_un_torneo(clock_config, intestazione, commissione):
+    """La partita che arriva da Tornello, dal via: la variante e i tag li ha
+    gia' decisi il torneo. I tag non diventano i predefiniti della prossima
+    partita, e il salvataggio automatico resta fuori: il suo file e' uno solo,
+    e una partita vera in sospeso si perderebbe (issue 115 di Tornello)."""
+    eco_database = board_utils.LoadEcoDatabaseWithFEN("eco.pgn")
+    _dal_via(clock_config, intestazione, eco_database, False, commissione=commissione)
+
+
+def _dal_via(clock_config, intestazione, eco_database, autosave_is_on, posizione=None, commissione=None):
+    """La partita dal conto alla rovescia alla fine. posizione e' quella di
+    partenza di Fischer Random, come (scacchiera, FEN, numero); commissione,
+    per la partita di un torneo di Tornello, riceve la fine."""
     Acusticator(
         [
             "c6",
@@ -1136,7 +1148,11 @@ def StartGame(clock_config):
     )
     game_state = board_utils.GameState(clock_config)
     game_state.vista_fermabile = True
-    if is_fischer_random:
+    if commissione is not None:
+        game_state.commissione = commissione
+        commissione.comincia(game_state)
+    if posizione is not None:
+        starting_board, starting_fen, numero_posizione = posizione
         game_state.board = starting_board
         chess960_utils.setup_pgn_headers_chess960(
             game_state.pgn_game, starting_board, starting_fen, numero_posizione
@@ -1144,15 +1160,10 @@ def StartGame(clock_config):
         chess960_utils.verifica_motore_chess960(engine.ENGINE, True)
     else:
         chess960_utils.verifica_motore_chess960(engine.ENGINE, False)
-    game_state.white_player = white_player
-    game_state.black_player = black_player
-    game_state.pgn_game.headers["White"] = white_player
-    game_state.pgn_game.headers["Black"] = black_player
-    game_state.pgn_game.headers["WhiteElo"] = white_elo
-    game_state.pgn_game.headers["BlackElo"] = black_elo
-    game_state.pgn_game.headers["Event"] = event
-    game_state.pgn_game.headers["Site"] = site
-    game_state.pgn_game.headers["Round"] = round_
+    game_state.white_player = intestazione["White"]
+    game_state.black_player = intestazione["Black"]
+    for chiave in ("White", "Black", "WhiteElo", "BlackElo", "Event", "Site", "Round"):
+        game_state.pgn_game.headers[chiave] = intestazione[chiave]
     game_state.pgn_game.headers["TimeControl"] = clock.generate_time_control_string(
         clock_config
     )
@@ -1164,4 +1175,3 @@ def StartGame(clock_config):
     controlli.inizio_partita(game_state)
     orologio.avvia(game_state)
     _gioca_e_finalizza(game_state, eco_database, autosave_is_on)
-    return

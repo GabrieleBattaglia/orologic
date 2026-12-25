@@ -32,6 +32,57 @@ TITOLO = "Select your language:"
 # PyNoAppError a ogni primo avvio (rilievo R1 della revisione 2, 26 novembre
 # 2026); finestra.avvia la ritrova con wx.GetApp.
 _APP = []
+# Chi ascolta Tornello per tutta la vita del programma, con IstanzaUnica di
+# GBUtils, e l'incarico della riga di comando (issue 115 di Tornello).
+_TORNELLO = {"istanza": None, "incarico": None}
+
+
+def ascolta_tornello(argomenti):
+    """Orologic si mette ad ascoltare le partite che Tornello gli manda.
+    Falso se questa copia deve uscire: e' stata lanciata con una partita, e un
+    altro Orologic e' gia' aperto. La partita la prende quello, o, se non
+    risponde, si rifiuta: due Orologic insieme scriverebbero lo stesso
+    database.
+
+    Solo per le partite di Tornello: chi apre Orologic due volte da se' ne ha
+    ancora due, come sempre, e ascolta il primo."""
+    from GBUtils import IstanzaUnica
+
+    from . import incarico
+
+    istanza = _TORNELLO["istanza"] = IstanzaUnica("Orologic")
+    percorso = incarico.dagli_argomenti(argomenti)
+    if percorso is None:
+        istanza.ascolta()
+        return True
+    percorso = os.path.abspath(percorso)
+    if not istanza.avvia({"incarico": percorso}):
+        return False
+    if not istanza.attiva:
+        incarico.rifiuta(percorso, incarico.OCCUPATO)
+        return False
+    _TORNELLO["incarico"] = percorso
+    return True
+
+
+def con_una_partita():
+    """Vero se Orologic e' stato lanciato con una partita di Tornello."""
+    return _TORNELLO["incarico"] is not None
+
+
+def partita_dell_avvio():
+    """L'incarico con cui Orologic e' stato lanciato, una volta sola, o None."""
+    percorso, _TORNELLO["incarico"] = _TORNELLO["incarico"], None
+    return percorso
+
+
+def consegna_a(ricevi):
+    """La finestra e' pronta: le partite di Tornello vanno a ricevi, che gira
+    nel filo dell'ascolto, e subito quelle arrivate prima."""
+    istanza = _TORNELLO["istanza"]
+    if istanza is not None:
+        for messaggio in istanza.consegna_a(ricevi):
+            ricevi(messaggio)
 
 
 def cartella_dei_cataloghi():
@@ -189,8 +240,9 @@ def installazione_a_posto():
 
 def prepara(argomenti):
     """Prima di importare il resto di Orologic: il mutex e App installate;
-    col --cli la console del pacchetto; nella finestra la lingua del primo
-    avvio. Prima di tutto, il registro degli errori (R15)."""
+    col --cli la console del pacchetto; nella finestra l'ascolto di Tornello,
+    che puo' chiudere qui questa copia, e la lingua del primo avvio. Prima di
+    tutto, il registro degli errori (R15)."""
     from . import registro
 
     registro.installa()
@@ -199,4 +251,6 @@ def prepara(argomenti):
         apri_la_console()
     else:
         uscite_mute()
+        if not ascolta_tornello(argomenti):
+            sys.exit(0)
         scegli_la_lingua_se_serve()

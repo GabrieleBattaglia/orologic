@@ -46,6 +46,11 @@ with open(os.path.join(CARTELLA_DELLE_PROVE, "settings", "orologic_db.json"), "w
     json.dump({"volume": 0.0}, _file)
 percorsi.cartella_applicazione = lambda: CARTELLA_DELLE_PROVE
 
+# La pipe con cui Orologic ascolta Tornello, con un nome di queste prove: senza,
+# una prova che ascolta la prenderebbe all'Orologic di Gabriele, e le partite di
+# Tornello arriverebbero qui (issue 115 di Tornello).
+os.environ["OROLOGIC_ISTANZA"] = f"orologic_prove_{os.getpid()}"
+
 # Gli appunti di Windows sono di chi lavora: una partita finita nelle prove
 # ci copiava il suo PGN. Per tutta la corsa pyperclip copia e incolla in un
 # posto suo; le prove che vogliono un testo da incollare lo mettono con

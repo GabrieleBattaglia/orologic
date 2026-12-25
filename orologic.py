@@ -34,6 +34,7 @@ if __name__ == "__main__":
 from orologic_modules import (
     aperture,
     aperture_lichess,
+    avvio,
     board_utils,
     cleaner,
     clock,
@@ -45,6 +46,7 @@ from orologic_modules import (
     lichess_app,
     memoboard_app,
     modello_prompt,
+    partita_di_tornello,
     pgn_search,
     storage,
     strato,
@@ -335,40 +337,52 @@ def Main():
     # Incremento contatore lanci
     db = storage.UpdateDB(_incrementa_lanci)
 
-    SchermataIniziale()
+    # Lanciato da Tornello con una partita da arbitrare, Orologic va dritto a
+    # quella: benvenuto, pulizia, aggiornamenti e aperture nuove aspettano un
+    # avvio normale (issue 115 di Tornello).
+    da_tornello = avvio.partita_dell_avvio()
+    if da_tornello is None:
+        SchermataIniziale()
     # Gli avvisi della prima lettura del database, fatta all'importazione:
     # nella finestra andavano nel vuoto (R31).
     for avviso in storage.avvisi_in_sospeso():
         print(avviso)
 
-    # Pulizia dei file vecchi, piu' vecchi del t scelto, 365 giorni se non
-    # c'e': nella finestra si apre da sola la finestra della pulizia, nel
-    # terminale l'avviso di sempre.
-    giorni = cleaner.giorni_salvati()
-    if strato.con_la_plancia():
-        if cleaner.ci_sono_vecchi(giorni):
-            strato.pulizia()
+    if da_tornello is None:
+        # Pulizia dei file vecchi, piu' vecchi del t scelto, 365 giorni se non
+        # c'e': nella finestra si apre da sola la finestra della pulizia, nel
+        # terminale l'avviso di sempre.
+        giorni = cleaner.giorni_salvati()
+        if strato.con_la_plancia():
+            if cleaner.ci_sono_vecchi(giorni):
+                strato.pulizia()
+        else:
+            cleaner.check_and_clean_old_files(days=giorni)
+
+        # Aggiornamento automatico: la conversazione la conduce GBUtils, che
+        # da sorgente tace e dal pacchetto compilato controlla, mostra le
+        # novita' una pagina alla volta, chiede e scarica. Le sue frasi sono in
+        # italiano e passano dal catalogo tramite traduci; restituisce vero
+        # solo quando il programma deve chiudersi per farsi sostituire.
+        api_url = "https://api.github.com/repos/GabrieleBattaglia/orologic/releases/latest"
+        if gestisci_aggiornamento("orologic", version.VERSION, api_url, traduci=_):
+            sys.exit(0)
+
+        # Inizializzazione Motore (se configurato)
+        if engine.InitEngine():
+            from orologic_modules import stockfish_installer
+
+            stockfish_installer.CheckForStockfishUpdatesSilent()
+
+        # Le aperture di Lichess, controllate ogni 30 giorni, solo nella
+        # finestra: il terminale riceve solo correzioni (issue 78).
+        aperture_lichess.controlla_ogni_trenta_giorni()
     else:
-        cleaner.check_and_clean_old_files(days=giorni)
-
-    # Aggiornamento automatico: la conversazione la conduce GBUtils, che
-    # da sorgente tace e dal pacchetto compilato controlla, mostra le
-    # novita' una pagina alla volta, chiede e scarica. Le sue frasi sono in
-    # italiano e passano dal catalogo tramite traduci; restituisce vero
-    # solo quando il programma deve chiudersi per farsi sostituire.
-    api_url = "https://api.github.com/repos/GabrieleBattaglia/orologic/releases/latest"
-    if gestisci_aggiornamento("orologic", version.VERSION, api_url, traduci=_):
-        sys.exit(0)
-
-    # Inizializzazione Motore (se configurato)
-    if engine.InitEngine():
-        from orologic_modules import stockfish_installer
-
-        stockfish_installer.CheckForStockfishUpdatesSilent()
-
-    # Le aperture di Lichess, controllate ogni 30 giorni, solo nella
-    # finestra: il terminale riceve solo correzioni (issue 78).
-    aperture_lichess.controlla_ogni_trenta_giorni()
+        partita_di_tornello.arbitra(da_tornello)
+        # Da qui Orologic resta aperto, per la partita dopo o per altro. La
+        # domanda sulla partita in sospeso, qui sotto, si fa lo stesso: una
+        # partita nuova coprirebbe il suo salvataggio.
+        engine.InitEngine()
 
     # Controllo salvataggio automatico (Ripristino)
     autosave_file_path = config.percorso_salvataggio(
@@ -396,14 +410,26 @@ def Main():
         # Ricarico a ogni giro: le voci di menu possono aver salvato modifiche
         # e la copia in memoria sarebbe vecchia.
         db = storage.LoadDB()
-        scelta = menu(
-            _voci_del_menu_principale(),
-            show=True,
-            keyslist=True,
-            p=_("\nScegli un'azione: "),
-            numbered=db.get("menu_numerati", False),
-            ordered=frequenze_dei_menu.ordine("principale", db.get("menu_numerati", False)),
-        )
+        # Fermo qui, e solo qui, Orologic puo' ricevere una partita da
+        # Tornello, che interrompe il menu.
+        partita_di_tornello.SPORTELLO.apri()
+        with strato.scelta_interrompibile(partita_di_tornello.SPORTELLO.arrivata):
+            scelta = menu(
+                _voci_del_menu_principale(),
+                show=True,
+                keyslist=True,
+                p=_("\nScegli un'azione: "),
+                numbered=db.get("menu_numerati", False),
+                ordered=frequenze_dei_menu.ordine("principale", db.get("menu_numerati", False)),
+            )
+        arrivata = partita_di_tornello.SPORTELLO.chiudi()
+        if scelta is strato.SCELTA_INTERROTTA:
+            if arrivata is not None:
+                partita_di_tornello.arbitra(arrivata)
+            continue
+        if arrivata is not None:
+            # L'arbitro ha scelto una voce nello stesso istante: vale quella.
+            partita_di_tornello.rifiuta(arrivata)
 
         if scelta == ".":
             _suona(".")

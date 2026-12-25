@@ -105,6 +105,17 @@ def orologio_nuovo():
     return {"name": "", "note": "", "same_time": True, "beeps": True, "phases": [fase_nuova()], "alarms": []}
 
 
+def bozza_col_tempo(nome, secondi, incremento):
+    """Un orologio nuovo col nome e il tempo di un torneo; allarmi, bip e
+    tipologia dell'incremento li sceglie chi arbitra."""
+    bozza = orologio_nuovo()
+    bozza["name"] = nome
+    for colore in COLORI:
+        bozza["phases"][0][f"{colore}_time"] = secondi
+        bozza["phases"][0][f"{colore}_inc"] = incremento
+    return bozza
+
+
 def sommario(orologio):
     """La voce dell'elenco: il nome e un sommario di tempi, tipologie, fasi
     e allarmi, con i testi della scheda del terminale."""
@@ -165,12 +176,23 @@ class _Campo:
 
 class FinestraOrologi(wx.Dialog):
     """La finestra degli orologi; chiedi_conferma(genitore, testo) chiede si'
-    o no, avvisa(genitore, testo) dice che cosa non va."""
+    o no, avvisa(genitore, testo) dice che cosa non va.
 
-    def __init__(self, genitore, chiedi_conferma, avvisa):
-        super().__init__(genitore, title=_("Orologi"), style=STILE_ADATTABILE)
+    Con una bozza e' la creazione di quell'orologio e basta, per un torneo di
+    Tornello: ci sono solo i suoi campi, gia' scritti; controlla(orologio) dice
+    che cosa non va per il torneo, insieme agli altri errori e prima di
+    salvare, cosi' un orologio sbagliato non entra nella collezione col nome
+    del torneo; Salva chiude la finestra, con l'orologio in esito, e Annulla o
+    Esc la chiudono con None (issue 115 di Tornello)."""
+
+    def __init__(self, genitore, chiedi_conferma, avvisa, bozza=None, controlla=None):
+        titolo = _("Orologi") if bozza is None else _("Nuovo orologio per il torneo")
+        super().__init__(genitore, title=titolo, style=STILE_ADATTABILE)
         self._chiedi_conferma = chiedi_conferma
         self._avvisa = avvisa
+        self._controlla = controlla
+        self.solo_la_bozza = bozza is not None
+        self.esito = None
         self.orologi = storage.LoadDB().get("clocks", [])
         # L'orologio nei campi: None se i campi sono chiusi; in_modifica e'
         # l'indice dell'orologio salvato, o None per uno nuovo.
@@ -210,7 +232,18 @@ class FinestraOrologi(wx.Dialog):
         self.pulsante_modifica.Bind(wx.EVT_BUTTON, lambda _evento: self.modifica())
         self._riempi_l_elenco(0)
         self.guardia = GuardiaInvio()
-        self.elenco.SetFocus()
+        if self.solo_la_bozza:
+            self._solo_i_campi(sizer)
+            self._apri(bozza, None)
+        else:
+            self.elenco.SetFocus()
+
+    def _solo_i_campi(self, sizer):
+        """Per l'orologio di un torneo restano solo i campi: l'elenco, la
+        scheda e Chiudi spariscono, coi loro testi."""
+        for voce in sizer.GetChildren():
+            if voce.GetWindow() is not self.editor:
+                voce.Show(False)
 
     # I campi dell'orologio.
 
@@ -386,6 +419,9 @@ class FinestraOrologi(wx.Dialog):
 
     def annulla(self):
         suona("annullato")
+        if self.solo_la_bozza:
+            self.EndModal(wx.ID_CANCEL)
+            return
         self._chiudi_i_campi()
 
     # Le fasi.
@@ -626,6 +662,8 @@ class FinestraOrologi(wx.Dialog):
                 errori.append(_("La fase {n} ha 0 mosse: la fase dopo non comincerebbe mai.").format(n=numero))
         errori += controlli.errori_delle_fasi(fasi)
         errori += self.errori_degli_allarmi()
+        if self._controlla is not None:
+            errori += self._controlla(self.bozza)
         return errori
 
     def salva(self):
@@ -668,6 +706,10 @@ class FinestraOrologi(wx.Dialog):
             self._avvisa(self, _("L'orologio non si e' salvato: il database delle impostazioni non si scrive. La bozza resta aperta."))
             return
         suona("salvato")
+        if self.solo_la_bozza:
+            self.esito = nuovo
+            self.EndModal(wx.ID_OK)
+            return
         self.bozza = None
         self.in_modifica = None
         self.editor.Hide()

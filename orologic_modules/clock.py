@@ -44,6 +44,34 @@ def generate_time_control_string(clock_config):
     return ":".join(tc_list)
 
 
+def differenze_dal_tempo(orologio, secondi, incremento):
+    """Perche' l'orologio non ha il tempo di un torneo, cioe' tanti secondi
+    a testa e l'incremento a ogni mossa, come frasi; nessuna se ce l'ha. Il
+    torneo vuole una fase sola, per tutte le mosse, e lo stesso tempo per i due
+    colori. Di quando arriva l'incremento, prima o dopo la mossa, decide chi
+    arbitra; le altre tipologie cambiano il tempo, e il valore
+    dell'incremento, che resta nella fase anche se la tipologia non lo usa,
+    da solo non basta (issue 115 di Tornello)."""
+    fasi = orologio["phases"]
+    if len(fasi) != 1:
+        return [_("Le fasi sono {n}: il torneo ne ha una sola.").format(n=len(fasi))]
+    fase = fasi[0]
+    differenze = []
+    if controlli.codice_di(fase) not in ("dopo", "prima"):
+        differenze.append(_("La tipologia e' {nome}: il torneo vuole l'incremento, prima o dopo la mossa.").format(nome=controlli.tipo(fase.get("tipo")).nome))
+    for colore, del_tempo, dell_incremento in (
+        ("white", _("Il Bianco ha {t}: il torneo vuole {voluto}."), _("L'incremento del Bianco e' {t}: il torneo vuole {voluto}.")),
+        ("black", _("Il Nero ha {t}: il torneo vuole {voluto}."), _("L'incremento del Nero e' {t}: il torneo vuole {voluto}.")),
+    ):
+        if fase[f"{colore}_time"] != secondi:
+            differenze.append(del_tempo.format(t=tempo.parlato(fase[f"{colore}_time"]), voluto=tempo.parlato(secondi)))
+        if controlli.valore(fase, "inc", colore) != incremento:
+            differenze.append(dell_incremento.format(t=tempo.parlato(controlli.valore(fase, "inc", colore)), voluto=tempo.parlato(incremento)))
+    if fase.get("moves"):
+        differenze.append(_("La fase e' di {n} mosse: il torneo vuole 0, cioe' tutte.").format(n=fase["moves"]))
+    return differenze
+
+
 class ClockConfig:
     def __init__(self, name, same_time, phases, alarms, note, beeps=True):
         self.name = name

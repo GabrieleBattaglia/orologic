@@ -193,6 +193,20 @@ class ApriOrologi(ApriImpostazioni):
     finestra apre quella degli orologi, e il nucleo aspetta che si chiuda."""
 
 
+class ApriOrologioDelTorneo(ApriImpostazioni):
+    """Nella fila del testo, la creazione dell'orologio di un torneo di
+    Tornello, col nome e il tempo gia' scritti; alla chiusura esito e'
+    l'orologio salvato, o None se si e' rinunciato."""
+
+    def __init__(self, nome, secondi, incremento, controlla):
+        super().__init__()
+        self.nome = nome
+        self.secondi = secondi
+        self.incremento = incremento
+        self.controlla = controlla
+        self.esito = None
+
+
 class ApriPulizia(ApriImpostazioni):
     """Nella fila del testo, la pulizia che si apre da sola all'avvio, coi
     file vecchi: il nucleo aspetta che si chiuda."""
@@ -340,6 +354,14 @@ class CambioDiForma:
         self.esc = esc
 
 
+class CambioDiTitolo:
+    """Nella fila del testo, il titolo della finestra, o None per quello di
+    sempre."""
+
+    def __init__(self, testo):
+        self.testo = testo
+
+
 class VociCambiate:
     """Nella fila del testo, le voci dei menu aperti che hanno un nome nuovo:
     dalla chiave di prima a quella di adesso."""
@@ -415,6 +437,8 @@ class FacciaFinestra:
         # periodico del prompt, che la finestra non annuncia.
         self._rinfresco = False
         self.avvisa = None
+        # La maniglia della finestra: la scrive lei quando nasce.
+        self.maniglia_della_finestra = None
         # La guardia dell'Invio prima di una conferma che non si annulla: la
         # accende solo_i_tasti_nuovi, e il primo Invio buono la toglie.
         self._guardia = None
@@ -530,6 +554,19 @@ class FacciaFinestra:
         """La voce orologi del menu principale: la finestra apre quella
         degli orologi, e il nucleo aspetta che si chiuda."""
         self._apri_e_aspetta(ApriOrologi())
+
+    def orologio_del_torneo(self, nome, secondi, incremento, controlla):
+        """strato.orologio_del_torneo: la finestra apre la creazione, e il
+        nucleo aspetta che si chiuda."""
+        richiesta = ApriOrologioDelTorneo(nome, secondi, incremento, controlla)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.esito
+
+    def titolo(self, testo):
+        self._metti(CambioDiTitolo(testo))
+
+    def maniglia(self):
+        return self.maniglia_della_finestra
 
     def pulizia(self):
         """All'avvio, coi file vecchi: la finestra apre la pulizia, e il
@@ -855,6 +892,8 @@ class Finestra(wx.Frame):
     def __init__(self, faccia):
         super().__init__(None, title=_("Orologic {versione}").format(versione=version.VERSION))
         self.faccia = faccia
+        self.titolo_di_sempre = self.GetTitle()
+        faccia.maniglia_della_finestra = int(self.GetHandle())
         pannello = wx.Panel(self)
         # L'ordine di creazione e' quello di Tab: la plancia, poi l'area.
         self.plancia = wx.TreeCtrl(pannello, style=wx.TR_HAS_BUTTONS | wx.TR_HIDE_ROOT | wx.TR_SINGLE)
@@ -1325,6 +1364,12 @@ class Finestra(wx.Frame):
                 continue
             if isinstance(testo, ApriOrologi):
                 wx.CallAfter(self._orologi_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriOrologioDelTorneo):
+                wx.CallAfter(self._orologio_del_torneo_dal_nucleo, testo)
+                continue
+            if isinstance(testo, CambioDiTitolo):
+                self._senza_cadere(self.SetTitle, testo.testo or self.titolo_di_sempre)
                 continue
             if isinstance(testo, ApriPulizia):
                 wx.CallAfter(self._pulizia_dal_nucleo, testo)
@@ -2377,6 +2422,50 @@ class Finestra(wx.Frame):
         finally:
             richiesta.chiuse.set()
 
+    def _orologio_del_torneo_dal_nucleo(self, richiesta):
+        """La creazione dell'orologio di un torneo di Tornello (issue 115 di
+        Tornello)."""
+        try:
+            if self:
+                from . import finestra_orologi
+
+                bozza = finestra_orologi.bozza_col_tempo(richiesta.nome, richiesta.secondi, richiesta.incremento)
+                with finestra_orologi.FinestraOrologi(self, self.chiedi_conferma, self.avvisa, bozza, richiesta.controlla) as dialogo:
+                    self.dialogo_orologi = dialogo
+                    try:
+                        dialogo.ShowModal()
+                    finally:
+                        self.dialogo_orologi = None
+                    richiesta.esito = dialogo.esito
+                # Dopo Salva il nucleo passa alle domande della partita: un
+                # Invio tenuto giu' non deve rispondere.
+                self.faccia.solo_i_tasti_nuovi()
+                self._rimetti_il_fuoco()
+        finally:
+            richiesta.chiuse.set()
+
+    def arriva_da_tornello(self, messaggio):
+        """Una partita per l'Orologic gia' aperto: se il nucleo e' fermo al
+        menu principale, e sopra non c'e' nessuna finestra, la prende e
+        Orologic viene davanti; se no Tornello sa che e' occupato (issue 115
+        di Tornello)."""
+        from . import partita_di_tornello
+
+        percorso = messaggio.get("incarico")
+        if not self or not isinstance(percorso, str):
+            return
+        if self.chiudendo or _dialoghi_aperti() or not partita_di_tornello.SPORTELLO.offri(percorso):
+            partita_di_tornello.rifiuta(percorso)
+            return
+        self.vieni_davanti()
+
+    def vieni_davanti(self):
+        """La finestra in primo piano, se chi ce l'ha lo permette; le prove la
+        sostituiscono."""
+        if self.IsIconized():
+            self.Iconize(False)
+        self.Raise()
+
     def pulizia(self, genitore=None):
         """La finestra della pulizia: dalla voce Pulizia delle impostazioni,
         o da sola all'avvio coi file vecchi."""
@@ -2901,10 +2990,17 @@ def avvia(corpo):
     """Apre la finestra e ci fa girare corpo, il programma di sempre, in un
     filo suo. Torna quando la finestra si chiude. La wx.App puo' essere gia'
     nata per la finestra della lingua del primo avvio."""
+    from . import avvio
+
     app = wx.GetApp() or wx.App()
     finestra = prepara()
+    # Lanciato da Tornello, il primo menu arriva a partita finita: il fuoco lo
+    # segue, senza tornare all'inizio del benvenuto, che non c'e' stato.
+    if avvio.con_una_partita():
+        finestra.primo_menu = False
     finestra.Show()
     finestra.avvia_il_nucleo(corpo)
+    avvio.consegna_a(lambda messaggio: wx.CallAfter(finestra.arriva_da_tornello, messaggio))
     app.MainLoop()
     # Il motore si chiude anche quando il nucleo e' rimasto fermo dove non
     # legge tasti, come in rete: il filo di SimpleEngine, che non e' daemon,

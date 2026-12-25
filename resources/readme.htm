@@ -52,7 +52,7 @@ margin: 1em 0;
 </style>
 </head>
 <body>
-<h1>Guida Utente di Orologic (Versione 9.25.1 - venerdì 25 dicembre 2026)</h1>
+<h1>Guida Utente di Orologic (Versione 9.26.0 - venerdì 25 dicembre 2026)</h1>
 
 <div class="note">
     <p><strong>Nota sulla lingua:</strong> Benché il codice del programma sia localizzabile, questa guida verrà rilasciata soltanto in italiano. Incoraggio gli utenti ad utilizzare i numerosi strumenti online gratuiti, per tradurla automaticamente nella propria lingua madre.</p>
@@ -191,6 +191,8 @@ margin: 1em 0;
 <li><a href="#cap-2-1-5-2">2.1.5.2 Statistiche sull'uso del tempo ("Dove ho consumato il mio tempo?")</a>
 </li>
 </ul>
+</li>
+<li><a href="#cap-2-1-6">2.1.6. Le partite dei tornei di Tornello (solo nella finestra)</a>
 </li>
 </ul>
 </li>
@@ -946,6 +948,7 @@ margin: 1em 0;
     <li>Salva la partita come file <code>.pgn</code> e un riepilogo come file <code>.txt</code>.</li>
     <li>Copia il PGN negli appunti.</li>
     <li>Se la partita ha almeno 4 semimosse, ti offre di analizzarla immediatamente.</li>
+    <li>Se la partita viene da un torneo di Tornello, chiede se salvare lì il risultato, sezione 2.1.6.</li>
 </ol>
 <p>Durante la partita, quando la posizione ha un nome fra le aperture di Lichess, Orologic lo dice con un bip breve, per esempio «Apertura rilevata: B90 - Sicilian Defense (Najdorf Variation, English Attack)»: il codice ECO, l'apertura e, fra parentesi, la variante e la sottovariante. Un nome già detto non si ripete per tutta la partita, nemmeno quando la partita ci torna dopo una posizione senza nome o dopo un'altra apertura; si ricomincia a ogni partita e quando ne riprendi una. Nel PGN l'apertura va nelle intestazioni ECO, Opening, Variation e SubVariation, scelta come fa pgn-extract: l'ultima posizione catalogata che la partita raggiunge, con una linea non più lunga delle mosse giocate.</p>
 
@@ -971,6 +974,19 @@ margin: 1em 0;
     <li><strong>Mossa più lenta e mossa più veloce:</strong> Identificazione immediata delle singole mosse estreme con il relativo tempo speso formulato in lingua italiana.</li>
 </ul>
 <p>Infine, ti verrà chiesto se desideri salvare i tempi di riflessione all'interno del file PGN. Rispondendo con INVIO, ogni mossa riceve nel commento due annotazioni scritte come ore:minuti:secondi: il tempo rimasto sull'orologio dopo la mossa, tag <code>%clk</code>, e il tempo impiegato per giocarla, tag <code>%emt</code>. Sono le convenzioni che ChessBase, Lichess, python-chess e gli altri programmi riconoscono, e i due valori tornano fra loro: il tempo rimasto prima, meno quello impiegato, più l'incremento, dà il tempo rimasto dopo.</p>
+<h4 id="cap-2-1-6">2.1.6. Le partite dei tornei di Tornello (solo nella finestra)</h4>
+<p>Tornello è il programma di Gabriele che gestisce i tornei. Il capo arbitro, che lì ha il torneo, può arbitrare una partita in Orologic senza riscrivere niente: sceglie la partita in Tornello, poi <strong>Arbitra con Orologic</strong>, e Orologic si apre con quella partita. Se è già aperto e fermo al menu principale la riceve subito, senza riavviarsi; se invece sta facendo altro, come una partita su Lichess, un sottomenu o una domanda, Tornello dice che Orologic è occupato: torna al menu principale e riprova. Tornello non apre mai un secondo Orologic.</p>
+<p>Prima di cominciare Orologic dice che partita è, una cosa per riga: il torneo, il turno e la scacchiera, l'incontro nei tornei a squadre, il Bianco e il Nero col loro Elo, il tempo e, se in Tornello è programmata, il giorno, la sala e l'arbitro. La variante è quella standard, e i nomi non si chiedono: li ha già scritti Tornello, e non diventano i predefiniti della prossima partita. Anche il titolo della finestra dice la scacchiera e i giocatori.</p>
+<p><strong>L'orologio.</strong> Se fra quelli salvati ce n'è uno che si chiama come il torneo, con lo stesso tempo, Orologic prende quello: nel nome non contano gli spazi, i trattini bassi, le maiuscole e gli accenti, e <code>Primavera2</code> vale per <code>Primavera 2</code>. Se non c'è, ti fa scegliere fra gli orologi con lo stesso tempo, con in fondo <code>Crea nuovo</code>; se non ce n'è nessuno, va dritto alla creazione. La finestra di creazione ha i campi della sezione 2.10.1, col nome del torneo, i minuti e l'incremento già scritti: tu scegli gli allarmi, i bip e se l'incremento arriva prima o dopo la mossa. Quando salvi, Orologic controlla che il tempo sia quello del torneo per tutti e due i giocatori; se non lo è dice che cosa non va, non salva, e i dati restano scritti. L'orologio nuovo resta fra gli altri, e dalla partita dopo c'è già. Se il nome del torneo è di un orologio con un altro tempo, Orologic ne propone uno col tempo in coda, per esempio <code>Autunneo 45+15</code>.</p>
+<p><strong>Il via</strong> lo dà solo <code>Invio</code>; <code>Esc</code> rinuncia, e in Tornello la partita resta da giocare. Poi la partita si arbitra come tutte le altre, con gli stessi comandi.</p>
+<p><strong>Alla fine</strong> ci sono le domande di sempre: l'uso del tempo, i tempi nel PGN, l'analisi. Dopo l'ultima, Orologic chiede se vuoi salvare il risultato in Tornello.</p>
+<ul>
+    <li><code>Invio</code>: Orologic consegna il risultato e il PGN, e aspetta che Tornello dica di averli ricevuti. Lì il risultato è una proposta: lo confermi tu. Il PGN è quello salvato a fine partita: i commenti aggiunti dopo, nell'analisi manuale, restano in Orologic. Poi <code>Invio</code> chiude Orologic, ed <code>Esc</code> lo lascia aperto per la partita dopo; in tutti e due i casi si torna in Tornello.</li>
+    <li><code>Esc</code>: a Tornello non arriva niente, la partita lì resta senza risultato, e Orologic torna al menu principale.</li>
+</ul>
+<p>Se Tornello nel frattempo è stato chiuso, Orologic lo dice: il risultato è al sicuro, e Tornello lo trova quando lo riapri. Una partita chiusa con <code>.*</code> non ha un risultato, e la domanda non c'è. Una partita chiusa senza mosse per Tornello è un forfait: quale, lo scegli lì.</p>
+<p><strong>Se chiudi Orologic prima della fine</strong>, il PGN si salva come sempre, sezione 1.3.2, e in Tornello la partita resta senza risultato, pronta da rilanciare. Se invece la partita era finita, e mancava solo la risposta alla domanda, il risultato a Tornello arriva lo stesso, e lì decidi se confermarlo. Le partite dei tornei non usano il salvataggio automatico della sezione 2.10.6: se salta la corrente a metà, la partita si perde.</p>
+
 <h3 id="cap-2-2">2.2. Orolichess: Integrazione Lichess (lichess)</h3>
 <p>Orolichess ti permette di connettere Orologic al tuo account Lichess per giocare online, gestire il tuo profilo e risolvere puzzle, il tutto tramite l'interfaccia accessibile del programma.</p>
 
@@ -1606,7 +1622,7 @@ margin: 1em 0;
 
 <h4 id="cap-2-10-6">2.10.6. Salvataggio automatico, stile e ordine dei menu (impostazioni, salvataggio e stile)</h4>
 <ul>
-    <li><strong>Salvataggio automatico:</strong> se è attivo, durante una partita arbitrata Orologic salva la situazione dopo ogni mossa, e al prossimo avvio ti chiede se riprenderla da dove era rimasta. Previene la perdita della partita se il programma o il computer si chiudono all'improvviso.</li>
+    <li><strong>Salvataggio automatico:</strong> se è attivo, durante una partita arbitrata Orologic salva la situazione dopo ogni mossa, e al prossimo avvio ti chiede se riprenderla da dove era rimasta. Previene la perdita della partita se il programma o il computer si chiudono all'improvviso. Le partite dei tornei di Tornello, sezione 2.1.6, non lo usano e non lo toccano.</li>
     <li><strong>Stile dei menu:</strong> a parole, che è il modo predefinito e si sceglie scrivendo le prime lettere della voce, oppure a numeri. Nella finestra si cambia dalla voce Stile dei menu delle impostazioni: con i numeri ogni voce della plancia ha il suo numero davanti, e i menu restano in ordine alfabetico.</li>
     <li><strong>Ordine d'uso dei menu:</strong> solo nella finestra, acceso di serie. I menu mettono in cima le voci che scegli più spesso: il menu principale, le impostazioni, gli orologi, gioca e la carriera, i menu di Orolichess, la memoboard, i filtri della ricerca, e le scelte con voci fisse, come il colore, i temi dei puzzle, le varianti, i canali TV e gli amici. Ogni scelta conta un punto, e a ogni scelta tutti i punti calano un poco: una voce che non usi più scende piano piano, e una che cominci a usare sale in una ventina di scelte. Una pausa lunga da Orologic non cambia niente, perché il tempo si conta a scelte e non a giorni. A parità vale l'ordine alfabetico. Esc e Invio a vuoto non contano. Con i menu a numeri l'ordine resta alfabetico, così ogni voce tiene il suo numero, che nella finestra si vede davanti alla voce, in tutti i menu della plancia; restano alfabetici anche gli elenchi di partite, gli aiuti dei comandi e il terminale. Nelle impostazioni della finestra la voce Menu in ordine d'uso lo spegne e lo riaccende, senza perdere i conti; la voce Riporta i menu all'ordine alfabetico, da capo, dopo una conferma, cancella i conti e riporta tutti i menu all'ordine alfabetico. I conti stanno nel file <code>frequenze_dei_menu.json</code>, nella cartella settings.</li>
 </ul>

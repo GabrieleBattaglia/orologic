@@ -14,7 +14,9 @@ portatile, da zip, accanto a una installata non la tocca.
 Il mutex: Orologic aperto tiene un mutex di nome Orologic, che
 l'installatore cerca con AppMutex, per chiedere di chiudere Orologic prima
 di installare o disinstallare. Non e' un'istanza unica: due Orologic aperti
-insieme restano possibili, come sempre.
+insieme restano possibili, come sempre. Solo per le partite di Tornello non se
+ne apre mai un secondo, e ci pensa avvio.ascolta_tornello; Tornello guarda
+questo mutex per sapere se un Orologic e' gia' aperto.
 """
 
 import ctypes

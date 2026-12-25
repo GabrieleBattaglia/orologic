@@ -87,6 +87,17 @@ class FacciaTerminale:
     def orologi(self):
         """Il terminale ha il suo sottomenu degli orologi."""
 
+    def orologio_del_torneo(self, nome, secondi, incremento, controlla):
+        """Le partite di Tornello si arbitrano solo nella finestra."""
+        return None
+
+    def titolo(self, testo):
+        """Il titolo del terminale non e' di Orologic."""
+
+    def maniglia(self):
+        """Il terminale non ha una finestra sua."""
+        return None
+
     def pulizia(self):
         """Il terminale ha il suo avviso dei file vecchi."""
 
@@ -336,6 +347,26 @@ def orologi():
     """Nella finestra, la finestra degli orologi; il nucleo aspetta che si
     chiuda."""
     _faccia.orologi()
+
+
+def orologio_del_torneo(nome, secondi, incremento, controlla):
+    """Nella finestra, la creazione di un orologio per un torneo di Tornello,
+    col nome e il tempo gia' scritti. controlla riceve l'orologio che si sta
+    per salvare e dice, come frasi, che cosa non va per il torneo: finche' ce
+    n'e' una non si salva, e i dati restano scritti. Il nucleo aspetta, e
+    riceve l'orologio salvato, o None se si rinuncia."""
+    return _faccia.orologio_del_torneo(nome, secondi, incremento, controlla)
+
+
+def titolo(testo):
+    """Il titolo della finestra, o quello di sempre con None."""
+    _faccia.titolo(testo)
+
+
+def maniglia():
+    """La maniglia della finestra, con cui un altro programma la porta
+    davanti; None nel terminale."""
+    return _faccia.maniglia()
 
 
 def pulizia():

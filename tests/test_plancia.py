@@ -510,6 +510,7 @@ def test_i_rami_del_censimento():
 # prima un'azione.
 SOLO_FOGLIE = {
     ("orologic.py", "menu_impostazioni"),
+    ("partita_di_tornello.py", "_scegli_fra"),
     ("clock.py", "SelectClock"),
     ("engine.py", "LoadPGNFromClipboard"),
     ("engine.py", "_parametri_analisi_automatica"),
