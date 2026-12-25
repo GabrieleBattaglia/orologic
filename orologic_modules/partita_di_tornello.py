@@ -23,7 +23,7 @@ import sys
 import time
 import unicodedata
 
-from GBUtils import Acusticator, key, menu
+from GBUtils import key, menu
 
 from . import (
     board_utils,
@@ -61,19 +61,18 @@ def nome_ridotto(nome):
     return "".join(c for c in lettere if not c.isspace() and c != "_" and not unicodedata.combining(c))
 
 
-def _suona_la_consegna():
-    """Tre note che salgono: il risultato e' partito ed e' arrivato."""
-    Acusticator(["g5", 0.07, -0.5, config.VOLUME, "c6", 0.07, 0, config.VOLUME, "e6", 0.16, 0.5, config.VOLUME], kind=1, adsr=[2, 10, 80, 20])
-
-
 def porta_davanti(maniglia):
     """Il primo piano alla finestra di un altro programma, che riesce solo
     mentre Orologic e' davanti. Le prove la sostituiscono."""
     if not isinstance(maniglia, int) or maniglia <= 0 or sys.platform != "win32":
         return False
     user32 = ctypes.WinDLL("user32")
-    user32.IsWindow.argtypes = user32.SetForegroundWindow.argtypes = [ctypes.c_void_p]
-    return bool(user32.IsWindow(maniglia) and user32.SetForegroundWindow(maniglia))
+    for funzione in (user32.IsWindow, user32.SetForegroundWindow, user32.GetLastActivePopup):
+        funzione.argtypes = [ctypes.c_void_p]
+    user32.GetLastActivePopup.restype = ctypes.c_void_p
+    # Con una finestra di dialogo aperta sopra, quella: la principale e'
+    # spenta, e chi usa la tastiera resterebbe fermo li'.
+    return bool(user32.IsWindow(maniglia) and user32.SetForegroundWindow(user32.GetLastActivePopup(maniglia)))
 
 
 def tornello_aperto():
@@ -368,7 +367,6 @@ class Commissione:
         print(_("Consegno il risultato a Tornello."))
         ricevuta = self._aspetta_la_ricevuta()
         if ricevuta is not None:
-            _suona_la_consegna()
             print(_("Il risultato {risultato} e' arrivato a Tornello.").format(risultato=risultato))
         elif self.incarico.annullato:
             print(_("In Tornello questa partita e' stata annullata: il risultato li' non entra. Il PGN resta in Orologic."))
