@@ -4,8 +4,8 @@
 """I tornei arena di Lichess: elenco, scheda, classifica, iscrizione e gioco.
 
 Dalla 8.31.0 si consultano; dalla 8.35.0, issue 57, ci si iscrive, ci si
-ritira e si gioca. I tornei svizzeri restano per dopo: Lichess non li elenca
-da soli, ma solo attraverso le squadre.
+ritira e si gioca. Le arene di una squadra si aprono dalla sua scheda, in
+lichess_squadre, e i tornei svizzeri stanno in lichess_svizzeri.
 
 Due vincoli di Lichess decidono come si gioca. Le API di Orologic sono quelle
 delle scacchiere elettroniche, che nei tornei ammettono soltanto le cadenze
@@ -28,6 +28,7 @@ from . import (
     frequenze_dei_menu,
     lichess_eventi,
     rete,
+    storage,
     strato,
     tempo,
     ui,
@@ -36,6 +37,7 @@ from . import (
 from .config import _
 
 URL_ELENCO = "https://lichess.org/api/tournament"
+URL_DELLA_SQUADRA = "https://lichess.org/api/team/{id}/arena?status={stato}&max={quanti}"
 URL_TORNEO = "https://lichess.org/api/tournament/{id}"
 URL_CLASSIFICA = "https://lichess.org/api/tournament/{id}/results?nb={nb}"
 URL_PAGINA = "https://lichess.org/tournament/{id}"
@@ -101,8 +103,10 @@ def _giocatori(n):
     return _("1 giocatore") if n == 1 else _("{n} giocatori").format(n=n)
 
 
-def riga_elenco(torneo):
-    """Una riga dell'elenco: nome, tempo, variante, giocatori e orario."""
+def riga_elenco(torneo, segna=False):
+    """Una riga dell'elenco: nome, tempo, variante, giocatori e orario. Con
+    segna dice anche se un torneo non finito non si gioca su Orologic. Quelli
+    finiti stanno solo negli elenchi delle squadre."""
     parti = [torneo.get("fullName", "?"), _orologio(torneo)]
     chiave, nome = _variante(torneo)
     if chiave != "standard":
@@ -118,6 +122,14 @@ def riga_elenco(torneo):
                 _("in corso fino a {giorno} alle {ora}"),
             )
         )
+    elif torneo.get("status") == FINITO:
+        parti.append(
+            _quando(
+                torneo.get("finishesAt", 0),
+                _("finito alle {ora}"),
+                _("finito {giorno} alle {ora}"),
+            )
+        )
     else:
         parti.append(
             _quando(
@@ -126,7 +138,25 @@ def riga_elenco(torneo):
                 _("inizia {giorno} alle {ora}"),
             )
         )
+    if segna and torneo.get("status") != FINITO and not giocabile(torneo):
+        parti.append(_("non si gioca su Orologic"))
     return ", ".join(parti)
+
+
+def voci_per_riga(tornei, riga):
+    """Le voci di un elenco di tornei per la finestra, e il torneo di ognuna.
+    La chiave e' la riga intera, che cosi' comincia dal nome: con
+    l'identificativo per chiave voce e braille partivano da otto lettere a
+    caso (Gabriele, 22 dicembre 2026). Due righe uguali si distinguono
+    dall'identificativo, in fondo."""
+    voci, scelti = {}, {}
+    for torneo in tornei:
+        chiave = riga(torneo)
+        if chiave in voci:
+            chiave = f"{chiave}, {torneo['id']}"
+        voci[chiave] = ""
+        scelti[chiave] = torneo
+    return voci, scelti
 
 
 def tornei_da_elencare(dati, scelta):
@@ -234,21 +264,24 @@ def perche_non_si_gioca(torneo):
 
 
 def spiega_errore(errore):
-    """Il rifiuto di Lichess in parole. Senza il permesso tournament:write il
-    token non basta per iscriversi: lo si dice, e si dice come rimediare."""
-    if errore == _("Il tuo token non ha i permessi necessari per questa operazione."):
-        return _(
-            "Il tuo token non ha il permesso di iscriverti ai tornei. Fai logout "
-            "e poi login in Orolichess: la pagina di Lichess si apre coi permessi "
-            "giusti gia' spuntati, compreso quello dei tornei, tournament:write."
-        )
+    """Il rifiuto di Lichess in parole. Quando Lichess nomina il permesso
+    che manca, lo dice gia' la rete; un 403 senza motivo, su un torneo, e' di
+    tournament:write. Guarda codice e motivo, non la frase (issue 57)."""
+    if getattr(errore, "codice", None) == 403 and not getattr(errore, "motivo", ""):
+        return rete.frase_del_permesso("tournament:write")
     return errore
 
 
 def iscriviti(torneo, token):
     """Iscrive al torneo, o lo riprende dopo una pausa, chiedendo a Lichess
     di abbinare subito. Chiede la password ai tornei privati e la squadra
-    alle battaglie a squadre. Restituisce vero se Lichess ha accettato."""
+    alle battaglie a squadre. Restituisce vero se Lichess ha accettato. Un
+    token senza il permesso si riconosce prima delle domande (issue 57)."""
+    manca = rete.manca_il_permesso(token, "tournament:write")
+    if manca:
+        Acusticator([400.0, 0.2, 0, config.VOLUME], kind=1)
+        print(_("Iscrizione non riuscita. {motivo}").format(motivo=manca))
+        return False
     dati = {"pairMeAsap": "true"}
     if torneo.get("private"):
         password = dgt(
@@ -728,19 +761,37 @@ def _cadenze_del_menu():
     }
 
 
+def _tutte_le_arene():
+    """Vero se l'elenco ufficiale mostra anche bullet e blitz: nel terminale
+    sempre, nella finestra se lo dice l'impostazione. Si rilegge ogni volta,
+    perche' le impostazioni si aprono anche da dentro Orolichess."""
+    return not strato.con_la_plancia() or bool(storage.LoadDB().get("arene_tutte"))
+
+
+def _voci_delle_cadenze(tutte_le_arene):
+    voci = _cadenze_del_menu()
+    if tutte_le_arene:
+        voci["tutte"] = _("Senza filtro di cadenza")
+    else:
+        voci = {chiave: voci[chiave] for chiave in CADENZE_GIOCABILI}
+        voci["tutte"] = _("Rapid e classiche insieme")
+    voci["."] = _("Torna al menu di Orolichess")
+    return voci
+
+
 def menu_tornei(db, token=None, username=None):
     """Voce Tornei di Orolichess: cadenza, elenco, scheda e classifica; con il
-    token anche iscrizione, ritiro e gioco."""
+    token anche iscrizione, ritiro e gioco. Nella finestra un'impostazione
+    dice se mostrare anche bullet e blitz, che si guardano soltanto e lo
+    dicono nella loro riga (issue 57)."""
     dati, errore = rete.leggi_json(URL_ELENCO, token=token)
     if errore:
         print(_("Elenco dei tornei non scaricato. {motivo}").format(motivo=errore))
         return
-    voci = _cadenze_del_menu()
-    voci["tutte"] = _("Senza filtro di cadenza")
-    voci["."] = _("Torna al menu di Orolichess")
     while True:
+        tutte_le_arene = _tutte_le_arene()
         scelta = menu(
-            voci,
+            _voci_delle_cadenze(tutte_le_arene),
             show=True,
             keyslist=True,
             p=_("\nTornei arena, scegli la cadenza: "),
@@ -750,6 +801,8 @@ def menu_tornei(db, token=None, username=None):
         if scelta in (".", None):
             return
         tornei = tornei_da_elencare(dati, None if scelta == "tutte" else scelta)
+        if not tutte_le_arene:
+            tornei = [t for t in tornei if cadenza(t) in CADENZE_GIOCABILI]
         if not tornei:
             print(_("Nessun torneo di questa cadenza in corso o in arrivo."))
             continue
@@ -758,7 +811,11 @@ def menu_tornei(db, token=None, username=None):
             if len(tornei) > 1
             else _("1 torneo.")
         )
-        elenco = {t["id"]: riga_elenco(t) for t in tornei}
+        if strato.con_la_plancia():
+            elenco, scelti = voci_per_riga(tornei, lambda t: riga_elenco(t, segna=True))
+        else:
+            elenco = {t["id"]: riga_elenco(t) for t in tornei}
+            scelti = {t["id"]: t for t in tornei}
         # Dalla scheda si torna all'elenco, e da qui con ESC alle cadenze.
         while True:
             if len(tornei) == 1:
@@ -777,4 +834,4 @@ def menu_tornei(db, token=None, username=None):
             )
             if scelto is None:
                 break
-            _scheda(next(t for t in tornei if t["id"] == scelto), token, db, username)
+            _scheda(scelti[scelto], token, db, username)

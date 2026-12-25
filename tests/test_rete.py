@@ -9,6 +9,7 @@ Orologic apre un indirizzo."""
 import email.message
 import http.client
 import io
+import socket
 import urllib.error
 
 import pytest
@@ -44,6 +45,28 @@ def test_gli_errori_del_protocollo_non_fanno_cadere(monkeypatch, errore):
     monkeypatch.setattr(rete, "apri_richiesta", guasto)
     risposta, messaggio = rete.apri("https://lichess.org/api/x")
     assert risposta is None and messaggio.startswith("Connessione non riuscita")
+
+
+@pytest.mark.parametrize(
+    ("motivo", "non_partita"),
+    [(socket.gaierror(11001, "x"), True), (ConnectionRefusedError(), True), (TimeoutError(), False), (ConnectionResetError(), False)],
+)
+def test_la_richiesta_che_non_e_partita(monkeypatch, motivo, non_partita):
+    """Chi crea un torneo puo' riprovare senza paura solo se la richiesta non
+    e' arrivata di sicuro (issue 57)."""
+
+    def guasto(*a, **k):
+        raise urllib.error.URLError(motivo)
+
+    monkeypatch.setattr(rete, "apri_richiesta", guasto)
+    _risposta, errore = rete.apri("https://lichess.org/api/x")
+    assert errore.non_partita == non_partita and errore.codice is None and str(errore)
+
+
+def test_col_freno_acceso_la_richiesta_non_parte(monkeypatch):
+    monkeypatch.setattr(rete, "attesa_residua", lambda: 42.0)
+    _risposta, errore = rete.apri("https://lichess.org/api/x")
+    assert errore.non_partita and "riprova fra 43 secondi" in errore
 
 
 def test_una_lettura_interrotta_a_meta(monkeypatch):
@@ -541,3 +564,105 @@ def test_il_logout_che_non_si_salva_non_dice_il_falso(tmp_path, monkeypatch, cap
     monkeypatch.setattr(storage, "scrivi_json", vera)
     lichess_app.menu_logout({})
     assert [percorso.name for percorso in tmp_path.iterdir()] == ["secrets.json"]
+
+
+# Issue 57: i permessi del token, e i motivi dei rifiuti.
+
+
+def _lichess_rifiuta(monkeypatch, codice, corpo):
+    """Lichess finto che risponde a tutto con quel codice e quel corpo."""
+
+    def rifiuta(richiesta, *_a, **_k):
+        raise urllib.error.HTTPError(richiesta.full_url, codice, "no", email.message.Message(), io.BytesIO(corpo.encode("utf-8")))
+
+    monkeypatch.setattr(rete, "apri_richiesta", rifiuta)
+
+
+RIFAI_IL_LOGIN = "Il token di accesso non e' piu' valido: rifai il login a Lichess."
+
+
+@pytest.mark.parametrize(
+    ("codice", "motivo", "attesa"),
+    [
+        (401, "No such token", RIFAI_IL_LOGIN),
+        (401, "Missing authorization header", RIFAI_IL_LOGIN),
+        (401, "", RIFAI_IL_LOGIN),
+        (401, "This user cannot edit this swiss", "Lichess non ti permette questa operazione: This user cannot edit this swiss"),
+        (403, "", "Il tuo token non ha i permessi necessari per questa operazione."),
+        (403, "Wrong entry code", "Lichess non ti permette questa operazione: Wrong entry code"),
+        (
+            403,
+            "Missing scope: team:read",
+            "Al tuo token manca il permesso team:read, che serve per leggere le tue squadre. Fai logout e poi "
+            "login in Orolichess: la pagina di Lichess si apre coi permessi gia' spuntati.",
+        ),
+        (
+            403,
+            "Missing scope: bot:play || board:play",
+            "Al tuo token manca il permesso board:play. Fai logout e poi login in Orolichess: la pagina di "
+            "Lichess si apre coi permessi gia' spuntati.",
+        ),
+    ],
+)
+def test_i_rifiuti_401_e_403_dicono_il_motivo(monkeypatch, codice, motivo, attesa):
+    """Il motivo di Lichess si perdeva: ogni 401 mandava a rifare il login, e
+    ogni 403 accusava il token."""
+    import json
+
+    _lichess_rifiuta(monkeypatch, codice, json.dumps({"error": motivo}) if motivo else "")
+    dati, errore = rete.leggi_json("https://lichess.org/api/x", "finto")
+    assert dati is None and errore == attesa
+    assert errore.codice == codice and errore.motivo == motivo and errore.campi == {}
+
+
+@pytest.mark.parametrize("codice", [400, 403])
+def test_il_rifiuto_di_un_modulo_porta_i_campi(monkeypatch, codice):
+    """La password sbagliata di una squadra arriva col testo tradotto da
+    Lichess: chi chiede la riconosce dal nome del campo."""
+    _lichess_rifiuta(monkeypatch, codice, '{"error": {"password": ["Codice errato"]}}')
+    _dati, errore = rete.leggi_json("https://lichess.org/api/x", "finto")
+    assert errore.campi == {"password": "Codice errato"}
+    assert errore.motivo == "password: Codice errato" and errore.endswith("password: Codice errato")
+
+
+@pytest.fixture
+def lichess_dei_permessi(monkeypatch):
+    """Lichess finto che conosce tre token, e si segna le richieste."""
+    import json
+
+    monkeypatch.setattr(rete, "_permessi_letti", {})
+    conosciuti = {"vecchio": "board:play,tournament:write", "nuovo": "board:play,team:read,team:write", "nudo": ""}
+    chieste = []
+
+    def risponde(richiesta, dati=None, timeout=None):
+        chieste.append((richiesta, dati))
+        token = dati.decode("utf-8")
+        esito = {"userId": "io", "scopes": conosciuti[token], "expires": None} if token in conosciuti else None
+        return io.BytesIO(json.dumps({token: esito}).encode("utf-8"))
+
+    monkeypatch.setattr(rete, "apri_richiesta", risponde)
+    return chieste
+
+
+def test_il_token_vecchio_si_riconosce_prima_di_provare(lichess_dei_permessi):
+    assert rete.permessi_del_token("vecchio") == ({"board:play", "tournament:write"}, None)
+    assert "team:read, che serve per leggere le tue squadre" in rete.manca_il_permesso("vecchio", "team:read")
+    assert rete.manca_il_permesso("vecchio", "tournament:write") is None
+    # Una domanda sola per sessione, solo a Lichess, col token nel corpo come
+    # testo semplice.
+    assert len(lichess_dei_permessi) == 1
+    richiesta, dati = lichess_dei_permessi[0]
+    assert richiesta.full_url == "https://lichess.org/api/token/test" and richiesta.get_method() == "POST"
+    assert dati == b"vecchio" and richiesta.get_header("Content-type").startswith("text/plain")
+    assert richiesta.get_header("Authorization") is None
+    assert rete.manca_il_permesso("nuovo", "team:write") is None
+    assert rete.manca_il_permesso("nudo", "team:write") is not None
+
+
+def test_senza_risposta_sui_permessi_si_prova_lo_stesso(lichess_dei_permessi, monkeypatch):
+    # Un token che Lichess non conosce piu': il rifiuto della richiesta dira'
+    # di rifare il login.
+    assert rete.permessi_del_token("revocato") == (None, RIFAI_IL_LOGIN)
+    assert rete.manca_il_permesso("revocato", "team:read") is None
+    _lichess_rifiuta(monkeypatch, 503, "")
+    assert rete.manca_il_permesso("vecchio", "team:read") is None

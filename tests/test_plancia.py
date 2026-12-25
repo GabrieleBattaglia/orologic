@@ -490,6 +490,64 @@ def test_i_rami_del_censimento():
     assert plancia.e_un_ramo(amici, "gabry", ["gabry", "."]) and not plancia.e_un_ramo(amici, ".", ["gabry", "."])
     statistiche = ("C:\\o\\lichess_stats.py", "run_stats", 1)
     assert plancia.e_un_ramo(statistiche, "blitz", ["blitz", "."]) and not plancia.e_un_ramo(statistiche, "1", ["1", "2", "3", "."])
+    # Le squadre di Lichess (issue 57): cerca chiede prima il nome.
+    squadre = ("C:\\o\\lichess_squadre.py", "menu_squadre", 1)
+    assert [chiave for chiave in ("mie", "cerca", "proposte", "organizza", ".") if plancia.e_un_ramo(squadre, chiave)] == ["mie", "proposte", "organizza"]
+    scheda = ("C:\\o\\lichess_squadre.py", "_scheda", 1)
+    assert [chiave for chiave in ("entra", "esci", "svizzeri", "arene", "organizza", "link", ".") if plancia.e_un_ramo(scheda, chiave)] == [
+        "svizzeri",
+        "arene",
+        "organizza",
+    ]
+    tornei = ("C:\\o\\lichess_squadre.py", "_scegli_un_torneo", 1)
+    assert plancia.e_un_ramo(tornei, "Blitz, 5+0") and not plancia.e_un_ramo(tornei, ".")
+    elenco = ("C:\\o\\lichess_squadre.py", "_elenco", 1)
+    voci = ["Lichess Swiss", "avanti", "indietro", "."]
+    assert [chiave for chiave in voci if plancia.e_un_ramo(elenco, chiave, voci)] == ["Lichess Swiss"]
+
+
+# I menu con sole foglie: nessuna loro voce apre un altro menu senza fare
+# prima un'azione.
+SOLO_FOGLIE = {
+    ("orologic.py", "menu_impostazioni"),
+    ("clock.py", "SelectClock"),
+    ("engine.py", "LoadPGNFromClipboard"),
+    ("engine.py", "_parametri_analisi_automatica"),
+    ("gioca.py", "_scegli_il_modello"),
+    ("lichess_app.py", "get_game_params"),
+    ("lichess_app.py", "menu_puzzle"),
+    ("lichess_app.py", "menu_statistiche"),
+    ("lichess_app.py", "rispondi_alle_sfide"),
+    ("lichess_app.py", "run"),
+    ("lichess_app.py", "scegli_la_variante"),
+    ("lichess_organizza.py", "gestisci"),
+    ("lichess_profiler.py", "choose_game_for_analysis"),
+    ("lichess_squadre.py", "_organizza"),
+    ("lichess_tornei.py", "_scheda"),
+    ("lichess_tornei.py", "iscriviti"),
+    ("memoboard_app.py", "show_leaderboard"),
+    ("pgn_search.py", "_sfoglia_partite"),
+}
+
+
+def test_nessun_menu_resta_fuori_dal_censimento():
+    """Un menu nuovo che non sta ne' in RAMI ne' fra quelli di sole foglie
+    e' stato dimenticato: le sue voci che aprono altri menu nella plancia non
+    si aprirebbero con freccia destra (issue 57)."""
+    import ast
+    import pathlib
+
+    radice = pathlib.Path(plancia.__file__).parent.parent
+    siti = set()
+    for file in [radice / "orologic.py", *(radice / "orologic_modules").glob("*.py")]:
+        for funzione in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
+            if not isinstance(funzione, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for nodo in ast.walk(funzione):
+                if isinstance(nodo, ast.Call) and getattr(nodo.func, "id", None) == "menu" and not any(k.arg == "show_only" for k in nodo.keywords):
+                    siti.add((file.name, funzione.name))
+    assert siti == set(plancia.RAMI) | SOLO_FOGLIE
+    assert not set(plancia.RAMI) & SOLO_FOGLIE
 
 
 def test_esc_risponde_alla_domanda_invio_o_esc_dalla_plancia_e_dall_area(finestra):
@@ -773,3 +831,183 @@ def test_il_beep_vero_e_i_due_preset(finestra, monkeypatch):
     # I preset ci sono, e il mixer vero dice quante voci suonano.
     assert all(vero.preset(nome) and vero.preset(nome)[0] for nome in (plancia.RAMO_APERTO, plancia.RAMO_CHIUSO))
     assert isinstance(vero.stato()["voci_attive"], int)
+
+
+# Dalla prova dal vivo degli svizzeri di Gabriele, 25 dicembre 2026.
+
+
+def test_le_voci_di_un_menu_aperto_cambiano_dove_sono(finestra, monkeypatch):
+    """La riga del torneo, cambiato dalla sua scheda, senza richiudere il ramo
+    e senza muovere il cursore."""
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "nucleo"), {"test1, 5 turni", "test1, 7 turni"})
+    scelte = []
+
+    def dentro():
+        while menu({"modifica": "Cambia", ".": "Indietro"}) == "modifica":
+            strato.voci_cambiate({"test1, 5 turni": "test1, 7 turni"})
+
+    def nucleo():
+        voci = {"test0, 5 turni": "", "test1, 5 turni": "", ".": "Esci"}
+        while (scelta := menu(voci, ordered=False)) != ".":
+            scelte.append(scelta)
+            dentro()
+            voci = {"test0, 5 turni": "", "test1, 7 turni": "", ".": "Esci"}
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    _apri(finestra, "test1, 5 turni")
+    assert pompa(lambda: "modifica: Cambia" in [r for _p, r in rami_della_plancia(finestra)])
+    attiva(finestra, "modifica: Cambia")
+    assert pompa(lambda: "test1, 7 turni" in [r for _p, r in rami_della_plancia(finestra)] and finestra.attesa.tipo == "menu")
+    assert rami_della_plancia(finestra) == [(0, "test0, 5 turni"), (0, "test1, 7 turni"), (1, "modifica: Cambia"), (0, ".: Esci")]
+    assert finestra.plancia.IsExpanded(voce_della_plancia(finestra, "test1, 7 turni")) and _selezionata(finestra) == "modifica: Cambia"
+    # Uscendo dal ramo il cursore torna sulla voce, col nome nuovo.
+    _esc(finestra)
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
+    assert _selezionata(finestra) == "test1, 7 turni" and scelte == ["test1, 5 turni"]
+
+
+def test_le_voci_cambiano_anche_mentre_si_esce(finestra):
+    """Il nome nuovo arriva quando il cursore e' gia' da un'altra parte, o la
+    strada passa da li'."""
+    from orologic_modules import finestra as modulo
+
+    finestra.albero.menu(("a.py", "a", 1), [("vecchia", ""), ("altra", "")])
+    finestra.albero.scelto("vecchia")
+    finestra.albero.menu(("b.py", "b", 1), [("vecchia", ""), ("x", "")])
+    finestra.ultime_scelte = {("a.py", "a", 1): "vecchia"}
+    finestra.da_selezionare = (0, "vecchia")
+    finestra.ramo_in_moto = (False, 0, "vecchia")
+    finestra.meta = (("vecchia",), "altra")
+    finestra._cambia_le_voci({"vecchia": "nuova"})
+    assert finestra.albero.livelli[0].voci == [("nuova", ""), ("altra", "")] and finestra.albero.percorso() == ("nuova",)
+    assert finestra.ultime_scelte == {("a.py", "a", 1): "nuova"} and finestra.da_selezionare == (0, "nuova")
+    assert finestra.ramo_in_moto == (False, 0, "nuova") and finestra.meta == (("nuova",), "altra")
+    # Una chiave che non c'e' in nessun menu non cambia niente.
+    prima = [list(livello.voci) for livello in finestra.albero.livelli]
+    finestra._cambia_le_voci({"mai vista": "boh"})
+    assert [livello.voci for livello in finestra.albero.livelli] == prima
+    finestra.meta = finestra.da_selezionare = finestra.ramo_in_moto = None
+    assert isinstance(modulo.VociCambiate({"a": "b"}).nuove, dict)
+
+
+INVIO, NUOVO, RIPETUTO = 0x0D, 0x001C0001, 0x401C0001
+
+
+def _coi_tasti_veri(finestra):
+    """Un menu, il cursore sulla prima voce, e una funzione che manda alla
+    plancia l'Invio come lo manda Windows: nuovo o ripetuto."""
+    import ctypes
+
+    esiti = []
+
+    def nucleo():
+        while (scelta := menu({"a": "Prima", "b": "Seconda", ".": "Esci"})) != ".":
+            esiti.append(scelta)
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    finestra.vai_alla_plancia()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.plancia)
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "a: Prima"))
+    posta = ctypes.WinDLL("user32").PostMessageW
+    posta.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+
+    def manda(*come):
+        for segno in come:
+            assert pompa(lambda: finestra.attesa.tipo == "menu")
+            posta(finestra.plancia.GetHandle(), 0x0100, INVIO, segno)
+            pompa(lambda: False, 0.03)
+
+    return esiti, manda
+
+
+def test_un_invio_tenuto_giu_sceglie_una_volta_sola(finestra):
+    esiti, manda = _coi_tasti_veri(finestra)
+    manda(NUOVO, RIPETUTO, RIPETUTO, RIPETUTO)
+    assert esiti == ["a"]
+    # Due pressioni vere, anche svelte, valgono tutte e due.
+    manda(NUOVO, RIPETUTO, NUOVO)
+    assert pompa(lambda: esiti == ["a"] * 3, 2)
+
+
+def test_dopo_un_altro_tasto_l_invio_vale_subito(finestra):
+    """Chi e' svelto: risponde nell'area, scende di una voce e sceglie."""
+    esiti, manda = _coi_tasti_veri(finestra)
+    for svelto in (True, False):
+        finestra.ultimo_invio, finestra.invio_dall_area = time.monotonic(), True
+        if svelto:
+            evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+            evento.SetKeyCode(wx.WXK_DOWN)
+            finestra._tasto_della_plancia(evento)
+        manda(NUOVO)
+        pompa(lambda: False, 0.05)
+        assert esiti == ["a"]
+    # Anche F5 e' un altro tasto.
+    evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    evento.SetKeyCode(wx.WXK_F5)
+    finestra._tasto_della_finestra(evento)
+    manda(NUOVO)
+    assert pompa(lambda: esiti == ["a", "a"], 2)
+
+
+def test_l_invio_tenuto_giu_in_una_finestra_chiusa_non_sceglie(finestra):
+    """Il pulsante Chiudi delle impostazioni, aperte da un po'."""
+    esiti, manda = _coi_tasti_veri(finestra)
+    finestra.ultimo_invio = 0.0
+    finestra._attivata(wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
+    manda(RIPETUTO, RIPETUTO)
+    assert esiti == []
+    # Uno nuovo invece vale, anche subito.
+    manda(NUOVO)
+    assert pompa(lambda: esiti == ["a"], 2)
+
+
+@pytest.mark.parametrize("con_nvda", [False, True])
+def test_l_invio_tenuto_giu_dall_area_non_sceglie(finestra, con_nvda):
+    """Alla domanda si risponde nell'area, e il tasto e' ancora giu' quando il
+    fuoco arriva alla plancia. Con NVDA il primo che ci arriva sembra nuovo, e
+    dopo il rilascio il primo vero sembra ripetuto."""
+    esiti, manda = _coi_tasti_veri(finestra)
+    finestra.grazia_dell_invio = 0.4
+    evento = wx.KeyEvent(wx.wxEVT_CHAR)
+    evento.SetUnicodeKey(wx.WXK_RETURN)
+    finestra._manda = lambda _testo: None
+    finestra._carattere(evento)
+    manda(NUOVO if con_nvda else RIPETUTO, RIPETUTO, RIPETUTO)
+    assert esiti == []
+    pompa(lambda: False, 0.45)
+    manda(RIPETUTO if con_nvda else NUOVO)
+    assert pompa(lambda: esiti == ["a"], 2)
+
+
+def test_anche_l_invio_del_tastierino(finestra):
+    esiti = []
+    finestra._l_invio_vale = lambda evento: esiti.append(evento.GetKeyCode())
+    for codice in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_DOWN):
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(codice)
+        finestra._tasto_della_plancia(evento)
+    assert esiti == [wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER]
+
+
+def test_chiuso_il_menu_della_voce_si_torna_al_ramo_di_prima(finestra, monkeypatch):
+    """L'unico torneo dell'elenco non c'e' piu': il suo menu si chiude da se',
+    e il cursore torna su in arrivo, non sulla prima voce."""
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "nucleo"), {"in_corso", "in_arrivo"})
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "elenco"), {"torneo"})
+
+    def elenco():
+        menu({"torneo": "", ".": "Indietro"})
+
+    def nucleo():
+        while menu({"in_corso": "In corso", "in_arrivo": "In arrivo", ".": "Esci"}, ordered=False) == "in_arrivo":
+            elenco()
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    _apri(finestra, "in_arrivo: In arrivo")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 4)
+    _apri(finestra, "torneo")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
+    assert _selezionata(finestra) == "in_arrivo: In arrivo"

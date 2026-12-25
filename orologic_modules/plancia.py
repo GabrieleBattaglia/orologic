@@ -81,6 +81,7 @@ RAMI = {
         "gioca",
         "tornei",
         "sfide",
+        "squadre",
     },
     # Il menu degli amici, poi l'elenco degli amici: ognuno apre il suo menu.
     ("lichess_app.py", "menu_amici"): lambda chiave, chiavi: chiave == "vedi" if "cerca" in chiavi else chiave != ".",
@@ -91,6 +92,18 @@ RAMI = {
     ("lichess_stats.py", "run_stats"): lambda chiave, chiavi: chiave != "." and not {"1", "2"} <= set(chiavi),
     # Le cadenze, poi i tornei: ognuno apre il suo menu.
     ("lichess_tornei.py", "menu_tornei"): lambda chiave, chiavi: chiave != ".",
+    # Cerca chiede prima il nome: e' una foglia. Poi le squadre, che aprono
+    # la loro scheda, o da organizza il menu di chi le guida, e le voci che
+    # cambiano pagina.
+    ("lichess_squadre.py", "menu_squadre"): {"mie", "proposte", "organizza"},
+    ("lichess_squadre.py", "_elenco"): lambda chiave, chiavi: chiave not in ("avanti", "indietro", "."),
+    # Dalla scheda di una squadra i suoi tornei: lo stato, la cadenza quando
+    # sono tanti, l'elenco e la scheda del torneo.
+    ("lichess_squadre.py", "_scheda"): {"svizzeri", "arene", "organizza"},
+    ("lichess_squadre.py", "_tornei"): {"in_corso", "in_arrivo", "finiti"},
+    ("lichess_squadre.py", "_scegli_la_cadenza"): lambda chiave, chiavi: chiave != ".",
+    ("lichess_squadre.py", "_scegli_un_torneo"): lambda chiave, chiavi: chiave != ".",
+    ("lichess_svizzeri.py", "scheda"): {"gestisci"},
     ("memoboard_app.py", "main"): {"classifiche"},
     ("pgn_search.py", "_menu_filtri"): {"risultato"},
 }

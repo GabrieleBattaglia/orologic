@@ -144,6 +144,21 @@ class FacciaTerminale:
         """Il terminale ha le domande di .pt."""
         return None
 
+    def modulo_dello_svizzero(self, torneo, campo, scheda):
+        """Creare e cambiare uno svizzero si puo' solo nella finestra."""
+        return None
+
+    def messaggio_alla_squadra(self, nome, testo, partenza):
+        """Scrivere a una squadra si puo' solo nella finestra."""
+        return None
+
+    def voci_cambiate(self, nuove):
+        """Il terminale riscrive l'elenco ogni volta che lo mostra."""
+
+    def solo_i_tasti_nuovi(self):
+        """Nel terminale basta buttare i tasti rimasti."""
+        self.svuota_tastiera()
+
 
 _faccia = FacciaTerminale()
 # Cio' che menu restituisce quando la scelta della plancia e' interrotta.
@@ -494,6 +509,38 @@ def tag_pgn(game):
     nucleo aspetta, e riceve (partita cambiata, risultato confermato). Nel
     terminale None, e il nucleo usa le domande di .pt."""
     return _faccia.tag_pgn(game)
+
+
+def modulo_dello_svizzero(torneo, campo=None, scheda=None):
+    """Nella finestra, il modulo di uno svizzero di Lichess da creare, o con
+    la sua scheda da cambiare, coi dati di torneo, e il fuoco su campo se
+    qualcosa e' da correggere; il nucleo aspetta che si chiuda, e riceve i
+    dati scritti, o None se si rinuncia. Nel terminale non c'e'."""
+    return _faccia.modulo_dello_svizzero(torneo, campo, scheda)
+
+
+def messaggio_alla_squadra(nome, testo="", partenza=None):
+    """Nella finestra, il testo da mandare ai membri di una squadra di
+    Lichess, che si chiama nome; il nucleo aspetta che si chiuda, e riceve il
+    testo, o None se si rinuncia. partenza e' il testo della prima apertura,
+    quando si riapre: quello che c'e' in piu' non si butta senza chiedere. Nel
+    terminale non c'e'."""
+    return _faccia.messaggio_alla_squadra(nome, testo, partenza)
+
+
+def voci_cambiate(nuove):
+    """Nella finestra, le voci di un menu gia' aperto che hanno preso un nome
+    nuovo, per esempio la riga di un torneo appena cambiato: nuove va dalla
+    chiave di prima a quella di adesso. La plancia le cambia senza aspettare
+    che si torni a quel menu; chi lo chiama gli da' poi le stesse."""
+    _faccia.voci_cambiate(nuove)
+
+
+def solo_i_tasti_nuovi():
+    """Prima di una conferma che non si puo' annullare: i tasti rimasti si
+    buttano, e nella finestra un Invio tenuto giu' da prima non risponde
+    finche' non lo si rilascia (issue 57)."""
+    _faccia.solo_i_tasti_nuovi()
 
 
 def editor_della_scacchiera(fen):

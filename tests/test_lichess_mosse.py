@@ -6,6 +6,9 @@
 ritiro accettato gameState ne ha meno: scacchiera e storia si ricostruiscono
 dall'elenco completo, invece di accodare o di tenere le mosse ritirate."""
 
+import sys
+import time
+
 import chess
 
 from orologic_modules import lichess_board
@@ -297,6 +300,11 @@ def test_gli_orologi_e_la_prima_mossa():
     avviso = lichess_board.avviso_della_prima_mossa(stato, {"expiration": {"idleMillis": 5000, "millisToMove": 30000}})
     assert avviso == "Hai 25 secondi per la prima mossa: dopo, Lichess annulla la partita."
     assert lichess_board.avviso_della_prima_mossa(stato, {"expiration": {"idleMillis": 6000, "millisToMove": 30000}}) is None
+    # In un'arena la partita non si annulla: si perde (issue 57).
+    stato.prima_mossa_detta = False
+    stato.tournament_id = "t1"
+    avviso = lichess_board.avviso_della_prima_mossa(stato, {"expiration": {"idleMillis": 5000, "millisToMove": 30000}})
+    assert avviso == "Hai 25 secondi per la prima mossa: dopo, perdi la partita."
     lichess_board.ricostruisci_le_mosse(stato, ["e2e4", "e7e5"])
     bianco, nero = stato.get_clocks()
     assert bianco < 60 and nero == 60
@@ -1027,3 +1035,245 @@ def test_l_osservazione_si_riprende_dopo_il_silenzio(monkeypatch):
     while not coda.empty():
         messaggi.append(coda.get())
     assert messaggi[-2:] == [{"tipo": "errore", "motivo": "Connessione non riuscita"}, {"tipo": "fine"}]
+
+
+# Le partite di uno svizzero (issue 57, tappa 6).
+
+
+def _svizzera(semimosse=0):
+    stato = _stato()
+    stato.svizzero = "s1"
+    stato.started = True
+    stato.white_time = stato.black_time = 1800
+    stato.move_history = ["e4"] * semimosse
+    return stato
+
+
+def test_in_uno_svizzero_l_orologio_parte_da_solo(monkeypatch):
+    """Gabriele, 23 dicembre 2026: prima della prima mossa l'orologio restava
+    fermo a trenta, e alla mossa saltava a ventotto. Scaduti i trentacinque
+    secondi Lichess lo fa partire, e adesso scende anche qui."""
+    adesso = [1000.0]
+    monkeypatch.setattr(lichess_board.time, "time", lambda: adesso[0])
+    stato = _svizzera()
+    stato.last_clock_sync = adesso[0]
+    lichess_board.segna_la_partenza(stato, {"expiration": {"idleMillis": 5000, "millisToMove": 35000}})
+    assert stato.get_clocks() == (1800, 1800)
+    adesso[0] += 30
+    assert stato.get_clocks() == (1800, 1800)
+    adesso[0] += 90
+    assert stato.get_clocks() == (1710, 1800)
+    # Il Bianco muove a orologio gia' partito: Lichess non manda piu' la
+    # scadenza, e quello del Nero corre subito.
+    stato.white_time = 1710
+    lichess_board.ricostruisci_le_mosse(stato, ["e2e4"])
+    lichess_board.segna_la_partenza(stato, {"wtime": 1710000})
+    adesso[0] += 10
+    assert stato.get_clocks() == (1710, 1790)
+    # Dopo la prima mossa di tutti e due conta l'ultimo messaggio, come sempre.
+    lichess_board.ricostruisci_le_mosse(stato, ["e2e4", "e7e5"])
+    stato.black_time, stato.last_clock_sync = 1785, adesso[0]
+    adesso[0] += 5
+    assert stato.get_clocks() == (1705, 1785)
+
+
+def test_fuori_dagli_svizzeri_l_orologio_aspetta_le_prime_mosse(monkeypatch):
+    adesso = [1000.0]
+    monkeypatch.setattr(lichess_board.time, "time", lambda: adesso[0])
+    stato = _svizzera()
+    stato.svizzero = None
+    lichess_board.segna_la_partenza(stato, {"expiration": {"idleMillis": 0, "millisToMove": 35000}})
+    adesso[0] += 500
+    assert stato.parte_da_solo is None and stato.get_clocks() == (1800, 1800)
+
+
+def test_il_ciclo_segna_la_partenza_a_ogni_messaggio(monkeypatch):
+    """Dal gameFull e dal gameState, col tempo della prima mossa detto per
+    quello che e': dopo, la partita non si annulla."""
+    nuovo = _stato
+
+    def dello_svizzero():
+        stato = nuovo()
+        stato.svizzero = "s1"
+        return stato
+
+    monkeypatch.setattr(sys.modules[__name__], "_stato", dello_svizzero)
+    primo = _partita_intera([], expiration={"idleMillis": 1000, "millisToMove": 36000})
+    stato, uscita, _risposta = _gioca_i_messaggi(monkeypatch, [primo])
+    assert "Hai 35 secondi per la prima mossa: dopo, parte il tuo orologio." in uscita
+    assert 30 < stato.parte_da_solo - time.time() <= 35
+    secondo = {"type": "gameState", "moves": "e2e4", "wtime": 600000, "btime": 600000, "status": "started"}
+    stato, _uscita, _risposta = _gioca_i_messaggi(monkeypatch, [primo, secondo])
+    assert abs(stato.parte_da_solo - time.time()) < 5
+
+
+def test_in_uno_svizzero_i_comandi_che_non_valgono_non_si_propongono():
+    """Lichess risponde che e' andata bene anche a una patta o a un ritiro che
+    non valgono: Orologic lo dice prima (piano del 22 dicembre 2026)."""
+
+    def comandi(stato):
+        return [chiave for chiave, _riga in lichess_board._comandi_delle_righe(lichess_board._righe_del_gioco(stato))]
+
+    vietati = {"takeback", "notakeback", "claim", "claimdraw", "abort"}
+    presto, tardi = _svizzera(59), _svizzera(60)
+    assert not vietati & set(comandi(presto)) and not {"draw", "nodraw", ".berserk"} & set(comandi(presto))
+    assert {"draw", "nodraw", "resign"} <= set(comandi(tardi)) and not vietati & set(comandi(tardi))
+    assert "trenta mosse per parte" in lichess_board.rifiuto_dello_svizzero("draw", presto)
+    assert lichess_board.rifiuto_dello_svizzero("draw", tardi) is None
+    for comando in vietati:
+        assert "svizzero" in lichess_board.rifiuto_dello_svizzero(comando, tardi)
+    for comando in ("resign", "nodraw", "e4", ".1"):
+        assert lichess_board.rifiuto_dello_svizzero(comando, presto) is None
+    normale = _svizzera()
+    normale.svizzero = None
+    assert vietati | {"draw"} <= set(comandi(normale)) and lichess_board.rifiuto_dello_svizzero("abort", normale) is None
+
+
+def _gioca_fino_alla_fine(monkeypatch, tasti, mosse, **opzioni):
+    """play_game vero, col flusso e l'attesa dei tasti finti: (stato, invii,
+    domande, salvate)."""
+    from orologic_modules import lichess_eventi
+
+    invii, domande, salvate = [], [], []
+
+    def ciclo(_coda, stato):
+        stato.started = True
+        if tasti:
+            return tasti.pop(0)
+        stato.move_history[:] = mosse
+        stato.winner = "white"
+        return None
+
+    monkeypatch.setattr(lichess_board, "Acusticator", _Registro())
+    monkeypatch.setattr(lichess_board, "_play_worker", lambda *_argomenti: None)
+    monkeypatch.setattr(lichess_board, "async_play_loop", ciclo)
+    monkeypatch.setattr(lichess_board, "invia_e_riferisci", lambda _q, _g, _t, azione, *_a, **_o: invii.append(azione))
+    monkeypatch.setattr(lichess_board, "domande_di_fine_partita", lambda *_argomenti: domande.append(True))
+    monkeypatch.setattr(lichess_board, "save_lichess_game", lambda stato, esito: salvate.append((len(stato.move_history), esito)))
+    monkeypatch.setattr(lichess_eventi, "_stato", dict(lichess_eventi._stato))
+    stato = lichess_board.play_game("abcd1234", "token", "prova", **opzioni)
+    return stato, invii, domande, salvate
+
+
+def test_riaprendo_dopo_la_trentesima_mossa_la_patta_e_nella_plancia(monkeypatch):
+    """I comandi si davano prima di contare le mosse, e la patta mancava."""
+    from orologic_modules import strato
+
+    nuovo, forniti = _stato, []
+
+    def dello_svizzero():
+        stato = nuovo()
+        stato.svizzero = "s1"
+        return stato
+
+    monkeypatch.setattr(sys.modules[__name__], "_stato", dello_svizzero)
+    monkeypatch.setattr(strato, "fornisci", lambda _fornitore, comandi=None, esc=None: forniti.append([chiave for chiave, _riga in comandi]))
+    avanti = ["g1f3", "g8f6", "f3g1", "f6g8"] * 16
+    _gioca_i_messaggi(monkeypatch, [_partita_intera(avanti[:58])])
+    assert "draw" not in forniti[-1]
+    forniti.clear()
+    _gioca_i_messaggi(monkeypatch, [_partita_intera(avanti)])
+    assert "draw" in forniti[-1] and "abort" not in forniti[-1]
+    # E mentre si gioca arriva alla sessantesima semimossa.
+    forniti.clear()
+    seguito = {"type": "gameState", "moves": " ".join(avanti[:60]), "wtime": 600000, "btime": 600000, "status": "started"}
+    _gioca_i_messaggi(monkeypatch, [_partita_intera(avanti[:59]), seguito])
+    assert "draw" not in forniti[-2] and "draw" in forniti[-1]
+
+
+def test_perso_il_collegamento_la_partita_di_torneo_non_e_finita(monkeypatch, capsys):
+    """Senza mosse si leggeva che era terminata, a partita in corso."""
+
+    def cade(_coda, _stato_di_gioco):
+        return None
+
+    _gioca_fino_alla_fine(monkeypatch, [], [], svizzero="s1")
+    monkeypatch.setattr(lichess_board, "async_play_loop", cade)
+    capsys.readouterr()
+    stato = lichess_board.play_game("abcd1234", "token", "prova", svizzero="s1", domande=False)
+    assert "Partita terminata" not in capsys.readouterr().out
+    assert not hasattr(stato, "winner") and not hasattr(stato, "lasciata")
+
+
+def test_i_comandi_vietati_non_partono(monkeypatch, capsys):
+    tasti = ["draw", "takeback", "claim", "abort", "nodraw"]
+    stato, invii, _domande, _salvate = _gioca_fino_alla_fine(monkeypatch, tasti, ["e4"] * 20, svizzero="s1", domande=False)
+    assert invii == ["draw/no"] and stato.svizzero == "s1"
+    assert capsys.readouterr().out.count("In uno svizzero di Lichess") == 4
+
+
+def test_nei_tornei_si_salvano_anche_le_partite_corte(monkeypatch, capsys):
+    """Gabriele, 24 dicembre 2026: una vittoria di sette semimosse nello
+    svizzero era andata persa. Fuori dai tornei resta com'era."""
+    _stato_finale, _invii, domande, salvate = _gioca_fino_alla_fine(monkeypatch, [], ["e4"] * 7, svizzero="s1", domande=False)
+    assert salvate == [(7, "white")] and not domande
+    # Le domande sui tempi si rimandano, anche per una partita lunga.
+    assert _gioca_fino_alla_fine(monkeypatch, [], ["e4"] * 40, svizzero="s1", domande=False)[2:] == ([], [(40, "white")])
+    # Riaperta da sola, le fa come le altre.
+    assert _gioca_fino_alla_fine(monkeypatch, [], ["e4"] * 40, svizzero="s1")[2:] == ([True], [(40, "white")])
+    capsys.readouterr()
+    assert _gioca_fino_alla_fine(monkeypatch, [], ["e4"] * 7)[2:] == ([], [])
+    assert _gioca_fino_alla_fine(monkeypatch, [], [], svizzero="s1")[2:] == ([], [])
+    assert capsys.readouterr().out.count("Partita terminata con 5 o meno mosse.") == 2
+    arena = _svizzera(7)
+    arena.svizzero, arena.tournament_id = None, "t1"
+    assert lichess_board.si_salva(arena)
+
+
+def test_i_tempi_vanno_nel_pgn_gia_salvato(monkeypatch):
+    """A torneo finito la partita e' gia' salvata: il file si riscrive, non se
+    ne aggiunge un altro. Senza rete ci vanno quelli di Orologic."""
+    import os
+
+    from orologic_modules import rete
+    from orologic_modules.easyfish import pgn_handler
+
+    monkeypatch.setattr(pgn_handler.pyperclip, "copy", lambda _testo: None)
+    chieste = []
+    pgn = '[Event "Classical swiss"]\n[White "Bianco"]\n[Black "Nero"]\n[WhiteElo "1645"]\n[Result "1-0"]\n\n1. e4 {commento} e5 2. Nf3 Nc6 1-0\n'
+
+    def leggi(indirizzo, token=None):
+        chieste.append(indirizzo)
+        return pgn.replace("commento", "[%clk 0:29:50]" if "clocks=true" in indirizzo else "prima"), None
+
+    monkeypatch.setattr(rete, "leggi", leggi)
+    prima = _pgn_di_adesso()
+    stato = _partita_di_dodici_semimosse()
+    try:
+        lichess_board.save_lichess_game(stato, "white")
+        nuovi = _pgn_nuovi(prima)
+        assert len(nuovi) == 1 and os.path.samefile(nuovi[0], stato.percorso_pgn)
+        assert lichess_board.riscrivi_coi_tempi(stato) == stato.percorso_pgn
+        assert _pgn_nuovi(prima) == nuovi and "clocks=false" in chieste[0] and "clocks=true" in chieste[1]
+        with open(nuovi[0], encoding="utf-8") as file:
+            assert "0:29:50" in file.read()
+        monkeypatch.setattr(rete, "leggi", lambda *_a, **_o: (None, "senza rete"))
+        # La prima semimossa era di prima di riaprire la partita, e il suo
+        # tempo non si sa.
+        with open(nuovi[0], "w", encoding="utf-8") as file:
+            file.write(pgn.replace("{commento} ", ""))
+        stato.move_times, stato.clocks_history = [0.0, *[5.0] * 3], [0.0, *[1795.0] * 3]
+        lichess_board.riscrivi_coi_tempi(stato)
+        assert _pgn_nuovi(prima) == nuovi
+        with open(nuovi[0], encoding="utf-8") as file:
+            testo = file.read()
+        # I tag di Lichess restano, e la mossa senza tempo non ne ha uno falso.
+        assert "Classical swiss" in testo and '[WhiteElo "1645"]' in testo
+        assert testo.count("0:29:55") == 3 and "0:00:00" not in testo
+        # Senza il file si torna alla ricostruzione.
+        os.remove(nuovi[0])
+        lichess_board.riscrivi_coi_tempi(stato)
+        with open(nuovi[0], encoding="utf-8") as file:
+            assert "6. Re1" in file.read()
+    finally:
+        for percorso in _pgn_nuovi(prima):
+            os.remove(percorso)
+
+
+def test_un_rifiuto_di_lichess_si_distingue_dalla_rete_caduta(monkeypatch):
+    """L'attesa di uno svizzero riapre da sola la seconda, e non la prima."""
+    from orologic_modules import rete
+
+    for errore, atteso in ((rete.ErroreDiRete("no", 400), True), (rete.ErroreDiRete("giu'", 503), False), ("senza rete", False)):
+        stato, _uscita, _risposta = _gioca_i_messaggi(monkeypatch, [{"type": "error", "error": errore}])
+        assert stato.rifiutata is atteso

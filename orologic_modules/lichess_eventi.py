@@ -12,9 +12,9 @@ durante una partita propria solo con il suono, per non coprire le mosse.
 Lichess tiene un solo flusso degli eventi per token: aprirne un secondo
 chiude il primo, quindi ne esiste sempre uno solo.
 
-Dallo stesso flusso arrivano le partite che cominciano. Quelle di un torneo
-arena vanno all'attesa del torneo, se l'utente vi si trova, che le apre da
-sola; altrimenti si annunciano, perche' l'utente le riprenda dal menu.
+Dallo stesso flusso arrivano le partite che cominciano. Quelle di un torneo,
+arena o svizzero, vanno all'attesa del torneo, se l'utente vi si trova, che le
+apre da sola; altrimenti si annunciano, perche' l'utente le riprenda dal menu.
 """
 
 import contextlib
@@ -58,6 +58,9 @@ _partite_di_torneo = queue.Queue()
 # Le partite di torneo gia' viste: Lichess rimanda gameStart per tutte le
 # partite in corso a ogni riapertura del flusso.
 _partite_viste = set()
+# Le partite di torneo cominciate mentre se ne gioca un'altra, come coppie
+# (identificativo, frase): si dicono alla fine (issue 57).
+_partite_da_dire = []
 
 
 def _scrivi(testo):
@@ -106,8 +109,10 @@ def _ritirata(sfida):
 
 def _partita_iniziata(partita):
     """Una partita cominciata: conta solo se e' di un torneo. All'attesa di
-    quel torneo arriva in coda; fuori dall'attesa si annuncia una volta."""
-    torneo = partita.get("tournamentId")
+    quel torneo arriva in coda; fuori dall'attesa si annuncia una volta. Gli
+    svizzeri stanno in swissId: prima si guardava solo tournamentId, e la
+    partita cominciava in silenzio (issue 57)."""
+    torneo = partita.get("tournamentId") or partita.get("swissId")
     if not torneo:
         return
     with _lucchetto:
@@ -120,15 +125,28 @@ def _partita_iniziata(partita):
     if _attesa["torneo"] == torneo:
         _partite_di_torneo.put(dict(partita, suonata=True))
         return
-    if _solo_suono.is_set():
-        return
     avversario = (partita.get("opponent") or {}).get("username", _("Anonimo"))
-    _scrivi(
-        _(
-            "Una tua partita di torneo e' cominciata, contro {u}: la trovi nel "
-            "menu gioca di Orolichess, alla voce riprendi."
-        ).format(u=avversario)
-    )
+    avviso = _(
+        "Una tua partita di torneo e' cominciata, contro {u}: la trovi nel "
+        "menu gioca di Orolichess, alla voce riprendi."
+    ).format(u=avversario)
+    if _solo_suono.is_set():
+        # Uno svizzero abbina anche chi sta giocando altrove: senza la frase,
+        # dopo, il suono in mezzo alle mosse non basta (issue 57).
+        _partite_da_dire.append((partita.get("gameId"), avviso))
+        return
+    _scrivi(avviso)
+
+
+def gia_vista(id_partita):
+    """Vero se la partita di torneo era gia' stata annunciata; se no, da
+    adesso lo e'. L'attesa di uno svizzero la trova anche fra le partite in
+    corso, prima del flusso: l'annuncio non deve suonare di nuovo a partita
+    cominciata (issue 57)."""
+    with _lucchetto:
+        vista = id_partita in _partite_viste
+        _partite_viste.add(id_partita)
+    return vista
 
 
 def entra_in_attesa(id_torneo):
@@ -236,6 +254,7 @@ def ferma():
     with _lucchetto:
         _annunciate.clear()
         _partite_viste.clear()
+        _partite_da_dire.clear()
 
 
 def dimentica(id_sfida):
@@ -246,9 +265,10 @@ def dimentica(id_sfida):
 
 
 @contextlib.contextmanager
-def solo_suono():
+def solo_suono(id_partita=None):
     """Durante una partita propria le sfide si annunciano solo col suono, e
-    l'avviso dell'ascolto fermato si dice alla fine (R162)."""
+    l'avviso dell'ascolto fermato si dice alla fine (R162), come le partite
+    di torneo cominciate intanto, tranne id_partita, che e' questa."""
     _solo_suono.set()
     try:
         yield
@@ -257,3 +277,7 @@ def solo_suono():
         avviso, _stato["da_dire"] = _stato.get("da_dire"), None
         if avviso:
             _scrivi(avviso)
+        while _partite_da_dire:
+            identificativo, avviso = _partite_da_dire.pop(0)
+            if identificativo != id_partita:
+                _scrivi(avviso)

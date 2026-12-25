@@ -24,6 +24,9 @@ DEFAULT_DB = {
     "volume": 1.0,
     "launch_count": 0,
     "autosave_enabled": False,
+    # Nella finestra, fra le arene ufficiali di Lichess, anche bullet e
+    # blitz, che Orologic non gioca (issue 57).
+    "arene_tutte": False,
     "default_analysis_time": 1.0,
     "default_multipv": 3,
     "analysis_thresholds": {
@@ -179,6 +182,7 @@ def _normalizza(db):
     db["analysis_thresholds"] = soglie
     db["menu_numerati"] = bool(db.get("menu_numerati", False))
     db["autosave_enabled"] = bool(db.get("autosave_enabled", False))
+    db["arene_tutte"] = bool(db.get("arene_tutte", False))
     db["volume"] = min(1.0, max(0.0, _numero(db.get("volume"), 1.0)))
     db["launch_count"] = int(_numero(db.get("launch_count"), 0))
     db["default_analysis_time"] = _numero(db.get("default_analysis_time"), 1.0)

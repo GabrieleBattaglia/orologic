@@ -79,6 +79,7 @@ import traceback
 import wx
 from GBsintesi import AUTOMATICA, CON_IL_BRAILLE, Coda, Sintesi
 from GBUtils import Acusticator, sorgente_dei_tasti, sorgente_delle_scelte
+from GBwx import GuardiaInvio, grazia_invio
 
 from . import (
     annunci,
@@ -302,6 +303,31 @@ class ApriTag(ApriImpostazioni):
         self.esito = (False, False)
 
 
+class ApriSvizzero(ApriImpostazioni):
+    """Nella fila del testo, il modulo per creare uno svizzero di Lichess, o
+    per cambiare quello della scheda; alla chiusura esito sono i dati
+    scritti, o None se si e' rinunciato."""
+
+    def __init__(self, torneo, campo, scheda):
+        super().__init__()
+        self.torneo = torneo
+        self.campo = campo
+        self.scheda = scheda
+        self.esito = None
+
+
+class ApriMessaggio(ApriImpostazioni):
+    """Nella fila del testo, il messaggio ai membri di una squadra di Lichess;
+    alla chiusura esito e' il testo, o None se si e' rinunciato."""
+
+    def __init__(self, nome, testo, partenza):
+        super().__init__()
+        self.nome = nome
+        self.testo = testo
+        self.partenza = partenza
+        self.esito = None
+
+
 class CambioDiForma:
     """Nella fila del testo, il punto in cui l'area cambia forma: il
     fornitore dei dati del cruscotto, o None per tornare alla console. Sta
@@ -312,6 +338,14 @@ class CambioDiForma:
         self.fornitore = fornitore
         self.comandi = comandi
         self.esc = esc
+
+
+class VociCambiate:
+    """Nella fila del testo, le voci dei menu aperti che hanno un nome nuovo:
+    dalla chiave di prima a quella di adesso."""
+
+    def __init__(self, nuove):
+        self.nuove = dict(nuove)
 
 
 class Attesa:
@@ -381,6 +415,9 @@ class FacciaFinestra:
         # periodico del prompt, che la finestra non annuncia.
         self._rinfresco = False
         self.avvisa = None
+        # La guardia dell'Invio prima di una conferma che non si annulla: la
+        # accende solo_i_tasti_nuovi, e il primo Invio buono la toglie.
+        self._guardia = None
 
     # Il lato del nucleo.
 
@@ -564,6 +601,20 @@ class FacciaFinestra:
         self._apri_e_aspetta(richiesta)
         return richiesta.esito
 
+    def modulo_dello_svizzero(self, torneo, campo, scheda):
+        """Il modulo per creare o cambiare uno svizzero di Lichess: i dati
+        scritti, o None se si e' rinunciato."""
+        richiesta = ApriSvizzero(torneo, campo, scheda)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.esito
+
+    def messaggio_alla_squadra(self, nome, testo, partenza):
+        """Il testo per i membri di una squadra di Lichess, o None se si e'
+        rinunciato."""
+        richiesta = ApriMessaggio(nome, testo, partenza)
+        self._apri_e_aspetta(richiesta)
+        return richiesta.esito
+
     def _apri_e_aspetta(self, richiesta):
         self._aspetta(Attesa(None))
         self._metti(richiesta)
@@ -608,6 +659,25 @@ class FacciaFinestra:
                 self._tasti.get_nowait()
             except queue.Empty:
                 return
+
+    def voci_cambiate(self, nuove):
+        self._metti(VociCambiate(nuove))
+
+    def solo_i_tasti_nuovi(self):
+        """Prima la guardia e poi la coda. Dopo un modulo la chiama anche il
+        filo della finestra, prima di svegliare il nucleo: se no un Invio gia'
+        fatto passare arriverebbe in coda dopo lo svuotamento."""
+        self._guardia = GuardiaInvio()
+        self.svuota_tastiera()
+
+    def invio_buono(self, evento=None):
+        """Dal filo della finestra: falso per l'Invio tenuto giu' da prima
+        della domanda."""
+        guardia = self._guardia
+        if guardia is not None and not guardia.vale(evento):
+            return False
+        self._guardia = None
+        return True
 
     def larghezza(self):
         return COLONNE
@@ -917,6 +987,11 @@ class Finestra(wx.Frame):
         # I caratteri della riga che il nucleo sta leggendo, per Ctrl e
         # Backspace, che toglie l'ultima parola (R86).
         self.scritti = []
+        # L'ultimo Invio arrivato all'area o alla plancia, per riconoscere
+        # quello tenuto giu'.
+        self.ultimo_invio = 0.0
+        self.invio_dall_area = False
+        self.grazia_dell_invio = grazia_invio()
         self.nucleo = None
         self.chiudendo = False
         # Finito il nucleo la finestra si chiude; le prove la tengono aperta
@@ -1101,7 +1176,9 @@ class Finestra(wx.Frame):
         if codice == wx.WXK_SPACE and not evento.HasAnyModifiers() and self.si_apre_la_scacchiera():
             self.apri_la_scacchiera()
         elif codice == wx.WXK_RETURN:
-            self._manda("\r")
+            self.ultimo_invio, self.invio_dall_area = time.monotonic(), True
+            if self.faccia.invio_buono(evento):
+                self._manda("\r")
         elif codice == wx.WXK_BACK:
             self._manda("\x08")
         elif codice != wx.WXK_NONE and codice >= 32:
@@ -1191,6 +1268,7 @@ class Finestra(wx.Frame):
             return
         if not evento.HasAnyModifiers():
             if codice == wx.WXK_F5:
+                self.ultimo_invio = 0.0
                 self.vai_alla_plancia()
                 return
             if codice == wx.WXK_F6:
@@ -1281,8 +1359,17 @@ class Finestra(wx.Frame):
             if isinstance(testo, ApriTag):
                 wx.CallAfter(self._tag_dal_nucleo, testo)
                 continue
+            if isinstance(testo, ApriSvizzero):
+                wx.CallAfter(self._svizzero_dal_nucleo, testo)
+                continue
+            if isinstance(testo, ApriMessaggio):
+                wx.CallAfter(self._messaggio_dal_nucleo, testo)
+                continue
             if isinstance(testo, ApriImpostazioni):
                 wx.CallAfter(self._impostazioni_dal_nucleo, testo)
+                continue
+            if isinstance(testo, VociCambiate):
+                self._senza_cadere(self._cambia_le_voci, testo.nuove)
                 continue
             if isinstance(testo, Attesa):
                 self._senza_cadere(self._mostra_nella_forma, chiuse, messaggi)
@@ -1854,11 +1941,41 @@ class Finestra(wx.Frame):
         self._ramo_arrivato()
         wx.CallAfter(self._controlla_il_livello)
 
+    def _cambia_le_voci(self, nuove):
+        """Le voci dei menu aperti che hanno un nome nuovo lo prendono, con le
+        scelte che le ricordano. La plancia lo mostra quando si riscrive, alla
+        prossima domanda del nucleo."""
+
+        def nuova(chiave):
+            return nuove.get(chiave, chiave)
+
+        toccati = set()
+        for indice, livello in enumerate(self.albero.livelli):
+            if not nuove.keys() & set(livello.chiavi()):
+                continue
+            toccati.add(indice)
+            livello.voci = [(nuova(chiave), descrizione) for chiave, descrizione in livello.voci]
+            livello.scelta = nuova(livello.scelta)
+            if livello.sito in self.ultime_scelte:
+                self.ultime_scelte[livello.sito] = nuova(self.ultime_scelte[livello.sito])
+        if self.da_selezionare is not None and self.da_selezionare[0] in toccati:
+            self.da_selezionare = (self.da_selezionare[0], nuova(self.da_selezionare[1]))
+        if self.ramo_in_moto is not None and self.ramo_in_moto[1] in toccati:
+            apre, indice, chiave = self.ramo_in_moto
+            self.ramo_in_moto = (apre, indice, nuova(chiave))
+        if self.meta is not None:
+            verso, finale = self.meta
+            self.meta = tuple(nuova(chiave) if indice in toccati else chiave for indice, chiave in enumerate(verso)), nuova(finale)
+
     def _metti_i_menu(self, radice):
         albero = self.plancia
         livelli = self.albero.livelli
         voluta = self.da_selezionare
         self.da_selezionare = None
+        if voluta is not None and voluta[0] >= len(livelli):
+            # Il menu di quella voce si e' chiuso da se': un elenco rimasto
+            # vuoto.
+            voluta = None
         if voluta is None and livelli:
             adesso = len(livelli) - 1
             livello = livelli[adesso]
@@ -2058,7 +2175,8 @@ class Finestra(wx.Frame):
             else:
                 self._scegli(indice, chiave)
         elif dati[0] == "sino" and self.attesa.tipo == "sino":
-            self.faccia.premi(dati[1])
+            if dati[1] != "\r" or self.faccia.invio_buono():
+                self.faccia.premi(dati[1])
         elif dati[0] == "comando":
             _tipo, nodo, cammino = dati
             if nodo.figli:
@@ -2082,6 +2200,22 @@ class Finestra(wx.Frame):
             else:
                 self.vai_all_area()
 
+    def _l_invio_vale(self, evento):
+        """Falso per un Invio tenuto giu': rispondendo a una domanda nell'area
+        e restando premuto sceglieva poi la voce col cursore, e quella dopo
+        (Gabriele, prova dal vivo degli svizzeri, 25 dicembre 2026).
+        Nella plancia Windows segna le ripetizioni. Nell'area NVDA rimanda il
+        tasto tenuto giu' come pressioni nuove: il primo che arriva qui sembra
+        nuovo, e quello dopo il rilascio puo' sembrare ripetuto. Percio' conta
+        il tempo, come in GuardiaInvio: passata la grazia vale sempre; prima,
+        no se e' segnato, o se l'Invio di prima era dell'area."""
+        adesso = time.monotonic()
+        trascorso, self.ultimo_invio = adesso - self.ultimo_invio, adesso
+        if trascorso >= self.grazia_dell_invio:
+            self.invio_dall_area = False
+            return True
+        return not evento.IsAutoRepeat() and not self.invio_dall_area
+
     def _tasto_della_plancia(self, evento):
         """Esc nella plancia vale come Esc nel menu che aspetta, e come Esc
         nella domanda Invio o Esc, su qualunque voce sia il cursore: prima
@@ -2090,6 +2224,11 @@ class Finestra(wx.Frame):
         ramo, e il fuoco torna su quella voce: la voce punto, che prima lo
         chiudeva, dentro i rami non si vede piu' (Gabriele, 16 dicembre
         2026). Nel menu principale Esc resta l'Esc del menu."""
+        if evento.GetKeyCode() not in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            # Dopo un altro tasto l'Invio e' un'altra pressione, e vale subito.
+            self.ultimo_invio = 0.0
+        elif not self._l_invio_vale(evento):
+            return
         if evento.GetKeyCode() == wx.WXK_ESCAPE and not evento.HasAnyModifiers():
             livelli = self.albero.livelli
             if self.attesa.tipo == "menu" and len(livelli) > 1:
@@ -2102,6 +2241,11 @@ class Finestra(wx.Frame):
                 return
             if self.attesa.tipo == "sino":
                 self.faccia.premi("\x1b")
+                return
+            # Dove la modalita' vuole proprio Esc, come l'attesa di uno
+            # svizzero, che legge un tasto solo, le arriva quello (issue 57).
+            if self.attesa.tipo == "area" and self.esc_della_modalita == "\x1b":
+                self.premi_nel_prompt("\x1b")
                 return
             # In Easyfish Esc vale come la voce punto dei comandi: chiude la
             # variante o esce, come Esc chiude i rami dei menu (Gabriele, 17
@@ -2140,6 +2284,9 @@ class Finestra(wx.Frame):
         dove lo vuole la domanda, non dove Windows lo aveva lasciato."""
         evento.Skip()
         if evento.GetActive():
+            # Un Invio tenuto giu' in una finestra appena chiusa non sceglie
+            # la voce della plancia.
+            self.ultimo_invio, self.invio_dall_area = time.monotonic(), False
             wx.CallAfter(self._rimetti_il_fuoco)
 
     def _rimetti_il_fuoco(self):
@@ -2447,6 +2594,39 @@ class Finestra(wx.Frame):
                 richiesta.esito = finestra_tag.modifica(genitore, richiesta.game, self.chiedi_valore, self.annuncia)
                 if genitore is self:
                     self._rimetti_il_fuoco()
+        finally:
+            richiesta.chiuse.set()
+
+    def _svizzero_dal_nucleo(self, richiesta):
+        """Il modulo per creare o cambiare uno svizzero di Lichess (issue
+        57)."""
+        try:
+            if self:
+                from . import finestra_svizzero
+
+                with finestra_svizzero.FinestraSvizzero(self, richiesta.torneo, self.avvisa, richiesta.campo, richiesta.scheda) as dialogo:
+                    dialogo.ShowModal()
+                    richiesta.esito = dialogo.esito
+                if richiesta.esito is not None:
+                    self.faccia.solo_i_tasti_nuovi()
+                self._rimetti_il_fuoco()
+        finally:
+            richiesta.chiuse.set()
+
+    def _messaggio_dal_nucleo(self, richiesta):
+        """Il testo per i membri di una squadra di Lichess (issue 57)."""
+        try:
+            if self:
+                from . import finestra_messaggio
+
+                with finestra_messaggio.FinestraMessaggio(
+                    self, richiesta.nome, richiesta.testo, self.avvisa, self.chiedi_conferma, richiesta.partenza
+                ) as dialogo:
+                    dialogo.ShowModal()
+                    richiesta.esito = dialogo.esito
+                if richiesta.esito is not None:
+                    self.faccia.solo_i_tasti_nuovi()
+                self._rimetti_il_fuoco()
         finally:
             richiesta.chiuse.set()
 

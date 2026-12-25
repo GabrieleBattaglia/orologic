@@ -52,7 +52,7 @@ margin: 1em 0;
 </style>
 </head>
 <body>
-<h1>Guida Utente di Orologic (Versione 9.16.0 - venerdì 25 dicembre 2026)</h1>
+<h1>Guida Utente di Orologic (Versione 9.25.1 - venerdì 25 dicembre 2026)</h1>
 
 <div class="note">
     <p><strong>Nota sulla lingua:</strong> Benché il codice del programma sia localizzabile, questa guida verrà rilasciata soltanto in italiano. Incoraggio gli utenti ad utilizzare i numerosi strumenti online gratuiti, per tradurla automaticamente nella propria lingua madre.</p>
@@ -160,6 +160,10 @@ margin: 1em 0;
 </li>
 <li><a href="#cap-1-8-24">1.8.24. La finestra Tag PGN</a>
 </li>
+<li><a href="#cap-1-8-25">1.8.25. Il modulo del torneo svizzero</a>
+</li>
+<li><a href="#cap-1-8-26">1.8.26. Il messaggio alla squadra</a>
+</li>
 </ul>
 </li>
 </ul>
@@ -207,6 +211,8 @@ margin: 1em 0;
 <li><a href="#cap-2-2-7">2.2.7. Broadcast in locale (broadcast)</a>
 </li>
 <li><a href="#cap-2-2-8">2.2.8. Le varianti di Lichess</a>
+</li>
+<li><a href="#cap-2-2-9">2.2.9. Le squadre e i tornei svizzeri (squadre, solo nella finestra)</a>
 </li>
 </ul>
 </li>
@@ -372,7 +378,7 @@ margin: 1em 0;
     <li><code>Alt+F4</code>: chiude Orologic, come Ctrl+C nel terminale, senza chiedere conferma: la partita aperta si salva, come dice il paragrafo qui sotto.</li>
     <li><code>Ctrl+V</code>: incolla nella console, fino al primo a capo.</li>
 </ul>
-<p>Chiudendo Orologic a partita in corso la partita non si perde. In arbitraggio e contro il motore il PGN va nella cartella <code>pgn</code>, con <code>interrotta</code> nel nome del file; su Lichess va nella stessa cartella la ricostruzione che Orologic fa da sé, senza rete, se la partita è durata più di cinque mosse; in Easyfish la partita si salva se l'hai cambiata dall'ultimo salvataggio. Succede anche quando Orologic si ferma per un errore, quando in quel momento è occupato, per esempio in un'analisi lunga o in attesa della rete, e quando Windows chiude la sessione. Contro il motore il file ha i nomi dei due lati, il tuo e quello del motore, col colore di ciascuno.</p>
+<p>Chiudendo Orologic a partita in corso la partita non si perde. In arbitraggio e contro il motore il PGN va nella cartella <code>pgn</code>, con <code>interrotta</code> nel nome del file; su Lichess va nella stessa cartella la ricostruzione che Orologic fa da sé, senza rete, se la partita è durata più di cinque mosse o è di un torneo; in Easyfish la partita si salva se l'hai cambiata dall'ultimo salvataggio. Succede anche quando Orologic si ferma per un errore, quando in quel momento è occupato, per esempio in un'analisi lunga o in attesa della rete, e quando Windows chiude la sessione. Contro il motore il file ha i nomi dei due lati, il tuo e quello del motore, col colore di ciascuno.</p>
 <p>Tutti i tasti della finestra, finestra per finestra, sono nella sezione 1.8.</p>
 
 <h4 id="cap-1-3-3">1.3.3. Le partite: il cruscotto e gli annunci</h4>
@@ -552,7 +558,7 @@ margin: 1em 0;
 </ul>
 <p>Il programma non è firmato digitalmente: la prima volta Windows può mostrare l'avviso di SmartScreen. È normale: scegli Ulteriori informazioni, poi Esegui comunque.</p>
 <h3 id="cap-1-8">1.8. Tasti rapidi</h3>
-<p>Qui ci sono tutti i tasti della finestra, finestra per finestra, e dentro ogni finestra in ordine alfabetico. Le lettere sottolineate dei pulsanti si premono con Alt. Nelle finestre degli orologi, del prompt di gioco, dei colori, del caffè, di PGN gestione archivi, del PUB e Tag PGN, nella casella dove si scrive un valore e nella finestra che fa scegliere da un elenco, un Invio che si ripete col tasto tenuto giù non conta: vale il tempo di ripetizione dei tasti impostato in Windows, 0,65 secondi con le impostazioni di serie. Gli avvisi e le domande Sì o No sono le finestre di Windows, col No già scelto. Nel terminale, con <code>--cli</code>, valgono i comandi della sezione 1.3.5 e del capitolo 2.</p>
+<p>Qui ci sono tutti i tasti della finestra, finestra per finestra, e dentro ogni finestra in ordine alfabetico. Le lettere sottolineate dei pulsanti si premono con Alt. Nelle finestre degli orologi, del prompt di gioco, dei colori, del caffè, di PGN gestione archivi, del PUB, Tag PGN, del torneo svizzero e del messaggio alla squadra, nella casella dove si scrive un valore e nella finestra che fa scegliere da un elenco, un Invio che si ripete col tasto tenuto giù non conta: vale il tempo di ripetizione dei tasti impostato in Windows, 0,65 secondi con le impostazioni di serie. Gli avvisi e le domande Sì o No sono le finestre di Windows, col No già scelto. Nel terminale, con <code>--cli</code>, valgono i comandi della sezione 1.3.5 e del capitolo 2.</p>
 <h4 id="cap-1-8-1">1.8.1. La finestra principale</h4>
 <p>Valgono nella finestra principale, non nelle finestre aperte sopra.</p>
 <ul>
@@ -568,7 +574,7 @@ margin: 1em 0;
     <li><code>Esc</code>: dentro un ramo lo chiude e riporta il fuoco sulla voce del ramo; nel menu principale vale come Esc nel menu, e nella domanda Invio o Esc risponde Esc, su qualunque voce sia il cursore. In Easyfish vale come la voce punto dei comandi.</li>
     <li><code>Freccia destra</code>: su un ramo di menu: Orologic entra in quel menu.</li>
     <li><code>Freccia sinistra</code>: su un ramo aperto torna al menu di sopra; su una voce del ramo porta al ramo.</li>
-    <li><code>Invio</code>: su un ramo chiuso lo apre, su un ramo aperto lo chiude, su una foglia la sceglie; sulle voci INVIO ed ESC di una domanda manda quel tasto. In partita, su un comando, lo scrive nel prompt e lo manda; se il valore è libero ne scrive l'inizio e porta alla console; su un comando con dei valori apre o chiude il ramo.</li>
+    <li><code>Invio</code>: su un ramo chiuso lo apre, su un ramo aperto lo chiude, su una foglia la sceglie; sulle voci INVIO ed ESC di una domanda manda quel tasto. In partita, su un comando, lo scrive nel prompt e lo manda; se il valore è libero ne scrive l'inizio e porta alla console; su un comando con dei valori apre o chiude il ramo. Tenuto giù vale una volta sola.</li>
 </ul>
 
 <h4 id="cap-1-8-3">1.8.3. La console</h4>
@@ -839,6 +845,25 @@ margin: 1em 0;
     <li><code>Alt+a</code> o <code>Esc</code>: Annulla, che lascia la partita com'era.</li>
 </ul>
 
+<h4 id="cap-1-8-25">1.8.25. Il modulo del torneo svizzero</h4>
+<p>Le voci crea e modifica delle squadre di Lichess, sezione 2.2.9.</p>
+<ul>
+    <li><code>Tab</code> e <code>Maiuscolo+Tab</code>: passano da un campo all'altro.</li>
+    <li><code>Frecce</code>: nel giorno d'inizio passano da un giorno all'altro, e dall'ultimo tornano al primo; negli elenchi cambiano la scelta.</li>
+    <li><code>Invio</code>: crea o cambia il torneo, dopo la rilettura e la conferma. Nella descrizione va a capo.</li>
+    <li><code>Alt+c</code>: Crea il torneo, o Cambia il torneo.</li>
+    <li><code>Alt+a</code> o <code>Esc</code>: Annulla.</li>
+</ul>
+
+<h4 id="cap-1-8-26">1.8.26. Il messaggio alla squadra</h4>
+<p>La voce messaggio delle squadre di Lichess, sezione 2.2.9.</p>
+<ul>
+    <li><code>Invio</code>: va a capo.</li>
+    <li><code>Tab</code>: va ai pulsanti.</li>
+    <li><code>Alt+c</code>: Continua, che controlla la lunghezza e passa alla rilettura.</li>
+    <li><code>Alt+a</code> o <code>Esc</code>: Annulla, che se hai scritto qualcosa prima lo chiede.</li>
+</ul>
+
 <h2 id="cap-2">2. Opzioni del Menu Principale</h2>
 <p>All'avvio di Orologic, vieni accolto da una schermata di benvenuto. Nella finestra le opzioni del menu principale sono nella plancia; nel terminale, digitando <code>?</code> e premendo Invio verranno mostrate. Ecco una descrizione di ciascuna di esse.</p>
 
@@ -938,7 +963,7 @@ margin: 1em 0;
 
 
 <h5 id="cap-2-1-5-2">2.1.5.2 Statistiche sull'uso del tempo ("Dove ho consumato il mio tempo?")</h5>
-<p>Al termine di una partita in modalità <strong>Arbitraggio</strong> o <strong>Lichess</strong>, se sono state giocate almeno 8 semimosse (4 mosse complete) per l'arbitraggio o più di 10 semimosse per Lichess, Orologic ti chiederà tramite la funzione <code>enter_escape</code> se desideri visualizzare un report sull'uso del tempo di riflessione per entrambi i colori.</p>
+<p>Al termine di una partita in modalità <strong>Arbitraggio</strong> o <strong>Lichess</strong>, se sono state giocate almeno 8 semimosse (4 mosse complete) per l'arbitraggio o più di 10 semimosse per Lichess, Orologic ti chiederà tramite la funzione <code>enter_escape</code> se desideri visualizzare un report sull'uso del tempo di riflessione per entrambi i colori. Per le partite giocate dall'attesa di un torneo svizzero lo chiede quando lasci l'attesa, sezione 2.2.9.</p>
 <p>Se rispondi affermativamente, verranno stampate a schermo le seguenti informazioni analitiche:</p>
 <ul>
     <li><strong>Classifica delle mosse:</strong> Una lista di tutte le mosse ordinate da quella su cui è stato speso più tempo a quella più rapida, formattate per comodità in righe da 10 mosse ciascuna.</li>
@@ -954,14 +979,15 @@ margin: 1em 0;
 <p>Il token si crea una volta sola, così.</p>
 <ol>
   <li>Entra su lichess.org col tuo browser, se non l'hai già fatto: la pagina del token è solo per chi ha fatto l'accesso.</li>
-  <li>In Orolichess scegli la voce login e premi un tasto: il browser si apre sulla pagina di Lichess Nuovo token di accesso, già compilata dalla versione 9.13.6. La descrizione è Orologic, e sotto Cosa può fare il token in tua vece sono già spuntati i nove permessi che servono: Leggi le sfide in arrivo; Invia, accetta e rifiuta le sfide; Disputa partite a tavolino tramite API; Leggi l'attività dei problemi; Solve puzzles, che Lichess non ha ancora tradotto; Leggi i giocatori seguiti; Segui e smetti di seguire altri giocatori; Invia messaggi privati ad altri giocatori; Crea, aggiorna e partecipa a tornei. Non serve spuntarne altri. Se Lichess ti mostra la pagina in un'altra lingua, le caselle hanno i nomi di quella lingua, ma sono le stesse.</li>
+  <li>In Orolichess scegli la voce login e premi un tasto: il browser si apre sulla pagina di Lichess Nuovo token di accesso, già compilata dalla versione 9.13.6. La descrizione è Orologic, e sotto Cosa può fare il token in tua vece sono già spuntati gli undici permessi che servono: Leggi le sfide in arrivo; Invia, accetta e rifiuta le sfide; Disputa partite a tavolino tramite API; Leggi l'attività dei problemi; Solve puzzles, che Lichess non ha ancora tradotto; Leggi i giocatori seguiti; Segui e smetti di seguire altri giocatori; Invia messaggi privati ad altri giocatori; Crea, aggiorna e partecipa a tornei; Leggi le informazioni private della squadra; Unisciti a e abbandona squadre. Non serve spuntarne altri. Se Lichess ti mostra la pagina in un'altra lingua, le caselle hanno i nomi di quella lingua, ma sono le stesse.</li>
   <li>Premi il pulsante in fondo alla pagina, che crea il token.</li>
   <li>Lichess torna all'elenco dei tuoi token e mostra quello nuovo con questo avviso: Assicurati di copiare adesso il tuo nuovo token di accesso. Non potrai più visualizzarlo in seguito! <strong>È proprio così: Lichess mostra il token una volta sola.</strong> Se lasci la pagina, la ricarichi o chiudi il browser prima di averlo copiato, non lo rivedi più, e devi crearne un altro. Quindi copialo subito: con NVDA lo trovi poco sotto l'avviso; selezionalo tutto, dalla <code>l</code> di <code>lip_</code> all'ultimo carattere, e copialo con Control+C, senza spazi prima o dopo.</li>
   <li>Torna a Orologic, incolla il token con Control+V dove te lo chiede e premi Invio. Mentre lo incolli i caratteri non si vedono, come in una password. Orologic lo controlla con Lichess e ti dà il benvenuto col tuo nome utente.</li>
 </ol>
 <p>Se il token l'hai perso prima di incollarlo, nessun problema: ripeti dal punto 2. Quello vecchio resta nell'elenco dei token di Lichess ma non serve a niente, e da lì lo puoi cancellare. Se il browser non si apre, Orologic ti scrive l'indirizzo da aprire a mano. Se Orologic ti dice che il token non è valido, di solito è stato copiato a metà o con uno spazio in più: ricopialo, se la pagina è ancora aperta, o creane uno nuovo.</p>
 <p>Il token resta nel file <code>settings\secrets.json</code> della cartella di Orologic, quindi non devi rifare il login a ogni avvio. Trattalo come una password: non mandarlo a nessuno, nemmeno a chi ti aiuta con Orologic. Se pensi che qualcuno l'abbia visto, cancellalo dalla pagina dei tuoi token su Lichess, <code>lichess.org/account/oauth/token</code>, e creane uno nuovo col login. La voce logout lo toglie da Orologic.</p>
-<p>Un token creato prima della versione 9.13.6 può non avere tutti i permessi: per esempio, senza quello dei tornei, <code>tournament:write</code>, non ti iscrivi alle arene, e Orologic te lo dice. Basta fare logout e poi login: la pagina nuova ha già tutte le caselle giuste.</p>
+<p>Un token creato prima della versione 9.13.6 può non avere tutti i permessi: per esempio, senza quello dei tornei, <code>tournament:write</code>, non ti iscrivi alle arene, e Orologic te lo dice. Basta fare logout e poi login: la pagina nuova ha già tutte le caselle giuste. Lo stesso vale per i permessi delle squadre, <code>team:read</code> e <code>team:write</code>, chiesti dalla versione 9.17.0. Dopo il login Orologic ti dice se ne manca qualcuno.</p>
+<p>Un permesso il login non lo chiede: <code>team:lead</code>, che serve solo a chi guida una squadra, per scrivere ai membri, sezione 2.2.9. Permette anche di accettare e allontanare i membri, e Orologic lo usa solo per i messaggi. Quando serve, Orologic lo spiega e apre la pagina di un token nuovo, che prende il posto di quello di adesso. Dopo un logout e un login normali si perde, e la voce messaggio lo chiede di nuovo.</p>
 
 <h4 id="cap-2-2-2">2.2.2. Funzionalità Principali</h4>
 <ul>
@@ -974,9 +1000,10 @@ margin: 1em 0;
     <li><strong>Sfide in arrivo:</strong> Finché sei in Orolichess con il tuo token, Orologic ascolta in sottofondo gli avvisi di Lichess. Quando qualcuno ti sfida lo senti subito, con un din-don e una riga che dice chi ti sfida, a che variante e cadenza e se la partita vale per il punteggio, ovunque tu sia in Orolichess: nei menu, mentre guardi una partita o risolvi un puzzle. Durante una tua partita senti solo il din-don, per non coprire le mosse. Appena entri in Orolichess vengono annunciate anche le sfide già in attesa, e se lo sfidante ritira la sua sfida Orologic te lo dice. Se la sfida arriva mentre sei fermo nel menu principale di Orolichess, dalla versione 8.37.0, dopo l'annuncio Orologic ti chiede se vuoi rispondere subito: INVIO ti porta alle sfide, ESC ti lascia nel menu, che si ridisegna con la voce Sfide già al suo posto.</li>
     <li><strong>La voce Sfide:</strong> dalla versione 8.46.0 il menu principale di Orolichess mostra la voce Sfide ogni volta che ci sono sfide in attesa, ricevute o mandate da te, e dice quante sono e con chi, per esempio «Sfide: 1 ricevuta da Mario, 2 inviate a Cris e Luca»; oltre tre nomi dice solo il numero. Dentro trovi un elenco unico, dove ogni riga dice il verso, l'avversario, la variante se non è la classica, la cadenza e se vale per il punteggio, per esempio «inviata a Cris, corrispondenza, 2 giorni per mossa, amichevole». Scelta una sfida ricevuta, INVIO la accetta e ti porta in partita, <code>r</code> la rifiuta, ESC torna all'elenco; una sfida che Orologic non sa giocare, in una variante che non conosce o col bullet, all'INVIO si rifiuta, e Orologic ti dice perché; scelta una tua, INVIO la ritira ed ESC la lascia. Lo stesso elenco si apre da Gioca una partita, alla voce Sfide in attesa, ricevute e inviate.</li>
     <li><strong>Osserva (Spectate):</strong> Guarda le partite in corso dei Grandi Maestri o dei tuoi amici, con la possibilità di ispezionare la scacchiera e ascoltare i tempi in tempo reale.</li>
-    <li><strong>Tornei arena:</strong> Consulta i tornei arena di Lichess in corso e in arrivo. Scegli prima la cadenza, bullet, blitz, rapido, classico o tutte, e Orologic elenca i tornei, prima quelli in corso per ora di fine e poi quelli in arrivo per ora d'inizio, ciascuno con nome, tempo di riflessione, variante se non è quella classica, numero di giocatori e orario. La cadenza è quella che usa Lichess: tempo base più quaranta volte l'incremento. Scelto un torneo, ne senti la scheda: cadenza e durata, se vale per il punteggio, giocatori, quanto manca all'inizio o alla fine, l'apertura obbligata nei tornei tematici, le condizioni per partecipare e, se sei connesso, se le soddisfi e a che posto sei. Dalla scheda puoi ascoltare la classifica dei primi cinquanta, a pagine di venti, o copiare negli appunti il link del torneo, per aprirlo nel browser. I tornei svizzeri, che Lichess elenca solo attraverso le squadre, verranno dopo.</li>
+    <li><strong>Tornei arena:</strong> Consulta i tornei arena di Lichess in corso e in arrivo. Dalla versione 9.21.0, nella finestra, ci sono solo quelli che Orologic gioca, rapid e classici; la voce Arene ufficiali di Lichess delle impostazioni, sezione 2.10.2, li mostra tutti. Scegli prima la cadenza, e Orologic elenca i tornei, prima quelli in corso per ora di fine e poi quelli in arrivo per ora d'inizio, ciascuno con nome, tempo di riflessione, variante se non è quella classica, numero di giocatori e orario. La cadenza è quella che usa Lichess: tempo base più quaranta volte l'incremento. Scelto un torneo, ne senti la scheda: cadenza e durata, se vale per il punteggio, giocatori, quanto manca all'inizio o alla fine, l'apertura obbligata nei tornei tematici, le condizioni per partecipare e, se sei connesso, se le soddisfi e a che posto sei. Dalla scheda puoi ascoltare la classifica dei primi cinquanta, a pagine di venti, o copiare negli appunti il link del torneo, per aprirlo nel browser.</li>
     <li><strong>Giocare un torneo arena:</strong> dalla versione 8.35.0, se sei connesso, dalla scheda di un torneo non finito puoi iscriverti, e poi entrare nell'attesa, metterti in pausa o ritirare l'iscrizione; se sei in pausa la scheda lo dice, e la voce attesa ti rimette in gioco senza chiederti di nuovo password o squadra. Si giocano soltanto i tornei rapid e classici: Orologic usa le stesse API delle scacchiere elettroniche, e Lichess le esclude dal bullet e dal blitz, anche nei tornei. Le varianti di Lichess si giocano tutte, come nelle altre partite di Orolichess, sezione 2.2.8. Negli altri tornei la scheda te lo ricorda in una riga, e l'iscrizione non c'è. Ai tornei privati Orologic chiede la password, alle battaglie a squadre la squadra.</li>
     <li><strong>L'attesa del torneo:</strong> dopo l'iscrizione entri nell'attesa, una riga che si riscrive ogni secondo con quanto manca all'inizio, oppure con il tuo posto, i tuoi punti e quanto manca alla fine, e In pausa davanti, se lo sei. La voce la dice quando cambiano il posto, i punti o lo stato del torneo, e tace sui secondi; la barra braille la segue sempre. Lichess abbina solo chi è presente, e l'attesa glielo ricorda ogni cinquanta secondi; quando Lichess ti abbina senti un richiamo, una riga ti dice contro chi giochi e la partita si apre da sola. A fine partita, dopo le solite domande sui tempi, torni nell'attesa e Lichess può abbinarti di nuovo. Nell'attesa i tasti sono pochi e senza INVIO: <code>c</code> la classifica dei primi cinquanta, <code>s</code> la scheda del torneo, <code>g</code> riapre una tua partita del torneo ancora in corso, per esempio dopo che ne sei uscito con il punto, <code>?</code> l'aiuto, ESC esce. Se esci a torneo iniziato Orologic ti mette in pausa, così Lichess non ti abbina mentre sei altrove, e punti e serie restano; prima dell'inizio resti iscritto, e ti basta rientrare nell'attesa quando il torneo comincia. Alla fine del torneo senti un arpeggio e il posto in cui sei arrivato. Se una partita di torneo comincia mentre sei fuori dall'attesa, Orologic te lo annuncia: la trovi in Riprendi partita in corso.</li>
+    <li><strong>Le squadre e i tornei svizzeri:</strong> nella finestra, dalla versione 9.18.0, le squadre di Lichess, i loro tornei, gli svizzeri da giocare e, se guidi una squadra, quelli da creare. Li racconta la sezione 2.2.9.</li>
 </ul>
 
 <h4 id="cap-2-2-3">2.2.3. Comandi Durante il Gioco Online</h4>
@@ -992,8 +1019,9 @@ margin: 1em 0;
     <li><code>.v</code>: Nelle partite di variante, giocate o guardate, dice il nome della variante, le tasche in Crazyhouse o gli scacchi dati in Three-check, e la regola in poche frasi. Negli scacchi standard e in Chess960 il comando non c'è.</li>
     <li><strong>Premoves:</strong> Se inserisci una mossa valida mentre tocca all'avversario, questa verrà memorizzata come "premove" e giocata istantaneamente appena il turno passerà a te. È utilissima nei lampo: in una riconquista obbligata, o quando devi solo riprendere un pezzo, la premove ti fa risparmiare l'intero tempo di reazione. Se l'avversario gioca qualcosa che rende illegale la tua premove, Orologic te lo dice e la annulla, lasciandoti giocare normalmente.</li>
 </ul>
+<p>Nelle partite dei tornei svizzeri alcune cose cambiano. La patta non si offre e non si reclama prima di trenta mosse per parte. Le mosse non si ritirano, la partita non si annulla, e se l'avversario se ne va non si reclama, perché perde a tempo. Se provi uno di questi comandi Orologic te lo dice. Scaduto il tempo per la prima mossa parte l'orologio di chi deve muovere, e chi non muove mai perde e va in pausa.</p>
 <p>Un avvertimento che vale la pena di conoscere prima di trovarcisi: uscire dalla visuale della partita con il punto non equivale ad abbandonare. Se chiudi la finestra di gioco, su Lichess la partita resta in corso e il tuo orologio continua a scorrere: per lasciarla davvero devi scrivere <code>resign</code>. La differenza è ricordata anche dall'elenco dei comandi che ottieni con <code>.?</code>.</p>
-<p>Quando la partita finisce, se è durata più di cinque mosse, Orologic scarica da Lichess il PGN ufficiale, lo salva nella cartella pgn e lo copia negli appunti. È un PGN pulito: i tag che Lichess mette di solito, come giocatori, Elo, cadenza e apertura, poi la lista delle mosse e il risultato, senza commenti. Se a fine partita chiedi di vedere come hai usato il tempo, Orologic ti domanda anche se salvare i tempi mossa nel PGN: rispondendo di sì, ogni mossa porta nel commento il tempo rimasto sull'orologio, tag <code>%clk</code>. Lo stesso PGN pulito viene salvato al termine delle partite che osservi.</p>
+<p>Quando la partita finisce, se è durata più di cinque mosse o è di un torneo, Orologic scarica da Lichess il PGN ufficiale, lo salva nella cartella pgn e lo copia negli appunti. È un PGN pulito: i tag che Lichess mette di solito, come giocatori, Elo, cadenza e apertura, poi la lista delle mosse e il risultato, senza commenti. Se a fine partita chiedi di vedere come hai usato il tempo, Orologic ti domanda anche se salvare i tempi mossa nel PGN: rispondendo di sì, ogni mossa porta nel commento il tempo rimasto sull'orologio, tag <code>%clk</code>. Lo stesso PGN pulito viene salvato al termine delle partite che osservi.</p>
 
 <h4 id="cap-2-2-4">2.2.4. Storia Elo e Sonificazione (storia)</h4>
 <p>Questa funzionalità (disponibile dal menu principale di Orolichess per l'utente loggato, e dal sottomenu del Profilatore per qualsiasi altro giocatore cercato) ti permette di analizzare nel dettaglio l'evoluzione dell'Elo del giocatore nel tempo e di ascoltarla tramite sonificazione acustica.</p>
@@ -1012,7 +1040,7 @@ margin: 1em 0;
 </ul>
 
 <h4 id="cap-2-2-5">2.2.5. Statistiche Elo di Fine Partita e Variazione della Media</h4>
-<p>Al termine di ogni partita classificata giocata su Lichess (che sia durata più di 5 mosse), Orologic calcola e visualizza automaticamente un report dettagliato sull'impatto del nuovo Elo sul tuo storico personale. Il report analizza i seguenti aspetti:</p>
+<p>Al termine di ogni partita classificata giocata su Lichess (che sia durata più di 5 mosse), Orologic calcola e visualizza automaticamente un report dettagliato sull'impatto del nuovo Elo sul tuo storico personale. Nelle partite giocate dall'attesa di un torneo svizzero il report non è automatico: Orologic ti chiede se lo vuoi quando lasci l'attesa, sezione 2.2.9. Il report analizza i seguenti aspetti:</p>
 <ul>
     <li><strong>Posizionamento Storico:</strong> Mostra il posizionamento del nuovo Elo calcolato rispetto al minimo e al massimo storici mai registrati, indicando il posizionamento percentuale esatto (es. <code>Minimo / Valore inserito (posizionamento) / Massimo: 1450 / 1520=(45.321%) / 1600</code>). Una percentuale vicina al 100% indica che ti stai avvicinando al tuo record storico assoluto!</li>
     <li><strong>Frequenza dell'Elo:</strong> Indica quante volte nel tuo storico hai già raggiunto esattamente quel preciso punteggio Elo (es. <code>L'elo inserito, 1520, compare altre 3 volte in questa lista</code>), per darti la percezione di quante volte hai navigato in quella specifica fascia di forza.</li>
@@ -1046,6 +1074,52 @@ margin: 1em 0;
 </ul>
 <p>Il cruscotto della finestra, <code>.s</code> e, nella scacchiera interattiva, <code>T</code> dicono anche quello che dai pezzi sulla scacchiera non si vede: le tasche di Crazyhouse e gli scacchi già dati di Three-check. Nel materiale di Crazyhouse contano anche i pezzi in tasca. Quando una mossa non vale per la regola della variante, Orologic dice quale: in Antichess che c'è una presa obbligatoria, in Racing Kings che darebbe scacco, in Atomic che esploderebbe anche il tuo Re, in Crazyhouse perché il lancio non si può fare. Lo stesso vale per una premossa che, arrivato il tuo turno, la variante non permette. A fine partita dice come è finita: terzo scacco, re al centro, re al traguardo, re esploso, o chi è rimasto senza pezzi o senza mosse.</p>
 <p>Il PGN si salva col nome della variante nell'intestazione <code>Variant</code>. L'analisi e Easyfish non aprono le partite di queste varianti, perché il motore sa solo gli scacchi e Chess960: per rivederle c'è il sito di Lichess.</p>
+
+<h4 id="cap-2-2-9">2.2.9. Le squadre e i tornei svizzeri (squadre, solo nella finestra)</h4>
+<p>La voce <code>squadre</code> di Orolichess apre le squadre di Lichess, i gruppi di giocatori che organizzano i loro tornei. Lichess elenca i tornei svizzeri soltanto attraverso le squadre: per giocarne uno si passa quindi da qui.</p>
+<ul>
+    <li><strong>mie:</strong> le squadre di cui fai parte. Serve il login.</li>
+    <li><strong>cerca:</strong> cerca una squadra per nome. I risultati sono a pagine di quindici, fino alla quarantesima, e le voci avanti e indietro le cambiano.</li>
+    <li><strong>proposte:</strong> nove squadre scelte da Gabriele: Lichess Swiss, che ha gli svizzeri ufficiali, e otto di giocatori ciechi. Come cerca, funziona anche senza login.</li>
+    <li><strong>organizza:</strong> le squadre che guidi, per creare tornei e scrivere ai membri.</li>
+</ul>
+<p><strong>La scheda di una squadra</strong> dice quanti membri ha, chi la guida, se è aperta, se ne fai parte e la descrizione. Se sei un membro leggi quella riservata, quando c'è. Da qui si entra e si esce, col permesso <code>team:write</code> del token, sezione 2.2.1.</p>
+<ul>
+    <li>In una squadra aperta si entra subito. Una chiusa chiede un messaggio per chi la guida, da 30 a 2000 caratteri, e poi decidono loro: finché aspetti, la scheda offre di cancellare la richiesta. Una richiesta rifiutata, per Lichess, resta uguale a una in attesa.</li>
+    <li>Se la squadra ha una password, Orologic la chiede. Il messaggio e la password lasciati vuoti rinunciano.</li>
+    <li>Uscire chiede conferma, perché Lichess ti ritira anche dai tornei svizzeri della squadra. Chi è l'unico amministratore di una squadra non può uscirne.</li>
+</ul>
+<p><strong>I tornei di una squadra</strong> stanno nelle voci svizzeri e arene, divisi in tornei in corso, in arrivo e finiti; di quelli finiti si leggono gli ultimi cinquanta. Se sono più di venti scegli prima la cadenza. Per quelli in arrivo di Lichess Swiss, che sono tanti, servono circa nove secondi. Le arene si aprono con la scheda dei tornei arena, sezione 2.2.2.</p>
+<p><strong>La scheda di uno svizzero</strong> dice tempo, turni, se vale per il punteggio, giocatori, quanto manca all'inizio o al prossimo turno, le condizioni, se serve una password e se sei iscritto. Orologic gioca gli svizzeri rapid e classici, con tutte le varianti: per gli altri la scheda dice perché non si giocano. La classifica ha i mezzi punti e lo spareggio. In uno svizzero nessuno viene eliminato: a ogni turno Lichess abbina giocatori con punti vicini.</p>
+<p><strong>Iscriversi.</strong> Per la voce iscriviti devi far parte della squadra: se non ci sei ancora, Orologic ti propone di entrarci. Se serve una password la chiede. Ci si può iscrivere anche a torneo cominciato, finché il turno in corso non supera la metà. Se non soddisfi le condizioni Orologic te lo dice: con una condizione sull'Elo Lichess rifiuta sempre chi ha un punteggio ancora provvisorio, anche se il numero sta nei limiti.</p>
+<p><strong>L'attesa.</strong> Dopo l'iscrizione, o con la voce attesa, l'area centrale mostra il torneo come mostra una partita: righe da percorrere con le frecce, che si aggiornano da sole col cursore che resta dov'è. Dall'alto ci sono il turno, le partite ancora in corso, gli orologi dell'ultima quando ne resta una sola, quanto manca al prossimo turno, il tuo posto coi punti, e i vicini in classifica, due sopra e due sotto. Gli orologi dell'ultima partita arrivano da Lichess con tre semimosse di ritardo: quelli veri segnano un po' meno. La voce parla solo quando cambia qualcosa: un turno nuovo, l'ultima partita, la fine del turno, l'ora del prossimo. Fra un turno e l'altro passa di solito un minuto nel rapid e cinque nel classico, contati dalla fine dell'ultima partita. A ogni turno la tua partita si apre da sola, e se riposi Orologic te lo dice: vale un punto.</p>
+<ul>
+    <li><code>c</code>: la classifica dei primi cinquanta, con in fondo i tuoi vicini se sei più giù, o di nuovo solo i tuoi vicini.</li>
+    <li><code>s</code>: la scheda del torneo, o di nuovo i tuoi vicini.</li>
+    <li><code>g</code>: riapre la tua partita in corso nel torneo, se ne sei uscito.</li>
+    <li><code>?</code>: l'aiuto.</li>
+    <li><code>Invio</code>: aggiorna subito.</li>
+    <li><code>Esc</code>: esce. Prima dell'inizio resti iscritto, e Lichess ti abbina anche se non ci sei: se non puoi giocare, togli l'iscrizione con la voce ritirati della scheda. A torneo iniziato Orologic chiede se metterti in pausa: se resti iscritto, Lichess ti abbina anche quando non ci sei. In pausa ti mette anche la voce ritirati; si rientra con la voce attesa, e i punti restano.</li>
+</ul>
+<p>A torneo finito senti il riepilogo: posto, punti sul totale, spareggio, Elo prima e dopo, e una riga per ogni turno. Quando lasci l'attesa, anche prima della fine del torneo, puoi avere i tempi e il resoconto delle partite che hai giocato da lì: fra un turno e l'altro Orologic non li chiede, per non farti perdere quello dopo.</p>
+<p><strong>Creare uno svizzero.</strong> Chi guida una squadra trova la voce organizza nel menu squadre e nella scheda della squadra. Se Lichess non ti nomina fra chi la guida, la scheda non ha la voce, e quella del menu squadre non elenca la squadra: fatti rendere visibile da chi la amministra. Le squadre nuove si creano solo sul sito: a chi non ne guida nessuna la voce organizza propone di aprire la pagina, dove Lichess mostra un captcha di scacchi da fare col mouse, che con la modalità non vedenti del sito non c'è. La voce crea apre un modulo, coi tasti della sezione 1.8.25, che parte da 30+0, cinque turni, valido per l'Elo.</p>
+<ul>
+    <li><strong>Nome:</strong> da 2 a 30 caratteri; vuoto lo sceglie Lichess.</li>
+    <li><strong>Tempo, incremento e turni:</strong> da 3 a 100 turni. Bullet e blitz si possono creare, ma Orologic ti avvisa che non li gioca.</li>
+    <li><strong>Intervallo fra i turni:</strong> automatico, o da cinque secondi a sette giorni.</li>
+    <li><strong>Inizio:</strong> il giorno, fra i trentuno da oggi, l'ora e i minuti. Se a quell'ora ci sono meno di due iscritti, Lichess rimanda di due minuti alla volta, e dopo un'ora cancella il torneo.</li>
+    <li><strong>Variante</strong> e <strong>Vale per l'Elo</strong>.</li>
+    <li><strong>Condizioni per iscriversi:</strong> Elo minimo e massimo, partite classificate, età dell'account, solo giocatori con un titolo, solo chi ha giocato il suo ultimo svizzero.</li>
+    <li><strong>Password</strong> e <strong>descrizione</strong>, tutte e due facoltative.</li>
+</ul>
+<p>Alla fine Orologic rilegge tutto e chiede conferma: Invio crea il torneo, Esc torna al modulo coi tuoi dati. Se Lichess rifiuta qualcosa, il modulo si riapre sul campo da correggere. Creato il torneo si apre la sua scheda, da cui ti iscrivi e copi il link. Lichess accetta dodici tornei nuovi al giorno.</p>
+<p><strong>Gestire uno svizzero.</strong> Nella scheda di un torneo creato da te, finché non è finito, c'è la voce gestisci.</p>
+<ul>
+    <li><strong>modifica:</strong> apre lo stesso modulo coi dati di adesso, e prima di mandarle rilegge solo le cose che cambiano. Lichess non fa rileggere l'intervallo, le condizioni, la password e la descrizione: partono da com'è adesso, o da un campo vuoto, e se non li tocchi restano come sono. Le condizioni di adesso si leggono in un campo loro. La password si toglie con la sua casella; la descrizione si cambia, ma non si svuota. A torneo cominciato tempo, inizio e variante non si cambiano, e i turni non scendono sotto quello in corso. Se cambi il tempo ma non l'intervallo, resta quello di prima, e Orologic te lo ricorda.</li>
+    <li><strong>chiudi:</strong> prima dell'inizio il torneo sparisce, dopo finisce con la classifica di quel momento. La domanda dice che cosa succede.</li>
+    <li><strong>messaggio:</strong> annuncia il torneo ai membri della squadra. Il testo parte già coi dati del torneo e il link; l'ora ha accanto lo scarto da UTC, perché chi legge può vivere in un altro paese.</li>
+</ul>
+<p><strong>Scrivere ai membri.</strong> La voce messaggio c'è anche nel menu organizza. Il testo va da 3 a 9000 caratteri, e i tasti della finestra sono nella sezione 1.8.26. Prima dell'invio Orologic lo rilegge, dice quanti membri ha la squadra e chiede conferma. Arriva a chi non ha spento gli avvisi della squadra, e si legge nella sua pagina. Lichess accetta dieci messaggi ogni sette giorni per squadra, contando quelli mandati dal sito e da chi la guida con te. Serve il permesso <code>team:lead</code>, che la prima volta Orologic ti spiega e ti fa aggiungere, sezione 2.2.1.</p>
 
 <h3 id="cap-2-3">2.3. Analizza una Partita (analizza)</h3>
 <p>Questa potente modalità ti permette di rivedere una partita, aggiungere commenti e ottenere analisi da un motore scacchistico.</p>
@@ -1477,7 +1551,7 @@ margin: 1em 0;
 
 <h4 id="cap-2-10-2">2.10.2. Il sottomenu Impostazioni (impostazioni)</h4>
 <p><strong>Nella finestra</strong> tutte le impostazioni stanno in un luogo solo, che si apre con <code>Ctrl+virgola</code> da qualunque punto, o con la voce <code>impostazioni</code> del menu principale. È un elenco, una riga per voce, con il nome e il valore di adesso, per esempio <code>Volume dei suoni: 40%</code>. Invio su una riga apre la sua scelta: una lista, un campo per un numero o un testo, che ha per etichetta la domanda del terminale, oppure un secondo elenco. Esc chiude. Con <code>Maiuscolo+Tab</code> vai al filtro: restano solo le voci il cui nome contiene quello che scrivi, senza badare a maiuscole e accenti, e Invio nel filtro torna all'elenco.</p>
-<p>Le voci sono quelle del terminale, una per valore: il tempo e le linee dell'analisi e le tre soglie, il tuo nome, che nella finestra puoi anche togliere lasciando il campo vuoto, il motore, i nomi, il prompt, le righe che l'area principale conserva, 200 di partenza, oltre le quali le più vecchie se ne vanno, il salvataggio automatico, lo stile dei menu, l'ordine d'uso dei menu e il suo azzeramento, sezione 2.10.6, i colori e le dimensioni dei caratteri, sezione 2.10.9, e il volume. Poi le cinque voci degli annunci, sezione 1.3.3, e la Lingua, che vale dal riavvio. In fondo tre voci comuni a tutti i programmi di Gabriele con la finestra: Offrimi un caffè, sezione 6, Entra al PUB e Chiedi aiuto al PUB, sezione 4. Prima di queste, la voce Pulizia apre la finestra della pulizia dei file, sezione 1.4, e la voce Installa il componente per NVDA apre il pacchetto del componente, sezione 1.3.6.</p>
+<p>Le voci sono quelle del terminale, una per valore: il tempo e le linee dell'analisi e le tre soglie, il tuo nome, che nella finestra puoi anche togliere lasciando il campo vuoto, il motore, i nomi, il prompt, le righe che l'area principale conserva, 200 di partenza, oltre le quali le più vecchie se ne vanno, il salvataggio automatico, le arene ufficiali di Lichess da mostrare, solo quelle che Orologic gioca o tutte, lo stile dei menu, l'ordine d'uso dei menu e il suo azzeramento, sezione 2.10.6, i colori e le dimensioni dei caratteri, sezione 2.10.9, e il volume. Poi le cinque voci degli annunci, sezione 1.3.3, e la Lingua, che vale dal riavvio. In fondo tre voci comuni a tutti i programmi di Gabriele con la finestra: Offrimi un caffè, sezione 6, Entra al PUB e Chiedi aiuto al PUB, sezione 4. Prima di queste, la voce Pulizia apre la finestra della pulizia dei file, sezione 1.4, e la voce Installa il componente per NVDA apre il pacchetto del componente, sezione 1.3.6.</p>
 <p><strong>Nel terminale</strong> le impostazioni sono un sottomenu, come sempre:</p>
 <p>La voce <code>impostazioni</code> del menu principale apre un sottomenu che raccoglie tutto quello che si configura una volta e si cambia di rado. Fino alla versione 8.20 il motore, i nomi e il volume stavano nel menu principale, e le altre impostazioni erano un'unica sequenza di domande da attraversare tutta per cambiarne una sola. Come per gli orologi, si resta nel sottomenu finché non si digita il punto, così si possono sistemare più cose di seguito. Le voci sono otto. Le due che sono interruttori dicono nell'etichetta com'è messa la cosa in quel momento, per esempio "Salvataggio automatico: non attivo": sceglierle basta a cambiare stato, senza domande in più, e al giro dopo il menu dice il valore nuovo. Anche il motore, il prompt e il volume si presentano con il loro stato, cioè il nome del motore in uso, il modello del prompt e il volume su cento.</p>
 <ul>

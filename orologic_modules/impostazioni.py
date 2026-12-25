@@ -68,6 +68,7 @@ VOCI = (
     "scacchiera_attesa",
     "righe_area",
     "salvataggio",
+    "arene",
     # Lo stile dei menu era stato tolto il 1 dicembre 2026, quando nella
     # finestra non cambiava niente; dalla 9.14.1 la plancia mostra i numeri,
     # e torna con l'ordine d'uso dei menu e il suo azzeramento (issue 89,
@@ -159,6 +160,9 @@ class Impostazioni:
             return _("Quante righe conservo nell'area principale? {n}").format(n=finestra.righe_da_tenere())
         if voce == "salvataggio":
             return _("Salvataggio automatico: {stato}").format(stato=_("attivo") if db.get("autosave_enabled") else _("non attivo"))
+        if voce == "arene":
+            tutte, giocabili = self._valori_delle_arene()
+            return _riga(_("Arene ufficiali di Lichess"), tutte if db.get("arene_tutte") else giocabili)
         if voce == "stile":
             return _("Stile dei menu: {stato}").format(stato=_("numeri") if db.get("menu_numerati") else _("parole"))
         if voce == "ordine_menu":
@@ -191,6 +195,7 @@ class Impostazioni:
             "scacchiera_attesa": self._attesa_della_scacchiera,
             "righe_area": self._righe_dell_area,
             "salvataggio": lambda d: self._interruttore("autosave_enabled", _("Salvataggio automatico"), (_("attivo"), _("non attivo")), d),
+            "arene": lambda d: self._interruttore("arene_tutte", _("Arene ufficiali di Lichess"), self._valori_delle_arene(), d),
             "stile": lambda d: self._interruttore("menu_numerati", _("Stile dei menu"), (_("numeri"), _("parole")), d),
             "ordine_menu": self._ordine_dei_menu,
             "azzera_menu": self._azzera_i_menu,
@@ -338,6 +343,13 @@ class Impostazioni:
             return
         storage.SetValue(chiave, indice == 0)
         _bip_se_salvato()
+
+    @staticmethod
+    def _valori_delle_arene():
+        """Quali arene ufficiali elenca la voce tornei di Orolichess: tutte, o
+        le sole che le API delle scacchiere ammettono (Gabriele, 22 dicembre
+        2026, issue 57)."""
+        return _("tutte, anche bullet e blitz"), _("solo quelle che Orologic gioca, rapid e classiche")
 
     def _ordine_dei_menu(self, dialogo):
         """L'ordine d'uso dei menu, acceso o spento: spento, i menu tornano

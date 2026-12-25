@@ -188,12 +188,99 @@ def comando_della_variante(comando, game_state):
     return True
 
 
+# Le partite piu' corte non si salvano; quelle di un torneo si', purche'
+# abbiano almeno una mossa (Gabriele, 24 dicembre 2026: una vittoria di sette
+# semimosse in uno svizzero era andata persa).
+SEMIMOSSE_NON_SALVATE = 10
+
+
+def di_torneo(game_state):
+    """Vero per una partita di un'arena o di uno svizzero."""
+    return bool(getattr(game_state, "tournament_id", None) or getattr(game_state, "svizzero", None))
+
+
+def si_salva(game_state):
+    """Vero se la partita, a com'e' adesso, si salva."""
+    return len(game_state.move_history) > (0 if di_torneo(game_state) else SEMIMOSSE_NON_SALVATE)
+
+
+def _pgn_ufficiale(game_state):
+    """Il PGN di Lichess, letto come partita, con (partita, motivo)."""
+    import io
+
+    # Lichess, se non gli si dice altro, scrive nei commenti tempi e
+    # valutazioni. Si chiede il PGN pulito, con tag, mosse e risultato, e i
+    # tempi soltanto se l'utente ha scelto di salvarli.
+    tempi = "true" if getattr(game_state, "save_clock_times", False) else "false"
+    url = (
+        f"https://lichess.org/game/export/{game_state.game_id}"
+        f"?clocks={tempi}&evals=false&literate=false"
+    )
+    pgn_text, errore = rete.leggi(url, token=getattr(game_state, "token", None))
+    if errore:
+        # Resta la ricostruzione locale, ma l'utente sa perche'.
+        return None, _("PGN ufficiale non scaricato. {motivo}").format(motivo=errore)
+    try:
+        game = chess.pgn.read_game(io.StringIO(pgn_text or ""))
+    # La partita online continua anche se un dato secondario non si legge:
+    # resta la ricostruzione locale.
+    except Exception:  # noqa: BLE001
+        game = None
+    # Solo una partita vera prende il posto della ricostruzione: una pagina
+    # d'errore la cambiava in una partita vuota (R157).
+    if game is None or game.errors or game.next() is None:
+        return None, _("Il PGN ufficiale non e' una partita: resta la ricostruzione locale.")
+    return game, None
+
+
+def riscrivi_coi_tempi(game_state):
+    """Mette i tempi mossa nel PGN gia' salvato, nello stesso file. Nei
+    tornei svizzeri le domande sui tempi arrivano a torneo finito, quando la
+    partita e' salvata da un pezzo: senza questo ce ne sarebbero due (issue
+    57). Se Lichess non risponde, i tempi sono quelli di Orologic, aggiunti
+    alla partita del file: la ricostruzione al suo posto perderebbe i tag di
+    Lichess, l'Elo e il nome del torneo. Restituisce il percorso, o None."""
+    from .easyfish import pgn_handler
+
+    game_state.save_clock_times = True
+    percorso = getattr(game_state, "percorso_pgn", None)
+    game, motivo = _pgn_ufficiale(game_state)
+    if game is None:
+        print(motivo)
+        game = _dal_file_coi_tempi(game_state, percorso) or _ricostruisci_la_partita(game_state, getattr(game_state, "winner", "*"))
+    return pgn_handler.salva_la_partita(game, percorso=percorso)
+
+
+def _dal_file_coi_tempi(game_state, percorso):
+    """La partita del file gia' salvato, coi tempi di Orologic, o None se il
+    file non c'e' o non si legge. Delle mosse giocate prima di riaprire la
+    partita il tempo non si sa, e non si scrive."""
+    if not percorso:
+        return None
+    try:
+        with open(percorso, encoding="utf-8") as file:
+            game = chess.pgn.read_game(file)
+    except (OSError, ValueError):
+        return None
+    if game is None or game.errors or game.next() is None:
+        return None
+    orologi, spesi = list(getattr(game_state, "clocks_history", [])), list(getattr(game_state, "move_times", []))
+    ignote = 0
+    while ignote < min(len(orologi), len(spesi)) and not orologi[ignote] and not spesi[ignote]:
+        ignote += 1
+    nodo = game
+    for _volta in range(ignote):
+        nodo = nodo.next() or nodo
+    board_utils.AggiungiTempiPgn(nodo, orologi[ignote:], spesi[ignote:])
+    return game
+
+
 def save_lichess_game(game_state, result_str="*"):
     """Il PGN della partita: subito la ricostruzione locale, che non chiede
     la rete, poi il PGN ufficiale di Lichess al suo posto, nello stesso
     file, se arriva. Prima si scaricava per primo il PGN ufficiale, e
     chiudendo Orologic durante lo scaricamento non si salvava niente
-    (R107)."""
+    (R107). Dove e' finito lo dice percorso_pgn."""
     import io
 
     from .easyfish import pgn_handler
@@ -211,6 +298,7 @@ def save_lichess_game(game_state, result_str="*"):
     della_ricostruzione = io.StringIO()
     with strato.raccogli(della_ricostruzione):
         percorso = salva_la_ricostruzione(game_state, result_str, suona=False)
+    game_state.percorso_pgn = percorso
 
     def di_la_ricostruzione():
         testo = della_ricostruzione.getvalue()
@@ -225,30 +313,9 @@ def save_lichess_game(game_state, result_str="*"):
     if not getattr(game_state, "game_id", None):
         di_la_ricostruzione()
         return
-    # Lichess, se non gli si dice altro, scrive nei commenti tempi e
-    # valutazioni. Si chiede il PGN pulito, con tag, mosse e risultato, e i
-    # tempi soltanto se l'utente ha scelto di salvarli.
-    tempi = "true" if getattr(game_state, "save_clock_times", False) else "false"
-    url = (
-        f"https://lichess.org/game/export/{game_state.game_id}"
-        f"?clocks={tempi}&evals=false&literate=false"
-    )
-    pgn_text, errore = rete.leggi(url, token=getattr(game_state, "token", None))
-    if errore:
-        # Resta la ricostruzione locale, ma l'utente sa perche'.
-        print(_("PGN ufficiale non scaricato. {motivo}").format(motivo=errore))
-        di_la_ricostruzione()
-        return
-    try:
-        game = chess.pgn.read_game(io.StringIO(pgn_text or ""))
-    # La partita online continua anche se un dato secondario non si legge:
-    # resta la ricostruzione locale.
-    except Exception:  # noqa: BLE001
-        game = None
-    # Solo una partita vera prende il posto della ricostruzione: una pagina
-    # d'errore la cambiava in una partita vuota (R157).
-    if game is None or game.errors or game.next() is None:
-        print(_("Il PGN ufficiale non e' una partita: resta la ricostruzione locale."))
+    game, motivo = _pgn_ufficiale(game_state)
+    if game is None:
+        print(motivo)
         di_la_ricostruzione()
         return
     # In un file col nome del PGN ufficiale, col suo risultato: la
@@ -263,6 +330,7 @@ def save_lichess_game(game_state, result_str="*"):
             sys.stdout.write(della_ricostruzione.getvalue())
             sys.stdout.flush()
         return
+    game_state.percorso_pgn = ufficiale
     if percorso and os.path.normcase(os.path.abspath(percorso)) != os.path.normcase(os.path.abspath(ufficiale)):
         with contextlib.suppress(OSError):
             os.remove(percorso)
@@ -293,7 +361,8 @@ def salva_la_ricostruzione(game_state, result_str="*", suona=True):
         return _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona)
 
 
-def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
+def _ricostruisci_la_partita(game_state, result_str="*"):
+    """La partita del PGN dalle mosse giocate, senza la rete."""
     game = chess.pgn.Game()
 
     def clean_name(name_str):
@@ -360,7 +429,11 @@ def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
             getattr(game_state, "clocks_history", []),
             getattr(game_state, "move_times", []),
         )
+    return game
 
+
+def _salva_la_ricostruzione(game_state, result_str, pgn_handler, suona=True):
+    game = _ricostruisci_la_partita(game_state, result_str)
     try:
         percorso = pgn_handler.salva_la_partita(game, suona=suona)
     # La partita online continua anche se un dato secondario non si legge.
@@ -400,9 +473,9 @@ def esito_della_fine(stato, vincitore):
 
 
 def _salvataggio_d_emergenza(game_state):
-    """La ricostruzione locale della partita interrotta, senza rete, se ha
-    piu' di dieci semimosse, come quella di fine partita (R107)."""
-    if game_state is not None and len(game_state.move_history) > 10:
+    """La ricostruzione locale della partita interrotta, senza rete, se e'
+    una di quelle che si salvano a fine partita (R107)."""
+    if game_state is not None and si_salva(game_state):
         salva_la_ricostruzione(game_state, getattr(game_state, "winner", "*"))
 
 
@@ -616,20 +689,51 @@ def _righe_dell_osservazione(game_state=None):
     return [*_righe_comuni(), *_righe_della_variante(game_state), _(".  : Esci")]
 
 
+# In uno svizzero Lichess non lascia fare patta prima di trenta mosse per
+# parte: Game.swissPreventsDraw nel sorgente di Lichess, 24 dicembre 2026.
+SEMIMOSSE_PRIMA_DELLA_PATTA = 60
+
+
+def patta_permessa(game_state):
+    """Vero se la patta si puo' offrire: sempre, tranne che nelle prime
+    trenta mosse per parte di uno svizzero."""
+    return not getattr(game_state, "svizzero", None) or len(game_state.move_history) >= SEMIMOSSE_PRIMA_DELLA_PATTA
+
+
+def rifiuto_dello_svizzero(comando, game_state):
+    """La frase per un comando che in una partita di uno svizzero non vale,
+    o None. A un'offerta di patta o a un ritiro della mossa che non valgono
+    Lichess risponde che e' andata bene, e non fa niente: la conferma di
+    Orologic sarebbe stata falsa (issue 57)."""
+    if not getattr(game_state, "svizzero", None):
+        return None
+    if comando == "draw" and not patta_permessa(game_state):
+        return _("In uno svizzero di Lichess la patta non si offre e non si reclama prima di trenta mosse per parte.")
+    return {
+        "takeback": _("In uno svizzero di Lichess le mosse non si ritirano."),
+        "notakeback": _("In uno svizzero di Lichess le mosse non si ritirano."),
+        "abort": _("In uno svizzero di Lichess la partita non si annulla."),
+        "claim": _("In uno svizzero di Lichess, se l'avversario se ne va, non si reclama: perde a tempo."),
+        "claimdraw": _("In uno svizzero di Lichess, se l'avversario se ne va, non si reclama: perde a tempo."),
+    }.get(comando)
+
+
 def _righe_del_gioco(game_state):
     """Le righe dell'aiuto della partita giocata, chiave : descrizione."""
-    righe = [
-        *_righe_comuni(),
-        *_righe_della_variante(game_state),
-        _("draw : Proponi patta"),
-        _("nodraw : Rifiuta la patta offerta dall'avversario"),
-        _("resign : Abbandona la partita"),
-        _("takeback : Chiedi di ritirare la mossa"),
-        _("notakeback : Rifiuta il ritiro chiesto dall'avversario"),
-        _("claim : Reclama vittoria per abbandono avversario"),
-        _("claimdraw : Reclama la patta per abbandono avversario"),
-        _("abort : Annulla la partita, finche' le prime mosse lo permettono"),
-    ]
+    righe = [*_righe_comuni(), *_righe_della_variante(game_state)]
+    # In uno svizzero la patta vale dopo trenta mosse per parte, e gli altri
+    # comandi mai: quello che non vale non si propone (issue 57).
+    if patta_permessa(game_state):
+        righe += [_("draw : Proponi patta"), _("nodraw : Rifiuta la patta offerta dall'avversario")]
+    righe.append(_("resign : Abbandona la partita"))
+    if not getattr(game_state, "svizzero", None):
+        righe += [
+            _("takeback : Chiedi di ritirare la mossa"),
+            _("notakeback : Rifiuta il ritiro chiesto dall'avversario"),
+            _("claim : Reclama vittoria per abbandono avversario"),
+            _("claimdraw : Reclama la patta per abbandono avversario"),
+            _("abort : Annulla la partita, finche' le prime mosse lo permettono"),
+        ]
     if getattr(game_state, "tournament_id", None):
         righe.append(_(".berserk : Dimezza il tuo tempo per un punto in piu', torneo arena"))
     righe.append(_("_[testo] : Invia un messaggio in chat (es. _Ciao)"))
@@ -981,14 +1085,33 @@ class GamePlayState:
         # Il torneo arena della partita, se c'e': serve al berserk.
         self.tournament_id = None
         self.berserk = False
+        # L'identificativo dello svizzero della partita, se c'e'. Il flusso
+        # non lo dice: lo passa chi apre la partita (issue 57).
+        self.svizzero = None
+        # Quando, in uno svizzero, Lichess fa partire da se' l'orologio di
+        # chi non ha ancora fatto la prima mossa.
+        self.parte_da_solo = None
+
+    def _da_quando_corre(self):
+        """L'istante da cui corre l'orologio di chi deve muovere, o None se
+        sta fermo. Come su Lichess, gli orologi corrono dopo la prima mossa
+        di tutti e due: prima l'orologio locale scendeva dal primo istante
+        (R76). In uno svizzero invece, scaduto il tempo della prima mossa,
+        Lichess fa partire l'orologio e non lo dice: restava fermo a trenta
+        minuti, e alla mossa saltava a ventotto (issue 57, Gabriele, 23
+        dicembre 2026)."""
+        if not self.started:
+            return None
+        if len(self.move_history) >= 2:
+            return self.last_clock_sync
+        return self.parte_da_solo if self.svizzero else None
 
     def get_clocks(self):
         w_time = self.white_time
         b_time = self.black_time
-        # Come su Lichess, gli orologi corrono dopo la prima mossa di tutti e
-        # due: prima l'orologio locale scendeva dal primo istante (R76).
-        if self.started and len(self.move_history) >= 2:
-            elapsed = time.time() - self.last_clock_sync
+        corre_da = self._da_quando_corre()
+        if corre_da is not None:
+            elapsed = max(0.0, time.time() - corre_da)
             if self.board.turn == chess.WHITE:
                 w_time = max(0, w_time - elapsed)
             else:
@@ -996,11 +1119,25 @@ class GamePlayState:
         return w_time, b_time
 
 
+def segna_la_partenza(game_state, stato):
+    """Quando corre l'orologio di chi deve fare la prima mossa di uno
+    svizzero. Finche' l'orologio e' fermo Lichess manda expiration, col tempo
+    concesso e quello gia' passato; quando non la manda piu', prima della
+    seconda mossa, l'orologio corre gia', e i tempi del messaggio sono di
+    adesso."""
+    if not game_state.svizzero:
+        return
+    scadenza = (stato or {}).get("expiration") or {}
+    restano = (scadenza.get("millisToMove", 0) - scadenza.get("idleMillis", 0)) / 1000
+    game_state.parte_da_solo = time.time() + max(0.0, restano)
+
+
 def avviso_della_prima_mossa(game_state, stato):
     """Il tempo per la prima mossa, da dire una volta, se tocca a chi usa
     Orologic e Lichess lo manda nel campo expiration; altrimenti None.
     Prima non si diceva, e la partita poteva essere annullata senza che
-    l'utente lo sapesse (R76)."""
+    l'utente lo sapesse (R76). In un torneo arena non si annulla: si perde;
+    in uno svizzero parte l'orologio (issue 57)."""
     scadenza = (stato or {}).get("expiration") or {}
     if not scadenza or game_state.board.turn != game_state.my_color or len(game_state.move_history) >= 2:
         return None
@@ -1008,6 +1145,10 @@ def avviso_della_prima_mossa(game_state, stato):
         return None
     game_state.prima_mossa_detta = True
     secondi = max(0, int((scadenza.get("millisToMove", 0) - scadenza.get("idleMillis", 0)) / 1000))
+    if game_state.svizzero:
+        return _("Hai {s} secondi per la prima mossa: dopo, parte il tuo orologio.").format(s=secondi)
+    if game_state.tournament_id:
+        return _("Hai {s} secondi per la prima mossa: dopo, perdi la partita.").format(s=secondi)
     return _("Hai {s} secondi per la prima mossa: dopo, Lichess annulla la partita.").format(s=secondi)
 
 
@@ -1487,6 +1628,9 @@ def async_play_loop(q, game_state):
                 sys.stdout.flush()
                 continue
             elif msg.get("type") == "error":
+                # Un rifiuto che riprovando non passa: l'attesa di uno
+                # svizzero non deve riaprire la partita di continuo.
+                game_state.rifiutata = _errore_permanente(msg.get("error"))
                 sys.stdout.write(
                     "\n"
                     + _("Collegamento alla partita perduto. {motivo}").format(
@@ -1539,16 +1683,18 @@ def async_play_loop(q, game_state):
                     return None
                 prepara_la_variante(game_state, variant)
                 prepara_la_partenza(game_state, msg.get("initialFen", "startpos"))
-                # La plancia prende i comandi che dipendono dalla partita: .v
-                # nelle varianti, e il berserk nei tornei arena, che prima
-                # arrivava solo dopo il primo comando (issue 77).
-                fornisci()
 
                 state = msg.get("state", {})
                 moves = state.get("moves", "").strip()
                 # Anche alla riconnessione: la storia si ricostruisce, non
                 # si accoda (R16).
                 ricostruisci_le_mosse(game_state, moves.split(" ") if moves else [])
+                # La plancia prende i comandi che dipendono dalla partita: .v
+                # nelle varianti, e il berserk nei tornei arena, che prima
+                # arrivava solo dopo il primo comando (issue 77); a mosse
+                # contate, perche' in uno svizzero la patta dipende da quante
+                # sono (issue 57).
+                fornisci()
 
                 if "wtime" in state and state.get("wtime") is not None:
                     game_state.white_time = int(state.get("wtime")) / 1000.0
@@ -1569,6 +1715,7 @@ def async_play_loop(q, game_state):
                 if varianti.nome(game_state.board):
                     sys.stdout.write(_("Variante: {variante}.").format(variante=varianti.nome(game_state.board)) + "\n")
                 game_state.started = True
+                segna_la_partenza(game_state, state)
                 avviso = avviso_della_prima_mossa(game_state, state)
                 if avviso:
                     sys.stdout.write(avviso + "\n")
@@ -1714,7 +1861,12 @@ def async_play_loop(q, game_state):
                                 adsr=[0, 0, 100, 0],
                             )  # Extra beep for my turn
 
+                # Alla trentesima mossa per parte la patta di uno svizzero
+                # comincia a valere, e i suoi comandi arrivano alla plancia.
+                if game_state.svizzero and current_ply < SEMIMOSSE_PRIMA_DELLA_PATTA <= len(game_state.move_history):
+                    fornisci()
                 # A mosse applicate, quando il tratto e' quello giusto (R76).
+                segna_la_partenza(game_state, msg)
                 avviso = avviso_della_prima_mossa(game_state, msg)
                 if avviso:
                     ui.pulisci_riga()
@@ -1987,16 +2139,41 @@ def show_post_game_report(game_id, token, username):
     enter_escape(_("\nPremi Invio per continuare..."))
 
 
+def domande_di_fine_partita(game_state, token, username):
+    """Dopo la partita: i tempi, se salvarli nel PGN, e il resoconto."""
+    from GBUtils import enter_escape
+
+    if enter_escape(
+        _(
+            "Vuoi vedere come hai usato il tempo a tua disposizione? (INVIO per si', ESC per no): "
+        )
+    ):
+        board_utils.AnalizzaEStampaStatisticheTempo(
+            game_state, color_filter=None
+        )
+        if enter_escape(
+            _(
+                "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
+            )
+        ):
+            game_state.save_clock_times = True
+    show_post_game_report(game_state.game_id, token, username)
+
+
 @strato.in_partita
-def play_game(game_id, token, username):
+def play_game(game_id, token, username, svizzero=None, domande=True):
     """Gioca una partita su Lichess. Durante la partita gli avvisi delle sfide
-    in arrivo sono solo un suono, per non coprire le mosse."""
+    in arrivo sono solo un suono, per non coprire le mosse. svizzero e'
+    l'identificativo dello svizzero della partita, che il flusso non dice.
+    Con domande falso la partita finita si salva e basta: tempi e resoconto li
+    propone chi l'ha aperta, perche' fra due turni il tempo e' poco (issue
+    57). Restituisce lo stato della partita."""
     from . import lichess_eventi
 
     # Chiudendo Orologic, o su un errore, a partita in corso la ricostruzione
     # locale si salva comunque (R107).
-    aperta = {}
-    with lichess_eventi.solo_suono(), strato.salvataggio_d_emergenza(lambda: _salvataggio_d_emergenza(aperta.get("stato"))):
+    aperta = {"svizzero": svizzero, "domande": domande}
+    with lichess_eventi.solo_suono(game_id), strato.salvataggio_d_emergenza(lambda: _salvataggio_d_emergenza(aperta.get("stato"))):
         return _gioca_partita(game_id, token, username, aperta)
 
 
@@ -2023,6 +2200,7 @@ def _gioca_partita(game_id, token, username, aperta=None):
     game_state.token = token
     if aperta is not None:
         aperta["stato"] = game_state
+        game_state.svizzero = aperta.get("svizzero")
 
     while True:
         user_input = async_play_loop(q, game_state)
@@ -2037,31 +2215,21 @@ def _gioca_partita(game_id, token, username, aperta=None):
                 stop_event.set()
                 break
             ui.svuota_tastiera()
-            if len(game_state.move_history) > 10:
-                from GBUtils import enter_escape
-
+            if len(game_state.move_history) > SEMIMOSSE_NON_SALVATE and (aperta or {}).get("domande", True):
                 # Il PGN si salva comunque, anche chiudendo Orologic durante
                 # le domande o il resoconto: prima si salvava solo alla fine
                 # di tutto, e si perdeva (R83).
                 try:
-                    if enter_escape(
-                        _(
-                            "Vuoi vedere come hai usato il tempo a tua disposizione? (INVIO per si', ESC per no): "
-                        )
-                    ):
-                        board_utils.AnalizzaEStampaStatisticheTempo(
-                            game_state, color_filter=None
-                        )
-                        if enter_escape(
-                            _(
-                                "Desideri salvare i tempi mossa nel PGN? (INVIO per si', ESC per no): "
-                            )
-                        ):
-                            game_state.save_clock_times = True
-                    show_post_game_report(game_id, token, username)
+                    domande_di_fine_partita(game_state, token, username)
                 finally:
                     save_lichess_game(game_state, getattr(game_state, "winner", "*"))
-            else:
+            elif si_salva(game_state):
+                # Senza domande, o una partita di torneo troppo corta per
+                # analizzarla.
+                save_lichess_game(game_state, getattr(game_state, "winner", "*"))
+            # Una partita di torneo senza un vincitore non e' finita: si e'
+            # perso il collegamento, e lo si e' gia' detto.
+            elif not di_torneo(game_state) or getattr(game_state, "winner", None) is not None:
                 print(
                     _(
                         "\nPartita terminata con 5 o meno mosse. Salto l'analisi e il salvataggio."
@@ -2082,6 +2250,9 @@ def _gioca_partita(game_id, token, username, aperta=None):
                     "Vuoi davvero disconnetterti da questa partita? Non la abbandonerai su Lichess (Invio = Si', Esc = No): "
                 )
             ):
+                # Lasciata apposta, e non per la rete caduta: l'attesa di uno
+                # svizzero non la riapre da sola (issue 57).
+                game_state.lasciata = True
                 stop_event.set()
                 break
             continue
@@ -2093,6 +2264,11 @@ def _gioca_partita(game_id, token, username, aperta=None):
             continue
 
         cmd = user_input.lower()
+        rifiuto = rifiuto_dello_svizzero(cmd, game_state)
+        if rifiuto:
+            Acusticator([600.0, 0.6, 0, config.VOLUME], adsr=[5, 0, 35, 90])
+            print(rifiuto)
+            continue
         if cmd == "resign":
             if enter_escape(
                 _("Sei sicuro di voler abbandonare (resign)? (Invio = Si', Esc = No): ")
@@ -2213,3 +2389,4 @@ def _gioca_partita(game_id, token, username, aperta=None):
                 motivo = varianti.perche_non_vale(game_state.board, raw_input)
                 if motivo:
                     print(motivo)
+    return game_state
