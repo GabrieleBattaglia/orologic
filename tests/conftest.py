@@ -201,6 +201,10 @@ def finestra(app, request):
     # I suoni del fuoco si segnano, non si suonano.
     vera.suonati = []
     vera.suona = vera.suonati.append
+    # I beep dei livelli a parte, e nessun suono da aspettare.
+    vera.livelli_suonati = []
+    vera.suona_il_livello = vera.livelli_suonati.append
+    vera.si_sta_suonando = lambda: False
     # I messaggi braille della riga che cambia, a parte dagli annunci.
     vera.al_braille_mandati = []
     vera.al_braille = vera.al_braille_mandati.append

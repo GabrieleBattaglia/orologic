@@ -34,9 +34,28 @@ I comandi delle partite. comandi_della_partita fa l'albero dei comandi di
 una modalita' di gioco dalle righe dell'aiuto: i comandi con piu' forme e
 quelli con un seguito dai valori finiti diventano rami, con le colonne, le
 traverse, le case, i pezzi e i livelli del motore.
+
+I suoni della navigazione, gli stessi della plancia di MeTeOra (Gabriele, 25
+dicembre 2026), utili soprattutto agli utenti vedenti, che il livello non lo
+sentono da NVDA: un beep dice a che livello dell'albero e' arrivato il
+cursore, e un fruscio dice che un ramo si apre o si chiude. Li fa partire la
+finestra.
 """
 
 import os
+
+from .temi import TEMI_MENU
+
+# Il beep dei livelli: una sinusoide di 150 ms, con attacco e rilascio di 25,
+# dal do 4 al primo livello e tre semitoni piu' su per ogni livello. Oltre il
+# diciassettesimo l'altezza resta quella del do 8.
+DO_4 = 261.6255653005986
+DURATA_DEL_LIVELLO = 0.15
+MORBIDEZZA_DEL_LIVELLO = 0.025
+LIVELLO_MASSIMO = 17
+# I preset della collezione di GBUtils per i rami.
+RAMO_APERTO = "carta_pescata"
+RAMO_CHIUSO = "meteora_ramo_chiuso"
 
 # Le voci che aprono un altro menu, per sito: (file, funzione) del punto che
 # chiama menu, e le chiavi di quel menu che sono rami, o una funzione che lo
@@ -89,6 +108,13 @@ RAMI = {
     ("pgn_search.py", "_menu_filtri"): {"risultato"},
 }
 
+# I rami che aprendosi suonano gia' da se', oltre alle voci di orologic.py col
+# loro tema.
+COL_LORO_SUONO = {
+    ("gioca.py", "menu_gioca"): {"carriera"},
+    ("memoboard_app.py", "main"): {"classifiche"},
+}
+
 COLONNE = "abcdefgh"
 TRAVERSE = "12345678"
 # I seguiti con i numeri, in Easyfish: il livello del motore e quelli di Lichess.
@@ -109,6 +135,21 @@ def e_un_ramo(sito, chiave, chiavi=()):
     if callable(rami):
         return bool(rami(chiave, list(chiavi)))
     return chiave in rami
+
+
+def ha_il_suo_suono(sito, chiave):
+    """Vero per i rami che aprendosi hanno gia' un suono, il tema delle voci
+    di orologic.py o quello di COL_LORO_SUONO: il fruscio ci starebbe
+    sopra."""
+    if sito is None:
+        return False
+    file = os.path.basename(sito[0])
+    return (file == "orologic.py" and chiave in TEMI_MENU) or chiave in COL_LORO_SUONO.get((file, sito[1]), ())
+
+
+def frequenza_del_livello(livello):
+    """L'altezza del beep: 1 per le voci principali, 2 per quelle dentro."""
+    return DO_4 * 2 ** (3 * (min(livello, LIVELLO_MASSIMO) - 1) / 12)
 
 
 class Livello:

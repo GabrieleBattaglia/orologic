@@ -35,7 +35,9 @@ alla plancia, F6 all'area, e Tab e Shift+Tab passano dall'una all'altra.
 Solo il primo menu, all'avvio, lascia il fuoco sull'area, all'inizio del
 benvenuto. Ogni passaggio ha il suo suono, quelli di MeTeOra. Mentre la plancia
 aspetta, cio' che si scrive nell'area non va al nucleo: il fuoco torna alla
-plancia.
+plancia. Anche muoversi nell'albero ha i suoni di MeTeOra: un beep quando il
+cursore cambia livello, piu' alto quanto piu' e' profondo, e un fruscio per il
+ramo che si apre e per quello che si chiude.
 
 Gli annunci seguono le impostazioni di annunci.py: se si fanno, con quale
 uscita e dove, e se interrompono quello in corso. Ctrl e virgola apre la
@@ -165,6 +167,10 @@ TEMPO_DEI_SALVATAGGI = 10.0
 PASSI_MASSIMI = 20
 # I suoni del fuoco, gli stessi di MeTeOra per le stesse funzioni (P3).
 SUONI_DEL_FUOCO = {"plancia": "spostamento_f5", "console": "spostamento_f6"}
+# Il beep dei livelli aspetta che finisca il suono in corso: ogni quanto si
+# guarda, in millesimi, e quante volte al massimo, due secondi in tutto.
+ATTESA_DEL_LIVELLO = 40
+ATTESE_DEL_LIVELLO = 50
 # La larghezza che lo strato dichiara: pulisci_riga scrive tanti spazi, che
 # l'area non mostra.
 COLONNE = 300
@@ -876,6 +882,12 @@ class Finestra(wx.Frame):
         # L'ultima voce scelta in ogni menu, per sito: tornando al menu e'
         # di nuovo selezionata.
         self.ultime_scelte = {}
+        # I suoni della navigazione: il livello dell'ultima voce col fuoco, il
+        # turno dell'ultimo beep, che zittisce quelli ancora in attesa, e il
+        # ramo che si sta aprendo o chiudendo: (apre, indice, chiave).
+        self.livello_della_voce = None
+        self.turno_del_livello = 0
+        self.ramo_in_moto = None
         # I comandi della modalita' in gioco, per la plancia, e l'ultimo
         # scelto, come etichette dalla cima, che resta selezionato.
         self.comandi = None
@@ -978,6 +990,9 @@ class Finestra(wx.Frame):
         self.plancia.Bind(wx.EVT_TREE_ITEM_ACTIVATED, self._voce_attivata)
         self.plancia.Bind(wx.EVT_TREE_ITEM_EXPANDING, self._si_apre)
         self.plancia.Bind(wx.EVT_TREE_ITEM_COLLAPSING, self._si_chiude)
+        self.plancia.Bind(wx.EVT_TREE_ITEM_EXPANDED, lambda evento: self._comando_mosso(evento, plancia.RAMO_APERTO))
+        self.plancia.Bind(wx.EVT_TREE_ITEM_COLLAPSED, lambda evento: self._comando_mosso(evento, plancia.RAMO_CHIUSO))
+        self.plancia.Bind(wx.EVT_TREE_SEL_CHANGED, self._voce_cambiata)
         self.Bind(wx.EVT_ACTIVATE, self._attivata)
         self.plancia.Bind(wx.EVT_KEY_DOWN, self._tasto_della_plancia)
         self.plancia.Bind(wx.EVT_SET_FOCUS, lambda evento: self._fuoco_a("plancia", evento))
@@ -1758,10 +1773,13 @@ class Finestra(wx.Frame):
 
     # La strada.
 
-    def _prendi_la_strada(self, verso, finale, da_selezionare):
-        """Verso il menu del percorso verso, e li' la voce finale, se c'e'."""
+    def _prendi_la_strada(self, verso, finale, da_selezionare, ramo=None):
+        """Verso il menu del percorso verso, e li' la voce finale, se c'e'.
+        ramo e' quello che si apre o si chiude, per il suo suono. Un tasto
+        ripetuto mentre il nucleo ci sta ancora andando non cambia niente."""
         if self.attesa.tipo != "menu":
             return
+        self.ramo_in_moto = ramo
         self.meta = (tuple(verso), finale)
         self.passi = 0
         self.atteso = None
@@ -1819,10 +1837,10 @@ class Finestra(wx.Frame):
         return indice < len(livelli) - 1 and livelli[indice].scelta == chiave
 
     def _entra(self, indice, chiave):
-        self._prendi_la_strada(self._percorso_fino(indice) + (chiave,), None, (indice, chiave))
+        self._prendi_la_strada(self._percorso_fino(indice) + (chiave,), None, (indice, chiave), ramo=(True, indice, chiave))
 
     def _esci(self, indice, chiave):
-        self._prendi_la_strada(self._percorso_fino(indice), None, (indice, chiave))
+        self._prendi_la_strada(self._percorso_fino(indice), None, (indice, chiave), ramo=(False, indice, chiave))
 
     def _scegli(self, indice, chiave):
         self._prendi_la_strada(self._percorso_fino(indice), chiave, (indice, chiave))
@@ -1899,6 +1917,8 @@ class Finestra(wx.Frame):
         finally:
             albero.Thaw()
             self.ricostruendo = False
+        self._ramo_arrivato()
+        wx.CallAfter(self._controlla_il_livello)
 
     def _metti_i_menu(self, radice):
         albero = self.plancia
@@ -1978,6 +1998,88 @@ class Finestra(wx.Frame):
                     albero.Expand(voce)
                     selezionata = dentro
         return selezionata
+
+    # I suoni della navigazione, quelli di MeTeOra.
+
+    def _ramo_arrivato(self):
+        """Il ramo che si apriva o si chiudeva e' arrivato: il suo fruscio, se
+        l'ha fatto davvero. Arbitra senza orologi salvati non si apre, e tace;
+        chi aprendosi ha gia' un suono suo tiene quello. Un ramo che si chiude
+        perche' si e' scelta una voce di sopra non ha il fruscio: basta il
+        beep del livello."""
+        if self.ramo_in_moto is None or self.meta is not None:
+            return
+        (apre, indice, chiave), self.ramo_in_moto = self.ramo_in_moto, None
+        if self._aperto(indice, chiave) is not apre:
+            return
+        if apre and plancia.ha_il_suo_suono(self.albero.livelli[indice].sito, chiave):
+            return
+        self.suona(plancia.RAMO_APERTO if apre else plancia.RAMO_CHIUSO)
+
+    def _comando_mosso(self, evento, preset):
+        """Un ramo che il controllo apre o chiude da se': quelli dei comandi,
+        in partita, e le domande Invio o Esc con la voce che le ha portate. I
+        rami dei menu passano da _ramo_arrivato, e riscrivendo l'albero si
+        tace."""
+        evento.Skip()
+        if not self.ricostruendo:
+            self.suona(preset)
+
+    def _voce_cambiata(self, evento):
+        evento.Skip()
+        if not self.ricostruendo:
+            wx.CallAfter(self._controlla_il_livello)
+
+    def _livello(self, voce):
+        """Il livello di una voce nell'albero: 1 per quelle in cima, 0 se la
+        voce non c'e'."""
+        radice = self.plancia.GetRootItem()
+        livello = 0
+        while voce.IsOk() and voce != radice:
+            livello += 1
+            voce = self.plancia.GetItemParent(voce)
+        return livello
+
+    def _controlla_il_livello(self):
+        """Se il cursore della plancia e' a un livello diverso da prima, un
+        beep ne dice la profondita'. Vale per le frecce, per il mouse e per i
+        menu che si aprono da se'. Senza il fuoco nella plancia si tace, e il
+        confronto si fa quando il fuoco torna."""
+        if not self or wx.Window.FindFocus() is not self.plancia:
+            return
+        livello = self._livello(self.plancia.GetSelection())
+        if not livello:
+            return
+        prima, self.livello_della_voce = self.livello_della_voce, livello
+        if prima is None or prima == livello:
+            return
+        self.turno_del_livello += 1
+        self._beep_del_livello(self.turno_del_livello, livello)
+
+    def _beep_del_livello(self, turno, livello, attese=0):
+        """Il beep aspetta che finisca il suono in corso, per non
+        sovrapporsi. Se intanto il livello cambia ancora suona solo l'ultimo,
+        e se il fuoco lascia la plancia si tace."""
+        if not self or turno != self.turno_del_livello or wx.Window.FindFocus() is not self.plancia:
+            return
+        if attese < ATTESE_DEL_LIVELLO and self.si_sta_suonando():
+            wx.CallLater(ATTESA_DEL_LIVELLO, self._beep_del_livello, turno, livello, attese + 1)
+        else:
+            self.suona_il_livello(livello)
+
+    def si_sta_suonando(self):
+        """Vero se un suono del mixer di GBUtils non e' ancora finito: i temi,
+        i preset e le note. La sonificazione dell'Elo non passa di li'. Le
+        prove lo sostituiscono."""
+        return Acusticator.stato()["voci_attive"] > 0
+
+    def suona_il_livello(self, livello):
+        """Il beep di un livello, fatto al volo, perche' l'altezza cambia; le
+        prove lo sostituiscono."""
+        if config.VOLUME <= 0:
+            return
+        morbido = plancia.MORBIDEZZA_DEL_LIVELLO / plancia.DURATA_DEL_LIVELLO * 100
+        Acusticator([plancia.frequenza_del_livello(livello), plancia.DURATA_DEL_LIVELLO, 0, config.VOLUME], kind=1, adsr=[morbido, 0, 100, morbido])
 
     # I tasti e gli eventi della plancia.
 
@@ -2126,10 +2228,15 @@ class Finestra(wx.Frame):
         if dove != self.fuoco:
             self.fuoco = dove
             self.suona(SUONI_DEL_FUOCO[dove])
+        if dove == "plancia":
+            wx.CallAfter(self._controlla_il_livello)
 
     def suona(self, preset):
-        """Gli effetti sonori della finestra; le prove li sostituiscono."""
-        Acusticator.play(preset, volume=config.VOLUME)
+        """Gli effetti sonori della finestra; le prove li sostituiscono. A
+        volume zero si tace: i preset che hanno un volume loro, come i due
+        fruscii, si sentirebbero lo stesso."""
+        if config.VOLUME > 0:
+            Acusticator.play(preset, volume=config.VOLUME)
 
     # Le impostazioni.
 

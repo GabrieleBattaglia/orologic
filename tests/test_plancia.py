@@ -6,6 +6,7 @@ desktop nascosto di conftest.py, con un nucleo finto che usa menu,
 enter_escape e dgt di GBUtils, e la voce e i suoni sostituiti da registri."""
 
 import queue
+import time
 
 import pytest
 import wx
@@ -572,3 +573,261 @@ def test_esc_risponde_alla_domanda_invio_o_esc_dalla_plancia_e_dall_area(finestr
     evento.SetKeyCode(wx.WXK_ESCAPE)
     finestra._tasto_giu(evento)
     assert pompa(lambda: esiti == [False, False] and not finestra.nucleo.is_alive())
+
+
+# I suoni della navigazione, quelli di MeTeOra (Gabriele, 25 dicembre 2026).
+
+
+def test_l_altezza_del_livello():
+    """Do 4 al primo livello, tre semitoni a livello, fino al do 8."""
+    assert plancia.frequenza_del_livello(1) == pytest.approx(261.63, abs=0.01)
+    assert plancia.frequenza_del_livello(5) == pytest.approx(523.25, abs=0.01)
+    assert plancia.frequenza_del_livello(17) == plancia.frequenza_del_livello(40) == pytest.approx(4186.01, abs=0.01)
+
+
+def test_le_voci_col_loro_tema_non_hanno_il_fruscio():
+    principale = ("C:\\o\\orologic.py", "Main", 1)
+    assert plancia.ha_il_suo_suono(principale, "lichess") and not plancia.ha_il_suo_suono(principale, "boh")
+    # La stessa chiave in un altro menu non ha tema.
+    assert not plancia.ha_il_suo_suono(("C:\\o\\lichess_app.py", "menu_gioca", 1), "gioca")
+    assert not plancia.ha_il_suo_suono(None, "lichess")
+    # Due rami piu' giu' suonano gia' da se', e sono davvero rami.
+    for sito, chiavi in plancia.COL_LORO_SUONO.items():
+        assert chiavi <= plancia.RAMI[sito]
+        assert all(plancia.ha_il_suo_suono(("C:\\o\\" + sito[0], sito[1], 1), chiave) for chiave in chiavi)
+    # Le voci principali che sono rami il tema ce l'hanno tutte.
+    assert all(plancia.ha_il_suo_suono(principale, chiave) for chiave in plancia.RAMI["orologic.py", "Main"])
+
+
+def _coi_menu(finestra, monkeypatch, senza_orologi=False, lentezza=0):
+    """Un nucleo col ramo orologi, e dentro il ramo elimina; il fuoco nella
+    plancia, e i registri dei suoni vuoti. lentezza sono i secondi che il
+    ramo ci mette ad aprirsi e a chiudersi."""
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "nucleo"), {"orologi"})
+    monkeypatch.setitem(plancia.RAMI, ("test_plancia.py", "orologi"), {"elimina"})
+
+    def orologi():
+        while True:
+            scelta = menu(OROLOGI)
+            if scelta == "elimina":
+                while menu({"lampo": "Lampo", ".": "Indietro"}) == "lampo":
+                    pass
+            elif scelta in (".", None):
+                return
+
+    def nucleo():
+        while (scelta := menu(PRINCIPALE)) != ".":
+            if scelta == "orologi" and not senza_orologi:
+                time.sleep(lentezza)
+                orologi()
+                time.sleep(lentezza)
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    finestra.vai_alla_plancia()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.plancia)
+    pompa(lambda: False, 0.1)
+    # Arrivare nella plancia non e' cambiare livello.
+    assert finestra.livelli_suonati == []
+    finestra.suonati.clear()
+
+
+def _esc(finestra):
+    evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+    evento.SetKeyCode(wx.WXK_ESCAPE)
+    finestra._tasto_della_plancia(evento)
+
+
+def test_i_suoni_della_navigazione(finestra, monkeypatch):
+    _coi_menu(finestra, monkeypatch)
+    # Il ramo si apre: il fruscio, una volta sola, e nessun beep, perche' il
+    # cursore resta sulla voce del ramo.
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    pompa(lambda: False, 0.1)
+    assert (finestra.suonati, finestra.livelli_suonati) == (["carta_pescata"], [])
+    # Giu' e su dentro lo stesso livello si tace; entrando e uscendo no.
+    for voce in ("crea: Nuovo orologio", "elimina: Elimina orologio"):
+        finestra.plancia.SelectItem(voce_della_plancia(finestra, voce))
+        pompa(lambda: False, 0.05)
+    assert finestra.livelli_suonati == [2]
+    _apri(finestra, "elimina: Elimina orologio")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 6)
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "lampo: Lampo"))
+    assert pompa(lambda: finestra.livelli_suonati == [2, 3])
+    assert finestra.suonati == ["carta_pescata"] * 2
+    # Esc chiude il ramo, e il cursore sale di un livello.
+    _esc(finestra)
+    assert pompa(lambda: finestra.livelli_suonati == [2, 3, 2])
+    assert finestra.suonati == ["carta_pescata"] * 2 + ["meteora_ramo_chiuso"]
+    # Una voce del menu in cima: Orologic risale e la sceglie, e si sente
+    # soltanto il livello d'arrivo.
+    attiva(finestra, "analizza: Analisi")
+    assert pompa(lambda: finestra.livelli_suonati == [2, 3, 2, 1])
+    pompa(lambda: False, 0.1)
+    assert finestra.livelli_suonati == [2, 3, 2, 1] and len(finestra.suonati) == 3
+
+
+def test_freccia_sinistra_sul_ramo_aperto_ha_il_fruscio_e_nessun_beep(finestra, monkeypatch):
+    _coi_menu(finestra, monkeypatch)
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    _chiudi(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 3 and finestra.attesa.tipo == "menu")
+    pompa(lambda: False, 0.1)
+    assert (finestra.suonati, finestra.livelli_suonati) == (["carta_pescata", "meteora_ramo_chiuso"], [])
+
+
+def test_un_tasto_ripetuto_non_toglie_il_fruscio(finestra, monkeypatch):
+    """Il ramo che aspetta la rete, come i tornei: la seconda freccia arriva
+    prima del menu."""
+    _coi_menu(finestra, monkeypatch, lentezza=0.3)
+    for muovi, quante, attesi in ((_apri, 5, ["carta_pescata"]), (_chiudi, 3, ["carta_pescata", "meteora_ramo_chiuso"])):
+        for _volta in range(3):
+            muovi(finestra, "orologi: Orologi")
+            pompa(lambda: False, 0.05)
+        assert pompa(lambda q=quante: len(rami_della_plancia(finestra)) == q and finestra.attesa.tipo == "menu")
+        pompa(lambda: False, 0.1)
+        assert finestra.suonati == attesi
+
+
+def test_chi_ha_il_suo_suono_non_ha_il_fruscio_aprendosi(finestra, monkeypatch):
+    monkeypatch.setitem(plancia.COL_LORO_SUONO, ("test_plancia.py", "nucleo"), {"orologi"})
+    _coi_menu(finestra, monkeypatch)
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    assert finestra.suonati == []
+    _chiudi(finestra, "orologi: Orologi")
+    assert pompa(lambda: finestra.suonati == ["meteora_ramo_chiuso"])
+
+
+def test_la_domanda_invio_o_esc_si_chiude_col_fruscio(finestra):
+    """La domanda, e la voce che l'ha portata, le chiude il controllo."""
+
+    def nucleo():
+        if menu(PRINCIPALE) == "analizza":
+            enter_escape("Procedo? ")
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.attesa.tipo == "menu")
+    attiva(finestra, "analizza: Analisi")
+    assert pompa(lambda: finestra.attesa.tipo == "sino")
+    finestra.suonati.clear()
+    for voce in ("Procedo?", "analizza: Analisi"):
+        _chiudi(finestra, voce)
+    assert finestra.suonati == ["meteora_ramo_chiuso"] * 2
+
+
+def test_un_ramo_che_non_si_apre_tace(finestra, monkeypatch):
+    """Come arbitra senza orologi salvati."""
+    _coi_menu(finestra, monkeypatch, senza_orologi=True)
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: finestra.meta is None and finestra.attesa.tipo == "menu")
+    pompa(lambda: False, 0.1)
+    assert (finestra.suonati, finestra.livelli_suonati, finestra.ramo_in_moto) == ([], [], None)
+
+
+def test_senza_il_fuoco_nella_plancia_il_livello_aspetta(finestra, monkeypatch):
+    _coi_menu(finestra, monkeypatch)
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    finestra.vai_all_area()
+    assert pompa(lambda: wx.Window.FindFocus() is finestra.area)
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "crea: Nuovo orologio"))
+    finestra.area.SetFocus()
+    pompa(lambda: False, 0.1)
+    assert finestra.livelli_suonati == []
+    # Tornando alla plancia si sente che il livello non e' piu' quello.
+    finestra.vai_alla_plancia()
+    assert pompa(lambda: finestra.livelli_suonati == [2])
+
+
+def test_il_beep_aspetta_il_suono_in_corso_e_vale_l_ultimo(finestra, monkeypatch):
+    _coi_menu(finestra, monkeypatch)
+    _apri(finestra, "orologi: Orologi")
+    assert pompa(lambda: len(rami_della_plancia(finestra)) == 5)
+    occupato = [True]
+    finestra.si_sta_suonando = lambda: occupato[0]
+    for voce in ("crea: Nuovo orologio", "analizza: Analisi", "elimina: Elimina orologio"):
+        finestra.plancia.SelectItem(voce_della_plancia(finestra, voce))
+        pompa(lambda: False, 0.05)
+    assert finestra.livelli_suonati == []
+    occupato[0] = False
+    assert pompa(lambda: finestra.livelli_suonati == [2])
+    pompa(lambda: False, 0.15)
+    assert finestra.livelli_suonati == [2]
+    # Un suono che non finisce mai non lo tiene fermo per sempre.
+    from orologic_modules import finestra as modulo
+
+    monkeypatch.setattr(modulo, "ATTESE_DEL_LIVELLO", 3)
+    occupato[0] = True
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "analizza: Analisi"))
+    assert pompa(lambda: finestra.livelli_suonati == [2, 1], 2)
+    # E se il fuoco va all'area mentre aspetta, tace.
+    monkeypatch.setattr(modulo, "ATTESE_DEL_LIVELLO", 50)
+    finestra.plancia.SelectItem(voce_della_plancia(finestra, "crea: Nuovo orologio"))
+    pompa(lambda: False, 0.05)
+    finestra.vai_all_area()
+    pompa(lambda: False, 0.1)
+    occupato[0] = False
+    pompa(lambda: False, 0.15)
+    assert finestra.livelli_suonati == [2, 1]
+
+
+def test_i_rami_dei_comandi_in_partita(finestra):
+    comandi = {".": "Esci", "/[col]": "Diagonale"}
+
+    def nucleo():
+        stato = type("Stato", (), {"flag_fallen": False, "ignore_clock": False, "refresh_interval": 0, "vista_ferma": False})()
+        with strato.partita():
+            game_flow.async_arbitration_input(stato, lambda: "1. e4 ", comandi)
+
+    finestra.avvia_il_nucleo(nucleo)
+    assert pompa(lambda: finestra.comandi == comandi and finestra.attesa.tipo == "area")
+    finestra.suonati.clear()
+    _apri(finestra, "/[col]: Diagonale")
+    _chiudi(finestra, "/[col]: Diagonale")
+    assert finestra.suonati == ["carta_pescata", "meteora_ramo_chiuso"]
+    # Riscrivere l'albero riapre il ramo dell'ultimo comando, e non suona.
+    finestra.ultimo_comando = ("/[col]: Diagonale", "/e")
+    finestra._riscrivi_la_plancia()
+    assert finestra.plancia.IsExpanded(voce_della_plancia(finestra, "/[col]: Diagonale"))
+    assert finestra.suonati == ["carta_pescata", "meteora_ramo_chiuso"]
+    attiva(finestra, "/e")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+
+
+def test_il_beep_vero_e_i_due_preset(finestra, monkeypatch):
+    """Quello che parte davvero, senza farlo sentire; a volume zero niente."""
+    from GBUtils import Acusticator as vero
+
+    from orologic_modules import finestra as modulo
+
+    chiamate = []
+
+    class Finto:
+        def __call__(self, *argomenti, **opzioni):
+            chiamate.append((argomenti, opzioni))
+
+        def play(self, preset, **opzioni):
+            chiamate.append((preset, opzioni))
+
+        def stato(self):
+            return {"voci_attive": 1}
+
+    monkeypatch.setattr(modulo, "Acusticator", Finto())
+    monkeypatch.setattr(config, "VOLUME", 0.0)
+    modulo.Finestra.suona_il_livello(finestra, 3)
+    modulo.Finestra.suona(finestra, plancia.RAMO_APERTO)
+    assert chiamate == []
+    monkeypatch.setattr(config, "VOLUME", 0.4)
+    modulo.Finestra.suona(finestra, plancia.RAMO_APERTO)
+    assert chiamate.pop() == ("carta_pescata", {"volume": 0.4})
+    modulo.Finestra.suona_il_livello(finestra, 3)
+    ((note,), opzioni) = chiamate[0]
+    assert note == [pytest.approx(369.99, abs=0.01), 0.15, 0, 0.4] and opzioni["kind"] == 1
+    assert opzioni["adsr"] == [pytest.approx(100 / 6), 0, 100, pytest.approx(100 / 6)]
+    assert modulo.Finestra.si_sta_suonando(finestra)
+    # I preset ci sono, e il mixer vero dice quante voci suonano.
+    assert all(vero.preset(nome) and vero.preset(nome)[0] for nome in (plancia.RAMO_APERTO, plancia.RAMO_CHIUSO))
+    assert isinstance(vero.stato()["voci_attive"], int)
