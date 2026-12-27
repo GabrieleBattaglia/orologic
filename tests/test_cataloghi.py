@@ -19,6 +19,10 @@ from babel.messages.pofile import read_po
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINGUE = ("en", "es", "fr", "pt", "tr")
+# Alla 9.27.0 ogni lingua ha 3544 voci tradotte. Il numero scende quando dal
+# codice spariscono frasi tradotte, e allora si abbassa anche questo; un calo
+# grosso e improvviso vuol dire invece che l'aggiornamento le ha perse.
+TRADOTTE_ALMENO = 3400
 GRAFFE = re.compile(r"\{[^{}]*\}")
 CODICI = re.compile(r"%(?:%|\d+|[a-zA-Z][vVpP]?)")
 
@@ -79,10 +83,18 @@ def test_babel_non_trova_errori(lingua):
 
 
 @pytest.mark.parametrize("lingua", LINGUE)
-def test_il_catalogo_e_completo_e_compilato(lingua):
+def test_il_catalogo_e_compilato_e_le_frasi_nuove_escono_in_italiano(lingua):
+    """Dalla 9.27.0 le frasi nuove non si traducono piu', le traduzioni che ci
+    sono restano (regola di Gabriele del 23 dicembre 2026, nel prontuario
+    alla fase 4): nel .po una frase nuova resta vuota, mai accostata per
+    somiglianza a un'altra, e nel .mo non c'e', cosi' esce in italiano. Il
+    .mo ha tutte e sole le voci tradotte del .po: uno vecchio si vede."""
     catalogo = _catalogo(lingua)
-    assert catalogo.untranslated_entries() == []
     assert catalogo.fuzzy_entries() == []
+    tradotte = {(voce.msgctxt, voce.msgid): voce.msgstr for voce in catalogo.translated_entries()}
+    assert len(tradotte) >= TRADOTTE_ALMENO
+    compilato = polib.mofile(os.path.join(RADICE, "locales", lingua, "LC_MESSAGES", "messages.mo"))
+    assert {(voce.msgctxt, voce.msgid): voce.msgstr for voce in compilato} == tradotte
     traduzione = gettext.translation("messages", os.path.join(RADICE, "locales"), languages=[lingua])
     for voce in catalogo.translated_entries()[:: max(1, len(catalogo.translated_entries()) // 200)]:
         assert traduzione.gettext(voce.msgid) == voce.msgstr or voce.msgctxt, voce.msgid

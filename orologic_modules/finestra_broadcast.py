@@ -8,11 +8,16 @@ In cima il catalogo: i mesi scaricati, le partite per anno e per soglia, e
 quello che c'e' di nuovo su Lichess, che si controlla aprendo la finestra,
 una volta per sessione; Scarica i mesi nuovi li porta qui, uno alla volta,
 ed Esc ferma tenendo quelli completi. Poi la ricetta: soglia Elo per tutti
-e due i giocatori, 2300 di serie, le lampo dichiarate da togliere, gli anni
-e i commenti da togliere; la stima delle partite e del peso si rifa' a ogni
-cambio. Estrai e apri nella ricerca PGN scrive il file della ricetta nella
-cartella pgn e chiude la finestra verso la ricerca PGN; Esc ferma tenendo
-le partite scritte. Chiudi, o Esc, torna al menu.
+e due i giocatori, 2300 di serie, gli anni, quattro caselle per le cadenze,
+tutte accese di serie tranne Lampo, e i commenti da togliere; la stima delle
+partite e del peso si rifa' a ogni cambio. Estrai e apri nella ricerca PGN
+scrive il file della ricetta nella cartella pgn e chiude la finestra verso
+la ricerca PGN; Esc ferma tenendo le partite scritte. Chiudi, o Esc, torna
+al menu.
+
+I mesi scaricati prima delle quattro caselle (issue 97) hanno i conteggi
+vecchi: finito il controllo su Lichess la finestra li riconta da se', dai
+file che ci sono, con la stessa barra e la stessa fermata.
 """
 
 import datetime
@@ -89,6 +94,7 @@ class FinestraBroadcast(wx.Dialog):
         self.uscita = None
         self._chiusa = False
         self._fermata = None
+        self._riconto_in_sospeso = False
         # Il filo scrive qui il lavoro fatto e la frase dell'annuncio; il
         # timer della barra li legge.
         self._progresso = (0.0, "")
@@ -125,8 +131,13 @@ class FinestraBroadcast(wx.Dialog):
         self.all_anno.SetName(_("All'anno"))
         griglia.Add(self.all_anno, 0)
         sizer.Add(griglia, 0, wx.ALL, 5)
-        self.togli_lampo = wx.CheckBox(pannello, label=_("Togli le partite lampo dichiarate"))
-        sizer.Add(self.togli_lampo, 0, wx.ALL, 5)
+        scatola = wx.StaticBoxSizer(wx.VERTICAL, pannello, _("Cadenze"))
+        self.cadenze = {}
+        for cadenza in broadcast.CADENZE:
+            casella = wx.CheckBox(scatola.GetStaticBox(), label=broadcast.nome_della_cadenza(cadenza))
+            self.cadenze[cadenza] = casella
+            scatola.Add(casella, 0, wx.ALL, 2)
+        sizer.Add(scatola, 0, wx.EXPAND | wx.ALL, 5)
         self.togli_commenti = wx.CheckBox(pannello, label=_("Togli i commenti, cioe' valutazioni e orologi"))
         sizer.Add(self.togli_commenti, 0, wx.ALL, 5)
         sizer.Add(wx.StaticText(pannello, label=_("Stima")), 0, wx.LEFT | wx.RIGHT, 5)
@@ -152,12 +163,15 @@ class FinestraBroadcast(wx.Dialog):
         self.pulsante_estrai.Bind(wx.EVT_BUTTON, lambda _evento: self.estrai())
         for controllo in (self.soglia, self.dall_anno, self.all_anno):
             controllo.Bind(wx.EVT_CHOICE, lambda _evento: self._ricetta_cambiata())
-        for controllo in (self.togli_lampo, self.togli_commenti):
+        for controllo in (*self.cadenze.values(), self.togli_commenti):
             controllo.Bind(wx.EVT_CHECKBOX, lambda _evento: self._ricetta_cambiata())
         self._mostra()
         self.catalogo.SetFocus()
         if stato.elenco is None and stato.errore_dell_elenco is None:
             self.controlla()
+        else:
+            # A finestra aperta: un annuncio di prima andrebbe perso.
+            wx.CallAfter(self.riconta)
 
     # La ricetta.
 
@@ -165,13 +179,14 @@ class FinestraBroadcast(wx.Dialog):
         self.soglia.SetSelection(broadcast.SOGLIE.index(ricetta.soglia) if ricetta.soglia in broadcast.SOGLIE else 0)
         self.dall_anno.SetSelection(anni.index(str(ricetta.dall_anno)) if str(ricetta.dall_anno) in anni else 0)
         self.all_anno.SetSelection(anni.index(str(ricetta.all_anno)) if str(ricetta.all_anno) in anni else len(anni) - 1)
-        self.togli_lampo.SetValue(ricetta.togli_lampo)
+        for cadenza, casella in self.cadenze.items():
+            casella.SetValue(cadenza in ricetta.cadenze)
         self.togli_commenti.SetValue(ricetta.togli_commenti)
 
     def ricetta_scritta(self):
         return broadcast.Ricetta(
             soglia=broadcast.SOGLIE[max(0, self.soglia.GetSelection())],
-            togli_lampo=self.togli_lampo.GetValue(),
+            cadenze=tuple(cadenza for cadenza, casella in self.cadenze.items() if casella.GetValue()),
             dall_anno=int(self.dall_anno.GetStringSelection()),
             all_anno=int(self.all_anno.GetStringSelection()),
             togli_commenti=self.togli_commenti.GetValue(),
@@ -181,18 +196,31 @@ class FinestraBroadcast(wx.Dialog):
         self.stato.ricetta = self.ricetta_scritta()
         self._mostra_la_stima()
 
-    def testo_della_stima(self):
+    def _perche_no(self):
+        """Il motivo per cui la ricetta non si puo' estrarre, o None."""
         ricetta = self.stato.ricetta
+        if not ricetta.cadenze:
+            return _("Scegli almeno una cadenza.")
         if ricetta.dall_anno and ricetta.all_anno and ricetta.dall_anno > ricetta.all_anno:
             return _("Il periodo finisce prima di cominciare.")
         if not ricetta.mesi(self._catalogo):
             return _("Nel catalogo non ci sono mesi di questo periodo.")
+        return None
+
+    def testo_della_stima(self):
+        ricetta = self.stato.ricetta
+        perche = self._perche_no()
+        if perche:
+            return perche
         pronto = broadcast.gia_estratto(ricetta, self._catalogo)
         if pronto:
             percorso, partite = pronto
             return _("Gia' estratto: {partite} partite, {mb}, nel file {nome}").format(
                 partite=partite, mb=broadcast.mb(os.path.getsize(percorso)), nome=os.path.basename(percorso))
-        partite, byte = broadcast.stima(ricetta, self._catalogo)
+        partite, byte, mancano = broadcast.stima(ricetta, self._catalogo)
+        if mancano:
+            return _("Almeno {partite} partite, {mb}, nel file {nome}: mancano i conteggi di {mesi}").format(
+                partite=partite, mb=broadcast.mb(byte), nome=broadcast.nome_del_file(ricetta, self._catalogo), mesi=broadcast.mesi_detti(mancano))
         return _("Circa {partite} partite, {mb}, nel file {nome}").format(
             partite=partite, mb=broadcast.mb(byte), nome=broadcast.nome_del_file(ricetta, self._catalogo))
 
@@ -204,6 +232,10 @@ class FinestraBroadcast(wx.Dialog):
     def righe(self):
         righe = broadcast.righe_del_catalogo(self._catalogo)
         stato = self.stato
+        vecchi = broadcast.da_ricontare(self._catalogo)
+        if vecchi:
+            righe.append(_("Da ricontare per cadenza: {mesi}. Orologic lo fa da solo aprendo questa finestra, dai file che ci sono, senza riscaricarli.").format(
+                mesi=broadcast.mesi_detti(len(vecchi))))
         if self._controllo_in_corso:
             righe.append(_("Controllo gli aggiornamenti su Lichess..."))
         elif stato.errore_dell_elenco:
@@ -222,9 +254,23 @@ class FinestraBroadcast(wx.Dialog):
     def _mostra(self):
         if not self or self._chiusa:
             return
-        self.catalogo.ChangeValue("\n".join(self.righe()))
+        self._metti_il_catalogo("\n".join(self.righe()))
         self.pulsante_scarica.Enable(bool(self.stato.elenco and broadcast.da_scaricare(self.stato.elenco, self._catalogo)))
         self._mostra_la_stima()
+
+    def _metti_il_catalogo(self, testo):
+        """Il testo cambia anche da se', mentre lo si legge: il cursore resta
+        sulla riga che si legge, anche se sopra ne compare o ne sparisce
+        un'altra; se quella riga non c'e' piu', al suo posto."""
+        vecchie = self.catalogo.GetValue().split("\n")
+        nuove = testo.split("\n")
+        if vecchie == nuove:
+            return
+        _trovato, colonna, riga = self.catalogo.PositionToXY(self.catalogo.GetInsertionPoint())
+        self.catalogo.ChangeValue(testo)
+        letta = vecchie[min(riga, len(vecchie) - 1)]
+        riga = nuove.index(letta) if letta in nuove else min(riga, len(nuove) - 1)
+        self.catalogo.SetInsertionPoint(self.catalogo.XYToPosition(min(colonna, len(nuove[riga])), riga))
 
     def controlla(self):
         """list.txt e sha256sums.txt, e il peso dei mesi da scaricare."""
@@ -251,15 +297,76 @@ class FinestraBroadcast(wx.Dialog):
             self._controllo_in_corso = False
             stato.elenco, stato.errore_dell_elenco, stato.byte_da_scaricare = elenco, errore, byte
             self._mostra()
-            self._annuncia([self.righe()[-2]])
+            # Insieme: un annuncio nuovo prende il posto di quelli in fila.
+            riga = self.righe()[-2]
+            if not self.riconta([riga]):
+                self._annuncia([riga])
 
         self._in_coda(lavoro, finito)
+
+    def _occupata(self):
+        """Vero, e lo dice, se un altro lavoro e' in corso."""
+        if self._fermata is None:
+            return False
+        suona("no")
+        self._annuncia([_("C'e' gia' un lavoro in corso: aspetta che finisca, o fermalo con Esc.")])
+        return True
+
+    def riconta(self, prima=()):
+        """I mesi coi conteggi vecchi, contati di nuovo per cadenza (issue
+        97): parte da se', e una volta fatto non serve piu'. prima sono le
+        righe da annunciare prima della sua. Vero se comincia."""
+        if not self or self._chiusa:
+            return False
+        catalogo = self._catalogo
+        mesi = broadcast.da_ricontare(catalogo)
+        # Chi preme Estrai durante il controllo su Lichess arriva prima: si
+        # riprova quando l'estrazione finisce.
+        self._riconto_in_sospeso = bool(mesi) and self._fermata is not None
+        if not mesi or self._fermata is not None:
+            return False
+        fermata = self._fermata = threading.Event()
+        pesi = [catalogo["mesi"][mese].get("byte") or 0 for mese in mesi]
+
+        def avanzamento(mese, numero, totale):
+            frazione = frazione_fatta(pesi, numero, 0.0)
+            self._progresso = (frazione, _("Mese {mese}, {n} di {t}{pct}").format(
+                mese=mese, n=numero, t=totale, pct=f", {int(frazione * 100)}%"))
+
+        def lavoro():
+            return broadcast.riconta(mesi, avanzamento=avanzamento, fermato=fermata.is_set)
+
+        self._annuncia([*prima, _("Riconto {mesi} per cadenza, dai file gia' scaricati: Esc ferma tenendo quelli fatti.").format(mesi=broadcast.mesi_detti(len(mesi)))])
+        self._avvia_la_barra()
+        self._in_coda(lavoro, lambda risultato: self._ricontati(risultato, len(mesi)))
+        return True
+
+    def _ricontati(self, risultato, chiesti):
+        """Il lavoro non l'ha chiesto nessuno: il fuoco resta dov'e', e anche
+        un guasto si annuncia senza aprire un avviso."""
+        self._ferma_la_barra()
+        fatti, rovinati, errore = risultato
+        self._catalogo = broadcast.carica_lo_stato()
+        # Il controllo su Lichess non li aveva pesati: valgono i byte di prima.
+        for mese in rovinati:
+            self.stato.byte_da_scaricare.setdefault(mese, self._catalogo["mesi"].get(mese, {}).get("byte"))
+        self._mostra()
+        testo = _("Ricontati {fatti} su {mesi}.").format(fatti=fatti, mesi=broadcast.mesi_detti(chiesti))
+        if rovinati:
+            testo += " " + _("Rovinati sul disco: {elenco}. Scarica i mesi nuovi li riprende da Lichess.").format(elenco=", ".join(rovinati))
+        if errore:
+            testo += " " + errore
+        if rovinati or errore:
+            suona("no")
+        self._annuncia([testo])
 
     def scarica(self):
         """I mesi nuovi o cambiati, uno alla volta."""
         stato = self.stato
+        if self._occupata():
+            return
         mesi = broadcast.da_scaricare(stato.elenco or {}, self._catalogo)
-        if not mesi or self._fermata is not None:
+        if not mesi:
             suona("no")
             return
         fermata = self._fermata = threading.Event()
@@ -297,9 +404,12 @@ class FinestraBroadcast(wx.Dialog):
     def estrai(self):
         """Il file della ricetta; poi la ricerca PGN."""
         ricetta = self.stato.ricetta = self.ricetta_scritta()
-        if self._fermata is not None or (ricetta.dall_anno > ricetta.all_anno) or not ricetta.mesi(self._catalogo):
+        if self._occupata():
+            return
+        perche = self._perche_no()
+        if perche:
             suona("no")
-            self._annuncia([self.testo_della_stima()])
+            self._annuncia([perche])
             return
         # La stessa ricetta sullo stesso catalogo: il file c'e' gia'.
         pronto = broadcast.gia_estratto(ricetta, self._catalogo)
@@ -332,23 +442,30 @@ class FinestraBroadcast(wx.Dialog):
     def _estratte(self, risultato):
         self._ferma_la_barra()
         self._catalogo = broadcast.carica_lo_stato()
-        percorso, scritte, fermata = risultato
+        if self._da_aprire(*risultato):
+            self.uscita = risultato[0]
+            self.chiudi(wx.ID_OK)
+        elif self._riconto_in_sospeso:
+            self.riconta()
+
+    def _da_aprire(self, percorso, scritte, fermata):
+        """Dice com'e' andata l'estrazione; vero se il file si apre nella
+        ricerca PGN, falso se la finestra resta."""
         if isinstance(fermata, str):
             suona("no")
             self._avvisa(self, fermata)
-            return
+            return False
         if not percorso:
             suona("no")
             self._avvisa(self, _("Nessuna partita passa questa ricetta."))
-            return
+            return False
         testo = _("Ho scritto {partite} nel file {nome}, nella cartella pgn.").format(
             partite=rapporto_pgn.partite_dette(scritte), nome=os.path.basename(percorso))
         if fermata and not self._chiedi_conferma(self, _("Estrazione fermata.") + " " + testo + " " + _("Lo apro nella ricerca PGN?"), si=True):
-            return
+            return False
         if not fermata:
             self._annuncia([testo])
-        self.uscita = percorso
-        self.chiudi(wx.ID_OK)
+        return True
 
     # La barra audio e gli annunci.
 

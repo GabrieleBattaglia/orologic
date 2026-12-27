@@ -15,9 +15,10 @@ file provvisorio, e prende il suo nome solo con l'impronta giusta. Qui il
 token non va mai: database.lichess.org e' anonimo.
 
 L'estrazione legge i mesi del periodo in flusso, senza python-chess, e
-tiene le partite standard coi due giocatori almeno alla soglia Elo; toglie
-le lampo dichiarate, con la regola FIDE, e i commenti, se si vuole. Il file
-va nella cartella pgn, uno per ricetta, e si apre nella ricerca PGN.
+tiene le partite standard coi due giocatori almeno alla soglia Elo, delle
+cadenze scelte: classiche, rapide e lampo, con la regola FIDE, e quelle che
+la cadenza non la dichiarano (issue 97). Toglie i commenti, se si vuole. Il
+file va nella cartella pgn, uno per ricetta, e si apre nella ricerca PGN.
 
 Qui c'e' tutto quello che non e' finestra; la finestra e'
 finestra_broadcast.py.
@@ -33,7 +34,7 @@ import re
 from compression import zstd
 from GBUtils import scarica
 
-from . import rete, strato
+from . import rete, storage, strato
 from .config import _, percorso_salvataggio
 
 BASE = "https://database.lichess.org/broadcast/"
@@ -46,6 +47,16 @@ SOGLIA_PREIMPOSTATA = 2300
 SOGLIE = tuple(range(2000, 2800, 100))
 # Le soglie dei contatori, come la tabella della issue 84.
 SOGLIE_DEI_CONTATORI = (2200, 2300, 2400, 2500, 2600)
+# Le cadenze della ricetta, nell'ordine della finestra (issue 97). L'ultima
+# e' delle partite che non la dichiarano, o la scrivono in un modo che non si
+# legge: alla misura del 3 dicembre 2026 erano piu' della meta'.
+SENZA_CADENZA = "senza"
+CADENZE = ("classica", "rapida", "lampo", SENZA_CADENZA)
+CADENZE_PREIMPOSTATE = ("classica", "rapida", SENZA_CADENZA)
+# La forma dei conteggi di un mese in stato.json: la 2 ha partite e byte per
+# ogni cadenza. I mesi contati prima, senza il campo forma, avevano a parte
+# solo le lampo, e si ricontano dai file che ci sono.
+FORMA_DEI_CONTEGGI = 2
 BLOCCO = 1 << 20
 SEPARATORE = "\n\n[Event "
 _INTESTAZIONE = re.compile(r'^\[(\w+) "(.*)"\]\s*$', re.MULTILINE)
@@ -109,6 +120,35 @@ def cadenza(tempo):
     if minuti < 60:
         return "rapida"
     return "classica"
+
+
+def cadenza_della_partita(campi):
+    """Una delle CADENZE, dalle intestazioni."""
+    return cadenza(campi.get("TimeControl")) or SENZA_CADENZA
+
+
+def nome_della_cadenza(scelta):
+    """L'etichetta della casella."""
+    return {
+        "classica": _("Classiche"),
+        "rapida": _("Rapide"),
+        "lampo": _("Lampo"),
+        SENZA_CADENZA: _("Senza cadenza dichiarata"),
+    }[scelta]
+
+
+def cadenze_nel_nome(scelte):
+    """Le cadenze scelte, almeno una, come si dicono nel nome del file."""
+    nomi = {
+        "classica": _("classiche"),
+        "rapida": _("rapide"),
+        "lampo": _("lampo"),
+        SENZA_CADENZA: _("senza cadenza"),
+    }
+    dette = [nomi[scelta] for scelta in scelte]
+    if len(dette) == 1:
+        return dette[0]
+    return _("{a} e {b}").format(a=", ".join(dette[:-1]), b=dette[-1])
 
 
 # Le partite in flusso.
@@ -191,8 +231,8 @@ def standard(campi):
 
 def conta(percorso, fermato=None):
     """I conteggi di un mese, per la stima e i contatori: le partite, e per
-    le standard coi due Elo, per centinaia dell'Elo minore, partite, lampo
-    dichiarate, byte coi commenti e byte senza, lampo escluse."""
+    le standard coi due Elo, per centinaia dell'Elo minore e per cadenza,
+    partite, byte coi commenti e byte senza."""
     totale = 0
     fasce = {}
     for partita in partite_del_mese(percorso, fermato):
@@ -201,14 +241,25 @@ def conta(percorso, fermato=None):
         bianco, nero = elo(campi.get("WhiteElo")), elo(campi.get("BlackElo"))
         if bianco is None or nero is None or not standard(campi):
             continue
-        voce = fasce.setdefault(str(min(bianco, nero) // 100 * 100), [0, 0, 0, 0])
-        voce[0] += 1
-        if cadenza(campi.get("TimeControl")) == "lampo":
-            voce[1] += 1
-            continue
-        voce[2] += len(partita.encode("utf-8")) + 1
-        voce[3] += len(senza_commenti(partita).encode("utf-8")) + 1
-    return {"partite": totale, "fasce": fasce}
+        fascia = fasce.setdefault(str(min(bianco, nero) // 100 * 100), {})
+        conto = fascia.setdefault(cadenza_della_partita(campi), [0, 0, 0])
+        conto[0] += 1
+        conto[1] += len(partita.encode("utf-8")) + 1
+        conto[2] += len(senza_commenti(partita).encode("utf-8")) + 1
+    return {"forma": FORMA_DEI_CONTEGGI, "partite": totale, "fasce": fasce}
+
+
+def contato(voce):
+    """Vero se il mese ha i conteggi nella forma di adesso."""
+    return voce.get("forma") == FORMA_DEI_CONTEGGI
+
+
+def partite_della_fascia(conti):
+    """Le partite di una fascia, tutte le cadenze insieme. In un mese ancora
+    da ricontare la fascia e' una lista, che comincia da queste."""
+    if isinstance(conti, dict):
+        return sum(conto[0] for conto in conti.values())
+    return conti[0]
 
 
 # Il catalogo.
@@ -232,7 +283,7 @@ def salva_lo_stato(stato, dove=None):
     provvisorio = os.path.join(dove, FILE_DELLO_STATO + ".nuovo")
     with open(provvisorio, "w", encoding="utf-8") as file:
         json.dump(stato, file, ensure_ascii=False, indent=1, sort_keys=True)
-    os.replace(provvisorio, os.path.join(dove, FILE_DELLO_STATO))
+    storage.sposta(provvisorio, os.path.join(dove, FILE_DELLO_STATO))
 
 
 def mesi_presenti(stato, dove=None):
@@ -270,11 +321,11 @@ def leggi_l_elenco(leggi=rete.leggi):
 
 
 def da_scaricare(mesi, stato, dove=None):
-    """I mesi dell'elenco che mancano o che hanno un'impronta diversa, dal
-    piu' vecchio."""
+    """I mesi dell'elenco che mancano, che hanno un'impronta diversa o che
+    sul disco si sono rovinati, dal piu' vecchio."""
     presenti = set(mesi_presenti(stato, dove))
     return sorted(mese for mese, (_indirizzo, impronta) in mesi.items()
-                  if mese not in presenti or stato["mesi"][mese].get("sha256") != impronta)
+                  if mese not in presenti or stato["mesi"][mese].get("sha256") != impronta or stato["mesi"][mese].get("rovinato"))
 
 
 def byte_dichiarati(indirizzo):
@@ -366,16 +417,65 @@ def aggiorna(mesi, elenco, dove=None, avanzamento=None, fermato=None):
     return fatti, None
 
 
+def da_ricontare(stato, dove=None):
+    """I mesi scaricati coi conteggi di una forma vecchia; quelli rovinati
+    sul disco no, si possono solo riscaricare."""
+    return [mese for mese in mesi_presenti(stato, dove)
+            if not contato(stato["mesi"][mese]) and not stato["mesi"][mese].get("rovinato")]
+
+
+def riconta(mesi, dove=None, avanzamento=None, fermato=None):
+    """I conteggi nella forma di adesso per mesi gia' scaricati, dai file che
+    ci sono, senza rete (issue 97). Lo stato si salva dopo ogni mese, e una
+    fermata tiene quelli finiti. Un file che non ha piu' l'impronta di quando
+    e' arrivato, anche solo troncato, si segna come rovinato: resta coi
+    conteggi di prima, e da_scaricare lo ripropone. avanzamento(mese, numero,
+    totale) all'inizio di ogni mese. Restituisce (mesi ricontati, mesi
+    rovinati, errore)."""
+    dove = dove or cartella()
+    stato = carica_lo_stato(dove)
+    fatti = 0
+    rovinati = []
+    errore = None
+    for numero, mese in enumerate(mesi, 1):
+        if fermato is not None and fermato():
+            break
+        if avanzamento is not None:
+            avanzamento(mese, numero, len(mesi))
+        voce = stato["mesi"][mese]
+        percorso = os.path.join(dove, voce["file"])
+        try:
+            intero = impronta(percorso) == voce.get("sha256")
+            novita = conta(percorso, fermato) if intero else {"rovinato": True}
+        # Se un altro programma lo tiene, i mesi dopo si contano lo stesso.
+        except (OSError, zstd.ZstdError) as guasto:
+            errore = str(guasto)
+            continue
+        # Fermato a meta' del mese: i conteggi sono di un pezzo solo.
+        if fermato is not None and fermato():
+            break
+        voce.update(novita)
+        try:
+            salva_lo_stato(stato, dove)
+        except OSError as guasto:
+            return fatti, rovinati, str(guasto)
+        if intero:
+            fatti += 1
+        else:
+            rovinati.append(mese)
+    return fatti, rovinati, errore
+
+
 # La ricetta.
 
 
 @dataclasses.dataclass
 class Ricetta:
-    """L'estrazione: soglia Elo per tutti e due, senza le lampo dichiarate,
-    gli anni, senza i commenti. Anni None, tutto il catalogo."""
+    """L'estrazione: soglia Elo per tutti e due, le cadenze scelte fra le
+    CADENZE, gli anni, senza i commenti. Anni None, tutto il catalogo."""
 
     soglia: int = SOGLIA_PREIMPOSTATA
-    togli_lampo: bool = True
+    cadenze: tuple = CADENZE_PREIMPOSTATE
     dall_anno: int = None
     all_anno: int = None
     togli_commenti: bool = True
@@ -398,30 +498,41 @@ class Ricetta:
         bianco, nero = elo(campi.get("WhiteElo")), elo(campi.get("BlackElo"))
         if bianco is None or nero is None or min(bianco, nero) < self.soglia or not standard(campi):
             return False
-        return not (self.togli_lampo and cadenza(campi.get("TimeControl")) == "lampo")
+        return cadenza_della_partita(campi) in self.cadenze
 
 
 def stima(ricetta, stato, dove=None):
-    """(partite, byte) dell'estrazione, dai conteggi dello scaricamento.
-    Coi commenti e le lampo i byte delle lampo non ci sono: la stima e' per
-    difetto."""
-    partite = byte = 0
+    """(partite, byte, mesi senza conteggi) dell'estrazione, dai conteggi
+    dello scaricamento. Un mese ancora da ricontare non da' niente: con anche
+    uno solo la stima e' per difetto."""
+    partite = byte = mancano = 0
     for mese in ricetta.mesi(stato, dove):
-        for fascia, (n, lampo, con, senza) in stato["mesi"][mese].get("fasce", {}).items():
+        voce = stato["mesi"][mese]
+        if not contato(voce):
+            mancano += 1
+            continue
+        for fascia, conti in voce["fasce"].items():
             if int(fascia) < ricetta.soglia // 100 * 100:
                 continue
-            partite += n - (lampo if ricetta.togli_lampo else 0)
-            byte += senza if ricetta.togli_commenti else con
-    return partite, byte
+            for scelta, (n, con, senza) in conti.items():
+                if scelta in ricetta.cadenze:
+                    partite += n
+                    byte += senza if ricetta.togli_commenti else con
+    return partite, byte, mancano
 
 
 def nome_del_file(ricetta, stato):
-    """Broadcast 2300 2020-2026.pgn, e con lampo o commenti lo dice."""
+    """Broadcast 2300 2020-2026.pgn con le cadenze di partenza; con altre, o
+    coi commenti, lo dice. Le due ricette che c'erano prima della issue 97
+    tengono il loro nome, cosi' i file gia' estratti valgono ancora."""
     da, a = ricetta.anni(stato)
     periodo = str(da) if da == a else f"{da}-{a}"
     nome = f"Broadcast {ricetta.soglia} {periodo}"
-    if not ricetta.togli_lampo:
+    scelte = tuple(scelta for scelta in CADENZE if scelta in ricetta.cadenze)
+    if scelte == CADENZE:
         nome += _(" con lampo")
+    elif scelte != CADENZE_PREIMPOSTATE:
+        nome += _(" solo {cadenze}").format(cadenze=cadenze_nel_nome(scelte))
     if not ricetta.togli_commenti:
         nome += _(" con commenti")
     return nome + ".pgn"
@@ -476,7 +587,7 @@ def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None
     dove = dove or cartella()
     stato = carica_lo_stato(dove)
     mesi = ricetta.mesi(stato, dove)
-    if not mesi:
+    if not mesi or not ricetta.cadenze:
         return None, 0, False
     destinazione = destinazione or cartella_dei_pgn()
     os.makedirs(destinazione, exist_ok=True)
@@ -520,10 +631,10 @@ def contatori(stato):
     for mese, voce in stato["mesi"].items():
         anno = mese[:4]
         per_anno[anno] = per_anno.get(anno, 0) + int(voce.get("partite") or 0)
-        for fascia, (n, *_resto) in voce.get("fasce", {}).items():
+        for fascia, conti in voce.get("fasce", {}).items():
             for soglia in SOGLIE_DEI_CONTATORI:
                 if int(fascia) >= soglia:
-                    per_soglia[soglia] += n
+                    per_soglia[soglia] += partite_della_fascia(conti)
     return dict(sorted(per_anno.items())), per_soglia
 
 

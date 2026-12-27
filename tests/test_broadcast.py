@@ -5,14 +5,18 @@
 con la regola FIDE, i file zstd a piu' frame letti in flusso, i commenti
 tolti, i conteggi, l'elenco e le impronte, lo scaricamento nel file
 provvisorio, la ricetta con la stima e l'estrazione, la finestra e il giro
-del nucleo. Su file fatti al volo: la rete vera e il catalogo vero non si
-toccano."""
+del nucleo. Issue 97: le quattro cadenze della ricetta, e i mesi contati
+prima che si ricontano dai file. Su file fatti al volo: la rete vera e il
+catalogo vero non si toccano."""
 
 import hashlib
+import itertools
 import json
 import os
+import threading
 
 import pytest
+import wx
 from compression import zstd
 from conftest import pompa
 
@@ -45,6 +49,15 @@ PARTITE = [
 ]
 
 
+# Coi due sopra i 2300 anche una partita che non dichiara la cadenza e una
+# che la scrive in un modo che non si legge.
+PARTITE_DI_OGNI_CADENZA = [
+    *PARTITE,
+    _partita("Muto", "Sette"),
+    _partita("Oscuro", "Otto", tempo="rapid"),
+]
+
+
 def _mese(cartella, mese, partite=PARTITE):
     """Un mese compresso in due frame, come quelli di Lichess."""
     testo = "\n".join(partite).encode("utf-8")
@@ -57,8 +70,7 @@ def _mese(cartella, mese, partite=PARTITE):
     return percorso, nome, hashlib.sha256(dati).hexdigest()
 
 
-@pytest.fixture
-def catalogo(tmp_path, monkeypatch):
+def _catalogo(tmp_path, monkeypatch, partite=PARTITE):
     """Un catalogo di due mesi, 2024-05 e 2025-01, con lo stato."""
     dove = str(tmp_path / "broadcast")
     os.makedirs(dove)
@@ -66,10 +78,31 @@ def catalogo(tmp_path, monkeypatch):
     monkeypatch.setattr(broadcast, "cartella_dei_pgn", lambda: str(tmp_path / "pgn"))
     stato = {"mesi": {}}
     for mese in ("2024-05", "2025-01"):
-        percorso, nome, impronta = _mese(dove, mese)
+        percorso, nome, impronta = _mese(dove, mese, partite)
         stato["mesi"][mese] = {"file": nome, "sha256": impronta, "byte": os.path.getsize(percorso), **broadcast.conta(percorso)}
     broadcast.salva_lo_stato(stato, dove)
     return dove
+
+
+@pytest.fixture
+def catalogo(tmp_path, monkeypatch):
+    return _catalogo(tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def catalogo_di_ogni_cadenza(tmp_path, monkeypatch):
+    return _catalogo(tmp_path, monkeypatch, PARTITE_DI_OGNI_CADENZA)
+
+
+def _conteggi_di_prima(dove, mesi=("2024-05", "2025-01")):
+    """Lo stato come lo scriveva la 9.26.0: per fascia una lista, partite,
+    lampo, byte coi commenti e byte senza, lampo escluse."""
+    stato = broadcast.carica_lo_stato(dove)
+    for mese in mesi:
+        voce = stato["mesi"][mese]
+        del voce["forma"]
+        voce["fasce"] = {"2100": [1, 0, 300, 200], "2300": [2, 1, 300, 200], "2600": [1, 0, 300, 200]}
+    broadcast.salva_lo_stato(stato, dove)
 
 
 # Le cadenze.
@@ -129,14 +162,13 @@ def test_intestazioni_elo_e_senza_commenti():
 def test_conta(tmp_path):
     percorso, _nome, _impronta = _mese(str(tmp_path), "2024-05")
     conteggi = broadcast.conta(percorso)
-    assert conteggi["partite"] == 6
+    assert conteggi["partite"] == 6 and broadcast.contato(conteggi)
     fasce = conteggi["fasce"]
     # Fuori: la partita senza Elo e quella di Chess960.
-    assert sorted(fasce) == ["2100", "2300", "2600"]
-    n, lampo, con, senza = fasce["2300"]
-    assert (n, lampo) == (2, 1)
-    assert con > senza > 0
-    assert fasce["2600"][:2] == [1, 0]
+    assert {fascia: {scelta: conto[0] for scelta, conto in conti.items()} for fascia, conti in fasce.items()} == {
+        "2100": {"senza": 1}, "2300": {"classica": 1, "lampo": 1}, "2600": {"rapida": 1}}
+    # I byte ci sono anche per le lampo.
+    assert all(con > senza > 0 for conti in fasce.values() for _n, con, senza in conti.values())
 
 
 # Il catalogo.
@@ -249,18 +281,190 @@ def test_ricetta_passa():
     ricetta = broadcast.Ricetta()
     campi = [broadcast.intestazioni(p) for p in PARTITE]
     assert [ricetta.passa(c) for c in campi] == [True, False, False, False, False, True]
-    assert [broadcast.Ricetta(togli_lampo=False).passa(c) for c in campi] == [True, True, False, False, False, True]
+    assert [broadcast.Ricetta(cadenze=broadcast.CADENZE).passa(c) for c in campi] == [True, True, False, False, False, True]
     assert [broadcast.Ricetta(soglia=2600).passa(c) for c in campi] == [False, False, False, False, False, True]
+
+
+@pytest.mark.parametrize(("scelte", "passano"), [
+    (("classica",), ["Classico"]),
+    (("rapida",), ["Rapido"]),
+    (("lampo",), ["Lampo"]),
+    (("senza",), ["Muto", "Oscuro"]),
+    (("classica", "rapida"), ["Classico", "Rapido"]),
+    (broadcast.CADENZE_PREIMPOSTATE, ["Classico", "Rapido", "Muto", "Oscuro"]),
+    (broadcast.CADENZE, ["Classico", "Lampo", "Rapido", "Muto", "Oscuro"]),
+    ((), []),
+])
+def test_ogni_cadenza_ha_la_sua_scelta(scelte, passano):
+    ricetta = broadcast.Ricetta(cadenze=scelte)
+    campi = [broadcast.intestazioni(p) for p in PARTITE_DI_OGNI_CADENZA]
+    assert [c["White"] for c in campi if ricetta.passa(c)] == passano
+
+
+def _combinazioni():
+    """Le quindici scelte possibili di almeno una cadenza."""
+    return [scelte for quante in range(1, 5) for scelte in itertools.combinations(broadcast.CADENZE, quante)]
+
+
+def test_la_stima_e_l_estrazione_vanno_d_accordo_per_ogni_scelta(catalogo_di_ogni_cadenza):
+    stato = broadcast.carica_lo_stato()
+    for scelte in _combinazioni():
+        for togli_commenti in (True, False):
+            ricetta = broadcast.Ricetta(cadenze=scelte, togli_commenti=togli_commenti)
+            partite, byte, mancano = broadcast.stima(ricetta, stato)
+            percorso, scritte, _fermata = broadcast.estrai(ricetta)
+            assert (partite, mancano) == (scritte, 0), scelte
+            # Senza a capo in fondo a ogni partita: uno o due byte di scarto.
+            assert abs(os.path.getsize(percorso) - byte) <= 2 * partite, scelte
+
+
+def test_il_nome_del_file_dice_le_cadenze(catalogo):
+    stato = broadcast.carica_lo_stato()
+
+    def nome(*scelte, **opzioni):
+        return broadcast.nome_del_file(broadcast.Ricetta(cadenze=scelte, **opzioni), stato)
+
+    # Le due ricette di prima tengono il nome: i file estratti valgono ancora.
+    assert nome(*broadcast.CADENZE_PREIMPOSTATE) == "Broadcast 2300 2024-2025.pgn"
+    assert nome(*broadcast.CADENZE) == "Broadcast 2300 2024-2025 con lampo.pgn"
+    assert nome("classica") == "Broadcast 2300 2024-2025 solo classiche.pgn"
+    assert nome("rapida", "classica") == "Broadcast 2300 2024-2025 solo classiche e rapide.pgn"
+    assert nome("rapida", "lampo", "senza", soglia=2500) == "Broadcast 2500 2024-2025 solo rapide, lampo e senza cadenza.pgn"
+    assert nome("lampo", togli_commenti=False) == "Broadcast 2300 2024-2025 solo lampo con commenti.pgn"
+    # Il ricordo dei file estratti va per nome: ogni scelta ha il suo.
+    assert len({nome(*scelte) for scelte in _combinazioni()}) == 15
+
+
+def test_senza_cadenze_non_si_estrae(catalogo, tmp_path):
+    assert broadcast.estrai(broadcast.Ricetta(cadenze=())) == (None, 0, False)
+    assert not (tmp_path / "pgn").exists()
+
+
+# I mesi contati prima della issue 97.
+
+
+def test_i_mesi_di_prima_si_ricontano_dai_file(catalogo, monkeypatch):
+    nuovo = broadcast.carica_lo_stato()
+    assert broadcast.da_ricontare(nuovo) == []
+    _conteggi_di_prima(catalogo)
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.da_ricontare(stato) == ["2024-05", "2025-01"]
+    # I contatori leggono anche la forma di prima; la stima no, e lo dice.
+    assert broadcast.contatori(stato) == broadcast.contatori(nuovo)
+    assert broadcast.stima(broadcast.Ricetta(), stato) == (0, 0, 2)
+    monkeypatch.setattr(broadcast, "scarica", lambda *_a, **_o: pytest.fail("il riconteggio non scarica"))
+    passi = []
+    assert broadcast.riconta(["2024-05", "2025-01"], avanzamento=lambda *a: passi.append(a)) == (2, [], None)
+    assert passi == [("2024-05", 1, 2), ("2025-01", 2, 2)]
+    # Come appena scaricati, impronta e peso compresi.
+    assert broadcast.carica_lo_stato() == nuovo
+
+
+def test_il_riconteggio_fermato_tiene_i_mesi_finiti(catalogo):
+    _conteggi_di_prima(catalogo)
+    # Fermato mentre conta il secondo mese.
+    mesi = []
+    fatti = broadcast.riconta(["2024-05", "2025-01"], avanzamento=lambda mese, *_resto: mesi.append(mese), fermato=lambda: len(mesi) == 2)
+    assert fatti == (1, [], None)
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.da_ricontare(stato) == ["2025-01"]
+    partite, byte, mancano = broadcast.stima(broadcast.Ricetta(), stato)
+    assert (partite, mancano) == (2, 1) and byte > 0
+    # Un mese fuori dal periodo non manca.
+    assert broadcast.stima(broadcast.Ricetta(all_anno=2024), stato)[2] == 0
+
+
+def _rovina(dove, mese, troncato=False):
+    """Rovina il file di un mese: tutto, o tagliato a meta', che il
+    decompressore non se ne accorge. Restituisce com'era."""
+    percorso = os.path.join(dove, broadcast.carica_lo_stato(dove)["mesi"][mese]["file"])
+    with open(percorso, "rb") as file:
+        dati = file.read()
+    with open(percorso, "wb") as file:
+        file.write(dati[: len(dati) // 2] if troncato else b"rovinato")
+    return dati
+
+
+@pytest.mark.parametrize("troncato", [False, True])
+def test_un_mese_rovinato_si_segna_e_si_riscarica(catalogo, monkeypatch, troncato):
+    _conteggi_di_prima(catalogo)
+    prima = broadcast.carica_lo_stato()
+    dati = _rovina(catalogo, "2024-05", troncato)
+    assert broadcast.riconta(["2024-05", "2025-01"]) == (1, ["2024-05"], None)
+    stato = broadcast.carica_lo_stato()
+    # Coi conteggi di prima, che un pezzo di file avrebbe dimezzato.
+    assert stato["mesi"]["2024-05"] == {**prima["mesi"]["2024-05"], "rovinato": True}
+    # Non si riconta a ogni apertura, e si ripropone da scaricare.
+    assert broadcast.da_ricontare(stato) == []
+    elenco = {mese: (broadcast.BASE + voce["file"], voce["sha256"]) for mese, voce in stato["mesi"].items()}
+    assert broadcast.da_scaricare(elenco, stato) == ["2024-05"]
+    scarica, _chiamate = _scarica_finto(dati)
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    assert broadcast.aggiorna(["2024-05"], elenco) == (1, None)
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.da_scaricare(elenco, stato) == []
+    assert broadcast.stima(broadcast.Ricetta(), stato)[::2] == (4, 0)
+
+
+def test_un_mese_occupato_non_ferma_gli_altri_e_si_riprova(catalogo, monkeypatch):
+    """Un file tenuto da un altro programma non e' rovinato."""
+    _conteggi_di_prima(catalogo)
+    vera = broadcast.impronta
+
+    def occupata(percorso):
+        if "2024-05" in percorso:
+            raise PermissionError("occupato")
+        return vera(percorso)
+
+    monkeypatch.setattr(broadcast, "impronta", occupata)
+    assert broadcast.riconta(["2024-05", "2025-01"]) == (1, [], "occupato")
+    assert broadcast.da_ricontare(broadcast.carica_lo_stato()) == ["2024-05"]
+
+
+def test_lo_stato_tenuto_un_momento_da_un_altro_programma_si_scrive(catalogo, windows_rifiuta_una_volta):
+    """Il riconteggio salva lo stato un'ottantina di volte di fila."""
+    broadcast.salva_lo_stato({"mesi": {}}, catalogo)
+    assert windows_rifiuta_una_volta == [os.path.join(catalogo, broadcast.FILE_DELLO_STATO + ".nuovo")]
+    assert broadcast.carica_lo_stato() == {"mesi": {}}
+
+
+def _seconda_scrittura_negata(monkeypatch):
+    vera = broadcast.salva_lo_stato
+    scritture = []
+
+    def salva(stato, dove=None):
+        scritture.append(dove)
+        if len(scritture) == 2:
+            raise OSError("disco pieno")
+        vera(stato, dove)
+
+    monkeypatch.setattr(broadcast, "salva_lo_stato", salva)
+
+
+def test_se_lo_stato_non_si_scrive_il_conto_dei_mesi_e_vero(catalogo, monkeypatch):
+    _conteggi_di_prima(catalogo)
+    _seconda_scrittura_negata(monkeypatch)
+    assert broadcast.riconta(["2024-05", "2025-01"]) == (1, [], "disco pieno")
+    assert broadcast.da_ricontare(broadcast.carica_lo_stato()) == ["2025-01"]
+
+
+def test_un_file_estratto_prima_vale_dopo_il_riconteggio(catalogo):
+    ricette = [broadcast.Ricetta(), broadcast.Ricetta(cadenze=broadcast.CADENZE)]
+    estratti = [broadcast.estrai(ricetta)[:2] for ricetta in ricette]
+    _conteggi_di_prima(catalogo)
+    broadcast.riconta(["2024-05", "2025-01"])
+    stato = broadcast.carica_lo_stato()
+    assert [broadcast.gia_estratto(ricetta, stato) for ricetta in ricette] == estratti
 
 
 def test_stima_ed_estrazione(catalogo, tmp_path):
     stato = broadcast.carica_lo_stato()
     ricetta = broadcast.Ricetta()
     assert broadcast.stima(ricetta, stato)[0] == 4
-    assert broadcast.stima(broadcast.Ricetta(togli_lampo=False), stato)[0] == 6
+    assert broadcast.stima(broadcast.Ricetta(cadenze=broadcast.CADENZE), stato)[0] == 6
     assert broadcast.stima(broadcast.Ricetta(dall_anno=2025), stato)[0] == 2
     assert broadcast.nome_del_file(ricetta, stato) == "Broadcast 2300 2024-2025.pgn"
-    assert broadcast.nome_del_file(broadcast.Ricetta(dall_anno=2025, togli_lampo=False, togli_commenti=False), stato) == "Broadcast 2300 2025 con lampo con commenti.pgn"
+    assert broadcast.nome_del_file(broadcast.Ricetta(dall_anno=2025, cadenze=broadcast.CADENZE, togli_commenti=False), stato) == "Broadcast 2300 2025 con lampo con commenti.pgn"
     passi = []
     percorso, scritte, fermata = broadcast.estrai(ricetta, avanzamento=lambda *a: passi.append(a))
     assert (scritte, fermata) == (4, False)
@@ -377,13 +581,185 @@ def test_la_finestra_dice_il_catalogo_e_la_stima(aperta):
     assert righe[-1].endswith("licenza CC BY-SA 4.0.")
     assert not dialogo.pulsante_scarica.IsEnabled()
     assert dialogo.soglia.GetStringSelection() == "2300"
-    assert dialogo.togli_lampo.GetValue() and dialogo.togli_commenti.GetValue()
+    assert [(casella.GetLabel(), casella.GetValue()) for casella in dialogo.cadenze.values()] == [
+        ("Classiche", True), ("Rapide", True), ("Lampo", False), ("Senza cadenza dichiarata", True)]
+    assert dialogo.togli_commenti.GetValue()
     assert dialogo.stima.GetValue().startswith("Circa 4 partite, ")
     assert dialogo.stima.GetValue().endswith("nel file Broadcast 2300 2024-2025.pgn")
-    dialogo.togli_lampo.SetValue(False)
-    dialogo._ricetta_cambiata()
+    _spunta(dialogo, "lampo", True)
     assert dialogo.stima.GetValue().startswith("Circa 6 partite, ")
-    assert "con lampo" in dialogo.stima.GetValue()
+    assert dialogo.stima.GetValue().endswith("nel file Broadcast 2300 2024-2025 con lampo.pgn")
+    for scelta in ("lampo", "rapida", "senza"):
+        _spunta(dialogo, scelta, False)
+    assert prova.stato.ricetta.cadenze == ("classica",)
+    assert dialogo.stima.GetValue().startswith("Circa 2 partite, ")
+    assert dialogo.stima.GetValue().endswith("nel file Broadcast 2300 2024-2025 solo classiche.pgn")
+
+
+def _spunta(dialogo, scelta, accesa):
+    """Come lo Spazio sulla casella: il valore e il suo evento."""
+    casella = dialogo.cadenze[scelta]
+    casella.SetValue(accesa)
+    evento = wx.CommandEvent(wx.wxEVT_CHECKBOX, casella.GetId())
+    evento.SetEventObject(casella)
+    casella.ProcessWindowEvent(evento)
+
+
+def test_le_caselle_ricordano_la_ricetta(aperta):
+    stato = broadcast.Stato(elenco={}, ricetta=broadcast.Ricetta(cadenze=("lampo",)))
+    dialogo = aperta(stato=stato).dialogo
+    assert [scelta for scelta, casella in dialogo.cadenze.items() if casella.GetValue()] == ["lampo"]
+
+
+def test_l_ordine_del_tab_nelle_cadenze(aperta):
+    """Le quattro caselle stanno dopo gli anni e prima dei commenti, in un
+    gruppo col suo nome."""
+    dialogo = aperta().dialogo
+    gruppo = dialogo.cadenze["classica"].GetParent()
+    assert isinstance(gruppo, wx.StaticBox) and gruppo.GetLabel() == "Cadenze"
+    assert [figlio for figlio in gruppo.GetChildren() if isinstance(figlio, wx.CheckBox)] == list(dialogo.cadenze.values())
+    fratelli = list(gruppo.GetParent().GetChildren())
+    assert fratelli.index(dialogo.all_anno) < fratelli.index(gruppo) < fratelli.index(dialogo.togli_commenti)
+
+
+def test_senza_cadenze_estrai_lo_dice_e_non_parte(aperta, tmp_path):
+    prova = aperta()
+    dialogo = prova.dialogo
+    for scelta in broadcast.CADENZE:
+        _spunta(dialogo, scelta, False)
+    assert dialogo.stima.GetValue() == "Scegli almeno una cadenza."
+    dialogo.estrai()
+    assert prova.suoni == ["no"] and prova.detti == ["Scegli almeno una cadenza."]
+    assert dialogo.uscita is None and dialogo._fermata is None
+    assert not (tmp_path / "pgn").exists()
+
+
+def test_la_finestra_riconta_da_se_i_mesi_di_prima(aperta, catalogo):
+    _conteggi_di_prima(catalogo)
+    prova = aperta()
+    dialogo = prova.dialogo
+    righe = dialogo.catalogo.GetValue().split("\n")
+    assert righe[3].startswith("Da ricontare per cadenza: 2 mesi.")
+    assert dialogo.stima.GetValue() == "Almeno 0 partite, 0 MB, nel file Broadcast 2300 2024-2025.pgn: mancano i conteggi di 2 mesi"
+    assert pompa(lambda: prova.detti and prova.detti[-1] == "Ricontati 2 su 2 mesi.")
+    assert prova.detti[0] == "Riconto 2 mesi per cadenza, dai file gia' scaricati: Esc ferma tenendo quelli fatti."
+    assert dialogo.stima.GetValue().startswith("Circa 4 partite, ")
+    assert "Da ricontare" not in dialogo.catalogo.GetValue()
+    assert dialogo._fermata is None and not dialogo._barra.IsRunning()
+    assert prova.avvisi == [] and prova.suoni == []
+    # Una volta sola.
+    seconda = aperta()
+    pompa(lambda: False, 0.1)
+    assert seconda.detti == []
+
+
+def test_esito_del_controllo_e_riconteggio_in_un_annuncio_solo(aperta, catalogo, monkeypatch):
+    """Un annuncio nuovo di un dialogo prende il posto di quelli in fila per
+    il braille: due di seguito e il primo non si leggerebbe."""
+    _conteggi_di_prima(catalogo)
+    monkeypatch.setattr(broadcast, "leggi_l_elenco", lambda: ({}, None))
+    prova = aperta(stato=broadcast.Stato())
+    annunci = []
+    prova.dialogo._annuncia = annunci.append
+    assert pompa(lambda: annunci and annunci[-1] == ["Ricontati 2 su 2 mesi."])
+    assert annunci[0] == ["Il catalogo e' aggiornato.", "Riconto 2 mesi per cadenza, dai file gia' scaricati: Esc ferma tenendo quelli fatti."]
+
+
+def test_durante_il_riconteggio_gli_altri_lavori_aspettano_e_esc_ferma(aperta, catalogo, monkeypatch):
+    _conteggi_di_prima(catalogo)
+    vera = broadcast.conta
+    cominciato, via = threading.Event(), threading.Event()
+
+    def lenta(percorso, fermato=None):
+        cominciato.set()
+        via.wait(5)
+        return vera(percorso, fermato)
+
+    monkeypatch.setattr(broadcast, "conta", lenta)
+    prova = aperta()
+    dialogo = prova.dialogo
+    assert pompa(cominciato.is_set)
+    for lavoro in (dialogo.estrai, dialogo.scarica):
+        lavoro()
+        assert prova.detti[-1] == "C'e' gia' un lavoro in corso: aspetta che finisca, o fermalo con Esc."
+    assert prova.suoni == ["no", "no"] and dialogo.uscita is None
+    evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    evento.SetKeyCode(wx.WXK_ESCAPE)
+    dialogo._tasto(evento)
+    via.set()
+    assert pompa(lambda: prova.detti[-1] == "Ricontati 0 su 2 mesi.")
+    # La finestra resta aperta, e l'estrazione adesso parte.
+    assert not dialogo._chiusa and dialogo._fermata is None
+    assert broadcast.da_ricontare(broadcast.carica_lo_stato()) == ["2024-05", "2025-01"]
+    dialogo.estrai()
+    assert pompa(lambda: dialogo.uscita is not None)
+
+
+def test_un_mese_rovinato_si_annuncia_e_accende_scarica(aperta, catalogo):
+    _conteggi_di_prima(catalogo)
+    _rovina(catalogo, "2024-05")
+    mesi = broadcast.carica_lo_stato()["mesi"]
+    mesi["2024-05"]["byte"] = 23_000_000
+    broadcast.salva_lo_stato({"mesi": mesi})
+    elenco = {mese: (broadcast.BASE + voce["file"], voce["sha256"]) for mese, voce in mesi.items()}
+    prova = aperta(stato=broadcast.Stato(elenco=elenco))
+    dialogo = prova.dialogo
+    assert not dialogo.pulsante_scarica.IsEnabled()
+    assert pompa(lambda: prova.suoni == ["no"])
+    pompa(lambda: "Ricontati" in prova.detti[-1])
+    assert prova.detti[-1] == "Ricontati 1 su 2 mesi. Rovinati sul disco: 2024-05. Scarica i mesi nuovi li riprende da Lichess."
+    assert prova.avvisi == []
+    assert dialogo.stima.GetValue().endswith(": mancano i conteggi di 1 mese")
+    assert dialogo.pulsante_scarica.IsEnabled()
+    assert "Mesi nuovi o cambiati su Lichess: 1 mese, 23 MB." in dialogo.catalogo.GetValue()
+    # Alla prossima apertura non si riconta e non risuona.
+    seconda = aperta(stato=prova.stato)
+    pompa(lambda: False, 0.1)
+    assert seconda.detti == [] and seconda.suoni == []
+
+
+def test_un_errore_del_disco_non_azzera_il_conto(aperta, catalogo, monkeypatch):
+    _conteggi_di_prima(catalogo)
+    _seconda_scrittura_negata(monkeypatch)
+    prova = aperta()
+    assert pompa(lambda: prova.detti and prova.detti[-1] == "Ricontati 1 su 2 mesi. disco pieno")
+    assert prova.suoni == ["no"] and prova.avvisi == []
+
+
+def test_estrai_durante_il_controllo_rimanda_il_riconteggio(aperta, catalogo, monkeypatch):
+    """L'estrazione chiesta mentre Lichess non ha ancora risposto passa per
+    prima; se la finestra poi resta aperta, i mesi si ricontano."""
+    _conteggi_di_prima(catalogo)
+    via = threading.Event()
+    monkeypatch.setattr(broadcast, "leggi_l_elenco", lambda: via.wait(5) and ({}, None))
+    prova = aperta(stato=broadcast.Stato())
+    dialogo = prova.dialogo
+    dialogo.soglia.SetStringSelection("2700")
+    dialogo.estrai()
+    via.set()
+    assert pompa(lambda: prova.detti[-1] == "Ricontati 2 su 2 mesi.")
+    assert prova.avvisi == ["Nessuna partita passa questa ricetta."]
+    assert dialogo.uscita is None and broadcast.da_ricontare(broadcast.carica_lo_stato()) == []
+
+
+def test_il_catalogo_che_cambia_non_sposta_il_cursore(aperta):
+    dialogo = aperta().dialogo
+    testo = dialogo.catalogo
+    testo.SetInsertionPoint(testo.XYToPosition(5, 2))
+    dialogo.stato.errore_dell_elenco = "Server non raggiungibile."
+    dialogo._mostra()
+    assert "Lichess non risponde" in testo.GetValue()
+    assert testo.PositionToXY(testo.GetInsertionPoint()) == (True, 5, 2)
+    # Sparisce una riga sopra, come alla fine del riconteggio: il cursore
+    # segue quella che si legge.
+    dialogo._metti_il_catalogo("zero\nuno\nda ricontare\nmesi nuovi\ndati")
+    testo.SetInsertionPoint(testo.XYToPosition(4, 3))
+    dialogo._metti_il_catalogo("zero\nuno\nmesi nuovi\ndati")
+    assert testo.PositionToXY(testo.GetInsertionPoint()) == (True, 4, 2)
+    testo.SetInsertionPoint(testo.XYToPosition(3, 3))
+    # Le righe calano: il cursore resta dentro il testo.
+    dialogo._metti_il_catalogo("una\ndue")
+    assert testo.PositionToXY(testo.GetInsertionPoint()) == (True, 3, 1)
 
 
 def test_estrai_esce_col_file(aperta):
