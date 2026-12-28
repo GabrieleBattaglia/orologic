@@ -1,0 +1,48 @@
+Esame approfondito di Orologic con Fable
+Autori: Gabriele Battaglia (IZ4APU) & Yannez (Claude Opus 5.6, modalità auto). Scritto il 28 dicembre 2026 sulla versione 9.27.15.
+Ogni volta si esamina un'area sola, quella che indica Gabriele, e non si corregge niente.
+Prima si leggono le issue aperte. Per ogni sospetto si cerca anche fra quelle chiuse e nel changelog: i commenti del codice col numero di una issue o di un rilievo, come R135, spiegano scelte volute.
+Ogni problema vero diventa una issue su GitHub, una per problema: il file e la riga, in quale caso succede e che cosa si sente o si perde, come è stato verificato, quanto è grave, una strada per correggerlo. I dubbi non verificati non diventano issue: si dicono a Gabriele alla fine.
+Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
+I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
+Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
+1. Le fondamenta: avvio, impostazioni, dati e rete. Circa 5.700 righe in 24 file.
+Dove: nella radice orologic.py, percorsi.py, check_engine.py, setup_maker.py e zip_maker.py, con Orologic.iss e orologic.spec; in orologic_modules avvio, config, storage, registro, localizzazione, rete, installazione, cleaner, finestra_pulizia, impostazioni, frequenze_dei_menu, temi, pub, annunci, aspetto e version; in strumenti compila_cataloghi, elenco_suoni e rigenera_eco. Gli altri strumenti sono delle traduzioni, che non si fanno più: si saltano.
+Che cosa guardare soprattutto: i dati dell'utente che si possono perdere o coprire, i file occupati da un altro programma, il token di Lichess, il primo avvio, l'aggiornamento automatico, gli errori di rete.
+Nel manuale, resources\readme.htm: capitoli 1.4, 1.6, 1.7 e 2.10. Prove, in tests: test_avvio, test_impostazioni, test_database, test_registro, test_rete, test_rete_vera, test_installazione, test_pulizia, test_cataloghi, test_annunci, test_aspetto, test_frequenze_dei_menu, test_suoni, test_moduli_senza_prove, test_lanci.
+2. La partita arbitrata, gli orologi, Tornello e Memoboard. Circa 5.900 righe in 10 file.
+Dove: in orologic_modules game_flow, clock, controlli, orologio, finestra_orologi, tempo, tempo_app, incarico e partita_di_tornello; memoboard_app è a sé, e sta qui per pareggiare le dimensioni.
+Che cosa guardare soprattutto: i conti dei tempi, degli incrementi e della bandierina, la ripresa dal salvataggio automatico, l'annullamento delle mosse, il risultato e il PGN salvato, lo scambio con Tornello, i punteggi di Memoboard.
+Nel manuale, resources\readme.htm: capitoli 2.1, 2.6, 2.7 e 2.10.1. Prove, in tests: test_arbitraggio, test_bip, test_controlli, test_finestra_orologi, test_incarico, test_partita_di_tornello, test_fine_partita, test_salvataggio_d_emergenza, test_memoboard.
+3. La scacchiera, le mosse e le parole. Circa 5.600 righe in 8 file.
+Dove: in orologic_modules board_utils, ui, scacchiera, finestra_scacchiera, varianti, chess960_utils, compat_chess e modello_prompt.
+Che cosa guardare soprattutto: le mosse scritte in tutte le forme, le descrizioni a parole, i comandi di esplorazione, il conto del materiale, il Chess960 e le sette varianti, il prompt composto dall'utente.
+Nel manuale, resources\readme.htm: capitoli 1.3.4, 1.5, 2.1.2, 2.1.4 e 2.10.8. Prove, in tests: test_scacchiera, test_finestra_scacchiera, test_esplorazione, test_compat_chess, test_varianti_lichess, test_prompt_delle_mosse, test_finestra_del_prompt.
+4. La finestra, la plancia, il braille e NVDA. Circa 5.900 righe in 8 file.
+Dove: in orologic_modules finestra, strato, plancia, cruscotto, dialoghi, chiavi_dei_menu e richedit; in nvda_addon il componente di NVDA.
+Che cosa guardare soprattutto: i fili, cioè il nucleo che aspetta la finestra e viceversa, il fuoco che si perde, gli annunci doppi o mancanti, il cursore braille che si sposta, i tasti, la chiusura a metà di un lavoro.
+Nel manuale, resources\readme.htm: capitoli 1.2, 1.3 e 1.8. Prove, in tests: test_finestra, test_plancia, test_strato, test_cruscotto, test_chiavi_dei_menu, test_componente_nvda, test_barra_braille, test_braille_che_cambia, test_esc_nei_menu, test_collaudo_automatico, test_collaudo_sera.
+5. Il motore, l'analisi e la partita contro il computer. Circa 5.800 righe in 7 file.
+Dove: in orologic_modules engine, stockfish_installer e gioca; in orologic_modules\easyfish analysis_utils, game_mode, punteggio_motore e statistiche_motore.
+Che cosa guardare soprattutto: il motore che muore o non risponde, i conti dell'analisi automatica, cioè precisione, Elo stimato e giudizi sulle mosse, le valutazioni dal lato del Bianco, il punteggio della carriera, l'installazione di Stockfish.
+Nel manuale, resources\readme.htm: capitoli 2.1.5.1, 2.3, 2.4, 2.10.3 e 2.10.5. Prove, in tests: test_analisi_manuale, test_oaa, test_motore_morto, test_motore_wdl, test_chiusura_motore, test_impostazioni_del_motore, test_stockfish_installer, test_valutazioni_dal_bianco, test_gioca_da_posizione.
+6. Easyfish e l'albero delle aperture. Circa 6.200 righe in 16 file.
+Dove: in orologic_modules\easyfish easyfish_app, constants, drawing, image_exporter, interaction, pgn_handler, posizione, sharing_window e utils; in orologic_modules finestra_editor, finestra_disegni, finestra_navigatore, finestra_tag, aperture, aperture_lichess e finestra_aperture.
+Che cosa guardare soprattutto: la partita modificata che non si salva o si salva male, varianti e commenti che si perdono, l'editor e le posizioni illegali, i disegni, le immagini e i PDF, il nome dell'apertura.
+Nel manuale, resources\readme.htm: capitoli 2.5 e 2.14. Prove, in tests: test_easyfish_finestra, test_easyfish_salvataggio, test_disegni_e_verbosa, test_disegni_in_navigazione, test_finestra_tag, test_immagini_easyfish, test_varianti_in_easyfish, test_aperture, test_aperture_lichess.
+7. Orolichess: il menu, le sfide, le partite e i puzzle. Circa 5.400 righe in 3 file.
+Dove: in orologic_modules lichess_app, lichess_board e lichess_eventi. Sono tre file soltanto, ma i primi due superano le 2.300 righe.
+Che cosa guardare soprattutto: i flussi che cadono e riprendono, le mosse doppie o perse, gli orologi, patte e ritiri, le partite osservate, le sfide, i puzzle, le richieste che Lichess rifiuta.
+Nel manuale, resources\readme.htm: capitoli da 2.2.1 a 2.2.3, e 2.2.8. Prove, in tests: test_lichess_mosse, test_lichess_sfide, test_puzzle_finestra.
+8. Orolichess: tornei, squadre, profili e statistiche. Circa 5.800 righe in 9 file.
+Dove: in orologic_modules lichess_tornei, lichess_svizzeri, lichess_attesa_svizzera, lichess_organizza, lichess_squadre, finestra_svizzero, finestra_messaggio, lichess_profiler e lichess_stats. La issue 57, ancora aperta, racconta com'è nato.
+Che cosa guardare soprattutto: l'attesa della partita e il rientro nel torneo, iscrizioni e ritiri, i permessi di chi organizza, i limiti di Lichess, gli orari, i conti delle statistiche.
+Nel manuale, resources\readme.htm: capitoli 2.2.4, 2.2.5 e 2.2.9. Prove, in tests: test_lichess_tornei, test_lichess_svizzeri, test_lichess_attesa_svizzera, test_lichess_organizza, test_lichess_squadre, test_messaggio_alla_squadra.
+9. La ricerca PGN e Consulta database. Circa 6.300 righe in 7 file.
+Dove: in orologic_modules archivio_pgn, lettura_pgn, pgn_search, finestra_ricerca, rapporto_pgn, explorer e finestra_consulta.
+Che cosa guardare soprattutto: le partite guaste o strane, la lettura divisa fra più processi, i filtri, i doppioni, i conteggi e le percentuali, la riparazione dell'archivio, le risposte dell'explorer di Lichess.
+Nel manuale, resources\readme.htm: capitoli 2.8 e 2.2.6. Prove, in tests: test_ricerca_pgn, test_doppioni, test_rapporto_pgn, test_consulta_database, test_explorer.
+10. Gli archivi grandi: pgn-extract e Broadcast in locale. Circa 6.600 righe in 5 file.
+Dove: in orologic_modules pgn_extract, finestra_archivi, parametri_pe, broadcast e finestra_broadcast. parametri_pe è una tabella lunga, e si scorre in fretta. Il Broadcast è stato riveduto a fondo il 28 dicembre 2026, issue 97, 101, 103 e 105: per questo l'area sta in fondo.
+Che cosa guardare soprattutto: i file che si sovrascrivono, i nomi fuori dalla codepage di Windows, le opzioni in conflitto, gli scaricamenti interrotti, i file occupati o rovinati.
+Nel manuale, resources\readme.htm: capitoli 2.9 e 2.2.7. Prove, in tests: test_pgn_extract, test_finestra_archivi, test_broadcast, test_scaricamenti.
