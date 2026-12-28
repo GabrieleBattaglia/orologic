@@ -6,10 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-1. Le fondamenta: avvio, impostazioni, dati e rete. Circa 5.700 righe in 24 file.
-Dove: nella radice orologic.py, percorsi.py, check_engine.py, setup_maker.py e zip_maker.py, con Orologic.iss e orologic.spec; in orologic_modules avvio, config, storage, registro, localizzazione, rete, installazione, cleaner, finestra_pulizia, impostazioni, frequenze_dei_menu, temi, pub, annunci, aspetto e version; in strumenti compila_cataloghi, elenco_suoni e rigenera_eco. Gli altri strumenti sono delle traduzioni, che non si fanno più: si saltano.
-Che cosa guardare soprattutto: i dati dell'utente che si possono perdere o coprire, i file occupati da un altro programma, il token di Lichess, il primo avvio, l'aggiornamento automatico, gli errori di rete.
-Nel manuale, resources\readme.htm: capitoli 1.4, 1.6, 1.7 e 2.10. Prove, in tests: test_avvio, test_impostazioni, test_database, test_registro, test_rete, test_rete_vera, test_installazione, test_pulizia, test_cataloghi, test_annunci, test_aspetto, test_frequenze_dei_menu, test_suoni, test_moduli_senza_prove, test_lanci.
 2. La partita arbitrata, gli orologi, Tornello e Memoboard. Circa 5.900 righe in 10 file.
 Dove: in orologic_modules game_flow, clock, controlli, orologio, finestra_orologi, tempo, tempo_app, incarico e partita_di_tornello; memoboard_app è a sé, e sta qui per pareggiare le dimensioni.
 Che cosa guardare soprattutto: i conti dei tempi, degli incrementi e della bandierina, la ripresa dal salvataggio automatico, l'annullamento delle mosse, il risultato e il PGN salvato, lo scambio con Tornello, i punteggi di Memoboard.
