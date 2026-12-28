@@ -56,8 +56,8 @@ CADENZE_PREIMPOSTATE = ("classica", "rapida", SENZA_CADENZA)
 # La forma dei conteggi di un mese in stato.json: la 2 ha partite e byte per
 # ogni cadenza. I mesi contati prima, senza il campo forma, avevano a parte
 # solo le lampo, e si ricontano dai file che ci sono. Se dopo una release
-# cambia il modo di leggere le cadenze il numero sale, o la stima non segue
-# l'estrazione.
+# cambia il modo di leggere le cadenze il numero sale: i mesi si ricontano, e
+# i file gia' estratti si rifanno, perche' sta anche nella loro firma.
 FORMA_DEI_CONTEGGI = 2
 BLOCCO = 1 << 20
 SEPARATORE = "\n\n[Event "
@@ -645,7 +645,7 @@ def stima(ricetta, stato, dove=None):
 def nome_del_file(ricetta, stato):
     """Broadcast 2300 2020-2026.pgn con le cadenze di partenza; con altre, o
     coi commenti, lo dice. Le due ricette che c'erano prima della issue 97
-    tengono il loro nome, cosi' i file gia' estratti valgono ancora."""
+    tengono il loro nome, cosi' il file rifatto prende il posto del vecchio."""
     da, a = ricetta.anni(stato)
     periodo = str(da) if da == a else f"{da}-{a}"
     nome = f"Broadcast {ricetta.soglia} {periodo}"
@@ -663,13 +663,15 @@ def nome_del_file(ricetta, stato):
 # stesso catalogo non riparte da capo, ma riapre il file della cartella pgn.
 # Lo stato ricorda, per nome, la firma dei mesi da cui il file e' nato, cioe'
 # le loro impronte, e il suo peso: un mese nuovo o cambiato nel periodo, un
-# file toccato a mano o un'estrazione fermata a meta' la fanno rifare.
+# file toccato a mano o un'estrazione fermata a meta' la fanno rifare. Anche i
+# file fatti quando le cadenze si leggevano in un altro modo, prima della
+# 9.27.6, si rifanno, una volta (Gabriele, 28 dicembre 2026).
 
 
 def firma_della_ricetta(ricetta, stato, dove=None):
-    """L'impronta dei mesi che la ricetta legge."""
+    """L'impronta dei mesi che la ricetta legge, e di come si leggono."""
     mesi = ricetta.mesi(stato, dove)
-    testo = "\n".join(f"{mese} {stato['mesi'][mese].get('sha256', '')}" for mese in mesi)
+    testo = f"forma {FORMA_DEI_CONTEGGI}\n" + "\n".join(f"{mese} {stato['mesi'][mese].get('sha256', '')}" for mese in mesi)
     return hashlib.sha256(testo.encode("utf-8")).hexdigest()
 
 

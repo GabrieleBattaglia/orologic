@@ -684,13 +684,39 @@ def test_se_lo_stato_non_si_scrive_il_conto_dei_mesi_e_vero(catalogo, monkeypatc
     assert broadcast.da_ricontare(broadcast.carica_lo_stato()) == ["2025-01"]
 
 
-def test_un_file_estratto_prima_vale_dopo_il_riconteggio(catalogo):
+def test_un_file_estratto_con_la_lettura_di_prima_si_rifa_una_volta(catalogo, tmp_path):
+    """La 9.26.0 firmava con le sole impronte dei mesi: con la sua lettura
+    delle cadenze fra le classiche potevano restare delle lampo."""
     ricette = [broadcast.Ricetta(), broadcast.Ricetta(cadenze=broadcast.CADENZE)]
     estratti = [broadcast.estrai(ricetta)[:2] for ricetta in ricette]
     _conteggi_di_prima(catalogo)
+    stato = broadcast.carica_lo_stato()
+    firma = hashlib.sha256("\n".join(f"{mese} {voce['sha256']}" for mese, voce in sorted(stato["mesi"].items())).encode()).hexdigest()
+    for percorso, partite in estratti:
+        with open(percorso, "a", encoding="utf-8") as file:
+            file.write(_partita("Vecchia", "Lampo", tempo="3'+2''"))
+        stato["estratti"][os.path.basename(percorso)] = {"firma": firma, "byte": os.path.getsize(percorso), "partite": partite + 1}
+    broadcast.salva_lo_stato(stato)
     broadcast.riconta(["2024-05", "2025-01"])
     stato = broadcast.carica_lo_stato()
+    assert [broadcast.gia_estratto(ricetta, stato) for ricetta in ricette] == [None, None]
+    # Al posto del vecchio, con lo stesso nome, e poi si riusa.
+    assert [broadcast.estrai(ricetta)[:2] for ricetta in ricette] == estratti
+    assert len(os.listdir(tmp_path / "pgn")) == 2
+    for percorso, _partite in estratti:
+        with open(percorso, encoding="utf-8") as file:
+            assert "Vecchia" not in file.read()
+    stato = broadcast.carica_lo_stato()
     assert [broadcast.gia_estratto(ricetta, stato) for ricetta in ricette] == estratti
+
+
+def test_se_la_lettura_cambia_i_file_estratti_si_rifanno(catalogo, monkeypatch):
+    ricetta = broadcast.Ricetta()
+    broadcast.estrai(ricetta)
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.gia_estratto(ricetta, stato)
+    monkeypatch.setattr(broadcast, "FORMA_DEI_CONTEGGI", broadcast.FORMA_DEI_CONTEGGI + 1)
+    assert broadcast.gia_estratto(ricetta, stato) is None
 
 
 def test_stima_ed_estrazione(catalogo, tmp_path):

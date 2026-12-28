@@ -19,9 +19,13 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.27</h3>
+<h4>9.27.6 (28 dicembre 2026)</h4>
+<ul>
+  <li>* [Orolichess] Broadcast in locale: i file estratti con una versione prima, che leggeva peggio le cadenze, si rifanno da soli, una volta, quando estrai di nuovo la stessa ricetta. Prima Orologic li riapriva com'erano, e in quelli senza lampo qualche lampo poteva essere rimasta.</li>
+</ul>
 <h4>9.27.5 (28 dicembre 2026)</h4>
 <ul>
-  <li>* [Orolichess] Broadcast in locale: si leggono anche le cadenze scritte con gli apostrofi, come 3'+2'', col nome davanti, come Game/15 + 10 sec o Blitz: 3+2, all'americana, come G/25;d5, in altre lingue, o senza l'unità dell'incremento, come 10 min + 5. Prima finivano fra quelle senza cadenza, o nella casella sbagliata. Nei sette mesi veri della prova, dal 2020 al 2026, erano quasi 3.000 partite su 104.826, e adesso ogni cadenza dichiarata si legge. I file che hai già estratto restano com'erano: per rifarne uno con la lettura nuova, cancellalo dalla cartella pgn ed estrai di nuovo.</li>
+  <li>* [Orolichess] Broadcast in locale: si leggono anche le cadenze scritte con gli apostrofi, come 3'+2'', col nome davanti, come Game/15 + 10 sec o Blitz: 3+2, all'americana, come G/25;d5, in altre lingue, o senza l'unità dell'incremento, come 10 min + 5. Prima finivano fra quelle senza cadenza, o nella casella sbagliata. Nei sette mesi veri della prova, dal 2020 al 2026, erano quasi 3.000 partite su 104.826, e adesso ogni cadenza dichiarata si legge.</li>
   <li>* [Orolichess] Broadcast in locale: se un mese si è rovinato sul disco, Estrai se ne accorge, dice quale e non scrive niente; Scarica i mesi nuovi lo riprende da Lichess. Prima un file rimasto a metà poteva dare una partita monca, senza nessun avviso.</li>
 </ul>
 <h4>9.27.3 (27 dicembre 2026)</h4>
@@ -32,7 +36,7 @@ li { margin-bottom: 0.3em; }
 </ul>
 <h4>9.27.0 (27 dicembre 2026)</h4>
 <ul>
-  <li>+ [Orolichess] Issue 97, da una domanda di Marcos. In Broadcast in locale scegli le cadenze delle partite da estrarre, con quattro caselle: Classiche, Rapide, Lampo e Senza cadenza dichiarata. Prendono il posto di Togli le partite lampo dichiarate, e di partenza sono tutte accese tranne Lampo, quindi chi non le tocca ha le stesse partite di prima. Il nome del file dice le cadenze scelte, come Broadcast 2300 2020-2026 solo classiche.pgn. I file già estratti valgono ancora.</li>
+  <li>+ [Orolichess] Issue 97, da una domanda di Marcos. In Broadcast in locale scegli le cadenze delle partite da estrarre, con quattro caselle: Classiche, Rapide, Lampo e Senza cadenza dichiarata. Prendono il posto di Togli le partite lampo dichiarate, e di partenza sono tutte accese tranne Lampo, quindi chi non le tocca ha le stesse partite di prima. Il nome del file dice le cadenze scelte, come Broadcast 2300 2020-2026 solo classiche.pgn.</li>
   <li>* [Orolichess] Broadcast in locale: la stima conta partite e peso per ogni cadenza. Prima, tenendo le lampo, il loro peso non c'era. I mesi già scaricati si ricontano da soli alla prima apertura della finestra, una volta sola e senza riscaricarli: Orologic lo dice, si sente la barra audio, ed Esc ferma tenendo quelli fatti. Se uno si è rovinato sul disco, Scarica i mesi nuovi lo riprende da Lichess.</li>
   <li>* [Orolichess] Broadcast in locale: se premi Scarica i mesi nuovi o Estrai mentre un altro lavoro è in corso, Orologic dice perché non parte. E quando il testo del catalogo si aggiorna mentre lo leggi, il cursore resta sulla riga che stavi leggendo.</li>
 </ul>
