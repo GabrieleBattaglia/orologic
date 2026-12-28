@@ -274,7 +274,7 @@ def _analisi_nel_commento(board, node, engine, secondi, info, info_fen):
         (
             _("[Val: {ev}]").format(ev=testo_valutazione(score)),
             _("[BM: {bm}]").format(bm=format_pv_descriptively(board, pv[:1])),
-            _("[Linea: {linea}]").format(linea=compat_chess.linea_san(board, linea)),
+            _("[Linea: {linea}]").format(linea=board.variation_san(linea)),
         )
     )
     accoda_commento(node, annotazione)

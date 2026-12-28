@@ -262,7 +262,7 @@ def ripulisci_la_variante(game):
 class LettoreRipulito(chess.pgn.GameBuilder):
     """Il lettore delle partite di python-chess, con l'intestazione Variant
     ripulita prima che si scelga la scacchiera: end_headers arriva prima di
-    quella scelta, nella 1.11 e nella 2.0. Ripulire dopo la lettura non
+    quella scelta. Ripulire dopo la lettura non
     basta, perche' la lettura di [Variant "Standard "] lascia un errore: il
     PGN sembrava corrotto con .pg e con Analizza, e la ricerca nel terminale
     cadeva costruendo l'albero (revisioni della 9.14.8).

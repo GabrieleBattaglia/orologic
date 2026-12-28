@@ -1,22 +1,24 @@
-# Orologic, prove del ponte fra python-chess 1.11 e python-chess 2.
+# Orologic, prove dello strato sottile davanti a python-chess 2.
 # Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Fable 5.2, modalita' auto).
 
-"""Orologic gira con python-chess 1.11.2 e con python-chess 2.0.0 (issue 87).
+"""Quello che Orologic vuole un po' diverso da python-chess 2: i commenti
+delle mosse, il PGN scritto, il modello delle percentuali. Nate con la issue
+87, quando Orologic andava con la 1.11 e con la 2; dalla issue 94 vuole la 2.
 
-Queste prove passano con tutte e due le versioni, e dicono la stessa cosa:
-quello che Orologic legge e scrive non dipende dalla libreria che ha sotto.
-La prima e' una guardia sui sorgenti: l'attributo del commento dei nodi si
-tocca solo in compat_chess, perche' con la 2 una scrittura dimenticata non
-da' errore e perde il commento al salvataggio.
+Fra le prime ci sono due guardie sui sorgenti: l'attributo comment dei
+nodi, della 1.11, non lo tocca nessuno, perche' una scrittura dimenticata
+non da' errore e perde il commento al salvataggio.
 """
 
 import io
 import os
 import re
+import runpy
 
 import chess
 import chess.engine
 import chess.pgn
+import pytest
 
 from orologic_modules import compat_chess
 from orologic_modules.easyfish import interaction
@@ -41,6 +43,23 @@ def _leggi(pgn):
     return chess.pgn.read_game(io.StringIO(pgn))
 
 
+def test_con_la_libreria_vecchia_orologic_non_parte_e_dice_che_cosa_fare(monkeypatch):
+    """Issue 94: con la 1.11 i commenti mancherebbero nel PGN, in silenzio."""
+    monkeypatch.setattr(chess, "__version__", "1.11.2")
+    with pytest.raises(ImportError) as guasto:
+        runpy.run_path(compat_chess.__file__)
+    assert "dalla 2.0.0 in su, e qui c'e' la 1.11.2" in str(guasto.value)
+    assert str(guasto.value).endswith("python -m pip install -r requirements.txt")
+    for buona in ("2.0.0", "2.1.3", "10.0.0"):
+        monkeypatch.setattr(chess, "__version__", buona)
+        runpy.run_path(compat_chess.__file__)
+
+
+def test_i_requisiti_chiedono_la_2():
+    with open(os.path.join(RADICE, "requirements.txt"), encoding="utf-8") as flusso:
+        assert "chess>=2.0.0" in flusso.read().splitlines()
+
+
 def test_solo_il_ponte_tocca_il_commento_dei_nodi():
     trovati = []
     for percorso in _sorgenti():
@@ -54,17 +73,18 @@ def test_solo_il_ponte_tocca_il_commento_dei_nodi():
     assert trovati == []
 
 
-# Gli altri nomi di python-chess che fra la 1.11 e la 2 cambiano posto,
-# risultato o significato: nel programma stanno solo nel ponte. I flag di
-# stato rimasti uguali sono tre; is_valid() rifiuterebbe il materiale che
+# Gli altri nomi di python-chess da non usare in giro. StringExporter
+# scrive i commenti come li trova, e wdl vuole il modello e il materiale: ci
+# pensa compat_chess. svg.Arrow non c'e' piu', e nelle immagini l'errore si
+# perderebbe. is_valid() e gli altri flag di stato rifiutano il materiale che
 # Orologic accetta.
 SOLO_NEL_PONTE = re.compile(
-    r"\.variation_san\(|StringExporter|\.wdl\(|svg\.Arrow|\.is_valid\("
+    r"StringExporter|\.wdl\(|svg\.Arrow|\.is_valid\("
     r"|STATUS_(?!OPPOSITE_CHECK\b|IMPOSSIBLE_CHECK\b|INVALID_EP_SQUARE\b)"
 )
 
 
-def test_solo_il_ponte_usa_i_nomi_che_cambiano_fra_le_versioni():
+def test_i_nomi_della_libreria_da_non_usare_in_giro():
     trovati = []
     for percorso in _sorgenti():
         relativo = os.path.relpath(percorso, RADICE)
@@ -109,7 +129,7 @@ def test_piu_commenti_di_fila_si_leggono_uniti_da_uno_spazio():
     e4 = partita.variations[0]
     assert compat_chess.leggi_commento(e4) == "primo secondo"
     assert compat_chess.leggi_commento(e4.variations[0]) == "terzo"
-    # Riscritto, il commento e' uno solo, con tutte e due le versioni.
+    # Riscritto, il commento e' uno solo.
     compat_chess.scrivi_commento(e4, compat_chess.leggi_commento(e4))
     assert "{ primo secondo }" in str(partita)
 
@@ -131,7 +151,7 @@ ARCHIVIO = (
 def test_l_archivio_legge_commenti_varianti_e_mosse_illegali():
     """Issue 87: il costruttore dell'archivio rifaceva a mano la pila delle
     varianti, e con python-chess 2 non leggeva piu' nessuna partita, senza
-    un errore a schermo. Le schede sono le stesse con le due versioni."""
+    un errore a schermo."""
     from orologic_modules import lettura_pgn
 
     pezzi, schede, info = lettura_pgn.leggi(ARCHIVIO, processi=1)
@@ -160,8 +180,8 @@ def test_l_archivio_legge_commenti_varianti_e_mosse_illegali():
 
 
 def test_i_motivi_della_posizione_illegale_uno_per_uno():
-    """I flag di python-chess 1.11 che la 2 non ha piu' li conta Orologic:
-    ogni posizione da' il suo motivo, e solo quello, con le due versioni."""
+    """I conti che python-chess non da' per colore li fa Orologic: ogni
+    posizione da' il suo motivo, e solo quello."""
     casi = (
         ("8/8/8/8/8/8/8/4k3 w - - 0 1", ["- Manca il Re bianco."]),
         ("8/8/8/8/8/8/8/4K3 w - - 0 1", ["- Manca il Re nero."]),
@@ -180,40 +200,40 @@ def test_i_motivi_della_posizione_illegale_uno_per_uno():
         assert interaction.errori_della_posizione(chess.Board(fen)) == attese, fen
 
 
-def test_il_materiale_irraggiungibile_si_accetta_come_prima():
+def test_il_materiale_irraggiungibile_si_accetta():
     """Tre donne con otto pedoni non si raggiungono con le promozioni:
-    python-chess 2 le rifiuta, Orologic le accetta con tutte e due le
-    versioni (decisione di Gabriele del 13 dicembre 2026)."""
+    python-chess le rifiuta, Orologic le accetta (decisione di Gabriele del
+    13 dicembre 2026)."""
     fen = "4k3/8/8/8/8/8/PPPPPPPP/QQQ1K3 w - - 0 1"
     assert interaction.errori_della_posizione(chess.Board(fen)) == []
     scacchiera, correzioni, errori = interaction.posizione_dal_fen(fen)
     assert scacchiera.fen() == fen and correzioni == [] and errori == []
 
 
-def test_il_doppio_scacco_di_cavalli_e_la_sola_differenza_fra_le_versioni():
-    """Due pezzi che non scivolano non possono dare scacco insieme: la 2 lo
-    sa, la 1.11 no. Il messaggio e' quello di sempre."""
+def test_il_doppio_scacco_di_cavalli_e_impossibile():
+    """Due pezzi che non scivolano non possono dare scacco insieme."""
     righe = interaction.errori_della_posizione(chess.Board("4k3/8/3N1N2/8/8/8/8/4K3 b - - 0 1"))
-    assert righe == (["- Posizione di scacco impossibile."] if compat_chess.CHESS_2 else [])
+    assert righe == ["- Posizione di scacco impossibile."]
 
 
 def test_la_linea_che_comincia_col_nero_ha_lo_spazio_dopo_i_puntini():
+    """Orologic le scrive come la libreria: se un giorno cambia, si sa."""
     bianco = chess.Board()
     mosse = [chess.Move.from_uci(mossa) for mossa in ("e2e4", "e7e5", "g1f3")]
-    assert compat_chess.linea_san(bianco, mosse) == "1. e4 e5 2. Nf3"
+    assert bianco.variation_san(mosse) == "1. e4 e5 2. Nf3"
     nero = chess.Board()
     nero.push(mosse[0])
-    assert compat_chess.linea_san(nero, mosse[1:]) == "1... e5 2. Nf3"
+    assert nero.variation_san(mosse[1:]) == "1... e5 2. Nf3"
     # Dalla mossa 37, come nell'esempio della libreria.
     lontano = chess.Board("6k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 37")
-    assert compat_chess.linea_san(lontano, [chess.Move.from_uci("g8f8")]) == "37... Kf8"
-    assert compat_chess.linea_san(bianco, []) == ""
+    assert lontano.variation_san([chess.Move.from_uci("g8f8")]) == "37... Kf8"
+    assert bianco.variation_san([]) == ""
 
 
 def test_la_freccia_si_legge_dal_codice_del_pgn():
-    freccia = compat_chess.Freccia.from_pgn("Ge2e4")
+    freccia = chess.pgn.Arrow.from_pgn("Ge2e4")
     assert (freccia.tail, freccia.head, freccia.color) == (chess.E2, chess.E4, "green")
-    cerchio = compat_chess.Freccia.from_pgn("Rd5")
+    cerchio = chess.pgn.Arrow.from_pgn("Rd5")
     assert cerchio.tail == cerchio.head == chess.D5 and cerchio.color == "red"
 
 
@@ -229,14 +249,14 @@ def test_il_materiale_e_le_probabilita_dal_modello():
     nero_meglio = chess.engine.PovScore(chess.engine.Cp(300), chess.BLACK)
     dal_bianco = compat_chess.probabilita_dal_modello(nero_meglio, inizio).white()
     assert dal_bianco.losses > dal_bianco.wins
-    # Il materiale conta solo per il modello della 2: mezzo pedone in piu'
-    # in un finale non vale come in apertura. Un pedone intero no, che per
-    # quel modello e' sempre meta' delle vittorie.
+    # Il materiale conta: mezzo pedone in piu' in un finale non vale come in
+    # apertura. Un pedone intero no, che per quel modello e' sempre meta'
+    # delle vittorie.
     finale = chess.Board("4k3/8/8/8/8/8/4P3/4K2R w K - 0 1")
     meglio = chess.engine.PovScore(chess.engine.Cp(50), chess.WHITE)
     in_apertura = compat_chess.probabilita_dal_modello(meglio, inizio).white()
     nel_finale = compat_chess.probabilita_dal_modello(meglio, finale).white()
-    assert (in_apertura.wins != nel_finale.wins) == compat_chess.CHESS_2
+    assert in_apertura.wins != nel_finale.wins
 
 
 # Commenti su righe loro, come li scrive Orologic; con spazi intorno; due di
@@ -249,10 +269,9 @@ def test_il_commento_si_legge_senza_spazi_e_a_capo_ai_bordi():
     assert [compat_chess.leggi_commento(nodo) for nodo in nodi] == ["bella mossa", "con spazi", "uno due", "", ""]
 
 
-def test_il_pgn_esportato_e_lo_stesso_con_le_due_versioni():
-    """La 1.11 toglieva i bordi dei commenti e ne faceva uno solo, la 2 no:
-    dal ponte esce lo stesso testo, per gli appunti, per i file e per lo
-    stato salvato delle partite."""
+def test_il_pgn_esportato_ha_un_commento_solo_e_ripulito():
+    """La libreria li scrive come li trova: da qui esce lo stesso testo per
+    gli appunti, per i file e per lo stato salvato delle partite."""
     partita = _leggi(BORDI)
     mosse = "1. e4 { bella mossa } 1... e5 { con spazi } 2. Nf3 { uno due } 2... Nc6 3. Bb5 *"
     assert partita.accept(compat_chess.Esportatore(headers=False, columns=None)) == mosse
@@ -266,8 +285,8 @@ def test_il_pgn_esportato_e_lo_stesso_con_le_due_versioni():
 
 
 def test_la_copia_della_partita_ha_gli_stessi_commenti():
-    """CopyPgnGame passa dal PGN: con la 1.11 i bordi dei commenti sparivano
-    nella copia, con la 2 restavano. Letti dal ponte sono uguali comunque."""
+    """CopyPgnGame passa dal PGN, e i bordi dei commenti non cambiano quello
+    che si legge."""
     from orologic_modules import board_utils
 
     partita = _leggi(BORDI)
@@ -287,11 +306,9 @@ def test_il_pgn_ripulito_per_il_salvataggio_e_lo_stesso():
     assert board_utils.format_pgn_comments(compat_chess.testo_pgn(_leggi(testo))) == testo
 
 
-def test_due_orologi_nello_stesso_commento_la_differenza_che_resta():
-    """Con due [%clk] nel commento di una mossa la 1.11 legge il primo, la
-    2 l'ultimo. Orologic ne scrive uno solo, e qui non interviene: la prova
-    tiene nota della differenza fino alla pulizia finale (issue 87)."""
+def test_di_due_orologi_nello_stesso_commento_vale_l_ultimo():
+    """Lo sceglie la libreria; Orologic ne scrive uno solo."""
     nodo = _leggi("1. e4 { [%clk 0:05:00] poi [%clk 0:04:00] } e5 *").variations[0]
-    assert nodo.clock() == (240.0 if compat_chess.CHESS_2 else 300.0)
+    assert nodo.clock() == 240.0
     uno = _leggi("1. e4 { [%clk 0:05:00] } e5 *").variations[0]
     assert uno.clock() == 300.0

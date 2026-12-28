@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:53+0100\n"
+"POT-Creation-Date: 2026-12-28 17:07+0100\n"
 "PO-Revision-Date: 2026-04-12 16:04+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -68,10 +68,10 @@ msgstr ""
 "\n"
 "Horloges, choisissez une action : "
 
-#: orologic.py:187 orologic_modules/easyfish/interaction.py:235
-#: orologic_modules/easyfish/interaction.py:244
-#: orologic_modules/easyfish/interaction.py:253
-#: orologic_modules/easyfish/interaction.py:262
+#: orologic.py:187 orologic_modules/easyfish/interaction.py:233
+#: orologic_modules/easyfish/interaction.py:242
+#: orologic_modules/easyfish/interaction.py:251
+#: orologic_modules/easyfish/interaction.py:260
 #: orologic_modules/impostazioni.py:162 orologic_modules/impostazioni.py:169
 #: orologic_modules/impostazioni.py:197 orologic_modules/impostazioni.py:358
 msgid "attivo"
@@ -1002,17 +1002,17 @@ msgstr "Erreur dans le coup des Blancs : {e}"
 msgid "M{m}"
 msgstr "M{m}"
 
-#: orologic_modules/board_utils.py:597 orologic_modules/engine.py:2176
+#: orologic_modules/board_utils.py:597 orologic_modules/engine.py:2175
 #: orologic_modules/localizzazione.py:77
 msgid "scacco matto"
 msgstr "échec et mat"
 
-#: orologic_modules/board_utils.py:599 orologic_modules/engine.py:2178
+#: orologic_modules/board_utils.py:599 orologic_modules/engine.py:2177
 #, python-brace-format
 msgid "il Bianco dà matto in {m}"
 msgstr "les Blancs matent en {m}"
 
-#: orologic_modules/board_utils.py:600 orologic_modules/engine.py:2179
+#: orologic_modules/board_utils.py:600 orologic_modules/engine.py:2178
 #, python-brace-format
 msgid "il Nero dà matto in {m}"
 msgstr "les Noirs matent en {m}"
@@ -1082,8 +1082,8 @@ msgstr "Erreur inattendue lors de l'analyse du PGN : {error}"
 #: orologic_modules/easyfish/easyfish_app.py:1083
 #: orologic_modules/easyfish/game_mode.py:51
 #: orologic_modules/easyfish/game_mode.py:576
-#: orologic_modules/easyfish/interaction.py:206
-#: orologic_modules/easyfish/interaction.py:609 orologic_modules/engine.py:1904
+#: orologic_modules/easyfish/interaction.py:204
+#: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1903
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1038
 #: orologic_modules/lichess_app.py:1744 orologic_modules/lichess_app.py:2328
 #: orologic_modules/lichess_app.py:2467 orologic_modules/lichess_board.py:35
@@ -1103,8 +1103,8 @@ msgstr "Blancs"
 #: orologic_modules/easyfish/easyfish_app.py:1083
 #: orologic_modules/easyfish/game_mode.py:52
 #: orologic_modules/easyfish/game_mode.py:576
-#: orologic_modules/easyfish/interaction.py:206
-#: orologic_modules/easyfish/interaction.py:609 orologic_modules/engine.py:1905
+#: orologic_modules/easyfish/interaction.py:204
+#: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1904
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1039
 #: orologic_modules/lichess_app.py:1744 orologic_modules/lichess_app.py:2328
 #: orologic_modules/lichess_app.py:2467 orologic_modules/lichess_board.py:36
@@ -3272,25 +3272,25 @@ msgstr "{num}... {desc}"
 msgid "{matto}:"
 msgstr "{matto} :"
 
-#: orologic_modules/engine.py:827
+#: orologic_modules/engine.py:826
 msgid "Linee disponibili:"
 msgstr "Lignes disponibles :"
 
-#: orologic_modules/engine.py:857
+#: orologic_modules/engine.py:856
 #, python-brace-format
 msgid "Linea {num}: {summary}"
 msgstr "Ligne {num} : {summary}"
 
-#: orologic_modules/engine.py:859
+#: orologic_modules/engine.py:858
 #, python-brace-format
 msgid "Quale linea vuoi ispezionare? (1/{num_lines}) "
 msgstr "Quelle ligne souhaitez-vous inspecter ? (1/{num_lines}) "
 
-#: orologic_modules/engine.py:872
+#: orologic_modules/engine.py:871
 msgid "Linea vuota, termine ispezione."
 msgstr "Ligne vide, l’inspection se termine."
 
-#: orologic_modules/engine.py:878
+#: orologic_modules/engine.py:877
 msgid ""
 "\n"
 "Utilizza questi comandi:"
@@ -3298,7 +3298,7 @@ msgstr ""
 "\n"
 "Utilisez ces commandes :"
 
-#: orologic_modules/engine.py:880
+#: orologic_modules/engine.py:879
 #, python-brace-format
 msgid ""
 "\n"
@@ -3307,12 +3307,12 @@ msgstr ""
 "\n"
 "Inspection de ligne {n}"
 
-#: orologic_modules/engine.py:885
+#: orologic_modules/engine.py:884
 #, python-brace-format
 msgid "Ispezione della linea {n}."
 msgstr "Contrôle de la ligne {n}."
 
-#: orologic_modules/engine.py:901
+#: orologic_modules/engine.py:900
 #, python-brace-format
 msgid ""
 "\n"
@@ -3321,7 +3321,7 @@ msgstr ""
 "\n"
 "({current}/{total}) {move_num} {move_desc} CP : {cp}"
 
-#: orologic_modules/engine.py:919
+#: orologic_modules/engine.py:918
 msgid ""
 "\n"
 "Non ci sono mosse precedenti."
@@ -3329,11 +3329,11 @@ msgstr ""
 "\n"
 "Il n'y a pas de coups précédents."
 
-#: orologic_modules/engine.py:922
+#: orologic_modules/engine.py:921
 msgid "Comandi dell'ispezione smart"
 msgstr "Commandes du contrôle intelligent"
 
-#: orologic_modules/engine.py:930
+#: orologic_modules/engine.py:929
 #, python-brace-format
 msgid ""
 "\n"
@@ -3342,7 +3342,7 @@ msgstr ""
 "\n"
 "Erreur : {error}"
 
-#: orologic_modules/engine.py:938
+#: orologic_modules/engine.py:937
 msgid ""
 "\n"
 "Valutazione aggiornata."
@@ -3350,7 +3350,7 @@ msgstr ""
 "\n"
 "Note mise à jour."
 
-#: orologic_modules/engine.py:941
+#: orologic_modules/engine.py:940
 msgid ""
 "\n"
 "Impossibile aggiornare."
@@ -3358,7 +3358,7 @@ msgstr ""
 "\n"
 "Impossible de mettre à jour."
 
-#: orologic_modules/engine.py:950 orologic_modules/engine.py:1435
+#: orologic_modules/engine.py:949 orologic_modules/engine.py:1434
 msgid ""
 "\n"
 "Non ci sono mosse successive."
@@ -3366,7 +3366,7 @@ msgstr ""
 "\n"
 "Il n'y a pas de coups ultérieurs."
 
-#: orologic_modules/engine.py:953
+#: orologic_modules/engine.py:952
 msgid ""
 "\n"
 "Comando non riconosciuto."
@@ -3374,7 +3374,7 @@ msgstr ""
 "\n"
 "Commande non reconnue."
 
-#: orologic_modules/easyfish/pgn_handler.py:66 orologic_modules/engine.py:992
+#: orologic_modules/easyfish/pgn_handler.py:66 orologic_modules/engine.py:991
 msgid ""
 "\n"
 "[Errore] PGN non valido:"
@@ -3382,11 +3382,11 @@ msgstr ""
 "\n"
 "[Erreur] PGN invalide :"
 
-#: orologic_modules/engine.py:1005
+#: orologic_modules/engine.py:1004
 msgid "Scegli partita: "
 msgstr "Choisissez la partie : "
 
-#: orologic_modules/easyfish/pgn_handler.py:74 orologic_modules/engine.py:1019
+#: orologic_modules/easyfish/pgn_handler.py:74 orologic_modules/engine.py:1018
 msgid ""
 "\n"
 "[Info] Il PGN presentava lievi imperfezioni di layout ed e' stato "
@@ -3396,7 +3396,7 @@ msgstr ""
 "[Info] Le PGN présentait de légères imperfections de mise en page et a "
 "été corrigé et mis à jour dans le presse-papier."
 
-#: orologic_modules/engine.py:1049
+#: orologic_modules/engine.py:1048
 msgid ""
 "\n"
 "Variante aggiunta."
@@ -3405,12 +3405,12 @@ msgstr ""
 "Variante ajoutée."
 
 #: orologic_modules/easyfish/easyfish_app.py:276
-#: orologic_modules/easyfish/posizione.py:44 orologic_modules/engine.py:1080
+#: orologic_modules/easyfish/posizione.py:44 orologic_modules/engine.py:1079
 #, python-brace-format
 msgid "[BM: {bm}]"
 msgstr "[BM: {bm}]"
 
-#: orologic_modules/engine.py:1083
+#: orologic_modules/engine.py:1082
 msgid ""
 "\n"
 "Commento aggiunto."
@@ -3418,7 +3418,7 @@ msgstr ""
 "\n"
 "Commentaire ajouté."
 
-#: orologic_modules/engine.py:1104
+#: orologic_modules/engine.py:1103
 msgid ""
 "\n"
 "Inserisci il commento: "
@@ -3427,12 +3427,12 @@ msgstr ""
 "Entrez votre commentaire : "
 
 #: orologic_modules/easyfish/easyfish_app.py:275
-#: orologic_modules/easyfish/posizione.py:44 orologic_modules/engine.py:1131
+#: orologic_modules/easyfish/posizione.py:44 orologic_modules/engine.py:1130
 #, python-brace-format
 msgid "[Val: {ev}]"
 msgstr "[Val: {ev}]"
 
-#: orologic_modules/engine.py:1134
+#: orologic_modules/engine.py:1133
 msgid ""
 "\n"
 "Valutazione commentata."
@@ -3440,7 +3440,7 @@ msgstr ""
 "\n"
 "Évaluation commentée."
 
-#: orologic_modules/engine.py:1138
+#: orologic_modules/engine.py:1137
 msgid ""
 "\n"
 "Eliminare il commento? (INVIO si', ESC no): "
@@ -3448,7 +3448,7 @@ msgstr ""
 "\n"
 "Supprimer le commentaire ? (ENTRÉE oui, ESC non) : "
 
-#: orologic_modules/engine.py:1141
+#: orologic_modules/engine.py:1140
 msgid ""
 "\n"
 "Commento eliminato."
@@ -3456,7 +3456,7 @@ msgstr ""
 "\n"
 "Commentaire supprimé."
 
-#: orologic_modules/engine.py:1155
+#: orologic_modules/engine.py:1154
 msgid ""
 "\n"
 "Analisi in corso..."
@@ -3464,16 +3464,16 @@ msgstr ""
 "\n"
 "Analyse en cours..."
 
-#: orologic_modules/engine.py:1157
+#: orologic_modules/engine.py:1156
 msgid "Linee di analisi"
 msgstr "Lignes d'analyse"
 
-#: orologic_modules/engine.py:1173
+#: orologic_modules/engine.py:1172
 #, python-brace-format
 msgid "Linea {i} ({s}): {pv}"
 msgstr "Ligne {i} ({s}) : {pv}"
 
-#: orologic_modules/engine.py:1175
+#: orologic_modules/engine.py:1174
 msgid ""
 "\n"
 "Nessuna linea di analisi."
@@ -3481,7 +3481,7 @@ msgstr ""
 "\n"
 "Aucune ligne d'analyse."
 
-#: orologic_modules/engine.py:1176
+#: orologic_modules/engine.py:1175
 msgid ""
 "\n"
 "Ispezione smart? (INVIO si', ESC no): "
@@ -3490,14 +3490,14 @@ msgstr ""
 "Un contrôle intelligent ? (ENTRÉE oui, ESC non) : "
 
 #: orologic_modules/easyfish/easyfish_app.py:141
-#: orologic_modules/easyfish/interaction.py:542 orologic_modules/engine.py:1179
+#: orologic_modules/easyfish/interaction.py:540 orologic_modules/engine.py:1178
 #: orologic_modules/finestra_scacchiera.py:373
 #: orologic_modules/finestra_scacchiera.py:390
 #: orologic_modules/lichess_app.py:1058
 msgid "Scacchiera"
 msgstr "Échiquier"
 
-#: orologic_modules/engine.py:1183
+#: orologic_modules/engine.py:1182
 msgid ""
 "\n"
 "Tempo analisi (s): "
@@ -3505,7 +3505,7 @@ msgstr ""
 "\n"
 "Temps d'analyse (s) : "
 
-#: orologic_modules/engine.py:1186
+#: orologic_modules/engine.py:1185
 msgid ""
 "\n"
 "Linee analisi: "
@@ -3513,11 +3513,11 @@ msgstr ""
 "\n"
 "Lignes d'analyse : "
 
-#: orologic_modules/engine.py:1189
+#: orologic_modules/engine.py:1188
 msgid "Comandi dell'analisi"
 msgstr "Commandes de l'analyse"
 
-#: orologic_modules/engine.py:1190 orologic_modules/lichess_board.py:1042
+#: orologic_modules/engine.py:1189 orologic_modules/lichess_board.py:1042
 msgid ""
 "\n"
 "Comandi disponibili:"
@@ -3525,7 +3525,7 @@ msgstr ""
 "\n"
 "Commandes disponibles :"
 
-#: orologic_modules/engine.py:1208
+#: orologic_modules/engine.py:1207
 msgid ""
 "\n"
 "Calcolo bestline..."
@@ -3533,11 +3533,11 @@ msgstr ""
 "\n"
 "Calcul de la meilleure ligne..."
 
-#: orologic_modules/engine.py:1260
+#: orologic_modules/engine.py:1259
 msgid "Linee migliori"
 msgstr "Meilleures lignes"
 
-#: orologic_modules/engine.py:1261
+#: orologic_modules/engine.py:1260
 msgid ""
 "\n"
 "Linee migliori:"
@@ -3545,17 +3545,17 @@ msgstr ""
 "\n"
 "Meilleures lignes :"
 
-#: orologic_modules/engine.py:1271
+#: orologic_modules/engine.py:1270
 #, python-brace-format
 msgid "Linea {i} ({score}):"
 msgstr "Ligne {i} ({score}) :"
 
-#: orologic_modules/engine.py:1277
+#: orologic_modules/engine.py:1276
 #, python-brace-format
 msgid " BM: {score} {san} "
 msgstr " BM : {score} {san} "
 
-#: orologic_modules/engine.py:1284
+#: orologic_modules/engine.py:1283
 msgid ""
 "\n"
 "Impossibile calcolare la bestline."
@@ -3563,11 +3563,11 @@ msgstr ""
 "\n"
 "Impossible de calculer la meilleure ligne."
 
-#: orologic_modules/engine.py:1285
+#: orologic_modules/engine.py:1284
 msgid " BM: N/A "
 msgstr " BM : N/A "
 
-#: orologic_modules/engine.py:1287
+#: orologic_modules/engine.py:1286
 msgid ""
 "\n"
 "Motore non inizializzato."
@@ -3575,22 +3575,22 @@ msgstr ""
 "\n"
 "Moteur non initialisé."
 
-#: orologic_modules/engine.py:1294
+#: orologic_modules/engine.py:1293
 #, python-brace-format
 msgid " CP: {ev} "
 msgstr " CP : {ev} "
 
-#: orologic_modules/engine.py:1299
+#: orologic_modules/engine.py:1298
 #, python-brace-format
 msgid " W:{w:.1f}% D:{d:.1f}% L:{l:.1f}% "
 msgstr " W:{w:.1f}% D:{d:.1f}% L:{l:.1f}% "
 
-#: orologic_modules/engine.py:1305
+#: orologic_modules/engine.py:1304
 #, python-brace-format
 msgid " Mtrl: {w}/{b} "
 msgstr " Mtrl : {w}/{b} "
 
-#: orologic_modules/engine.py:1312
+#: orologic_modules/engine.py:1311
 msgid ""
 "\n"
 "Modalita' analisi.\n"
@@ -3600,15 +3600,15 @@ msgstr ""
 "Mode analyse.\n"
 "En-têtes de la partie :\n"
 
-#: orologic_modules/engine.py:1336
+#: orologic_modules/engine.py:1335
 msgid "Start"
 msgstr "Début"
 
-#: orologic_modules/engine.py:1378
+#: orologic_modules/engine.py:1377
 msgid "Commento:"
 msgstr "Commentaire:"
 
-#: orologic_modules/engine.py:1405
+#: orologic_modules/engine.py:1404
 msgid ""
 "\n"
 "Gia' all'inizio della partita."
@@ -3616,7 +3616,7 @@ msgstr ""
 "\n"
 "Déjà au début de la partie."
 
-#: orologic_modules/engine.py:1421
+#: orologic_modules/engine.py:1420
 msgid ""
 "\n"
 "Nessuna mossa precedente."
@@ -3624,35 +3624,35 @@ msgstr ""
 "\n"
 "Aucun coup précédent."
 
-#: orologic_modules/engine.py:1469
+#: orologic_modules/engine.py:1468
 msgid "Sei arrivato alla fine della linea principale."
 msgstr "Vous avez atteint la fin de la ligne principale."
 
-#: orologic_modules/engine.py:1471
+#: orologic_modules/engine.py:1470
 msgid "Gia' alla fine della linea principale."
 msgstr "Déjà au bout de la ligne principale."
 
-#: orologic_modules/engine.py:1490
+#: orologic_modules/engine.py:1489
 msgid "Non ci sono varianti precedenti."
 msgstr "Il n'y a pas de variantes précédentes."
 
-#: orologic_modules/engine.py:1492 orologic_modules/engine.py:1514
+#: orologic_modules/engine.py:1491 orologic_modules/engine.py:1513
 msgid "Errore: nodo corrente non trovato."
 msgstr "Erreur : nœud actuel introuvable."
 
-#: orologic_modules/engine.py:1494 orologic_modules/engine.py:1516
+#: orologic_modules/engine.py:1493 orologic_modules/engine.py:1515
 msgid "Nessun nodo variante disponibile (sei alla radice)."
 msgstr "Aucun nœud de variante disponible (vous êtes à la racine)."
 
-#: orologic_modules/engine.py:1512
+#: orologic_modules/engine.py:1511
 msgid "Non ci sono varianti successive."
 msgstr "Il n'y a pas de variantes ultérieures."
 
-#: orologic_modules/engine.py:1537
+#: orologic_modules/engine.py:1536
 msgid "Header della partita"
 msgstr "En-têtes de la partie"
 
-#: orologic_modules/engine.py:1538
+#: orologic_modules/engine.py:1537
 msgid ""
 "\n"
 "Header della partita:"
@@ -3660,7 +3660,7 @@ msgstr ""
 "\n"
 "En-tête de la partie :"
 
-#: orologic_modules/engine.py:1566
+#: orologic_modules/engine.py:1565
 msgid ""
 "\n"
 "La partita non ha mosse."
@@ -3668,7 +3668,7 @@ msgstr ""
 "\n"
 "La partie n'a pas de coups."
 
-#: orologic_modules/engine.py:1569
+#: orologic_modules/engine.py:1568
 #, python-brace-format
 msgid ""
 "\n"
@@ -3677,7 +3677,7 @@ msgstr ""
 "\n"
 "Allez au coup ## (Max {m}) : "
 
-#: orologic_modules/engine.py:1584
+#: orologic_modules/engine.py:1583
 msgid ""
 "\n"
 "Raggiunta la fine della linea prima della mossa richiesta."
@@ -3685,7 +3685,7 @@ msgstr ""
 "\n"
 "Atteint la fin de la ligne avant le coup demandé."
 
-#: orologic_modules/engine.py:1617
+#: orologic_modules/engine.py:1616
 msgid ""
 "\n"
 "Nuovo PGN caricato."
@@ -3693,7 +3693,7 @@ msgstr ""
 "\n"
 "Nouveau PGN chargé."
 
-#: orologic_modules/engine.py:1646
+#: orologic_modules/engine.py:1645
 msgid ""
 "\n"
 "Lettura automatica abilitata."
@@ -3701,7 +3701,7 @@ msgstr ""
 "\n"
 "Lecture automatique activée."
 
-#: orologic_modules/engine.py:1665
+#: orologic_modules/engine.py:1664
 msgid ""
 "\n"
 "Lettura automatica disabilitata."
@@ -3709,205 +3709,205 @@ msgstr ""
 "\n"
 "Lecture automatique désactivée."
 
-#: orologic_modules/engine.py:1681
+#: orologic_modules/engine.py:1680
 msgid "PGN aggiornato negli appunti."
 msgstr "PGN mis à jour dans le presse-papiers."
 
-#: orologic_modules/engine.py:1756
+#: orologic_modules/engine.py:1755
 #, python-brace-format
 msgid "Val: {v}"
 msgstr "Val : {v}"
 
-#: orologic_modules/engine.py:1758
+#: orologic_modules/engine.py:1757
 #, python-brace-format
 msgid "CPL: {c:.2f}"
 msgstr "CPL : {c:.2f}"
 
-#: orologic_modules/engine.py:1774
+#: orologic_modules/engine.py:1773
 #, python-brace-format
 msgid "{p}  Note: {c}"
 msgstr "{p} Remarques : {c}"
 
-#: orologic_modules/engine.py:1780
+#: orologic_modules/engine.py:1779
 #, python-brace-format
 msgid "{p}(Variante {i}):"
 msgstr "{p} (variante {i}) :"
 
-#: orologic_modules/engine.py:1810
+#: orologic_modules/engine.py:1809
 msgid "Linea principale:"
 msgstr "Ligne principale :"
 
-#: orologic_modules/engine.py:1840 orologic_modules/engine.py:2365
+#: orologic_modules/engine.py:1839 orologic_modules/engine.py:2364
 #: orologic_modules/localizzazione.py:90
 msgid "Svarione"
 msgstr "Gaffe"
 
-#: orologic_modules/engine.py:1841 orologic_modules/engine.py:2366
+#: orologic_modules/engine.py:1840 orologic_modules/engine.py:2365
 #: orologic_modules/localizzazione.py:91
 msgid "Errore"
 msgstr "Erreur"
 
-#: orologic_modules/engine.py:1842 orologic_modules/engine.py:2367
+#: orologic_modules/engine.py:1841 orologic_modules/engine.py:2366
 #: orologic_modules/localizzazione.py:92
 msgid "Inesattezza"
 msgstr "Inexactitude"
 
-#: orologic_modules/engine.py:1843 orologic_modules/engine.py:2368
+#: orologic_modules/engine.py:1842 orologic_modules/engine.py:2367
 msgid "Mossa Buona"
 msgstr "Bon coup"
 
-#: orologic_modules/engine.py:1844 orologic_modules/engine.py:2369
+#: orologic_modules/engine.py:1843 orologic_modules/engine.py:2368
 msgid "Mossa Geniale"
 msgstr "Coup brillant"
 
-#: orologic_modules/engine.py:1845 orologic_modules/engine.py:2370
+#: orologic_modules/engine.py:1844 orologic_modules/engine.py:2369
 msgid "Mossa Normale"
 msgstr "Coup normal"
 
-#: orologic_modules/engine.py:1846 orologic_modules/engine.py:2371
+#: orologic_modules/engine.py:1845 orologic_modules/engine.py:2370
 #: orologic_modules/localizzazione.py:96
 msgid "Teoria"
 msgstr "Théorie"
 
-#: orologic_modules/engine.py:1850
+#: orologic_modules/engine.py:1849
 #, python-brace-format
 msgid "Orologic Analisi Automatica [OAA] V.{v}"
 msgstr "Orologic Analyse Automatique [OAA] V.{v}"
 
-#: orologic_modules/engine.py:1851
+#: orologic_modules/engine.py:1850
 #, python-brace-format
 msgid "Generato il: {d}"
 msgstr "Généré le : {d}"
 
-#: orologic_modules/engine.py:1856
+#: orologic_modules/engine.py:1855
 msgid "Motore utilizzato:"
 msgstr "Moteur utilisé :"
 
-#: orologic_modules/engine.py:1857
+#: orologic_modules/engine.py:1856
 #, python-brace-format
 msgid "  Nome: {n}"
 msgstr "  Nom : {n}"
 
-#: orologic_modules/engine.py:1857 orologic_modules/engine.py:1859
-#: orologic_modules/engine.py:2315 orologic_modules/engine.py:2323
+#: orologic_modules/engine.py:1856 orologic_modules/engine.py:1858
+#: orologic_modules/engine.py:2314 orologic_modules/engine.py:2322
 #: orologic_modules/ui.py:1179 orologic_modules/ui.py:1182
 msgid "N/A"
 msgstr "N/A"
 
-#: orologic_modules/engine.py:1859
+#: orologic_modules/engine.py:1858
 #, python-brace-format
 msgid "  Autore: {a}"
 msgstr "  Auteur : {a}"
 
-#: orologic_modules/engine.py:1864
+#: orologic_modules/engine.py:1863
 #, python-brace-format
 msgid "  Configurazione: Hash={h}MB, Threads={t}, Livello={s}"
 msgstr "  Configuration : Hash={h}MB, Threads={t}, Niveau={s}"
 
-#: orologic_modules/engine.py:1878 orologic_modules/engine.py:2104
-#: orologic_modules/engine.py:2105 orologic_modules/lichess_app.py:209
+#: orologic_modules/engine.py:1877 orologic_modules/engine.py:2103
+#: orologic_modules/engine.py:2104 orologic_modules/lichess_app.py:209
 #: orologic_modules/lichess_app.py:322 orologic_modules/lichess_app.py:585
 msgid "Sconosciuto"
 msgstr "Inconnu"
 
-#: orologic_modules/engine.py:1880
+#: orologic_modules/engine.py:1879
 msgid "Vince il Bianco"
 msgstr "Les Blancs gagnent"
 
-#: orologic_modules/engine.py:1882
+#: orologic_modules/engine.py:1881
 msgid "Vince il Nero"
 msgstr "Les Noirs gagnent"
 
-#: orologic_modules/engine.py:1884 orologic_modules/lichess_board.py:489
+#: orologic_modules/engine.py:1883 orologic_modules/lichess_board.py:489
 msgid "Patta"
 msgstr "Nulle"
 
-#: orologic_modules/engine.py:1885
+#: orologic_modules/engine.py:1884
 #, python-brace-format
 msgid "Esito: {e}"
 msgstr "Résultat : {e}"
 
-#: orologic_modules/engine.py:1893
+#: orologic_modules/engine.py:1892
 #, python-brace-format
 msgid "Nota: Le prime {s} semimosse (apertura) sono state escluse dall'analisi."
 msgstr ""
 "Remarque : Les {s} premiers demi-coups (ouverture) ont été exclus de "
 "l'analyse."
 
-#: orologic_modules/engine.py:1897
+#: orologic_modules/engine.py:1896
 #, python-brace-format
 msgid "Durata Analisi: {m}m {s}s"
 msgstr "Durée de l'analyse : {m}m {s}s"
 
-#: orologic_modules/engine.py:1903
+#: orologic_modules/engine.py:1902
 msgid "Statistiche:"
 msgstr "Statistiques:"
 
-#: orologic_modules/engine.py:1910
+#: orologic_modules/engine.py:1909
 msgid "Precisione (ACPL - piu' basso e' meglio):"
 msgstr "Précision (ACPL - plus faible est mieux) :"
 
-#: orologic_modules/engine.py:1919
+#: orologic_modules/engine.py:1918
 msgid "Precisione Stimata (0-100%):"
 msgstr "Précision estimée (0-100%) :"
 
-#: orologic_modules/engine.py:1923
+#: orologic_modules/engine.py:1922
 #, python-brace-format
 msgid "  {nome}: {acc:.1f}%, Elo stimato fra {da} e {a}"
 msgstr "  {nome} : {acc:.1f}%, Elo estimé entre {da} et {a}"
 
-#: orologic_modules/engine.py:1925
+#: orologic_modules/engine.py:1924
 msgid "Errori commessi:"
 msgstr "Erreurs commises :"
 
-#: orologic_modules/engine.py:1930
+#: orologic_modules/engine.py:1929
 #, python-brace-format
 msgid "  {t}: {w_name}={w_val}, {b_name}={b_val}"
 msgstr "  {t} : {w_name}={w_val}, {b_name}={b_val}"
 
-#: orologic_modules/engine.py:1942
+#: orologic_modules/engine.py:1941
 msgid "Dettaglio Analisi:"
 msgstr "Détail de l'analyse :"
 
-#: orologic_modules/engine.py:1954 orologic_modules/game_flow.py:151
+#: orologic_modules/engine.py:1953 orologic_modules/game_flow.py:151
 msgid "Riepilogo Partita"
 msgstr "Résumé de la partie"
 
-#: orologic_modules/engine.py:1955
+#: orologic_modules/engine.py:1954
 #, python-brace-format
 msgid "Esito Finale: {e}"
 msgstr "Résultat final : {e}"
 
-#: orologic_modules/engine.py:1958
+#: orologic_modules/engine.py:1957
 #, python-brace-format
 msgid "Precisione: {w} ({a_w:.1f}%) vs {b} ({a_b:.1f}%)"
 msgstr "Précision : {w} ({a_w:.1f}%) vs {b} ({a_b:.1f}%)"
 
-#: orologic_modules/engine.py:1962
+#: orologic_modules/engine.py:1961
 #, python-brace-format
 msgid "Fine Analisi Orologic V.{v}"
 msgstr "Fin de l'analyse Orologic V.{v}"
 
-#: orologic_modules/engine.py:1973
+#: orologic_modules/engine.py:1972
 #, python-brace-format
 msgid "Riepilogo testuale salvato in: {p}"
 msgstr "Résumé textuel enregistré dans : {p}"
 
-#: orologic_modules/engine.py:1976
+#: orologic_modules/engine.py:1975
 msgid "Riepilogo copiato negli appunti."
 msgstr "Résumé copié dans le presse-papiers."
 
-#: orologic_modules/engine.py:1982
+#: orologic_modules/engine.py:1981
 #, python-brace-format
 msgid "Errore salvataggio TXT: {e}"
 msgstr "Erreur d'enregistrement TXT : {e}"
 
-#: orologic_modules/engine.py:1995
+#: orologic_modules/engine.py:1994
 #, python-brace-format
 msgid "Varianti [{v}]: "
 msgstr "Variantes [{v}] : "
 
-#: orologic_modules/engine.py:2002
+#: orologic_modules/engine.py:2001
 msgid ""
 "\n"
 "Impostazione dei parametri di analisi:"
@@ -3915,43 +3915,43 @@ msgstr ""
 "\n"
 "Définition des paramètres d'analyse :"
 
-#: orologic_modules/engine.py:2004
+#: orologic_modules/engine.py:2003
 msgid "Tempo per mossa (secondi)"
 msgstr "Temps par coup (secondes)"
 
-#: orologic_modules/engine.py:2005
+#: orologic_modules/engine.py:2004
 msgid "Profondita' fissa (ply)"
 msgstr "Profondeur fixe (demi-coups)"
 
-#: orologic_modules/engine.py:2006
+#: orologic_modules/engine.py:2005
 msgid "Numero di nodi per mossa"
 msgstr "Nombre de nœuds par coup"
 
-#: orologic_modules/engine.py:2012
+#: orologic_modules/engine.py:2011
 msgid "Scelta non valida: "
 msgstr "Choix invalide : "
 
-#: orologic_modules/engine.py:2019
+#: orologic_modules/engine.py:2018
 msgid "Inserisci i secondi per mossa: [INVIO per 1] "
 msgstr "Entrez les secondes par coup : [ENTRÉE pour 1] "
 
-#: orologic_modules/engine.py:2028
+#: orologic_modules/engine.py:2027
 msgid "Inserisci la profondita' di analisi: [INVIO per 18] "
 msgstr "Saisissez la profondeur d'analyse : [ENTRÉE pour 18] "
 
-#: orologic_modules/engine.py:2038
+#: orologic_modules/engine.py:2037
 msgid "Inserisci il numero di nodi da analizzare (in migliaia): [INVIO per 25] "
 msgstr "Saisissez le nombre de nœuds à analyser (en milliers) : [ENTRÉE pour 25] "
 
-#: orologic_modules/engine.py:2047
+#: orologic_modules/engine.py:2046
 msgid "Scelta non valida. Analisi annullata."
 msgstr "Choix invalide. Analyse annulée."
 
-#: orologic_modules/engine.py:2051
+#: orologic_modules/engine.py:2050
 msgid "Tronca varianti a (0=intere) [0]: "
 msgstr "Tronquer les variantes à (0=entier) [0] : "
 
-#: orologic_modules/engine.py:2058
+#: orologic_modules/engine.py:2057
 msgid ""
 "Vuoi saltare automaticamente le mosse di apertura note? (INVIO per si', "
 "ESC per specificare manualmente): "
@@ -3959,26 +3959,26 @@ msgstr ""
 "Vous souhaitez ignorer automatiquement les coups d’ouverture connus ? "
 "(ENTRÉE pour oui, ESC pour spécifier manuellement) : "
 
-#: orologic_modules/engine.py:2061
+#: orologic_modules/engine.py:2060
 msgid "Rilevo la fine della teoria d'apertura..."
 msgstr "Je note la fin de la théorie d'ouverture..."
 
-#: orologic_modules/engine.py:2073
+#: orologic_modules/engine.py:2072
 #, python-brace-format
 msgid "Trovata apertura: {name}"
 msgstr "Ouverture trouvée : {name}"
 
-#: orologic_modules/engine.py:2075
+#: orologic_modules/engine.py:2074
 #, python-brace-format
 msgid "L'analisi saltera' le prime {n} semimosse."
 msgstr "L'analyse ignorera les {n} premiers demi-coups."
 
-#: orologic_modules/engine.py:2081
+#: orologic_modules/engine.py:2080
 #, python-brace-format
 msgid "Quante semimosse iniziali vuoi saltare? (INVIO per {n}) "
 msgstr "Combien de demi-coups initiaux voulez-vous sauter ? (ENTRÉE pour {n}) "
 
-#: orologic_modules/engine.py:2309
+#: orologic_modules/engine.py:2308
 msgid ""
 "\n"
 "Motore non inizializzato. Impossibile avviare l'analisi automatica."
@@ -3986,11 +3986,11 @@ msgstr ""
 "\n"
 "Moteur non initialisé. Impossible de démarrer l'analyse automatique."
 
-#: orologic_modules/engine.py:2327 orologic_modules/engine.py:2636
+#: orologic_modules/engine.py:2326 orologic_modules/engine.py:2635
 msgid "Analisi Automatica della Partita"
 msgstr "Analyse automatique de la partie"
 
-#: orologic_modules/engine.py:2353
+#: orologic_modules/engine.py:2352
 msgid ""
 "\n"
 "Inizio analisi... (Premi ESC per interrompere)"
@@ -3998,7 +3998,7 @@ msgstr ""
 "\n"
 "Début de l'analyse... (Appuyez sur ESC pour arrêter)"
 
-#: orologic_modules/engine.py:2394
+#: orologic_modules/engine.py:2393
 msgid ""
 "\n"
 "Analisi interrotta dall'utente."
@@ -4006,7 +4006,7 @@ msgstr ""
 "\n"
 "Analyse interrompue par l'utilisateur."
 
-#: orologic_modules/engine.py:2428
+#: orologic_modules/engine.py:2427
 #, python-brace-format
 msgid ""
 "\r"
@@ -4015,7 +4015,7 @@ msgstr ""
 "\r"
 "Demi-coup {ply} sur {total} : {san}, temps {t}"
 
-#: orologic_modules/engine.py:2440
+#: orologic_modules/engine.py:2439
 msgid ""
 "\n"
 "Analisi interrotta: il motore non risponde."
@@ -4023,84 +4023,84 @@ msgstr ""
 "\n"
 "Analyse interrompue : le moteur ne répond pas."
 
-#: orologic_modules/engine.py:2480
+#: orologic_modules/engine.py:2479
 #, python-brace-format
 msgid "[OAA: {cl}. {matto}]"
 msgstr "[OAA : {cl}. {matto}]"
 
-#: orologic_modules/engine.py:2491
+#: orologic_modules/engine.py:2490
 #, python-brace-format
 msgid "[OAA: Linea: {linea}]"
 msgstr "[OAA : Ligne : {linea}]"
 
-#: orologic_modules/engine.py:2498
+#: orologic_modules/engine.py:2497
 #, python-brace-format
 msgid "[OAA: Segue: {matto}]"
 msgstr "[OAA : Suite : {matto}]"
 
-#: orologic_modules/engine.py:2500
+#: orologic_modules/engine.py:2499
 #, python-brace-format
 msgid "[OAA: {cl}. Perdita: {cpl:+.2f}]"
 msgstr "[OAA : {cl}. Perte : {cpl:+.2f}]"
 
-#: orologic_modules/engine.py:2514
+#: orologic_modules/engine.py:2513
 #, python-brace-format
 msgid "[OAA: Confutazione: {linea}]"
 msgstr "[OAA : Réfutation : {linea}]"
 
-#: orologic_modules/engine.py:2521
+#: orologic_modules/engine.py:2520
 msgid "[OAA: Confutazione]"
 msgstr "[OAA : Réfutation]"
 
-#: orologic_modules/engine.py:2550
+#: orologic_modules/engine.py:2549
 #, python-brace-format
 msgid "[OAA: Alt: {matto}]"
 msgstr "[OAA : Alt : {matto}]"
 
-#: orologic_modules/engine.py:2557
+#: orologic_modules/engine.py:2556
 #, python-brace-format
 msgid "[OAA: Alt: {s}]"
 msgstr "[OAA : Alt : {s}]"
 
-#: orologic_modules/engine.py:2584
+#: orologic_modules/engine.py:2583
 msgid "Analisi automatica fermata: il PGN tiene le mosse analizzate fin qui."
 msgstr "Analyse automatique arrêtée : le PGN garde les coups analysés jusqu'ici."
 
-#: orologic_modules/engine.py:2586
+#: orologic_modules/engine.py:2585
 msgid "Analisi automatica completata."
 msgstr "Analyse automatique terminée."
 
-#: orologic_modules/engine.py:2587
+#: orologic_modules/engine.py:2586
 #, python-brace-format
 msgid "Orologic V{v} (Auto)"
 msgstr "Orologic V{v} (Auto)"
 
-#: orologic_modules/engine.py:2593
+#: orologic_modules/engine.py:2592
 #, python-brace-format
 msgid "{w}_vs_{b}_auto_{d}"
 msgstr "{w}_vs_{b}_auto_{d}"
 
-#: orologic_modules/engine.py:2607
+#: orologic_modules/engine.py:2606
 #, python-brace-format
 msgid "PGN analizzato salvato come: {path}"
 msgstr "PGN analysé enregistré sous : {path}"
 
-#: orologic_modules/engine.py:2627
+#: orologic_modules/engine.py:2626
 #, python-brace-format
 msgid "Errore durante il salvataggio: {e}"
 msgstr "Erreur d'enregistrement : {e}"
 
-#: orologic_modules/engine.py:2634
+#: orologic_modules/engine.py:2633
 msgid "Vuoi leggere l'analisi in una finestra? (INVIO per si', ESC per no): "
 msgstr ""
 "Voulez-vous lire l'analyse dans une fenêtre ? (ENTRÉE pour oui, ESC pour "
 "non) : "
 
-#: orologic_modules/engine.py:2637
+#: orologic_modules/engine.py:2636
 msgid "Ritorno al menu principale."
 msgstr "Retour au menu principal."
 
-#: orologic_modules/engine.py:2711
+#: orologic_modules/engine.py:2710
 msgid ""
 "\n"
 "Azioni per il motore scacchistico:"
@@ -4108,7 +4108,7 @@ msgstr ""
 "\n"
 "Actions pour le moteur d'échecs :"
 
-#: orologic_modules/engine.py:2715
+#: orologic_modules/engine.py:2714
 msgid ""
 "Vuoi [c] cercare un motore nel tuo pc, [s] scaricare Stockfish, o [m] per"
 " modificare manualmente la configurazione? (c/s/m): "
@@ -4116,7 +4116,7 @@ msgstr ""
 "Voulez-vous [c] rechercher un moteur sur votre PC, [s] télécharger "
 "Stockfish ou [m] modifier manuellement la configuration ? (c/s/m): "
 
-#: orologic_modules/engine.py:2738
+#: orologic_modules/engine.py:2737
 msgid ""
 "\n"
 "Imposta configurazione del motore scacchistico\n"
@@ -4124,25 +4124,25 @@ msgstr ""
 "\n"
 "Définir la configuration du moteur d'échecs\n"
 
-#: orologic_modules/engine.py:2741
+#: orologic_modules/engine.py:2740
 msgid "Configurazione attuale del motore:"
 msgstr "Configuration moteur actuelle :"
 
-#: orologic_modules/engine.py:2745
+#: orologic_modules/engine.py:2744
 msgid "Nessuna configurazione trovata."
 msgstr "Aucune configuration trouvée."
 
-#: orologic_modules/engine.py:2749 orologic_modules/impostazioni.py:686
+#: orologic_modules/engine.py:2748 orologic_modules/impostazioni.py:686
 #, python-brace-format
 msgid "Inserisci il percorso dove e' salvato il motore UCI [{default}]: "
 msgstr "Saisissez le chemin où le moteur UCI est enregistré [{default}] : "
 
-#: orologic_modules/engine.py:2761 orologic_modules/impostazioni.py:678
+#: orologic_modules/engine.py:2760 orologic_modules/impostazioni.py:678
 #, python-brace-format
 msgid "Inserisci il nome dell'eseguibile del motore [{default}]: "
 msgstr "Saisissez le nom de l'exécutable du moteur [{default}] : "
 
-#: orologic_modules/engine.py:2779 orologic_modules/impostazioni.py:708
+#: orologic_modules/engine.py:2778 orologic_modules/impostazioni.py:708
 msgid ""
 "Il file specificato non esiste. Verifica il percorso e il nome "
 "dell'eseguibile."
@@ -4150,7 +4150,7 @@ msgstr ""
 "Le fichier spécifié n'existe pas. Vérifiez le chemin et le nom de "
 "l'exécutable."
 
-#: orologic_modules/engine.py:2797
+#: orologic_modules/engine.py:2796
 msgid ""
 "Info: il motore si trova sullo stesso drive, verra' salvato un percorso "
 "relativo per la portabilita'."
@@ -4158,7 +4158,7 @@ msgstr ""
 "Info : le moteur est sur le même lecteur, un chemin relatif sera "
 "sauvegardé pour des raisons de portabilité."
 
-#: orologic_modules/engine.py:2808
+#: orologic_modules/engine.py:2807
 msgid ""
 "Info: il motore si trova su un drive diverso, verra' salvato un percorso "
 "assoluto (configurazione non portatile)."
@@ -4166,24 +4166,24 @@ msgstr ""
 "Info : le moteur est sur un autre lecteur, un chemin absolu sera "
 "sauvegardé (configuration non portable)."
 
-#: orologic_modules/engine.py:2813 orologic_modules/impostazioni.py:716
+#: orologic_modules/engine.py:2812 orologic_modules/impostazioni.py:716
 msgid "Inserisci la dimensione della hash table (min: 1, max: 4096 MB): "
 msgstr "Saisissez la taille de la table de hachage (min : 1, max : 4096 Mo) : "
 
-#: orologic_modules/engine.py:2824 orologic_modules/impostazioni.py:718
+#: orologic_modules/engine.py:2823 orologic_modules/impostazioni.py:718
 #, python-brace-format
 msgid "Inserisci il numero di core da utilizzare (min: 1, max: {max_cores}): "
 msgstr "Saisissez le nombre de cœurs à utiliser (min : 1, max : {max_cores}) : "
 
-#: orologic_modules/engine.py:2834 orologic_modules/impostazioni.py:719
+#: orologic_modules/engine.py:2833 orologic_modules/impostazioni.py:719
 msgid "Inserisci il livello di skill (min: 0, max: 20): "
 msgstr "Saisissez le niveau de compétence (min : 0, max : 20) : "
 
-#: orologic_modules/engine.py:2843 orologic_modules/impostazioni.py:720
+#: orologic_modules/engine.py:2842 orologic_modules/impostazioni.py:720
 msgid "Inserisci il move overhead in millisecondi (min: 0, max: 500): "
 msgstr "Entrez le move overhead en millisecondes (min : 0, max : 500) : "
 
-#: orologic_modules/engine.py:2862
+#: orologic_modules/engine.py:2861
 msgid "Configurazione del motore salvata."
 msgstr "Configuration du moteur enregistrée."
 
@@ -5499,17 +5499,17 @@ msgstr "&Vider"
 msgid "Nessuna"
 msgstr "Aucune"
 
-#: orologic_modules/easyfish/interaction.py:176
+#: orologic_modules/easyfish/interaction.py:174
 #: orologic_modules/finestra_editor.py:168
 msgid "Scacchiera reimpostata alla posizione iniziale standard."
 msgstr "Échiquier réinitialisé à la position de départ standard."
 
-#: orologic_modules/easyfish/interaction.py:171
+#: orologic_modules/easyfish/interaction.py:169
 #: orologic_modules/finestra_editor.py:169
 msgid "Scacchiera svuotata. Re posizionati in case di partenza."
 msgstr "Échiquier vidé. Rois placés dans les cases de départ."
 
-#: orologic_modules/easyfish/interaction.py:186
+#: orologic_modules/easyfish/interaction.py:184
 #: orologic_modules/finestra_editor.py:184
 msgid "Posizione illegale:"
 msgstr "Position illégale :"
@@ -5597,19 +5597,19 @@ msgstr "Commentaire du coup"
 
 #: orologic_modules/easyfish/easyfish_app.py:282
 #: orologic_modules/easyfish/easyfish_app.py:1040
-#: orologic_modules/easyfish/interaction.py:629
+#: orologic_modules/easyfish/interaction.py:627
 #: orologic_modules/finestra_navigatore.py:207
 msgid "Commento registrato."
 msgstr "Commentaire enregistré."
 
 #: orologic_modules/easyfish/easyfish_app.py:911
-#: orologic_modules/easyfish/interaction.py:567
+#: orologic_modules/easyfish/interaction.py:565
 #: orologic_modules/finestra_navigatore.py:224
 msgid "Impossibile eliminare l'inizio della partita."
 msgstr "Impossible de supprimer le début de la partie."
 
 #: orologic_modules/easyfish/easyfish_app.py:918
-#: orologic_modules/easyfish/interaction.py:558
+#: orologic_modules/easyfish/interaction.py:556
 #: orologic_modules/finestra_navigatore.py:235
 msgid "Mossa/Variante eliminata. Tornati indietro."
 msgstr "Coup ou variante supprimé. Retour en arrière."
@@ -5624,14 +5624,14 @@ msgstr "Cette ligne est déjà la principale."
 msgid "Variante promossa a linea principale!"
 msgstr "Variante promue en ligne principale !"
 
-#: orologic_modules/easyfish/interaction.py:573
+#: orologic_modules/easyfish/interaction.py:571
 #: orologic_modules/finestra_navigatore.py:258
 msgid "Analisi in corso..."
 msgstr "Analyse en cours..."
 
 #: orologic_modules/easyfish/easyfish_app.py:1008
 #: orologic_modules/easyfish/game_mode.py:602
-#: orologic_modules/easyfish/interaction.py:575
+#: orologic_modules/easyfish/interaction.py:573
 #: orologic_modules/finestra_navigatore.py:280
 msgid "Analisi"
 msgstr "Analyse"
@@ -15961,7 +15961,7 @@ msgid "{piece_desc} in {col_name} {rank_name}"
 msgstr "{piece_desc} à {col_name} {rank_name}"
 
 #: orologic_modules/easyfish/drawing.py:187
-#: orologic_modules/easyfish/interaction.py:282 orologic_modules/ui.py:604
+#: orologic_modules/easyfish/interaction.py:280 orologic_modules/ui.py:604
 msgid "Casa non valida."
 msgstr "Case invalide."
 
@@ -16537,7 +16537,7 @@ msgid "Opzioni del motore:"
 msgstr "Options du moteur :"
 
 #: orologic_modules/easyfish/analysis_utils.py:89
-#: orologic_modules/easyfish/interaction.py:579
+#: orologic_modules/easyfish/interaction.py:577
 msgid "Motore non disponibile."
 msgstr "Moteur non disponible."
 
@@ -17168,7 +17168,7 @@ msgstr ""
 "promouvoir."
 
 #: orologic_modules/easyfish/easyfish_app.py:723
-#: orologic_modules/easyfish/interaction.py:286
+#: orologic_modules/easyfish/interaction.py:284
 msgid "Numero mossa: "
 msgstr "Numéro du coup : "
 
@@ -17320,12 +17320,12 @@ msgid "Linea sovrascritta."
 msgstr "Ligne écrasée."
 
 #: orologic_modules/easyfish/easyfish_app.py:1078
-#: orologic_modules/easyfish/interaction.py:621
+#: orologic_modules/easyfish/interaction.py:619
 msgid "Nuova variante creata."
 msgstr "Nouvelle variante créée."
 
 #: orologic_modules/easyfish/easyfish_app.py:1085
-#: orologic_modules/easyfish/interaction.py:610
+#: orologic_modules/easyfish/interaction.py:608
 #, python-brace-format
 msgid "{k}: mossa illegale per il {c}."
 msgstr "{k} : coup illégal pour les {c}."
@@ -17646,7 +17646,7 @@ msgstr ""
 msgid "Risultato: {r}"
 msgstr "Résultat : {r}"
 
-#: orologic_modules/easyfish/image_exporter.py:132
+#: orologic_modules/easyfish/image_exporter.py:133
 #, python-brace-format
 msgid ""
 "\n"
@@ -17655,70 +17655,70 @@ msgstr ""
 "\n"
 "Paramètre de couleur pour : {l}"
 
-#: orologic_modules/easyfish/image_exporter.py:134
+#: orologic_modules/easyfish/image_exporter.py:135
 #, python-brace-format
 msgid "  Rosso % [{d}]: "
 msgstr "  Rouge % [{d}] : "
 
-#: orologic_modules/easyfish/image_exporter.py:142
+#: orologic_modules/easyfish/image_exporter.py:143
 #, python-brace-format
 msgid "  Verde % [{d}]: "
 msgstr "  % vert [{d}] : "
 
-#: orologic_modules/easyfish/image_exporter.py:150
+#: orologic_modules/easyfish/image_exporter.py:151
 #, python-brace-format
 msgid "  Blu % [{d}]: "
 msgstr "  % bleu [{d}] : "
 
-#: orologic_modules/easyfish/image_exporter.py:164
+#: orologic_modules/easyfish/image_exporter.py:165
 msgid "Case Chiare"
 msgstr "Cases claires"
 
-#: orologic_modules/easyfish/image_exporter.py:165
+#: orologic_modules/easyfish/image_exporter.py:166
 msgid "Case Scure"
 msgstr "Cases sombres"
 
-#: orologic_modules/easyfish/image_exporter.py:168
+#: orologic_modules/easyfish/image_exporter.py:169
 msgid "Pezzi Bianchi (Riempimento)"
 msgstr "Pièces blanches (remplissage)"
 
-#: orologic_modules/easyfish/image_exporter.py:171
+#: orologic_modules/easyfish/image_exporter.py:172
 msgid "Pezzi Bianchi (Bordi/Rifiniture)"
 msgstr "Pièces blanches (bordures/finitions)"
 
-#: orologic_modules/easyfish/image_exporter.py:176
+#: orologic_modules/easyfish/image_exporter.py:177
 msgid "Pezzi Neri (Riempimento)"
 msgstr "Pièces noires (remplissage)"
 
-#: orologic_modules/easyfish/image_exporter.py:179
+#: orologic_modules/easyfish/image_exporter.py:180
 msgid "Pezzi Neri (Bordi/Rifiniture)"
 msgstr "Pièces noires (bordures/finitions)"
 
-#: orologic_modules/easyfish/image_exporter.py:184
+#: orologic_modules/easyfish/image_exporter.py:185
 msgid "Sfondo Margine (Coordinate)"
 msgstr "Arrière-plan de la marge (coordonnées)"
 
-#: orologic_modules/easyfish/image_exporter.py:187
+#: orologic_modules/easyfish/image_exporter.py:188
 msgid "Testo Coordinate"
 msgstr "Texte des coordonnées"
 
-#: orologic_modules/easyfish/image_exporter.py:190
+#: orologic_modules/easyfish/image_exporter.py:191
 msgid "Bordo Interno"
 msgstr "Bordure intérieure"
 
-#: orologic_modules/easyfish/image_exporter.py:193
+#: orologic_modules/easyfish/image_exporter.py:194
 msgid "Bordo Esterno"
 msgstr "Bordure extérieure"
 
-#: orologic_modules/easyfish/image_exporter.py:197
+#: orologic_modules/easyfish/image_exporter.py:198
 msgid "Evidenzia Ultima Mossa (Casa Chiara)"
 msgstr "Mettre en surbrillance le dernier coup (case claire)"
 
-#: orologic_modules/easyfish/image_exporter.py:201
+#: orologic_modules/easyfish/image_exporter.py:202
 msgid "Evidenzia Ultima Mossa (Casa Scura)"
 msgstr "Mettre en surbrillance le dernier coup (case sombre)"
 
-#: orologic_modules/easyfish/image_exporter.py:205
+#: orologic_modules/easyfish/image_exporter.py:206
 #, python-brace-format
 msgid ""
 "\n"
@@ -17727,7 +17727,7 @@ msgstr ""
 "\n"
 "Épaisseur du bord de la pièce (pixels) [{d}] : "
 
-#: orologic_modules/easyfish/image_exporter.py:215
+#: orologic_modules/easyfish/image_exporter.py:216
 #, python-brace-format
 msgid ""
 "\n"
@@ -17736,7 +17736,7 @@ msgstr ""
 "\n"
 "Taille de l'image en pixels [{d}] : "
 
-#: orologic_modules/easyfish/image_exporter.py:224
+#: orologic_modules/easyfish/image_exporter.py:225
 msgid ""
 "\n"
 "Impostazioni immagine salvate correttamente."
@@ -17744,7 +17744,7 @@ msgstr ""
 "\n"
 "Paramètres d'image enregistrés avec succès."
 
-#: orologic_modules/easyfish/image_exporter.py:445
+#: orologic_modules/easyfish/image_exporter.py:447
 msgid ""
 "\n"
 "Inserisci un nome per il file (max 50 car.): "
@@ -17752,7 +17752,7 @@ msgstr ""
 "\n"
 "Entrez un nom pour le fichier (50 caractères maximum) : "
 
-#: orologic_modules/easyfish/image_exporter.py:461
+#: orologic_modules/easyfish/image_exporter.py:463
 msgid ""
 "\n"
 "Inserisci un commento per il PDF: "
@@ -17760,12 +17760,12 @@ msgstr ""
 "\n"
 "Saisissez un commentaire pour le PDF : "
 
-#: orologic_modules/easyfish/image_exporter.py:467
+#: orologic_modules/easyfish/image_exporter.py:469
 #, python-brace-format
 msgid "Generata con Orologic v.{v}, {a}, {d}"
 msgstr "Généré avec Orologic v.{v}, {a}, {d}"
 
-#: orologic_modules/easyfish/image_exporter.py:544
+#: orologic_modules/easyfish/image_exporter.py:546
 #, python-brace-format
 msgid ""
 "\n"
@@ -17774,7 +17774,7 @@ msgstr ""
 "\n"
 "Document PDF enregistré dans : {p}"
 
-#: orologic_modules/easyfish/image_exporter.py:565
+#: orologic_modules/easyfish/image_exporter.py:567
 #, python-brace-format
 msgid ""
 "\n"
@@ -17783,59 +17783,59 @@ msgstr ""
 "\n"
 "Erreur lors de la création du PDF : {e}"
 
-#: orologic_modules/easyfish/interaction.py:32
+#: orologic_modules/easyfish/interaction.py:31
 msgid "- Manca il Re bianco."
 msgstr "- Le roi blanc a disparu."
 
-#: orologic_modules/easyfish/interaction.py:33
+#: orologic_modules/easyfish/interaction.py:32
 msgid "- Manca il Re nero."
 msgstr "- Le roi noir a disparu."
 
-#: orologic_modules/easyfish/interaction.py:34
+#: orologic_modules/easyfish/interaction.py:33
 msgid "- Troppi Re sulla scacchiera."
 msgstr "- Trop de rois sur l'échiquier."
 
-#: orologic_modules/easyfish/interaction.py:35
+#: orologic_modules/easyfish/interaction.py:34
 msgid "- Troppi pezzi bianchi."
 msgstr "- Trop de pièces blanches."
 
-#: orologic_modules/easyfish/interaction.py:36
+#: orologic_modules/easyfish/interaction.py:35
 msgid "- Troppi pezzi neri."
 msgstr "- Trop de pièces noires."
 
-#: orologic_modules/easyfish/interaction.py:37
+#: orologic_modules/easyfish/interaction.py:36
 msgid "- Troppi pedoni bianchi."
 msgstr "- Trop de pions blancs."
 
-#: orologic_modules/easyfish/interaction.py:38
+#: orologic_modules/easyfish/interaction.py:37
 msgid "- Troppi pedoni neri."
 msgstr "- Trop de pions noirs."
 
-#: orologic_modules/easyfish/interaction.py:39
+#: orologic_modules/easyfish/interaction.py:38
 msgid "- Pedoni in prima o ottava traversa."
 msgstr "- Pions sur la première ou la huitième rangée."
 
-#: orologic_modules/easyfish/interaction.py:40
+#: orologic_modules/easyfish/interaction.py:39
 msgid "- Il giocatore che non ha il turno è sotto scacco."
 msgstr "- Le joueur qui n'a pas le trait est en échec."
 
-#: orologic_modules/easyfish/interaction.py:41
+#: orologic_modules/easyfish/interaction.py:40
 msgid "- Troppi scacchi simultanei."
 msgstr "- Trop d'échecs simultanés."
 
-#: orologic_modules/easyfish/interaction.py:42
+#: orologic_modules/easyfish/interaction.py:41
 msgid "- Posizione di scacco impossibile."
 msgstr "- Position d'échec impossible."
 
-#: orologic_modules/easyfish/interaction.py:43
+#: orologic_modules/easyfish/interaction.py:42
 msgid "- Diritti di arrocco non validi."
 msgstr "- Droits de roque invalides."
 
-#: orologic_modules/easyfish/interaction.py:44
+#: orologic_modules/easyfish/interaction.py:43
 msgid "- Casa en passant non valida."
 msgstr "- Case en passant non valide."
 
-#: orologic_modules/easyfish/interaction.py:119
+#: orologic_modules/easyfish/interaction.py:117
 msgid ""
 "I diritti d'arrocco del FEN sono quelli degli scacchi 960: la posizione "
 "si gioca come Chess960."
@@ -17843,7 +17843,7 @@ msgstr ""
 "Les droits de roque du FEN sont ceux du Chess960 : la position se joue en"
 " Chess960."
 
-#: orologic_modules/easyfish/interaction.py:122
+#: orologic_modules/easyfish/interaction.py:120
 msgid ""
 "Il FEN dava diritti d'arrocco senza il re o la torre al loro posto: li ho"
 " tolti."
@@ -17851,11 +17851,11 @@ msgstr ""
 "Le FEN donnait des droits de roque sans le roi ou la tour à leur place : "
 "je les ai retirés."
 
-#: orologic_modules/easyfish/interaction.py:125
+#: orologic_modules/easyfish/interaction.py:123
 msgid "Il FEN dava una casa en passant impossibile: l'ho tolta."
 msgstr "Le FEN donnait une case en passant impossible : je l'ai retirée."
 
-#: orologic_modules/easyfish/interaction.py:138
+#: orologic_modules/easyfish/interaction.py:136
 msgid ""
 "\n"
 "Editor avviato dalla posizione corrente."
@@ -17863,7 +17863,7 @@ msgstr ""
 "\n"
 "Éditeur lancé à partir de la position actuelle."
 
-#: orologic_modules/easyfish/interaction.py:140
+#: orologic_modules/easyfish/interaction.py:138
 msgid ""
 "\n"
 "Errore FEN posizione iniziale, reset scacchiera."
@@ -17871,7 +17871,7 @@ msgstr ""
 "\n"
 "Erreur FEN de la position initiale, réinitialisation de l'échiquier."
 
-#: orologic_modules/easyfish/interaction.py:145
+#: orologic_modules/easyfish/interaction.py:143
 msgid ""
 "\n"
 "Editor avviato con scacchiera standard."
@@ -17879,7 +17879,7 @@ msgstr ""
 "\n"
 "L'éditeur a démarré avec un échiquier standard."
 
-#: orologic_modules/easyfish/interaction.py:153
+#: orologic_modules/easyfish/interaction.py:151
 msgid ""
 "Comandi principali: Pe4 per piazzare, e4 per svuotare, .v per svuotare "
 "tutto, .i per posizione iniziale, .? per menu."
@@ -17887,7 +17887,7 @@ msgstr ""
 "Commandes principales : Pe4 pour placer, e4 pour effacer, .v pour tout "
 "effacer, .i pour la position de départ, .? pour le menu."
 
-#: orologic_modules/easyfish/interaction.py:191
+#: orologic_modules/easyfish/interaction.py:189
 msgid ""
 "\n"
 "Correggi la posizione per poter uscire o usa '.i' / '.v' per resettare."
@@ -17896,148 +17896,148 @@ msgstr ""
 "Corrigez la position pour pouvoir quitter ou utilisez '.i' / '.v' pour "
 "réinitialiser."
 
-#: orologic_modules/easyfish/interaction.py:207
+#: orologic_modules/easyfish/interaction.py:205
 #, python-brace-format
 msgid "Turno impostato al: {c}"
 msgstr "Trait défini à : {c}"
 
-#: orologic_modules/easyfish/interaction.py:214
+#: orologic_modules/easyfish/interaction.py:212
 msgid "Modifica diritti arrocco (es. KQkq o -): "
 msgstr "Droits de roque (par exemple KQkq ou -) : "
 
-#: orologic_modules/easyfish/interaction.py:224
+#: orologic_modules/easyfish/interaction.py:222
 msgid "Tutti i diritti di arrocco sono stati rimossi."
 msgstr "Tous les droits de roque ont été supprimés."
 
-#: orologic_modules/easyfish/interaction.py:228
+#: orologic_modules/easyfish/interaction.py:226
 msgid "Formato non valido. Usa combinazioni di KQkq o -."
 msgstr "Format invalide. Utilisez des combinaisons de KQkq ou -."
 
-#: orologic_modules/easyfish/interaction.py:235
-#: orologic_modules/easyfish/interaction.py:244
-#: orologic_modules/easyfish/interaction.py:253
-#: orologic_modules/easyfish/interaction.py:262
+#: orologic_modules/easyfish/interaction.py:233
+#: orologic_modules/easyfish/interaction.py:242
+#: orologic_modules/easyfish/interaction.py:251
+#: orologic_modules/easyfish/interaction.py:260
 msgid "disattivato"
 msgstr "désactivé"
 
-#: orologic_modules/easyfish/interaction.py:237
+#: orologic_modules/easyfish/interaction.py:235
 #, python-brace-format
 msgid "Arrocco corto Bianco (K): {status}"
 msgstr "Petit roque blanc (K) : {status}"
 
-#: orologic_modules/easyfish/interaction.py:246
+#: orologic_modules/easyfish/interaction.py:244
 #, python-brace-format
 msgid "Arrocco lungo Bianco (Q): {status}"
 msgstr "Grand roque blanc (Q) : {status}"
 
-#: orologic_modules/easyfish/interaction.py:255
+#: orologic_modules/easyfish/interaction.py:253
 #, python-brace-format
 msgid "Arrocco corto Nero (k): {status}"
 msgstr "Petit roque noir (k) : {status}"
 
-#: orologic_modules/easyfish/interaction.py:264
+#: orologic_modules/easyfish/interaction.py:262
 #, python-brace-format
 msgid "Arrocco lungo Nero (q): {status}"
 msgstr "Grand roque noir (q) : {status}"
 
-#: orologic_modules/easyfish/interaction.py:273
+#: orologic_modules/easyfish/interaction.py:271
 msgid "Casa en passant (es. e3 o invio): "
 msgstr "Case en passant (par exemple e3 ou ENTRÉE) : "
 
-#: orologic_modules/easyfish/interaction.py:280
+#: orologic_modules/easyfish/interaction.py:278
 msgid "Casa en passant impostata."
 msgstr "Case en passant définie."
 
-#: orologic_modules/easyfish/interaction.py:296
+#: orologic_modules/easyfish/interaction.py:294
 msgid "Orologio semimosse (halfmove): "
 msgstr "Horloge des demi-coups (halfmove) : "
 
-#: orologic_modules/easyfish/interaction.py:309
-#: orologic_modules/easyfish/interaction.py:374
+#: orologic_modules/easyfish/interaction.py:307
+#: orologic_modules/easyfish/interaction.py:372
 msgid "Input non riconosciuto."
 msgstr "Entrée non reconnue."
 
-#: orologic_modules/easyfish/interaction.py:320
+#: orologic_modules/easyfish/interaction.py:318
 msgid "Formato non valido. Usa Pe4 o e4 o Pe4,f4."
 msgstr "Format invalide. Utilisez Pe4 ou e4 ou Pe4,f4."
 
-#: orologic_modules/easyfish/interaction.py:327
+#: orologic_modules/easyfish/interaction.py:325
 msgid "I Re sono unici, non puoi specificare più case contemporaneamente."
 msgstr ""
 "Les rois sont uniques, vous ne pouvez pas spécifier plusieurs cases en "
 "même temps."
 
-#: orologic_modules/easyfish/interaction.py:339
+#: orologic_modules/easyfish/interaction.py:337
 #, python-brace-format
 msgid "Formato casa '{part}' non valido."
 msgstr "Format de case '{part}' non valide."
 
-#: orologic_modules/easyfish/interaction.py:353
+#: orologic_modules/easyfish/interaction.py:351
 msgid "Non puoi rimuovere il Re. Spostalo usando Ke4 o ke4."
 msgstr "Vous ne pouvez pas retirer le roi. Déplacez-le en utilisant Ke4 ou ke4."
 
-#: orologic_modules/easyfish/interaction.py:364
+#: orologic_modules/easyfish/interaction.py:362
 #, python-brace-format
 msgid "Casa occupata dal Re. Sposta prima il Re in {sq}."
 msgstr "Case occupée par le Roi. Déplacez d'abord le roi en {sq}."
 
-#: orologic_modules/easyfish/interaction.py:376
+#: orologic_modules/easyfish/interaction.py:374
 msgid "Editing completato."
 msgstr "Édition terminée."
 
-#: orologic_modules/easyfish/interaction.py:451
+#: orologic_modules/easyfish/interaction.py:449
 msgid "inizio"
 msgstr "début"
 
-#: orologic_modules/easyfish/interaction.py:463
+#: orologic_modules/easyfish/interaction.py:461
 msgid "fine"
 msgstr "fin"
 
-#: orologic_modules/easyfish/interaction.py:495
+#: orologic_modules/easyfish/interaction.py:493
 msgid "Nessuna mossa precedente"
 msgstr "Aucun coup précédent"
 
-#: orologic_modules/easyfish/interaction.py:497
+#: orologic_modules/easyfish/interaction.py:495
 msgid "Comandi dell'esploratore"
 msgstr "Commandes de l'explorateur"
 
-#: orologic_modules/easyfish/interaction.py:507
+#: orologic_modules/easyfish/interaction.py:505
 msgid "fine della partita"
 msgstr "fin de la partie"
 
-#: orologic_modules/easyfish/interaction.py:511
-#: orologic_modules/easyfish/interaction.py:517
+#: orologic_modules/easyfish/interaction.py:509
+#: orologic_modules/easyfish/interaction.py:515
 #, python-brace-format
 msgid "Variante {n}: {mossa}"
 msgstr "Variante {n} : {mossa}"
 
-#: orologic_modules/easyfish/interaction.py:513
-#: orologic_modules/easyfish/interaction.py:519
+#: orologic_modules/easyfish/interaction.py:511
+#: orologic_modules/easyfish/interaction.py:517
 msgid "Nessuna variante alternativa."
 msgstr "Aucune variante alternative."
 
-#: orologic_modules/easyfish/interaction.py:563
+#: orologic_modules/easyfish/interaction.py:561
 msgid "Errore: Impossibile trovare la mossa nella lista varianti del padre."
 msgstr "Erreur : Le coup est introuvable dans la liste des variantes du parent."
 
-#: orologic_modules/easyfish/interaction.py:584
+#: orologic_modules/easyfish/interaction.py:582
 msgid "Secondi analisi: "
 msgstr "Secondes d'analyse : "
 
-#: orologic_modules/easyfish/interaction.py:593
+#: orologic_modules/easyfish/interaction.py:591
 msgid "Linee analisi: "
 msgstr "Lignes d'analyse : "
 
-#: orologic_modules/easyfish/interaction.py:599
+#: orologic_modules/easyfish/interaction.py:597
 #, python-brace-format
 msgid "Linee impostate a {n}"
 msgstr "Lignes définies sur {n}"
 
-#: orologic_modules/easyfish/interaction.py:604
+#: orologic_modules/easyfish/interaction.py:602
 msgid "Mossa da aggiungere: "
 msgstr "Coup à ajouter : "
 
-#: orologic_modules/easyfish/interaction.py:626
+#: orologic_modules/easyfish/interaction.py:624
 msgid "Commento: "
 msgstr "Commentaire : "
 

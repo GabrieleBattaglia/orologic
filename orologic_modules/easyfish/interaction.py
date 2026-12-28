@@ -18,14 +18,13 @@ def errori_della_posizione(board):
     """Perche' la posizione non e' legale, una riga per motivo: l'editor
     a comandi del terminale e quello della finestra.
 
-    I conti su Re, pezzi, pedoni, scacchi e arrocchi li fa Orologic, con le
-    regole che python-chess 1.11 teneva nei suoi flag: la 2 li ha riuniti,
-    ha tolto il colore, e ne ha aggiunto uno sul materiale che non si
-    raggiunge con le promozioni. Quello Orologic non lo guarda: tre donne
-    con otto pedoni si accettano come prima (decisione di Gabriele del 13
-    dicembre 2026, issue 87). Dalla libreria restano i tre flag che hanno
-    lo stesso nome nelle due versioni. Lo scacco impossibile nella 2 e' piu'
-    severo: rifiuta anche due scacchi di pezzi che non scivolano."""
+    I conti su Re, pezzi, pedoni, scacchi e arrocchi li fa Orologic: i flag
+    di python-chess 2 non dicono il colore, e uno rifiuta il materiale che
+    non si raggiunge con le promozioni. Quello Orologic non lo guarda: tre
+    donne con otto pedoni si accettano (decisione di Gabriele del 13
+    dicembre 2026, issue 87). Dalla libreria si prendono tre flag soltanto.
+    Lo scacco impossibile rifiuta anche due scacchi di pezzi che non
+    scivolano."""
     status = board.status()
     bianchi, neri = board.occupied_co[chess.WHITE], board.occupied_co[chess.BLACK]
     voci = (
@@ -48,8 +47,7 @@ def errori_della_posizione(board):
 
 def arrocchi_non_validi(board):
     """Vero se il FEN da' diritti d'arrocco senza il re o la torre al loro
-    posto: e' il conto che python-chess fa per il suo flag, che fra la 1.11
-    e la 2 ha cambiato nome."""
+    posto: e' il conto che python-chess fa per il suo flag."""
     return board.castling_rights != board.clean_castling_rights()
 
 
@@ -178,7 +176,7 @@ def BoardEditor(starting_fen=None, sharing_window=None):
 
             elif comando == ".":
                 # Legale e' la posizione senza motivi contro, gli stessi
-                # della finestra: is_valid di python-chess 2 rifiuterebbe
+                # della finestra: is_valid di python-chess rifiuterebbe
                 # anche il materiale che Orologic accetta.
                 if not errori_della_posizione(tmp_board):
                     break

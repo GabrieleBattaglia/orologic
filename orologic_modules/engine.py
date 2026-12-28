@@ -789,8 +789,7 @@ def CalculateWDL(board):
     questo comando le chiedeva al modello di python-chess, e i suoi numeri
     non erano quelli del resto di Orologic (decisione di Gabriele del 13
     dicembre 2026, issue 87). Il modello resta per i motori che non le
-    danno: con python-chess 2 e' quello di Stockfish 19, col materiale vero
-    della posizione."""
+    danno: e' quello di Stockfish 19, col materiale vero della posizione."""
     if ENGINE is None:
         return None
     try:
@@ -2489,7 +2488,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
                     # linea principale, e la partita si allungherebbe con
                     # mosse mai giocate. La linea va nel commento.
                     comment_str += " " + _("[OAA: Linea: {linea}]").format(
-                        linea=compat_chess.linea_san(node.board(), seguito)
+                        linea=node.board().variation_san(seguito)
                     )
                 elif node.variations[0].move != seguito[0]:
                     var_node = node.add_variation(seguito[0])
@@ -2512,7 +2511,7 @@ def AnalisiAutomatica(pgn_game, ritorno=None):
             if confutazione:
                 if not node.variations:
                     comment_str += " " + _("[OAA: Confutazione: {linea}]").format(
-                        linea=compat_chess.linea_san(node.board(), confutazione)
+                        linea=node.board().variation_san(confutazione)
                     )
                 elif node.variations[0].move != confutazione[0]:
                     var_node = node.add_variation(confutazione[0])

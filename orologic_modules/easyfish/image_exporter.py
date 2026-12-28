@@ -8,10 +8,11 @@ import re
 from xml.sax.saxutils import escape
 
 import chess
+import chess.pgn
 import chess.svg
 from GBUtils import Acusticator, dgt
 
-from .. import compat_chess, config, storage
+from .. import config, storage
 from ..config import _
 from .drawing import get_drawings_from_node
 
@@ -288,10 +289,11 @@ def generate_custom_svg(board, node=None, orientation=None, override_size=None, 
         arrows_pgn, circles_pgn = get_drawings_from_node(node)
         for d in arrows_pgn + circles_pgn:
             try:
-                # La classe delle frecce viene dal ponte: python-chess 2
-                # l'ha spostata, e qui l'errore si perdeva in silenzio,
-                # con le immagini senza frecce e senza cerchi (issue 87).
-                svg_arrows.append(compat_chess.Freccia.from_pgn(d))
+                # In python-chess 2 la classe delle frecce sta in chess.pgn.
+                # Cercarla in chess.svg, dov'era, qui sarebbe un errore
+                # perso in silenzio, con le immagini senza frecce e senza
+                # cerchi (issue 87).
+                svg_arrows.append(chess.pgn.Arrow.from_pgn(d))
             # La generazione di immagini e PDF passa per piu' librerie: se
             # non riesce si avvisa, ma la partita resta.
             except Exception:  # noqa: BLE001, S110
@@ -516,7 +518,7 @@ def export_board_pdf(board, node=None):
                 line.insert(0, curr.move)
                 curr = curr.parent
             if line:
-                moves_text = compat_chess.linea_san(curr.board(), line)
+                moves_text = curr.board().variation_san(line)
         if not moves_text:
             moves_text = "FEN: " + board.fen()
 

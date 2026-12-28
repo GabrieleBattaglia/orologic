@@ -126,7 +126,7 @@ def variante_da_non_aprire(game):
     Crazyhouse o di Three-check non si costruiva, una di Atomic si apriva
     con le regole sbagliate (issue 91). Il nome lo dice l'intestazione
     Variant, letta da python-chess come per la sua scacchiera, con le stesse
-    regole nella 1.11 e nella 2.0, senza gli spazi intorno; un'intestazione
+    regole, senza gli spazi intorno; un'intestazione
     vuota non dice una variante, e un nome che python-chess non conosce e'
     una variante anche lui."""
     nome = game.headers.get("Variant", "").strip()
