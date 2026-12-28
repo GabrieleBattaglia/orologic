@@ -22,8 +22,8 @@ def main():
     try:
         # Il motore e pgn-extract, che Orologic scarica, con le loro cartelle
         # di lavoro, restano fuori, come dall'installatore: Orologic li
-        # scarica da se'.
-        crea_archivio_release("Orologic", cartella_dist="dist/orologic", escludi=["engine/", "engine.nuovo/", "engine.vecchio/", "pgn-extract/", "pgn-extract.nuovo/", "pgn-extract.vecchio/"])
+        # scarica da se'. Fuori anche i mesi di Broadcast in locale.
+        crea_archivio_release("Orologic", cartella_dist="dist/orologic", escludi=["engine/", "engine.nuovo/", "engine.vecchio/", "pgn-extract/", "pgn-extract.nuovo/", "pgn-extract.vecchio/", "broadcast/"])
     except (FileNotFoundError, OSError) as e:
         print(f"Archivio non creato: {e}")
         return 1

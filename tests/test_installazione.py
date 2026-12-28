@@ -92,6 +92,25 @@ def test_l_installatore_lascia_fuori_gli_zip():
     assert "\\*.zip" in esclusi
 
 
+def test_i_dati_scaricati_restano_fuori_dai_pacchetti_e_si_disinstallano():
+    """Issue 100: la cartella broadcast, centinaia di MB, mancava in tutti e
+    tre gli elenchi, e disinstallando restava sul disco."""
+    ricetta = _testo_della_radice("Orologic.iss", "utf-8-sig")
+    riga = next(riga for riga in ricetta.splitlines() if riga.startswith('Source: "dist\\orologic\\*"'))
+    esclusi = re.search(r'Excludes: "([^"]*)"', riga).group(1).split(",")
+    cancellate = re.findall(r"DelTree\(Cartella \+ '\\([^']+)'", ricetta)
+    dello_zip = re.search(r"escludi=\[([^\]]*)\]", _testo_della_radice("zip_maker.py")).group(1)
+    for cartella in ("engine", "engine.nuovo", "engine.vecchio", "pgn-extract", "pgn-extract.nuovo", "pgn-extract.vecchio", "broadcast"):
+        assert {f"\\{cartella}", f"\\{cartella}\\*"} <= set(esclusi), cartella
+        assert cartella in cancellate, cartella
+        assert f'"{cartella}/"' in dello_zip, cartella
+
+
+def test_la_partita_in_sospeso_non_va_su_github():
+    """Issue 98: ha i nomi dei giocatori, e un git add la portava via."""
+    assert {"settings/autosave.json*", "settings/motore.json*", "settings/secrets.json*", "broadcast/"} <= set(_testo_della_radice(".gitignore").splitlines())
+
+
 def test_i_requisiti_delle_prove_e_dei_cataloghi():
     """R141: requirements-dev.txt non aveva babel e pytest, che servono alle
     prove e all'aggiornamento dei cataloghi."""

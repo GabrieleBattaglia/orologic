@@ -52,7 +52,7 @@ margin: 1em 0;
 </style>
 </head>
 <body>
-<h1>Guida Utente di Orologic (Versione 9.27.7 - lunedì 28 dicembre 2026)</h1>
+<h1>Guida Utente di Orologic (Versione 9.27.11 - lunedì 28 dicembre 2026)</h1>
 
 <div class="note">
     <p><strong>Nota sulla lingua:</strong> Benché il codice del programma sia localizzabile, questa guida verrà rilasciata soltanto in italiano. Incoraggio gli utenti ad utilizzare i numerosi strumenti online gratuiti, per tradurla automaticamente nella propria lingua madre.</p>
@@ -945,9 +945,10 @@ margin: 1em 0;
 <p>La partita termina da sola per scacco matto, stallo, materiale insufficiente, regola delle 75 mosse e quintupla ripetizione. La triplice ripetizione e la regola delle 50 mosse invece non la chiudono: sono patte da richiedere, e le assegna l'arbitro con <code>.1/2</code>, come vogliono gli articoli 9.2 e 9.3 del regolamento FIDE. Orologic dice una volta che la patta si può richiedere, anche subito quando riprendi una partita salvata ferma lì, e finché lo resta, dopo ogni mossa suona un bip brevissimo. Alla fine, Orologic:</p>
 <ol>
     <li>Annuncia il risultato.</li>
+    <li>Se la partita ha almeno 8 semimosse, chiede se vuoi vedere come hai usato il tempo, sezione 2.1.5.2, e, se rispondi di sì, anche se salvare i tempi mossa nel PGN.</li>
     <li>Salva la partita come file <code>.pgn</code> e un riepilogo come file <code>.txt</code>.</li>
     <li>Copia il PGN negli appunti.</li>
-    <li>Se la partita ha almeno 4 semimosse, ti offre di analizzarla immediatamente.</li>
+    <li>Se la partita ha almeno 8 semimosse, ti offre di analizzarla immediatamente.</li>
     <li>Se la partita viene da un torneo di Tornello, chiede se salvare lì il risultato, sezione 2.1.6.</li>
 </ol>
 <p>Durante la partita, quando la posizione ha un nome fra le aperture di Lichess, Orologic lo dice con un bip breve, per esempio «Apertura rilevata: B90 - Sicilian Defense (Najdorf Variation, English Attack)»: il codice ECO, l'apertura e, fra parentesi, la variante e la sottovariante. Un nome già detto non si ripete per tutta la partita, nemmeno quando la partita ci torna dopo una posizione senza nome o dopo un'altra apertura; si ricomincia a ogni partita e quando ne riprendi una. Nel PGN l'apertura va nelle intestazioni ECO, Opening, Variation e SubVariation, scelta come fa pgn-extract: l'ultima posizione catalogata che la partita raggiunge, con una linea non più lunga delle mosse giocate.</p>

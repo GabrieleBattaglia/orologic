@@ -1152,6 +1152,24 @@ def test_un_mese_rovinato_accende_scarica_anche_se_il_catalogo_non_si_rilegge(ap
     assert prova.dialogo.pulsante_scarica.IsEnabled()
 
 
+def test_se_un_mese_non_si_scrive_quelli_di_prima_si_contano(aperta, catalogo, monkeypatch):
+    """Issue 103: si sentiva Scaricati 0, coi primi mesi gia' nel catalogo."""
+    _percorso, nome, impronta = _mese(str(catalogo), "2025-02")
+    with open(os.path.join(catalogo, nome), "rb") as file:
+        dati = file.read()
+    os.remove(os.path.join(catalogo, nome))
+    scarica, _chiamate = _scarica_finto(dati)
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    _seconda_scrittura_negata(monkeypatch)
+    altro = nome.replace("2025-02", "2025-03")
+    prova = aperta(stato=broadcast.Stato(elenco={"2025-02": (broadcast.BASE + nome, impronta), "2025-03": (broadcast.BASE + altro, impronta)}))
+    prova.dialogo.scarica()
+    assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Scaricati 1 su 2 mesi. Il mese 2025-03 non si scrive sul disco."] and prova.suoni == ["no"]
+    assert broadcast.mesi_presenti(broadcast.carica_lo_stato()) == ["2024-05", "2025-01", "2025-02"]
+    assert "Mesi nuovi o cambiati su Lichess: 1 mese" in prova.dialogo.catalogo.GetValue()
+
+
 def test_la_finestra_non_si_apre_col_catalogo_che_non_si_legge(finestra, catalogo, monkeypatch, senza_pause):
     """Aperta col catalogo vuoto, proporrebbe di riscaricare tutto."""
     avvisi, suoni, aperte = [], [], []

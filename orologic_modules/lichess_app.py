@@ -1083,7 +1083,7 @@ def risolvi_il_puzzle(token, puzzle_data):
                         print(_("Tempo impiegato: {t}").format(t=time_str))
                         break
 
-                if user_input == "s":
+                if user_input.lower() == "s":
                     if not result_sent:
                         send_puzzle_result(token, puz.get("id"), win=False)
                         result_sent = True

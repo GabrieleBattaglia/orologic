@@ -8,6 +8,7 @@ puzzle, il prompt di gioco, le mosse giuste ed errate, e il risultato.
 Lichess e le finestre da leggere sono sostituiti."""
 
 import chess
+import pytest
 from conftest import pompa
 
 from orologic_modules import dialoghi, lichess_app
@@ -21,6 +22,26 @@ PUZZLE = {
 def _premi(finestra, testo):
     for carattere in testo:
         finestra.faccia.premi(carattere)
+
+
+@pytest.mark.parametrize("tasto", ["s", "S"])
+def test_la_soluzione_con_la_s_anche_maiuscola(finestra, monkeypatch, tasto):
+    """Issue 99: S maiuscolo chiudeva il puzzle senza la soluzione e senza
+    mandare l'esito."""
+    mandati = []
+    monkeypatch.setattr(lichess_app, "send_puzzle_result", lambda _token, _id, win: mandati.append(win))
+    monkeypatch.setattr(dialoghi, "da_leggere", lambda *_tutto: None)
+    finestra.avvia_il_nucleo(lambda: lichess_app.risolvi_il_puzzle(None, PUZZLE))
+    assert pompa(lambda: finestra.fornitore is not None and finestra.attesa.tipo == "area" and finestra.attesa.gioco)
+    _premi(finestra, tasto + "\r")
+    assert pompa(lambda: "Soluzione del Puzzle" in finestra.area.GetValue())
+    assert pompa(lambda: finestra.attesa.tipo == "sino" or not finestra.nucleo.is_alive())
+    testo = finestra.area.GetValue()
+    assert testo.count("Il tuo tratto: ") == 2 and testo.count("L'avversario risponde con: ") == 1
+    if finestra.nucleo.is_alive():
+        _premi(finestra, "\r")
+    assert pompa(lambda: not finestra.nucleo.is_alive())
+    assert mandati == [False]
 
 
 def test_il_puzzle_nella_finestra(finestra, monkeypatch):

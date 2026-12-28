@@ -92,7 +92,7 @@ Type: filesandordirs; Name: "{app}\_internal_vecchio"
 ; Il pacchetto a cartella di PyInstaller, senza i dati che una prova avesse lasciato in dist, come lo
 ; zip. Ogni motivo comincia con la barra rovesciata, che lo lega alla cartella dell'eseguibile, e ogni
 ; cartella e' scritta anche col suo contenuto, perche' createallsubdirs creerebbe quelle vuote.
-Source: "dist\orologic\*"; DestDir: "{app}"; Excludes: "\settings,\settings\*,\pgn,\pgn\*,\txt,\txt\*,\images,\images\*,\engine,\engine\*,\engine.nuovo,\engine.nuovo\*,\engine.vecchio,\engine.vecchio\*,\pgn-extract,\pgn-extract\*,\pgn-extract.nuovo,\pgn-extract.nuovo\*,\pgn-extract.vecchio,\pgn-extract.vecchio\*,\log,\log\*,\logs,\logs\*,\*.log,\*.log.1,\*.tmp,\*.bak,\*.zip"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\orologic\*"; DestDir: "{app}"; Excludes: "\settings,\settings\*,\pgn,\pgn\*,\txt,\txt\*,\images,\images\*,\engine,\engine\*,\engine.nuovo,\engine.nuovo\*,\engine.vecchio,\engine.vecchio\*,\pgn-extract,\pgn-extract\*,\pgn-extract.nuovo,\pgn-extract.nuovo\*,\pgn-extract.vecchio,\pgn-extract.vecchio\*,\broadcast,\broadcast\*,\log,\log\*,\logs,\logs\*,\*.log,\*.log.1,\*.tmp,\*.bak,\*.zip"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\Orologic"; Filename: "{app}\orologic.exe"
@@ -110,7 +110,7 @@ Type: filesandordirs; Name: "{app}\_internal_vecchio"
 
 [Code]
 // I dati di Orologic: le cartelle che scrive accanto all'eseguibile, il motore scaricato, con le
-// sue cartelle di lavoro, e il registro dell'aggiornamento.
+// sue cartelle di lavoro, i mesi di Broadcast in locale e il registro dell'aggiornamento.
 procedure CancellaIDati(const Cartella: String);
 begin
   DelTree(Cartella + '\settings', True, True, True);
@@ -123,6 +123,7 @@ begin
   DelTree(Cartella + '\pgn-extract', True, True, True);
   DelTree(Cartella + '\pgn-extract.nuovo', True, True, True);
   DelTree(Cartella + '\pgn-extract.vecchio', True, True, True);
+  DelTree(Cartella + '\broadcast', True, True, True);
   DeleteFile(Cartella + '\auto_updater_error.log');
 end;
 

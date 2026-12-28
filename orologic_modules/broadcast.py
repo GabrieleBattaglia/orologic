@@ -507,19 +507,23 @@ def aggiorna(mesi, elenco, dove=None, avanzamento=None, fermato=None):
         if avanzamento is not None:
             avanzamento(mese, numero, len(mesi), 0, None)
         indirizzo, attesa = elenco[mese]
-        voce, errore = scarica_il_mese(
-            mese, indirizzo, attesa, dove,
-            None if avanzamento is None else (lambda arrivati, dichiarati, mese=mese, numero=numero: avanzamento(mese, numero, len(mesi), arrivati, dichiarati)),
-            fermato)
-        if errore:
-            return fatti, errore
-        if voce is None:
-            break
-        vecchia = stato["mesi"].get(mese)
-        if vecchia and vecchia.get("file") != voce["file"]:
-            _togli(os.path.join(dove, vecchia["file"]))
-        stato["mesi"][mese] = voce
-        salva_lo_stato(stato, dove)
+        try:
+            voce, errore = scarica_il_mese(
+                mese, indirizzo, attesa, dove,
+                None if avanzamento is None else (lambda arrivati, dichiarati, mese=mese, numero=numero: avanzamento(mese, numero, len(mesi), arrivati, dichiarati)),
+                fermato)
+            if errore:
+                return fatti, errore
+            if voce is None:
+                break
+            vecchia = stato["mesi"].get(mese)
+            if vecchia and vecchia.get("file") != voce["file"]:
+                _togli(os.path.join(dove, vecchia["file"]))
+            stato["mesi"][mese] = voce
+            salva_lo_stato(stato, dove)
+        # I mesi di prima sono salvati, e si contano (issue 103).
+        except OSError:
+            return fatti, _("Il mese {mese} non si scrive sul disco.").format(mese=mese)
         fatti += 1
     return fatti, None
 

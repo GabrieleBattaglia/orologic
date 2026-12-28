@@ -19,6 +19,13 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.27</h3>
+<h4>9.27.11 (28 dicembre 2026)</h4>
+<ul>
+  <li>* [Core] Issue 98. Il manuale, alla fine della partita, dice le cose nell'ordine giusto: le domande sul tempo vengono prima del salvataggio del PGN, e l'analisi si offre con almeno 8 semimosse, non 4. E per chi usa i sorgenti, la partita in sospeso del salvataggio automatico non va più su GitHub.</li>
+  <li>* [Orolichess] Issue 99. Nei puzzle il comando <code>S</code> maiuscolo mostra la soluzione e manda l'esito a Lichess, come quello minuscolo. Prima chiudeva il puzzle senza dire niente.</li>
+  <li>* [Core] Issue 100. Se disinstalli Orologic e scegli di cancellare anche i dati, vanno via pure i mesi scaricati da Broadcast in locale. Prima restavano sul disco, e possono pesare centinaia di MB.</li>
+  <li>* [Orolichess] Issue 103. Broadcast in locale: se il disco rifiuta di scrivere un mese, Orologic dice quale, e conta giusti quelli già arrivati. Prima diceva Scaricati 0, anche se i primi c'erano.</li>
+</ul>
 <h4>9.27.7 (28 dicembre 2026)</h4>
 <ul>
   <li>* [Orolichess] Issue 101. Broadcast in locale: se un altro programma, come un antivirus, tiene per un momento il file del catalogo, Orologic riprova per un secondo; se non basta si ferma, lo dice e non cambia niente. Prima, se succedeva proprio durante uno scaricamento o un'estrazione, si dimenticava i mesi già scaricati e proponeva di riscaricarli tutti.</li>
