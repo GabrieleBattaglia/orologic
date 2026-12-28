@@ -1017,7 +1017,7 @@ def _albero_aperture(
         raw_prompt = _("{percorso} {n} part., {statistiche}. Azione: ").format(percorso=prompt_str, n=n_part, statistiche=stats_str)
         prompt = f"\r{raw_prompt.ljust(75)}\r"
 
-        tasto = key(prompt)
+        tasto = key(prompt).lower()
 
         # Se non è una navigazione semplice (w/x), stampa a capo per evitare sovrapposizioni
         if tasto not in ("w", "x"):

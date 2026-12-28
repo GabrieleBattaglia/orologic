@@ -242,6 +242,18 @@ class FinestraBroadcast(wx.Dialog):
             return _("Il catalogo pero' non si lascia rileggere, forse lo tiene un altro programma: quello scritto qui e' di prima. Per averlo aggiornato chiudi e riapri Broadcast in locale.")
         return None
 
+    def _errore_del_lavoro(self, errore):
+        """Rilegge il catalogo dopo un lavoro, e restituisce che cosa non e'
+        andato: l'errore del lavoro, la rilettura fallita, o tutti e due; None
+        se e' andato tutto bene. Un lavoro fermato perche' il catalogo non si
+        legge l'ha gia' detto, e non l'ha cambiato."""
+        non_letto = self._ricarica()
+        if isinstance(errore, broadcast.CatalogoNonLetto):
+            return str(errore)
+        if errore and non_letto:
+            return f"{errore.rstrip('.')}. {non_letto}"
+        return errore or non_letto
+
     def righe(self):
         righe = broadcast.righe_del_catalogo(self._catalogo)
         stato = self.stato
@@ -353,7 +365,7 @@ class FinestraBroadcast(wx.Dialog):
             try:
                 return broadcast.riconta(mesi, avanzamento=avanzamento, fermato=fermata.is_set)
             except broadcast.CatalogoNonLetto as guasto:
-                return 0, [], str(guasto)
+                return 0, [], guasto
 
         self._annuncia([*prima, _("Riconto {mesi} per cadenza, dai file gia' scaricati: Esc ferma tenendo quelli fatti.").format(mesi=broadcast.mesi_detti(len(mesi)))])
         self._avvia_la_barra()
@@ -365,8 +377,7 @@ class FinestraBroadcast(wx.Dialog):
         un guasto si annuncia senza aprire un avviso."""
         self._ferma_la_barra()
         fatti, rovinati, errore = risultato
-        non_letto = self._ricarica()
-        errore = errore or non_letto
+        errore = self._errore_del_lavoro(errore)
         testo = _("Ricontati {fatti} su {mesi}.").format(fatti=fatti, mesi=broadcast.mesi_detti(chiesti))
         if rovinati:
             testo += " " + self._dei_rovinati(rovinati)
@@ -415,6 +426,8 @@ class FinestraBroadcast(wx.Dialog):
         def lavoro():
             try:
                 return broadcast.aggiorna(mesi, stato.elenco, avanzamento=avanzamento, fermato=fermata.is_set)
+            except broadcast.CatalogoNonLetto as guasto:
+                return 0, guasto
             # Il disco puo' rifiutarsi di scrivere, e un mese di leggersi.
             except (OSError, zstd_errore()) as guasto:
                 return 0, str(guasto)
@@ -426,8 +439,7 @@ class FinestraBroadcast(wx.Dialog):
     def _scaricati(self, risultato, chiesti):
         self._ferma_la_barra()
         fatti, errore = risultato
-        non_letto = self._ricarica()
-        errore = errore or non_letto
+        errore = self._errore_del_lavoro(errore)
         self._mostra()
         testo = _("Scaricati {fatti} su {mesi}.").format(fatti=fatti, mesi=broadcast.mesi_detti(chiesti))
         if errore:

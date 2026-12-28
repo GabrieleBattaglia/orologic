@@ -246,6 +246,11 @@ def test_in_atomic_gli_attacchi_sono_quelli_veri(capsys):
     ui.read_square(chess.Board("4k3/3N4/8/1B6/8/8/8/4K3 b - - 0 30"), "d7")
     atomic, scacchi = capsys.readouterr().out.splitlines()
     assert "difesa" not in atomic and "difesa da: Alfiere bianco in Bologna 5" in scacchi
+    # Con Bloc Maiusc e' la stessa casa (issue 104).
+    ui.read_square(chess.Board(fen), "d7")
+    ui.read_square(chess.Board(fen), "D7")
+    piccola, grande = capsys.readouterr().out.splitlines()
+    assert piccola == grande
     # Una presa vera resta detta.
     ui.read_square(board, "a5")
     assert "attaccata da: Pedone bianco in Bologna 4" in capsys.readouterr().out

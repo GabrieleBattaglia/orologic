@@ -5,6 +5,7 @@
 """All'uscita la partita modificata si salva guardando la partita, non la
 scacchiera del momento: chi tornava all'inizio e poi usciva la perdeva."""
 
+import pytest
 from conftest import pompa
 from test_easyfish_finestra import _premi, partita
 
@@ -713,6 +714,34 @@ def test_l_esploratore_dice_il_risultato_della_partita_di_adesso(monkeypatch):
     assert game.headers["Result"] == "0-1"
     visti = _esplora(monkeypatch, game, ["e", "u", "."], [])
     assert visti[2].endswith("(2. g4) *"), visti
+
+
+def test_l_esploratore_con_bloc_maiusc(monkeypatch):
+    """Issue 104: le lettere maiuscole tornavano allo stesso prompt."""
+    piccole = _esplora(monkeypatch, _letta("1. e4 e5 2. Nf3 *"), ["d", "d", "a", "e", "q", "."], [])
+    grandi = _esplora(monkeypatch, _letta("1. e4 e5 2. Nf3 *"), ["D", "D", "A", "E", "Q", "."], [])
+    assert grandi == piccole and len(set(piccole)) == 4
+
+
+@pytest.mark.parametrize("comandi", [[".i", ".t", "."], ["Qd4", ".v", "qd5", "."], [".i", ".c Kq", "."], [".i", "e2", "Pe4", ".t", ".e", "e3", "."]])
+def test_l_editor_di_posizione_con_bloc_maiusc(monkeypatch, comandi):
+    """Issue 104: .V e .T si perdevano in silenzio. I pezzi e i diritti di
+    arrocco restano come sono scritti."""
+    import contextlib
+    import io
+
+    from orologic_modules.easyfish import interaction
+
+    def edita(scritti):
+        risposte = list(scritti)
+        monkeypatch.setattr(interaction, "dgt", lambda *_argomenti, **_opzioni: risposte.pop(0))
+        with contextlib.redirect_stdout(io.StringIO()):
+            fen = interaction.BoardEditor()
+        assert not risposte
+        return fen
+
+    grandi = [comando[:2].upper() + comando[2:] if comando.startswith(".") else comando for comando in comandi]
+    assert edita(grandi) == edita(comandi) != edita(["."])
 
 
 def test_il_risultato_confermato_con_pt_resta(finestra, monkeypatch):

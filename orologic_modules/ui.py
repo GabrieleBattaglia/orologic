@@ -597,7 +597,7 @@ def _descrivi_pezzo_in(board, sq):
 def read_square(origine, square_str):
     board = scacchiera_di(origine)
     try:
-        square = chess.parse_square(square_str)
+        square = chess.parse_square(square_str.lower())
     # Contorno dell'interfaccia: un errore qui non deve fermare
     # quello che l'utente sta facendo.
     except Exception:  # noqa: BLE001

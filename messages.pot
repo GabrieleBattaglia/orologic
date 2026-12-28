@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:37+0100\n"
+"POT-Creation-Date: 2026-12-28 16:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -65,10 +65,10 @@ msgid ""
 "Orologi, scegli un'azione: "
 msgstr ""
 
-#: orologic.py:187 orologic_modules/easyfish/interaction.py:233
-#: orologic_modules/easyfish/interaction.py:242
-#: orologic_modules/easyfish/interaction.py:251
-#: orologic_modules/easyfish/interaction.py:260
+#: orologic.py:187 orologic_modules/easyfish/interaction.py:235
+#: orologic_modules/easyfish/interaction.py:244
+#: orologic_modules/easyfish/interaction.py:253
+#: orologic_modules/easyfish/interaction.py:262
 #: orologic_modules/impostazioni.py:162 orologic_modules/impostazioni.py:169
 #: orologic_modules/impostazioni.py:197 orologic_modules/impostazioni.py:358
 msgid "attivo"
@@ -1029,8 +1029,8 @@ msgstr ""
 #: orologic_modules/easyfish/easyfish_app.py:1083
 #: orologic_modules/easyfish/game_mode.py:51
 #: orologic_modules/easyfish/game_mode.py:576
-#: orologic_modules/easyfish/interaction.py:204
-#: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1904
+#: orologic_modules/easyfish/interaction.py:206
+#: orologic_modules/easyfish/interaction.py:609 orologic_modules/engine.py:1904
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1038
 #: orologic_modules/lichess_app.py:1744 orologic_modules/lichess_app.py:2328
 #: orologic_modules/lichess_app.py:2467 orologic_modules/lichess_board.py:35
@@ -1050,8 +1050,8 @@ msgstr ""
 #: orologic_modules/easyfish/easyfish_app.py:1083
 #: orologic_modules/easyfish/game_mode.py:52
 #: orologic_modules/easyfish/game_mode.py:576
-#: orologic_modules/easyfish/interaction.py:204
-#: orologic_modules/easyfish/interaction.py:607 orologic_modules/engine.py:1905
+#: orologic_modules/easyfish/interaction.py:206
+#: orologic_modules/easyfish/interaction.py:609 orologic_modules/engine.py:1905
 #: orologic_modules/finestra_editor.py:84 orologic_modules/game_flow.py:1039
 #: orologic_modules/lichess_app.py:1744 orologic_modules/lichess_app.py:2328
 #: orologic_modules/lichess_app.py:2467 orologic_modules/lichess_board.py:36
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "L'elenco del Broadcast su Lichess e' vuoto o non si capisce."
 msgstr ""
 
-#: orologic_modules/broadcast.py:470 orologic_modules/broadcast.py:526
+#: orologic_modules/broadcast.py:470 orologic_modules/broadcast.py:531
 #, python-brace-format
 msgid "Il mese {mese} non si scrive sul disco."
 msgstr ""
@@ -1167,54 +1167,61 @@ msgstr ""
 msgid "Il mese {mese} e' arrivato rovinato: l'impronta non corrisponde."
 msgstr ""
 
-#: orologic_modules/broadcast.py:673
+#: orologic_modules/broadcast.py:480
+#, python-brace-format
+msgid ""
+"Il mese {mese} e' arrivato intero, ma non si decomprime: e' rovinato su "
+"Lichess."
+msgstr ""
+
+#: orologic_modules/broadcast.py:678
 msgid " con lampo"
 msgstr ""
 
-#: orologic_modules/broadcast.py:675
+#: orologic_modules/broadcast.py:680
 #, python-brace-format
 msgid " solo {cadenze}"
 msgstr ""
 
-#: orologic_modules/broadcast.py:677
+#: orologic_modules/broadcast.py:682
 msgid " con commenti"
 msgstr ""
 
-#: orologic_modules/broadcast.py:796 orologic_modules/cleaner.py:38
+#: orologic_modules/broadcast.py:801 orologic_modules/cleaner.py:38
 #: orologic_modules/lichess_profiler.py:195 orologic_modules/tempo.py:174
 msgid "1 mese"
 msgstr ""
 
-#: orologic_modules/broadcast.py:796 orologic_modules/cleaner.py:38
+#: orologic_modules/broadcast.py:801 orologic_modules/cleaner.py:38
 #: orologic_modules/tempo.py:176
 #, python-brace-format
 msgid "{n} mesi"
 msgstr ""
 
-#: orologic_modules/broadcast.py:800
+#: orologic_modules/broadcast.py:805
 #, python-brace-format
 msgid "{n} MB"
 msgstr ""
 
-#: orologic_modules/broadcast.py:800
+#: orologic_modules/broadcast.py:805
 msgid "0 MB"
 msgstr ""
 
-#: orologic_modules/broadcast.py:807
+#: orologic_modules/broadcast.py:812
 msgid "Il catalogo locale e' vuoto: scarica i mesi da Lichess."
 msgstr ""
 
-#: orologic_modules/broadcast.py:810
+#: orologic_modules/broadcast.py:815
 #, python-brace-format
 msgid "Catalogo locale: {mesi}, da {da} a {a}, {partite} partite, {mb} compressi."
 msgstr ""
 
-#: orologic_modules/broadcast.py:813
+#: orologic_modules/broadcast.py:818
 #, python-brace-format
 msgid "Partite per anno: {elenco}."
 msgstr ""
 
-#: orologic_modules/broadcast.py:814
+#: orologic_modules/broadcast.py:819
 #, python-brace-format
 msgid "Coi due giocatori almeno a: {elenco}."
 msgstr ""
@@ -3319,7 +3326,7 @@ msgid ""
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:141
-#: orologic_modules/easyfish/interaction.py:540 orologic_modules/engine.py:1179
+#: orologic_modules/easyfish/interaction.py:542 orologic_modules/engine.py:1179
 #: orologic_modules/finestra_scacchiera.py:373
 #: orologic_modules/finestra_scacchiera.py:390
 #: orologic_modules/lichess_app.py:1058
@@ -4700,119 +4707,119 @@ msgid ""
 " riapri Broadcast in locale."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:250
+#: orologic_modules/finestra_broadcast.py:262
 #, python-brace-format
 msgid ""
 "Da ricontare per cadenza: {mesi}. Orologic lo fa da solo aprendo questa "
 "finestra, dai file che ci sono, senza riscaricarli."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:256
+#: orologic_modules/finestra_broadcast.py:268
 msgid "Controllo gli aggiornamenti su Lichess..."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:258
+#: orologic_modules/finestra_broadcast.py:270
 #, python-brace-format
 msgid "Lichess non risponde, lavoro con i mesi che ci sono: {motivo}"
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:263
+#: orologic_modules/finestra_broadcast.py:275
 #, python-brace-format
 msgid ""
 "Mesi nuovi o cambiati su Lichess: {mesi}, {mb}. Scarica i mesi nuovi li "
 "porta qui."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:266
+#: orologic_modules/finestra_broadcast.py:278
 msgid "Il catalogo e' aggiornato."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:267
+#: orologic_modules/finestra_broadcast.py:279
 msgid "Dati: Lichess Broadcast, database.lichess.org, licenza CC BY-SA 4.0."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:328
+#: orologic_modules/finestra_broadcast.py:340
 msgid "C'e' gia' un lavoro in corso: aspetta che finisca, o fermalo con Esc."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:349
-#: orologic_modules/finestra_broadcast.py:412
+#: orologic_modules/finestra_broadcast.py:361
+#: orologic_modules/finestra_broadcast.py:423
 #, python-brace-format
 msgid "Mese {mese}, {n} di {t}{pct}"
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:358
+#: orologic_modules/finestra_broadcast.py:370
 #, python-brace-format
 msgid ""
 "Riconto {mesi} per cadenza, dai file gia' scaricati: Esc ferma tenendo "
 "quelli fatti."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:370
+#: orologic_modules/finestra_broadcast.py:381
 #, python-brace-format
 msgid "Ricontati {fatti} su {mesi}."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:395
+#: orologic_modules/finestra_broadcast.py:406
 #, python-brace-format
 msgid ""
 "Rovinati sul disco: {elenco}. Lichess non risponde: per riprenderli "
 "riapri Broadcast in locale quando c'e' la rete."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:396
+#: orologic_modules/finestra_broadcast.py:407
 #, python-brace-format
 msgid "Rovinati sul disco: {elenco}. Scarica i mesi nuovi li riprende da Lichess."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:422
+#: orologic_modules/finestra_broadcast.py:435
 #, python-brace-format
 msgid "Scaricamento di {mesi} in corso: Esc lo ferma tenendo i mesi completi."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:432
+#: orologic_modules/finestra_broadcast.py:444
 #, python-brace-format
 msgid "Scaricati {fatti} su {mesi}."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:454
+#: orologic_modules/finestra_broadcast.py:466
 #, python-brace-format
 msgid "Il file {nome} e' gia' pronto, con {partite}: lo apro nella ricerca PGN."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:464
+#: orologic_modules/finestra_broadcast.py:476
 #, python-brace-format
 msgid "Mese {mese}, {n} di {t}: {partite} partite scritte"
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:476
+#: orologic_modules/finestra_broadcast.py:488
 msgid "Estrazione in corso: Esc la ferma tenendo le partite scritte."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:502
+#: orologic_modules/finestra_broadcast.py:514
 msgid "Estrazione fermata prima di trovare una partita: non ho scritto niente."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:506
+#: orologic_modules/finestra_broadcast.py:518
 msgid "Nessuna partita passa questa ricetta."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:508
+#: orologic_modules/finestra_broadcast.py:520
 #: orologic_modules/finestra_consulta.py:558
 #, python-brace-format
 msgid "Ho scritto {partite} nel file {nome}, nella cartella pgn."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:510
+#: orologic_modules/finestra_broadcast.py:522
 msgid "Estrazione fermata."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:510
+#: orologic_modules/finestra_broadcast.py:522
 #: orologic_modules/finestra_consulta.py:562
 msgid "Lo apro nella ricerca PGN?"
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:562
+#: orologic_modules/finestra_broadcast.py:574
 msgid "Mi fermo e tengo quello che e' fatto."
 msgstr ""
 
@@ -5195,17 +5202,17 @@ msgstr ""
 msgid "Nessuna"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:174
+#: orologic_modules/easyfish/interaction.py:176
 #: orologic_modules/finestra_editor.py:168
 msgid "Scacchiera reimpostata alla posizione iniziale standard."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:169
+#: orologic_modules/easyfish/interaction.py:171
 #: orologic_modules/finestra_editor.py:169
 msgid "Scacchiera svuotata. Re posizionati in case di partenza."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:184
+#: orologic_modules/easyfish/interaction.py:186
 #: orologic_modules/finestra_editor.py:184
 msgid "Posizione illegale:"
 msgstr ""
@@ -5293,19 +5300,19 @@ msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:282
 #: orologic_modules/easyfish/easyfish_app.py:1040
-#: orologic_modules/easyfish/interaction.py:627
+#: orologic_modules/easyfish/interaction.py:629
 #: orologic_modules/finestra_navigatore.py:207
 msgid "Commento registrato."
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:911
-#: orologic_modules/easyfish/interaction.py:565
+#: orologic_modules/easyfish/interaction.py:567
 #: orologic_modules/finestra_navigatore.py:224
 msgid "Impossibile eliminare l'inizio della partita."
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:918
-#: orologic_modules/easyfish/interaction.py:556
+#: orologic_modules/easyfish/interaction.py:558
 #: orologic_modules/finestra_navigatore.py:235
 msgid "Mossa/Variante eliminata. Tornati indietro."
 msgstr ""
@@ -5320,14 +5327,14 @@ msgstr ""
 msgid "Variante promossa a linea principale!"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:571
+#: orologic_modules/easyfish/interaction.py:573
 #: orologic_modules/finestra_navigatore.py:258
 msgid "Analisi in corso..."
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:1008
 #: orologic_modules/easyfish/game_mode.py:602
-#: orologic_modules/easyfish/interaction.py:573
+#: orologic_modules/easyfish/interaction.py:575
 #: orologic_modules/finestra_navigatore.py:280
 msgid "Analisi"
 msgstr ""
@@ -14826,7 +14833,7 @@ msgid "{piece_desc} in {col_name} {rank_name}"
 msgstr ""
 
 #: orologic_modules/easyfish/drawing.py:187
-#: orologic_modules/easyfish/interaction.py:280 orologic_modules/ui.py:604
+#: orologic_modules/easyfish/interaction.py:282 orologic_modules/ui.py:604
 msgid "Casa non valida."
 msgstr ""
 
@@ -15365,7 +15372,7 @@ msgid "Opzioni del motore:"
 msgstr ""
 
 #: orologic_modules/easyfish/analysis_utils.py:89
-#: orologic_modules/easyfish/interaction.py:577
+#: orologic_modules/easyfish/interaction.py:579
 msgid "Motore non disponibile."
 msgstr ""
 
@@ -15958,7 +15965,7 @@ msgid "Non sei in una variante o non ci sono alternative da promuovere."
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:723
-#: orologic_modules/easyfish/interaction.py:284
+#: orologic_modules/easyfish/interaction.py:286
 msgid "Numero mossa: "
 msgstr ""
 
@@ -16095,12 +16102,12 @@ msgid "Linea sovrascritta."
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:1078
-#: orologic_modules/easyfish/interaction.py:619
+#: orologic_modules/easyfish/interaction.py:621
 msgid "Nuova variante creata."
 msgstr ""
 
 #: orologic_modules/easyfish/easyfish_app.py:1085
-#: orologic_modules/easyfish/interaction.py:608
+#: orologic_modules/easyfish/interaction.py:610
 #, python-brace-format
 msgid "{k}: mossa illegale per il {c}."
 msgstr ""
@@ -16617,152 +16624,152 @@ msgid ""
 "tutto, .i per posizione iniziale, .? per menu."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:189
+#: orologic_modules/easyfish/interaction.py:191
 msgid ""
 "\n"
 "Correggi la posizione per poter uscire o usa '.i' / '.v' per resettare."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:205
+#: orologic_modules/easyfish/interaction.py:207
 #, python-brace-format
 msgid "Turno impostato al: {c}"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:212
+#: orologic_modules/easyfish/interaction.py:214
 msgid "Modifica diritti arrocco (es. KQkq o -): "
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:222
+#: orologic_modules/easyfish/interaction.py:224
 msgid "Tutti i diritti di arrocco sono stati rimossi."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:226
+#: orologic_modules/easyfish/interaction.py:228
 msgid "Formato non valido. Usa combinazioni di KQkq o -."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:233
-#: orologic_modules/easyfish/interaction.py:242
-#: orologic_modules/easyfish/interaction.py:251
-#: orologic_modules/easyfish/interaction.py:260
+#: orologic_modules/easyfish/interaction.py:235
+#: orologic_modules/easyfish/interaction.py:244
+#: orologic_modules/easyfish/interaction.py:253
+#: orologic_modules/easyfish/interaction.py:262
 msgid "disattivato"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:235
+#: orologic_modules/easyfish/interaction.py:237
 #, python-brace-format
 msgid "Arrocco corto Bianco (K): {status}"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:244
+#: orologic_modules/easyfish/interaction.py:246
 #, python-brace-format
 msgid "Arrocco lungo Bianco (Q): {status}"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:253
+#: orologic_modules/easyfish/interaction.py:255
 #, python-brace-format
 msgid "Arrocco corto Nero (k): {status}"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:262
+#: orologic_modules/easyfish/interaction.py:264
 #, python-brace-format
 msgid "Arrocco lungo Nero (q): {status}"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:271
+#: orologic_modules/easyfish/interaction.py:273
 msgid "Casa en passant (es. e3 o invio): "
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:278
+#: orologic_modules/easyfish/interaction.py:280
 msgid "Casa en passant impostata."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:294
+#: orologic_modules/easyfish/interaction.py:296
 msgid "Orologio semimosse (halfmove): "
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:307
-#: orologic_modules/easyfish/interaction.py:372
+#: orologic_modules/easyfish/interaction.py:309
+#: orologic_modules/easyfish/interaction.py:374
 msgid "Input non riconosciuto."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:318
+#: orologic_modules/easyfish/interaction.py:320
 msgid "Formato non valido. Usa Pe4 o e4 o Pe4,f4."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:325
+#: orologic_modules/easyfish/interaction.py:327
 msgid "I Re sono unici, non puoi specificare più case contemporaneamente."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:337
+#: orologic_modules/easyfish/interaction.py:339
 #, python-brace-format
 msgid "Formato casa '{part}' non valido."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:351
+#: orologic_modules/easyfish/interaction.py:353
 msgid "Non puoi rimuovere il Re. Spostalo usando Ke4 o ke4."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:362
+#: orologic_modules/easyfish/interaction.py:364
 #, python-brace-format
 msgid "Casa occupata dal Re. Sposta prima il Re in {sq}."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:374
+#: orologic_modules/easyfish/interaction.py:376
 msgid "Editing completato."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:449
+#: orologic_modules/easyfish/interaction.py:451
 msgid "inizio"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:461
+#: orologic_modules/easyfish/interaction.py:463
 msgid "fine"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:493
+#: orologic_modules/easyfish/interaction.py:495
 msgid "Nessuna mossa precedente"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:495
+#: orologic_modules/easyfish/interaction.py:497
 msgid "Comandi dell'esploratore"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:505
+#: orologic_modules/easyfish/interaction.py:507
 msgid "fine della partita"
-msgstr ""
-
-#: orologic_modules/easyfish/interaction.py:509
-#: orologic_modules/easyfish/interaction.py:515
-#, python-brace-format
-msgid "Variante {n}: {mossa}"
 msgstr ""
 
 #: orologic_modules/easyfish/interaction.py:511
 #: orologic_modules/easyfish/interaction.py:517
+#, python-brace-format
+msgid "Variante {n}: {mossa}"
+msgstr ""
+
+#: orologic_modules/easyfish/interaction.py:513
+#: orologic_modules/easyfish/interaction.py:519
 msgid "Nessuna variante alternativa."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:561
+#: orologic_modules/easyfish/interaction.py:563
 msgid "Errore: Impossibile trovare la mossa nella lista varianti del padre."
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:582
+#: orologic_modules/easyfish/interaction.py:584
 msgid "Secondi analisi: "
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:591
+#: orologic_modules/easyfish/interaction.py:593
 msgid "Linee analisi: "
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:597
+#: orologic_modules/easyfish/interaction.py:599
 #, python-brace-format
 msgid "Linee impostate a {n}"
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:602
+#: orologic_modules/easyfish/interaction.py:604
 msgid "Mossa da aggiungere: "
 msgstr ""
 
-#: orologic_modules/easyfish/interaction.py:624
+#: orologic_modules/easyfish/interaction.py:626
 msgid "Commento: "
 msgstr ""
 

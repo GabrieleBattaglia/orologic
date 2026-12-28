@@ -106,6 +106,12 @@ def test_i_dati_scaricati_restano_fuori_dai_pacchetti_e_si_disinstallano():
         assert f'"{cartella}/"' in dello_zip, cartella
 
 
+def test_la_domanda_della_disinstallazione_nomina_i_mesi_del_broadcast():
+    """Issue 106, solo in italiano: le altre lingue restano com'erano."""
+    domanda = re.search(r"^italiano\.CancelloIDati=(.*)$", _testo_della_radice("Orologic.iss", "utf-8-sig"), re.MULTILINE).group(1)
+    assert all(parte in domanda for parte in ("il motore", "pgn-extract", "i mesi di Broadcast in locale", "Con No restano"))
+
+
 def test_la_partita_in_sospeso_non_va_su_github():
     """Issue 98: ha i nomi dei giocatori, e un git add la portava via."""
     assert {"settings/autosave.json*", "settings/motore.json*", "settings/secrets.json*", "broadcast/"} <= set(_testo_della_radice(".gitignore").splitlines())

@@ -1740,3 +1740,16 @@ def test_crea_report_del_pgn(prova, tmp_path, monkeypatch):
     d.report()
     assert pompa(lambda: not d.in_corso() and len(p.domande) == 2)
     assert len(aperti) == 1 and aperti[0].endswith(".html") and os.path.dirname(aperti[0]) == str(cartella)
+
+
+@pytest.mark.parametrize("tasti", ["ds.", "DS.", "xdas.", "XDAS."])
+def test_l_albero_nel_terminale_con_bloc_maiusc(monkeypatch, tasti):
+    """Issue 104: le lettere maiuscole erano ignorate in silenzio."""
+    games = [chess.pgn.read_game(io.StringIO(f"{mosse} *")) for mosse in ("1. e4 e5", "1. e4 c5", "1. e4 e6", "1. d4 d5", "1. d4 Nf6")]
+    rimasti, salvati = list(tasti), []
+    monkeypatch.setattr(pgn_search, "key", lambda *_argomenti, **_opzioni: rimasti.pop(0))
+    monkeypatch.setattr(pgn_search, "_salva_pgn_filtrato", lambda _games, indici, _filtri: salvati.append(sorted(indici)))
+    monkeypatch.setattr(pgn_search, "_avvia_analisi", lambda _game: pytest.fail("niente analisi"))
+    pgn_search._albero_aperture(games, pgn_search.estrai_info(games), [0, 1, 2, 3, 4], {}, len(games))
+    # d scende nella mossa piu' giocata; x cambia ramo, e a risale.
+    assert salvati == [[0, 1, 2] if len(tasti) == 3 else [0, 1, 2, 3, 4]] and not rimasti

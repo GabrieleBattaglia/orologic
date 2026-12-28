@@ -1170,6 +1170,39 @@ def test_se_un_mese_non_si_scrive_quelli_di_prima_si_contano(aperta, catalogo, m
     assert "Mesi nuovi o cambiati su Lichess: 1 mese" in prova.dialogo.catalogo.GetValue()
 
 
+def test_un_mese_non_scritto_e_il_catalogo_che_non_si_rilegge(aperta, catalogo, monkeypatch, senza_pause):
+    """Issue 105: si diceva solo il primo guasto, e il catalogo della
+    finestra restava vecchio senza una parola."""
+    prova = aperta(stato=broadcast.Stato(elenco={"2025-02": (broadcast.BASE + "x.pgn.zst", "a" * 64)}))
+    with contextlib.ExitStack() as pila:
+        def aggiorna(*_argomenti, **_opzioni):
+            pila.enter_context(_tenuto_da_un_altro(_il_file_dello_stato(catalogo)))
+            return 1, "Il mese 2025-03 non si scrive sul disco."
+
+        monkeypatch.setattr(broadcast, "aggiorna", aggiorna)
+        prova.dialogo.scarica()
+        assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi[0].startswith("Scaricati 1 su 1 mese. Il mese 2025-03 non si scrive sul disco. Il catalogo pero' non si lascia rileggere, ")
+
+
+def test_un_mese_rovinato_su_lichess_si_dice_e_i_primi_si_contano(aperta, catalogo, monkeypatch):
+    """Issue 105: l'impronta e' giusta, ma zstd lo rifiuta."""
+    _percorso, nome, impronta = _mese(str(catalogo), "2025-02")
+    with open(os.path.join(catalogo, nome), "rb") as file:
+        dati = {nome: file.read()}
+    os.remove(os.path.join(catalogo, nome))
+    altro = nome.replace("2025-02", "2025-03")
+    dati[altro] = b"rovinato gia' su Lichess"
+    monkeypatch.setattr(broadcast, "scarica", lambda indirizzo, *argomenti, **opzioni: _scarica_finto(dati[indirizzo.rsplit("/", 1)[1]])[0](indirizzo, *argomenti, **opzioni))
+    prova = aperta(stato=broadcast.Stato(elenco={"2025-02": (broadcast.BASE + nome, impronta),
+                                                 "2025-03": (broadcast.BASE + altro, hashlib.sha256(dati[altro]).hexdigest())}))
+    prova.dialogo.scarica()
+    assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Scaricati 1 su 2 mesi. Il mese 2025-03 e' arrivato intero, ma non si decomprime: e' rovinato su Lichess."]
+    assert broadcast.mesi_presenti(broadcast.carica_lo_stato()) == ["2024-05", "2025-01", "2025-02"]
+    assert not [file for file in os.listdir(catalogo) if file.endswith(".parziale")]
+
+
 def test_la_finestra_non_si_apre_col_catalogo_che_non_si_legge(finestra, catalogo, monkeypatch, senza_pause):
     """Aperta col catalogo vuoto, proporrebbe di riscaricare tutto."""
     avvisi, suoni, aperte = [], [], []

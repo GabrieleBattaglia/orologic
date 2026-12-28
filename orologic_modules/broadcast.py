@@ -472,7 +472,12 @@ def scarica_il_mese(mese, indirizzo, impronta_attesa, dove=None, avanzamento=Non
     if impronta(provvisorio) != impronta_attesa:
         _togli(provvisorio)
         return None, _("Il mese {mese} e' arrivato rovinato: l'impronta non corrisponde.").format(mese=mese)
-    conteggi = conta(provvisorio, fermato)
+    try:
+        conteggi = conta(provvisorio, fermato)
+    # Rovinato gia' su Lichess, che ne pubblica l'impronta (issue 105).
+    except zstd.ZstdError:
+        _togli(provvisorio)
+        return None, _("Il mese {mese} e' arrivato intero, ma non si decomprime: e' rovinato su Lichess.").format(mese=mese)
     if fermato is not None and fermato():
         _togli(provvisorio)
         return None, None

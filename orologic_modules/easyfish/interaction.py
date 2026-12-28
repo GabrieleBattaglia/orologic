@@ -160,21 +160,23 @@ def BoardEditor(starting_fen=None, sharing_window=None):
         prompt = InsertedCounter(tmp_board)
         wherewho = dgt(prompt=prompt, kind="s", smin=1, smax=100).strip()
 
-        # Gestione Comandi
+        # Gestione Comandi. Il testo dei pezzi e dei diritti di arrocco resta
+        # com'e': li' la maiuscola e' il Bianco (issue 104).
         if wherewho.startswith("."):
-            if wherewho == ".v":
+            comando = wherewho.lower()
+            if comando == ".v":
                 tmp_board.clear()
                 tmp_board.set_piece_at(chess.E1, chess.Piece(chess.KING, chess.WHITE))
                 tmp_board.set_piece_at(chess.E8, chess.Piece(chess.KING, chess.BLACK))
                 print(_("Scacchiera svuotata. Re posizionati in case di partenza."))
                 continue
 
-            elif wherewho == ".i":
+            elif comando == ".i":
                 tmp_board.reset()
                 print(_("Scacchiera reimpostata alla posizione iniziale standard."))
                 continue
 
-            elif wherewho == ".":
+            elif comando == ".":
                 # Legale e' la posizione senza motivi contro, gli stessi
                 # della finestra: is_valid di python-chess 2 rifiuterebbe
                 # anche il materiale che Orologic accetta.
@@ -191,21 +193,21 @@ def BoardEditor(starting_fen=None, sharing_window=None):
                     )
                     continue
 
-            elif wherewho == ".?":
+            elif comando == ".?":
                 menu(d=chiavi_dei_menu.aiuto(MNEDITOR), show_only=True)
                 continue
 
-            elif wherewho == ".s":
+            elif comando == ".s":
                 print("\n" + str(tmp_board))
                 continue
 
-            elif wherewho == ".t":
+            elif comando == ".t":
                 tmp_board.turn = not tmp_board.turn
                 color = _("Bianco") if tmp_board.turn == chess.WHITE else _("Nero")
                 print(_("Turno impostato al: {c}").format(c=color))
 
-            elif wherewho == ".c" or wherewho.startswith(".c "):
-                if wherewho.startswith(".c "):
+            elif comando == ".c" or comando.startswith(".c "):
+                if comando.startswith(".c "):
                     rights = wherewho[3:].strip()
                 else:
                     rights = dgt(
@@ -266,7 +268,7 @@ def BoardEditor(starting_fen=None, sharing_window=None):
 
                         print("\n".join(feedback))
 
-            elif wherewho == ".e":
+            elif comando == ".e":
                 sq_str = dgt(
                     prompt=_("Casa en passant (es. e3 o invio): "), kind="s", default=""
                 ).strip()
@@ -279,7 +281,7 @@ def BoardEditor(starting_fen=None, sharing_window=None):
                     except ValueError:
                         print(_("Casa non valida."))
 
-            elif wherewho == ".n":
+            elif comando == ".n":
                 n = dgt(
                     prompt=_("Numero mossa: "),
                     kind="i",
@@ -289,7 +291,7 @@ def BoardEditor(starting_fen=None, sharing_window=None):
                 )
                 tmp_board.fullmove_number = n
 
-            elif wherewho == ".h":
+            elif comando == ".h":
                 h = dgt(
                     prompt=_("Orologio semimosse (halfmove): "),
                     kind="i",
@@ -477,7 +479,7 @@ def ExplorerMode(game, engine, analysis_time_default=2, sharing_window=None, nod
         stato.aggiorna(game, current_board, node, var_index)
         strato.fornisci(lambda: cruscotto.dati_di(stato), MNEXPLORER)
         with strato.prompt_di_gioco():
-            command = key(prompt=prompt)
+            command = key(prompt=prompt).lower()
 
         from ..lichess_board import handle_exploration_command
 
