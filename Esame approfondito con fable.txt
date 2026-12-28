@@ -6,10 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-2. La partita arbitrata, gli orologi, Tornello e Memoboard. Circa 5.900 righe in 10 file.
-Dove: in orologic_modules game_flow, clock, controlli, orologio, finestra_orologi, tempo, tempo_app, incarico e partita_di_tornello; memoboard_app è a sé, e sta qui per pareggiare le dimensioni.
-Che cosa guardare soprattutto: i conti dei tempi, degli incrementi e della bandierina, la ripresa dal salvataggio automatico, l'annullamento delle mosse, il risultato e il PGN salvato, lo scambio con Tornello, i punteggi di Memoboard.
-Nel manuale, resources\readme.htm: capitoli 2.1, 2.6, 2.7 e 2.10.1. Prove, in tests: test_arbitraggio, test_bip, test_controlli, test_finestra_orologi, test_incarico, test_partita_di_tornello, test_fine_partita, test_salvataggio_d_emergenza, test_memoboard.
 3. La scacchiera, le mosse e le parole. Circa 5.600 righe in 8 file.
 Dove: in orologic_modules board_utils, ui, scacchiera, finestra_scacchiera, varianti, chess960_utils, compat_chess e modello_prompt.
 Che cosa guardare soprattutto: le mosse scritte in tutte le forme, le descrizioni a parole, i comandi di esplorazione, il conto del materiale, il Chess960 e le sette varianti, il prompt composto dall'utente.
