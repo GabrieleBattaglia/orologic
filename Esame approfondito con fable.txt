@@ -6,10 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-3. La scacchiera, le mosse e le parole. Circa 5.600 righe in 8 file.
-Dove: in orologic_modules board_utils, ui, scacchiera, finestra_scacchiera, varianti, chess960_utils, compat_chess e modello_prompt.
-Che cosa guardare soprattutto: le mosse scritte in tutte le forme, le descrizioni a parole, i comandi di esplorazione, il conto del materiale, il Chess960 e le sette varianti, il prompt composto dall'utente.
-Nel manuale, resources\readme.htm: capitoli 1.3.4, 1.5, 2.1.2, 2.1.4 e 2.10.8. Prove, in tests: test_scacchiera, test_finestra_scacchiera, test_esplorazione, test_compat_chess, test_varianti_lichess, test_prompt_delle_mosse, test_finestra_del_prompt.
 4. La finestra, la plancia, il braille e NVDA. Circa 5.900 righe in 8 file.
 Dove: in orologic_modules finestra, strato, plancia, cruscotto, dialoghi, chiavi_dei_menu e richedit; in nvda_addon il componente di NVDA.
 Che cosa guardare soprattutto: i fili, cioè il nucleo che aspetta la finestra e viceversa, il fuoco che si perde, gli annunci doppi o mancanti, il cursore braille che si sposta, i tasti, la chiusura a metà di un lavoro.
