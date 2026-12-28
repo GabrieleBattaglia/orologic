@@ -6,10 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-6. Easyfish e l'albero delle aperture. Circa 6.200 righe in 16 file.
-Dove: in orologic_modules\easyfish easyfish_app, constants, drawing, image_exporter, interaction, pgn_handler, posizione, sharing_window e utils; in orologic_modules finestra_editor, finestra_disegni, finestra_navigatore, finestra_tag, aperture, aperture_lichess e finestra_aperture.
-Che cosa guardare soprattutto: la partita modificata che non si salva o si salva male, varianti e commenti che si perdono, l'editor e le posizioni illegali, i disegni, le immagini e i PDF, il nome dell'apertura.
-Nel manuale, resources\readme.htm: capitoli 2.5 e 2.14. Prove, in tests: test_easyfish_finestra, test_easyfish_salvataggio, test_disegni_e_verbosa, test_disegni_in_navigazione, test_finestra_tag, test_immagini_easyfish, test_varianti_in_easyfish, test_aperture, test_aperture_lichess.
 7. Orolichess: il menu, le sfide, le partite e i puzzle. Circa 5.400 righe in 3 file.
 Dove: in orologic_modules lichess_app, lichess_board e lichess_eventi. Sono tre file soltanto, ma i primi due superano le 2.300 righe.
 Che cosa guardare soprattutto: i flussi che cadono e riprendono, le mosse doppie o perse, gli orologi, patte e ritiri, le partite osservate, le sfide, i puzzle, le richieste che Lichess rifiuta.
