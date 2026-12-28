@@ -6,10 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-5. Il motore, l'analisi e la partita contro il computer. Circa 5.800 righe in 7 file.
-Dove: in orologic_modules engine, stockfish_installer e gioca; in orologic_modules\easyfish analysis_utils, game_mode, punteggio_motore e statistiche_motore.
-Che cosa guardare soprattutto: il motore che muore o non risponde, i conti dell'analisi automatica, cioè precisione, Elo stimato e giudizi sulle mosse, le valutazioni dal lato del Bianco, il punteggio della carriera, l'installazione di Stockfish.
-Nel manuale, resources\readme.htm: capitoli 2.1.5.1, 2.3, 2.4, 2.10.3 e 2.10.5. Prove, in tests: test_analisi_manuale, test_oaa, test_motore_morto, test_motore_wdl, test_chiusura_motore, test_impostazioni_del_motore, test_stockfish_installer, test_valutazioni_dal_bianco, test_gioca_da_posizione.
 6. Easyfish e l'albero delle aperture. Circa 6.200 righe in 16 file.
 Dove: in orologic_modules\easyfish easyfish_app, constants, drawing, image_exporter, interaction, pgn_handler, posizione, sharing_window e utils; in orologic_modules finestra_editor, finestra_disegni, finestra_navigatore, finestra_tag, aperture, aperture_lichess e finestra_aperture.
 Che cosa guardare soprattutto: la partita modificata che non si salva o si salva male, varianti e commenti che si perdono, l'editor e le posizioni illegali, i disegni, le immagini e i PDF, il nome dell'apertura.
