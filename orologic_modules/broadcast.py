@@ -35,7 +35,7 @@ from compression import zstd
 from GBUtils import scarica
 
 from . import rete, storage, strato
-from .config import _, percorso_salvataggio
+from .config import _, e_un_numero, percorso_salvataggio
 
 BASE = "https://database.lichess.org/broadcast/"
 ELENCO = BASE + "list.txt"
@@ -55,7 +55,9 @@ CADENZE = ("classica", "rapida", "lampo", SENZA_CADENZA)
 CADENZE_PREIMPOSTATE = ("classica", "rapida", SENZA_CADENZA)
 # La forma dei conteggi di un mese in stato.json: la 2 ha partite e byte per
 # ogni cadenza. I mesi contati prima, senza il campo forma, avevano a parte
-# solo le lampo, e si ricontano dai file che ci sono.
+# solo le lampo, e si ricontano dai file che ci sono. Se dopo una release
+# cambia il modo di leggere le cadenze il numero sale, o la stima non segue
+# l'estrazione.
 FORMA_DEI_CONTEGGI = 2
 BLOCCO = 1 << 20
 SEPARATORE = "\n\n[Event "
@@ -63,9 +65,53 @@ _INTESTAZIONE = re.compile(r'^\[(\w+) "(.*)"\]\s*$', re.MULTILINE)
 _COMMENTO = re.compile(r"\s*\{[^}]*\}")
 # Dopo un commento tolto il Nero resta col suo numero: 1. d4 1... Nf6.
 _NUMERO_RIPETUTO = re.compile(r"\b(\d+)\. (\S+) \1\.\.\. ")
-_MINUTI = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:m|min|mins|minute|minutes|minuti|')\b", re.IGNORECASE)
-_SECONDI = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:s|sec|secs|second|seconds|secondi|\")\b", re.IGNORECASE)
-_NUMERICO = re.compile(r"^(\d+(?:\.\d+)?)(?:\s*\+\s*(\d+(?:\.\d+)?))?$")
+# Il tag TimeControl lo scrive a mano chi organizza la diretta: queste forme
+# vengono dai file veri (issue 97). Gli apostrofi tipografici, le virgolette
+# col \ del PGN e i due apostrofi dei secondi si riportano a ' e ".
+_APOSTROFI = str.maketrans({"\u2032": "'", "\u2019": "'", "\u2018": "'", "\u00b4": "'", "`": "'",
+                            "\u2033": '"', "\u201d": '"', "\u201c": '"'})
+# Le unita', in piu' lingue e coi loro errori: minutes, minutos, minut, mns,
+# minuites; seconds, sek, seg.
+_IN_MINUTI = r"(?:m(?:i?n[a-z]*)?(?![a-z])|')"
+_IN_SECONDI = r"(?:s(?:e[ckg][a-z]*)?(?![a-z])|\")"
+_IN_ORE = r"(?:h(?:rs?|ours?|oras?|eures?)?|ora|ore|std|stunden?|uur|uren|tim(?:er?|mar)|godz[a-z]*|hodin[a-z]*|sat[ai]?)(?![a-z])"
+_MINUTI = re.compile(r"(\d+(?:[.,]\d+)?)\s*" + _IN_MINUTI, re.IGNORECASE)
+_SECONDI = re.compile(r"(\d+(?:[.,]\d+)?)\s*" + _IN_SECONDI, re.IGNORECASE)
+# L'incremento senza unita': 10 min + 5, G/60, inc/5, SD/30;d30, dove il
+# ritardo americano, d30 o delay 30, vale come un incremento. In 90 min +
+# 30 min e in 30/3600+30/3600 quel 30 e' di un'altra fase; ma in 15' + 10',
+# dove il tag finisce li', e' l'incremento.
+_SENZA_UNITA = re.compile(
+    r"(?:\+|\binc[a-z]*\.?\s*/?|\bd(?:elay)?\s*/?)\s*(\d+(?:[.,]\d+)?)(?![\d.,/]*\d)(?!\s*(?:(?!'\s*$)" + _IN_MINUTI + "|" + _IN_ORE + "))", re.IGNORECASE)
+# Il tempo base come numero solo, da intendere in minuti o in secondi.
+# Dopo ci possono stare l'incremento o la fase seguente: 90+30, 40/90, SD/30,
+# G/25 d5, 100 f.b. 50 mins; ma non 5 days, ne' la virgola di 1,5 h.
+_NUMERICO = re.compile(
+    r"^(\d+(?:\.\d+)?)\s*(?=$|[+;]|,(?!\d+(?![\d/]))|for\b|f\.?b\b|inc|sd\b|d(?:elay)?\s*/?\s*\d)", re.IGNORECASE)
+# Il nome della fase, Blitz: 3+2 o Rapid 15+10.
+_NOME = re.compile(r"^[^\d:/]*(?::\s*|\s(?=\d+\s*\+))")
+# 40 in 90 e 40 moves in 90 sono 40/90.
+_MOSSE_IN = re.compile(r"^(\d+)\s+(?:moves?\s+)?in\s+(?=\d)", re.IGNORECASE)
+# In 40m/90 la m sono le mosse, in 90m/40 i minuti: il tempo e' il maggiore.
+_MOSSE_CON_LA_M = re.compile(r"^(\d+)\s*m/\s*(\d+)", re.IGNORECASE)
+# Minuti e zero secondi, 10:00+5; 1:00 e 2:00 sono ore.
+_ZERO_SECONDI = re.compile(r"^(?!0?[12]:)(\d{1,3}):00(?=\s*(?:\+|$))")
+# L'incremento come un orologio, 10:00 + 0:05.
+_INCREMENTO_A_OROLOGIO = re.compile(r"\+\s*0?0:(?=[0-5]\d(?![\d:]))")
+# Le ore scritte come un orologio, 1:30:00+30 o 1:30+30, anche dopo le mosse
+# della fase, 40/1:30:00. Con due soli numeri si leggono ore e minuti se il
+# primo e' 1 o 2: 90:30 sono due fasi, e 3:00 sono tre minuti. L'incremento
+# e' in secondi, 30, o anche lui un orologio, 0:30; i due punti dopo di lui
+# aprono la fase seguente.
+_OROLOGIO = re.compile(
+    r"^(?:[^/:]*/\s*)?0?(?:(\d):([0-5]\d):([0-5]\d)(?!\d)|([12]):([0-5]\d)(?![\d:]))"
+    r"(?:\s*\+\s*((?:0?0:)?0?\d:[0-5]\d(?![\d:])|\d{1,4}(?!\d)))?")
+# In 40/2h la barra viene dopo le mosse; 1/2 hour e 3/4 h sono frazioni, e
+# non si leggono.
+_ORE = re.compile(r"(?<![\d.])(?<!\d,)(?<!\b[13]/)(\d+(?:[.,]\d+)?)\s*" + _IN_ORE, re.IGNORECASE)
+# I minuti che completano le ore: 1 hour 30 minutes, 1 ora e 30 minuti, 1h30.
+# In 2 hours for 40 moves, then 15 minutes i minuti sono di un'altra fase.
+_MINUTI_DELLE_ORE = re.compile(r"\s*(?:(?:,|and\b|e\b)\s*)?(\d{1,2})\s*" + _IN_MINUTI + r"|(\d{1,2})(?!\d)", re.IGNORECASE)
 
 
 def cartella():
@@ -81,32 +127,76 @@ def cartella_dei_pgn():
 # Le cadenze.
 
 
+def _numero(trovato):
+    return float(trovato.group(1).replace(",", ".")) if trovato else 0.0
+
+
+def _incremento(dopo):
+    """I secondi di incremento, da quello che segue il tempo base: prima con
+    la loro unita', poi senza."""
+    return _numero(_SECONDI.search(dopo) or _SENZA_UNITA.search(dopo))
+
+
+def _in_ordine(tempo):
+    """Il tag nella forma piu' semplice fra quelle che dicono lo stesso."""
+    testo = tempo.translate(_APOSTROFI).replace('\\"', '"').replace("''", '"').strip()
+    testo = _MOSSE_IN.sub(r"\1/", _NOME.sub("", testo))
+    mosse = _MOSSE_CON_LA_M.match(testo)
+    if mosse and float(mosse.group(2)) > float(mosse.group(1)):
+        testo = mosse.group(1) + testo[testo.index("/"):]
+    return _INCREMENTO_A_OROLOGIO.sub("+", _ZERO_SECONDI.sub(r"\1", testo))
+
+
 def minuti_della_cadenza(tempo):
     """I minuti della regola FIDE, tempo base piu' 60 volte l'incremento,
     dal tag TimeControl; None se non si legge. Il tag si scrive in molti
     modi: 5400+30 in secondi, 90+30 in minuti, a fasi come
-    40/5400+30:1800+30, di cui conta la prima, e a parole, come 3 mins +2
-    secs increment. Un numero sotto 150 si legge come minuti."""
-    testo = (tempo or "").strip()
+    40/5400+30:1800+30, di cui conta la prima, come un orologio, 1:30:00+30,
+    e a parole, come 3 mins +2 secs increment, 90'+30'' o 1 hour 30 minutes.
+    Un numero sotto 150 si legge come minuti."""
+    testo = _in_ordine(tempo or "")
     if not testo or testo in ("-", "?"):
         return None
+    orologio = _OROLOGIO.match(testo)
+    if orologio:
+        ore, minuti, secondi, solo_ore, solo_minuti, incremento = orologio.groups()
+        base = int(ore or solo_ore) * 60 + int(minuti or solo_minuti) + int(secondi or 0) / 60
+        aggiunti = 0
+        for parte in (incremento or "0").split(":"):
+            aggiunti = aggiunti * 60 + int(parte)
+        return base + aggiunti
     prima = testo.split(":")[0].strip()
-    if "/" in prima:
-        prima = prima.split("/", 1)[1].strip()
+    # Prima della barra ci sono le mosse, 40/90, o il nome della fase, G/90;
+    # ma in 90 min/40 e in 90+30/move c'e' gia' il tempo.
+    capo, _barra, coda = prima.partition("/")
+    capo = capo.strip()
+    if coda and not ("+" in capo or _MINUTI.search(capo) or _ORE.search(capo)):
+        prima = coda.strip()
+    else:
+        capo = ""
     numerico = _NUMERICO.match(prima)
     if numerico:
-        base = float(numerico.group(1))
-        incremento = float(numerico.group(2) or 0)
-        secondi = base * 60 if base < 150 else base
-        return secondi / 60 + incremento
+        base = _numero(numerico)
+        # 40/2, SD/1: dopo le mosse un numero cosi' piccolo sono ore.
+        if base <= 2.5 and len(capo) > 1 and e_un_numero(capo):
+            base *= 60
+        return (base if base < 150 else base / 60) + _incremento(prima[numerico.end():])
+    ore = _ORE.search(testo)
     minuti = _MINUTI.search(testo)
-    if not minuti:
+    completano = _MINUTI_DELLE_ORE.match(testo, ore.end()) if ore else None
+    base = _numero(ore) * 60
+    # Zero ore staccate dai minuti, 0h:25m: contano i minuti soltanto.
+    if ore and (base or completano) and (not minuti or ore.start() < minuti.start()):
+        dopo = testo[ore.end():]
+        if completano:
+            base += int(completano.group(1) or completano.group(2))
+            dopo = testo[completano.end():]
+    elif minuti:
+        base = _numero(minuti)
+        dopo = testo[minuti.end():]
+    else:
         return None
-    base = float(minuti.group(1).replace(",", "."))
-    dopo = testo[minuti.end():]
-    secondi = _SECONDI.search(dopo)
-    incremento = float(secondi.group(1).replace(",", ".")) if secondi else 0.0
-    return base + incremento
+    return base + _incremento(dopo)
 
 
 def cadenza(tempo):
@@ -182,7 +272,8 @@ def testi_del_mese(percorso, fermato=None):
 
 
 def partite_del_mese(percorso, fermato=None):
-    """Le partite di un mese, una alla volta, come testo."""
+    """Le partite di un mese, una alla volta, come testo; dopo una fermata
+    solo quelle lette per intero."""
     # sospeso e' sempre l'inizio di una partita, col suo [Event.
     sospeso = ""
     for pezzo in testi_del_mese(percorso, fermato):
@@ -195,7 +286,8 @@ def partite_del_mese(percorso, fermato=None):
         for parte in parti[1:-1]:
             yield "[Event " + parte.strip()
         sospeso = "[Event " + parti[-1]
-    if sospeso.strip():
+    # Fermati a meta' del file, sospeso e' un pezzo di partita.
+    if sospeso.strip() and not (fermato is not None and fermato()):
         yield sospeso.strip()
 
 
@@ -466,6 +558,35 @@ def riconta(mesi, dove=None, avanzamento=None, fermato=None):
     return fatti, rovinati, errore
 
 
+class MesiRovinati(Exception):
+    """Dei mesi del catalogo sul disco si sono rovinati: quali, in mesi."""
+
+    def __init__(self, mesi):
+        super().__init__(", ".join(mesi))
+        self.mesi = mesi
+
+
+def rovinati_sul_disco(stato, mesi, dove=None, fermato=None):
+    """I mesi che non si possono estrarre, perche' il file non ha piu'
+    l'impronta di quando e' arrivato: anche solo troncato darebbe partite a
+    meta', senza nessun errore. Si segnano nello stato, come in riconta, e
+    da_scaricare li ripropone; a uno tornato buono il segno si toglie. Lo
+    stato si salva a ogni segno, cosi' un file occupato non lo fa perdere."""
+    dove = dove or cartella()
+    trovati = []
+    for mese in mesi:
+        if fermato is not None and fermato():
+            break
+        voce = stato["mesi"][mese]
+        rovinato = impronta(os.path.join(dove, voce["file"])) != voce.get("sha256")
+        if rovinato:
+            trovati.append(mese)
+        if rovinato != bool(voce.get("rovinato")):
+            voce["rovinato"] = rovinato
+            salva_lo_stato(stato, dove)
+    return trovati
+
+
 # La ricetta.
 
 
@@ -583,12 +704,19 @@ def _ricorda_l_estratto(dove, nome, voce):
 
 def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None):
     """Il file della ricetta nella cartella pgn: (percorso, partite,
-    fermato). Una fermata tiene le partite scritte fino a li'."""
+    fermato). Una fermata tiene le partite scritte fino a li'. Con dei mesi
+    rovinati sul disco solleva MesiRovinati prima di scrivere, e il file di
+    un'estrazione precedente resta com'e'."""
     dove = dove or cartella()
     stato = carica_lo_stato(dove)
     mesi = ricetta.mesi(stato, dove)
     if not mesi or not ricetta.cadenze:
         return None, 0, False
+    rovinati = rovinati_sul_disco(stato, mesi, dove, fermato)
+    if rovinati:
+        raise MesiRovinati(rovinati)
+    if fermato is not None and fermato():
+        return None, 0, True
     destinazione = destinazione or cartella_dei_pgn()
     os.makedirs(destinazione, exist_ok=True)
     nome = nome_del_file(ricetta, stato)

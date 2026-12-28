@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-27 21:01+0100\n"
+"POT-Creation-Date: 2026-12-28 13:23+0100\n"
 "PO-Revision-Date: 2025-07-08 09:44+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language: en\n"
@@ -1152,110 +1152,110 @@ msgstr "The slowest move is {move}, {time};"
 msgid "la piu' veloce e' la {move}, {time}."
 msgstr "the fastest is {move}, {time}."
 
-#: orologic_modules/broadcast.py:133
+#: orologic_modules/broadcast.py:223
 msgid "Classiche"
 msgstr ""
 
-#: orologic_modules/broadcast.py:134
+#: orologic_modules/broadcast.py:224
 msgid "Rapide"
 msgstr ""
 
-#: orologic_modules/broadcast.py:135
+#: orologic_modules/broadcast.py:225
 msgid "Lampo"
 msgstr ""
 
-#: orologic_modules/broadcast.py:136
+#: orologic_modules/broadcast.py:226
 msgid "Senza cadenza dichiarata"
 msgstr ""
 
-#: orologic_modules/broadcast.py:143
+#: orologic_modules/broadcast.py:233
 msgid "classiche"
 msgstr ""
 
-#: orologic_modules/broadcast.py:144
+#: orologic_modules/broadcast.py:234
 msgid "rapide"
 msgstr ""
 
-#: orologic_modules/broadcast.py:145
+#: orologic_modules/broadcast.py:235
 msgid "lampo"
 msgstr ""
 
-#: orologic_modules/broadcast.py:146
+#: orologic_modules/broadcast.py:236
 msgid "senza cadenza"
 msgstr ""
 
-#: orologic_modules/broadcast.py:151 orologic_modules/lichess_app.py:1599
+#: orologic_modules/broadcast.py:241 orologic_modules/lichess_app.py:1599
 #, python-brace-format
 msgid "{a} e {b}"
 msgstr "{a} and {b}"
 
-#: orologic_modules/broadcast.py:319
+#: orologic_modules/broadcast.py:411
 msgid "L'elenco del Broadcast su Lichess e' vuoto o non si capisce."
 msgstr "The Broadcast list on Lichess is empty or cannot be understood."
 
-#: orologic_modules/broadcast.py:367
+#: orologic_modules/broadcast.py:459
 #, python-brace-format
 msgid "Il mese {mese} non si scrive sul disco."
 msgstr "The month {mese} cannot be written to disk."
 
-#: orologic_modules/broadcast.py:368
+#: orologic_modules/broadcast.py:460
 #, python-brace-format
 msgid "Il mese {mese} non e' arrivato intero: riprova piu' tardi."
 msgstr "The month {mese} did not arrive complete: try again later."
 
-#: orologic_modules/broadcast.py:371
+#: orologic_modules/broadcast.py:463
 #, python-brace-format
 msgid "Il mese {mese} e' arrivato rovinato: l'impronta non corrisponde."
 msgstr "The month {mese} arrived damaged: the checksum does not match."
 
-#: orologic_modules/broadcast.py:533
+#: orologic_modules/broadcast.py:654
 msgid " con lampo"
 msgstr " with blitz"
 
-#: orologic_modules/broadcast.py:535
+#: orologic_modules/broadcast.py:656
 #, python-brace-format
 msgid " solo {cadenze}"
 msgstr ""
 
-#: orologic_modules/broadcast.py:537
+#: orologic_modules/broadcast.py:658
 msgid " con commenti"
 msgstr " with comments"
 
-#: orologic_modules/broadcast.py:642 orologic_modules/cleaner.py:38
+#: orologic_modules/broadcast.py:770 orologic_modules/cleaner.py:38
 #: orologic_modules/lichess_profiler.py:195 orologic_modules/tempo.py:174
 msgid "1 mese"
 msgstr "1 month"
 
-#: orologic_modules/broadcast.py:642 orologic_modules/cleaner.py:38
+#: orologic_modules/broadcast.py:770 orologic_modules/cleaner.py:38
 #: orologic_modules/tempo.py:176
 #, python-brace-format
 msgid "{n} mesi"
 msgstr "{n} months"
 
-#: orologic_modules/broadcast.py:646
+#: orologic_modules/broadcast.py:774
 #, python-brace-format
 msgid "{n} MB"
 msgstr "{n} MB"
 
-#: orologic_modules/broadcast.py:646
+#: orologic_modules/broadcast.py:774
 msgid "0 MB"
 msgstr "0 MB"
 
-#: orologic_modules/broadcast.py:653
+#: orologic_modules/broadcast.py:781
 msgid "Il catalogo locale e' vuoto: scarica i mesi da Lichess."
 msgstr "The local catalog is empty: download the months from Lichess."
 
-#: orologic_modules/broadcast.py:656
+#: orologic_modules/broadcast.py:784
 #, python-brace-format
 msgid "Catalogo locale: {mesi}, da {da} a {a}, {partite} partite, {mb} compressi."
 msgstr "Local catalog: {mesi}, from {da} to {a}, {partite} games, {mb} compressed."
 
-#: orologic_modules/broadcast.py:659
+#: orologic_modules/broadcast.py:787
 #, python-brace-format
 msgid "Partite per anno: {elenco}."
 msgstr "Games per year: {elenco}."
 
-#: orologic_modules/broadcast.py:660
+#: orologic_modules/broadcast.py:788
 #, python-brace-format
 msgid "Coi due giocatori almeno a: {elenco}."
 msgstr "With both players at least at: {elenco}."
@@ -4928,16 +4928,16 @@ msgid ""
 "finestra, dai file che ci sono, senza riscaricarli."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:240
+#: orologic_modules/finestra_broadcast.py:243
 msgid "Controllo gli aggiornamenti su Lichess..."
 msgstr "Checking for updates on Lichess..."
 
-#: orologic_modules/finestra_broadcast.py:242
+#: orologic_modules/finestra_broadcast.py:245
 #, python-brace-format
 msgid "Lichess non risponde, lavoro con i mesi che ci sono: {motivo}"
 msgstr "Lichess does not answer, I work with the months already here: {motivo}"
 
-#: orologic_modules/finestra_broadcast.py:247
+#: orologic_modules/finestra_broadcast.py:250
 #, python-brace-format
 msgid ""
 "Mesi nuovi o cambiati su Lichess: {mesi}, {mb}. Scarica i mesi nuovi li "
@@ -4946,87 +4946,98 @@ msgstr ""
 "New or changed months on Lichess: {mesi}, {mb}. Download the new months "
 "brings them here."
 
-#: orologic_modules/finestra_broadcast.py:250
+#: orologic_modules/finestra_broadcast.py:253
 msgid "Il catalogo e' aggiornato."
 msgstr "The catalog is up to date."
 
-#: orologic_modules/finestra_broadcast.py:251
+#: orologic_modules/finestra_broadcast.py:254
 msgid "Dati: Lichess Broadcast, database.lichess.org, licenza CC BY-SA 4.0."
 msgstr "Data: Lichess Broadcast, database.lichess.org, CC BY-SA 4.0 license."
 
-#: orologic_modules/finestra_broadcast.py:312
+#: orologic_modules/finestra_broadcast.py:315
 msgid "C'e' gia' un lavoro in corso: aspetta che finisca, o fermalo con Esc."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:333
-#: orologic_modules/finestra_broadcast.py:377
+#: orologic_modules/finestra_broadcast.py:336
+#: orologic_modules/finestra_broadcast.py:392
 #, python-brace-format
 msgid "Mese {mese}, {n} di {t}{pct}"
 msgstr "Month {mese}, {n} of {t}{pct}"
 
-#: orologic_modules/finestra_broadcast.py:339
+#: orologic_modules/finestra_broadcast.py:342
 #, python-brace-format
 msgid ""
 "Riconto {mesi} per cadenza, dai file gia' scaricati: Esc ferma tenendo "
 "quelli fatti."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:354
+#: orologic_modules/finestra_broadcast.py:353
 #, python-brace-format
 msgid "Ricontati {fatti} su {mesi}."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:356
+#: orologic_modules/finestra_broadcast.py:375
+#, python-brace-format
+msgid ""
+"Rovinati sul disco: {elenco}. Lichess non risponde: per riprenderli "
+"riapri Broadcast in locale quando c'e' la rete."
+msgstr ""
+
+#: orologic_modules/finestra_broadcast.py:376
 #, python-brace-format
 msgid "Rovinati sul disco: {elenco}. Scarica i mesi nuovi li riprende da Lichess."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:387
+#: orologic_modules/finestra_broadcast.py:402
 #, python-brace-format
 msgid "Scaricamento di {mesi} in corso: Esc lo ferma tenendo i mesi completi."
 msgstr "Downloading {mesi}: Esc stops it keeping the complete months."
 
-#: orologic_modules/finestra_broadcast.py:396
+#: orologic_modules/finestra_broadcast.py:411
 #, python-brace-format
 msgid "Scaricati {fatti} su {mesi}."
 msgstr "Downloaded {fatti} of {mesi}."
 
-#: orologic_modules/finestra_broadcast.py:418
+#: orologic_modules/finestra_broadcast.py:433
 #, python-brace-format
 msgid "Il file {nome} e' gia' pronto, con {partite}: lo apro nella ricerca PGN."
 msgstr ""
 "The file {nome} is already ready, with {partite}: I open it in the PGN "
 "search."
 
-#: orologic_modules/finestra_broadcast.py:428
+#: orologic_modules/finestra_broadcast.py:443
 #, python-brace-format
 msgid "Mese {mese}, {n} di {t}: {partite} partite scritte"
 msgstr "Month {mese}, {n} of {t}: {partite} games written"
 
-#: orologic_modules/finestra_broadcast.py:438
+#: orologic_modules/finestra_broadcast.py:455
 msgid "Estrazione in corso: Esc la ferma tenendo le partite scritte."
 msgstr "Extracting: Esc stops it keeping the games written."
 
-#: orologic_modules/finestra_broadcast.py:460
+#: orologic_modules/finestra_broadcast.py:481
+msgid "Estrazione fermata prima di trovare una partita: non ho scritto niente."
+msgstr ""
+
+#: orologic_modules/finestra_broadcast.py:485
 msgid "Nessuna partita passa questa ricetta."
 msgstr "No games pass this recipe."
 
-#: orologic_modules/finestra_broadcast.py:462
+#: orologic_modules/finestra_broadcast.py:487
 #: orologic_modules/finestra_consulta.py:558
 #, python-brace-format
 msgid "Ho scritto {partite} nel file {nome}, nella cartella pgn."
 msgstr "I wrote {partite} to the file {nome}, in the pgn folder."
 
-#: orologic_modules/finestra_broadcast.py:464
+#: orologic_modules/finestra_broadcast.py:489
 msgid "Estrazione fermata."
 msgstr "Extraction stopped."
 
-#: orologic_modules/finestra_broadcast.py:464
+#: orologic_modules/finestra_broadcast.py:489
 #: orologic_modules/finestra_consulta.py:562
 msgid "Lo apro nella ricerca PGN?"
 msgstr "Shall I open it in the PGN search?"
 
-#: orologic_modules/finestra_broadcast.py:516
+#: orologic_modules/finestra_broadcast.py:541
 msgid "Mi fermo e tengo quello che e' fatto."
 msgstr "Stopping, and keeping what is done."
 

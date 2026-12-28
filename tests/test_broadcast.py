@@ -125,15 +125,154 @@ def _conteggi_di_prima(dove, mesi=("2024-05", "2025-01")):
     ("", None),
     (None, None),
     ("rapid", None),
+    # Le ore, come un orologio.
+    ("1:30:00+30", "classica"),
+    ("01:30:00 + 0:30", "classica"),
+    ("40/1:30:00+30", "classica"),
+    ("1:30+30", "classica"),
+    ("2:00", "classica"),
+    ("0:25:00+10", "rapida"),
+    ("0:03:00+2", "lampo"),
+    # E a parole.
+    ("1 hour 30 minutes", "classica"),
+    ("1 h 15 min + 10 s", "classica"),
+    ("1h30+30", "classica"),
+    ("2 hours for 40 moves, then 15 minutes", "classica"),
+    ("0.5 hours + 10 seconds", "rapida"),
+    ("0h45", "rapida"),
+    # Zero ore staccate dai minuti, il prefisso della fase, la fase dopo.
+    ("0h:25m + 10s", "rapida"),
+    ("0h - 25m", "rapida"),
+    ("G/1:30:00+30", "classica"),
+    ("40 moves/1:30:00+30", "classica"),
+    ("40/2h", "classica"),
+    ("0:25:00+10:0:05:00+10", "rapida"),
+    ("0:25:00+10:05:00", "rapida"),
+    # Le frazioni non si leggono, e non passano per ore intere.
+    ("1/2 hour + 10 seconds", None),
+    ("3/4 h", None),
+    ("1/20h", None),
+    # Senza ore, come prima: due fasi, minuti e secondi, minuti e poi ore.
+    ("90:30", "classica"),
+    ("3:00", "lampo"),
+    ("40/3600:40/3600:40/3600", "classica"),
+    ("25 minutes, then 1 hour", "rapida"),
 ])
 def test_cadenza_con_la_regola_fide(tempo, attesa):
     assert broadcast.cadenza(tempo) == attesa
+
+
+# Tag presi dai file di Lichess, sette mesi dal 2020 al 2026, letti il 28
+# dicembre 2026: quelli che non si leggevano o si leggevano male, e in fondo
+# i piu' frequenti a parole. Col \\ del PGN prima delle virgolette.
+@pytest.mark.parametrize(("tempo", "minuti"), [
+    ("3'+2''", 5),
+    ("3' +2''", 5),
+    ("15' + 10''", 25),
+    ("15' + 10'", 25),
+    ("10'+5", 15),
+    ("90'+30''", 120),
+    ('90\'+ 30\\"', 120),
+    ("90\u2032 KO + 30 de b\u00f4nus por lance", 120),
+    ("90' / 40 moves + 30' + 30 sec / move", 120),
+    ('90\'/40m + 30\'/end & 30\\"/move', 120),
+    ("120'/40m + 30'/end, 30/move from move 41", 120),
+    ("Game/3 + 2 sec per move", 5),
+    ("Game/15 + 10 seconds per move", 25),
+    ("G/90 + 30 sec Inc", 120),
+    ("90+30 sec per move", 120),
+    ("90+30+15", 120),
+    ("G/60, inc/5", 65),
+    ("40/80,SD/30;d30", 110),
+    ('40/90; G/30\' +30\\"i', 120),
+    ("5400 + 30 + 30 minutes after move 40", 120),
+    ("120 for first 40 moves + 30 min rest of the game + 30 seconds increments per move", 150),
+    ("Rapid: 10 min + 3'' for all game", 13),
+    ("10 min + 10 sek pro Zug", 20),
+    ("90 minut + 30s/move", 120),
+    ("90 mns + 30 sec increment from move 1", 120),
+    ("25 minuites, 5 seconds increment", 30),
+    ("30 mininutes for the game and 10 seconds increment from move 1", 40),
+    ("10 minutos + 10 segundos de incremento", 20),
+    ("15min+5seg (20min KO)", 20),
+    ("1h30 + 30/coup", 120),
+    ("15 minutes plus 10 second increment per move.", 25),
+    ("100 minutes/40 moves + 40 minutes/rest with 30 seconds increment from move 1.", 130),
+    ("G: 3 minutes + 2 seconds per move", 5),
+    ("40 moves in 90 minutes, plus 30 minutes, plus 30 seconds per move from move 1", 120),
+    ("40 moves in 90 minutes f.b. 30 minutes to complete the game", 90),
+    ("90min/40moves + 30min + 30sec/move", 120),
+    ("1:30 + 30sec inc", 120),
+])
+def test_le_cadenze_dei_file_veri(tempo, minuti):
+    assert broadcast.minuti_della_cadenza(tempo) == minuti
+
+
+# Forme che nei sette mesi non ci sono, ma che si scrivono davvero: una
+# lampo sbagliata uscirebbe dalla ricetta di partenza senza dirlo.
+@pytest.mark.parametrize(("tempo", "minuti"), [
+    # All'americana, col ritardo e con le ore senza unita'.
+    ("40/2, SD/1", 120),
+    ("40/2;SD/1", 120),
+    ("40/2, SD/1; d5", 125),
+    ("40/120,20/60,SD/30", 120),
+    ("40/90 SD/30 +30", 120),
+    ("G/10, d5", 15),
+    ("G/10; d/5", 15),
+    ("G/10; delay 5", 15),
+    ("G/25 d5", 30),
+    ("G/90 inc/30", 120),
+    ("3/2", 2),
+    # La barra dopo l'incremento, e la m delle mosse.
+    ("90+30 sec/move", 120),
+    ("3+2/move", 5),
+    ("40m/90", 90),
+    ("40m/7200:20m/3600:900", 120),
+    ("90m/40", 90),
+    # Il nome davanti, coi due punti o senza.
+    ("Blitz: 3+2", 5),
+    ("Rapid 15+10", 25),
+    ("Standard: 1:30:00+30", 120),
+    # Minuti e secondi.
+    ("10:00+5", 15),
+    ("45:00 + 0:15", 60),
+    ("10:00", 10),
+    # Le mosse in tanto tempo.
+    ("40 in 100 f.b. 50 mins with 30 secs per move", 130),
+    ("40 in 90 f.b. 15 mins with 30 secs per move", 120),
+    ("40 moves in 2 hours", 120),
+    # Le ore in altre lingue: i minuti sono della fase dopo.
+    ("2 Stunden / 40 Zuege + 30 Min.", 120),
+    ("1 uur 45 minuten", 105),
+    ("2 timer paa 40 trekk, deretter 30 minutter", 120),
+    ("2 godziny na 40 posuniec, 30 minut", 120),
+])
+def test_altre_cadenze_scritte_a_mano(tempo, minuti):
+    assert broadcast.minuti_della_cadenza(tempo) == minuti
 
 
 def test_minuti_della_cadenza():
     assert broadcast.minuti_della_cadenza("600+5") == 15
     assert broadcast.minuti_della_cadenza("90+30") == 120
     assert broadcast.minuti_della_cadenza("3 mins +2 secs increment") == 5
+    assert broadcast.minuti_della_cadenza("1:30:00+30") == 120
+    assert broadcast.minuti_della_cadenza("1:30:30+0:15") == 105.5
+    assert broadcast.minuti_della_cadenza("1 h 15 min + 10 s") == 85
+    assert broadcast.minuti_della_cadenza("1 ora e 30 minuti + 30 secondi") == 120
+    assert broadcast.minuti_della_cadenza("1h30") == 90
+    # I minuti di un'altra fase non completano le ore.
+    assert broadcast.minuti_della_cadenza("2 hours for 40 moves, then 15 minutes") == 120
+    assert broadcast.minuti_della_cadenza("1:30:00+30:0:30:00+30") == 120
+    assert broadcast.minuti_della_cadenza("90 min + 30 min") == broadcast.minuti_della_cadenza("90 min/40") == 90
+    # L'incremento senza unita', e il numero dopo il piu' che non lo e'.
+    assert broadcast.minuti_della_cadenza("10 min + 5") == 15
+    assert broadcast.minuti_della_cadenza("G/25;d5") == 30
+    assert broadcast.minuti_della_cadenza("30/3600+30/3600") == 60
+    assert broadcast.minuti_della_cadenza("1,5 h") == 90
+    # Le corrispondenze non hanno un tempo di riflessione.
+    assert broadcast.minuti_della_cadenza("5 days") is broadcast.minuti_della_cadenza("1 in 3 days") is None
+    # Un tag ostile non fa cadere il filo della finestra.
+    assert broadcast.cadenza("1:30+" + "9" * 5000) == broadcast.cadenza("9" * 5000 + " hours") == "classica"
 
 
 # Il flusso.
@@ -147,6 +286,36 @@ def test_partite_del_mese_a_piu_frame_e_a_pezzi_piccoli(tmp_path, monkeypatch):
     assert all(p.startswith('[Event "Torneo ') and p.endswith("1-0") for p in partite)
     # La fermata non legge oltre.
     assert list(broadcast.partite_del_mese(percorso, fermato=lambda: True)) == []
+
+
+def test_una_fermata_non_lascia_una_partita_monca(catalogo, tmp_path, monkeypatch):
+    """Il testo arriva a blocchi, e la fermata cade in mezzo a una partita:
+    quel pezzo non e' una partita da scrivere, ne' da contare."""
+    intere = [f"Numero{n}" for n in range(40)]
+    percorso, _nome, _impronta = _mese(str(tmp_path), "2024-06", [_partita(nome, "Altro", tempo="90+30") for nome in intere])
+    testo = "".join(broadcast.testi_del_mese(percorso))
+    letti = []
+
+    def a_pezzi(_percorso, fermato=None):
+        for inizio in range(0, len(testo), 700):
+            if fermato is not None and fermato():
+                return
+            letti.append(inizio)
+            yield testo[inizio:inizio + 700]
+
+    monkeypatch.setattr(broadcast, "testi_del_mese", a_pezzi)
+    partite = list(broadcast.partite_del_mese("x", fermato=lambda: len(letti) == 5))
+    assert len(partite) == testo[:3500].count("[Event ") - 1 > 5
+    assert all(partita.endswith("1-0") for partita in partite)
+    letti.clear()
+    estratto, scritte, fermata = broadcast.estrai(broadcast.Ricetta(), fermato=lambda: len(letti) == 5)
+    with open(estratto, encoding="utf-8") as file:
+        scritto = file.read()
+    assert (scritte, fermata) == (len(partite), True)
+    assert scritto.count("[Event ") == scritto.count(" 1-0\n") == scritte
+    # Senza fermata l'ultima partita c'e'.
+    letti.clear()
+    assert len(list(broadcast.partite_del_mese("x"))) == 40
 
 
 def test_intestazioni_elo_e_senza_commenti():
@@ -406,6 +575,73 @@ def test_un_mese_rovinato_si_segna_e_si_riscarica(catalogo, monkeypatch, troncat
     assert broadcast.stima(broadcast.Ricetta(), stato)[::2] == (4, 0)
 
 
+@pytest.mark.parametrize("troncato", [False, True])
+def test_un_mese_rovinato_non_si_estrae(catalogo, tmp_path, troncato):
+    """Un file troncato darebbe una partita a meta', senza errori."""
+    ricetta = broadcast.Ricetta()
+    percorso, _scritte, _fermata = broadcast.estrai(ricetta)
+    prima = broadcast.carica_lo_stato()
+    _rovina(catalogo, "2025-01", troncato)
+    for _volta in range(2):
+        with pytest.raises(broadcast.MesiRovinati) as guasto:
+            broadcast.estrai(ricetta)
+        assert guasto.value.mesi == ["2025-01"]
+    # Il file di prima resta, e vale ancora: il mese buono era quello.
+    assert os.listdir(tmp_path / "pgn") == ["Broadcast 2300 2024-2025.pgn"]
+    stato = broadcast.carica_lo_stato()
+    assert broadcast.gia_estratto(ricetta, stato) == (percorso, 4)
+    assert stato["mesi"]["2025-01"] == {**prima["mesi"]["2025-01"], "rovinato": True}
+    assert stato["mesi"]["2024-05"] == prima["mesi"]["2024-05"]
+    # Gli anni senza il mese rovinato si estraggono.
+    assert broadcast.estrai(broadcast.Ricetta(all_anno=2024))[1:] == (2, False)
+
+
+def test_un_mese_rovinato_trovato_prima_della_fermata_si_dice(catalogo, monkeypatch):
+    _rovina(catalogo, "2024-05")
+    controllati = []
+    vera = broadcast.impronta
+    monkeypatch.setattr(broadcast, "impronta", lambda percorso: controllati.append(percorso) or vera(percorso))
+    with pytest.raises(broadcast.MesiRovinati) as guasto:
+        broadcast.estrai(broadcast.Ricetta(), fermato=lambda: len(controllati) == 1)
+    assert guasto.value.mesi == ["2024-05"] and len(controllati) == 1
+
+
+def test_un_mese_occupato_non_fa_perdere_il_segno_di_uno_rovinato(catalogo, monkeypatch):
+    _rovina(catalogo, "2024-05")
+    vera = broadcast.impronta
+
+    def occupata(percorso):
+        if "2025-01" in percorso:
+            raise PermissionError("occupato")
+        return vera(percorso)
+
+    monkeypatch.setattr(broadcast, "impronta", occupata)
+    with pytest.raises(PermissionError):
+        broadcast.estrai(broadcast.Ricetta())
+    assert broadcast.carica_lo_stato()["mesi"]["2024-05"]["rovinato"]
+
+
+def test_un_mese_rimesso_a_posto_a_mano_si_estrae(catalogo):
+    """Senza rete, da una copia o da un altro computer."""
+    dati = _rovina(catalogo, "2024-05")
+    with pytest.raises(broadcast.MesiRovinati):
+        broadcast.estrai(broadcast.Ricetta())
+    stato = broadcast.carica_lo_stato()
+    with open(os.path.join(catalogo, stato["mesi"]["2024-05"]["file"]), "wb") as file:
+        file.write(dati)
+    assert broadcast.estrai(broadcast.Ricetta())[1:] == (4, False)
+    stato = broadcast.carica_lo_stato()
+    assert not stato["mesi"]["2024-05"]["rovinato"]
+    assert broadcast.da_scaricare({"2024-05": (broadcast.BASE, stato["mesi"]["2024-05"]["sha256"])}, stato) == []
+
+
+def test_la_fermata_durante_il_controllo_dei_file(catalogo, tmp_path):
+    _rovina(catalogo, "2024-05")
+    assert broadcast.estrai(broadcast.Ricetta(), fermato=lambda: True) == (None, 0, True)
+    assert not broadcast.carica_lo_stato()["mesi"]["2024-05"].get("rovinato")
+    assert not (tmp_path / "pgn").exists()
+
+
 def test_un_mese_occupato_non_ferma_gli_altri_e_si_riprova(catalogo, monkeypatch):
     """Un file tenuto da un altro programma non e' rovinato."""
     _conteggi_di_prima(catalogo)
@@ -509,8 +745,12 @@ def test_il_file_gia_estratto_si_riusa(catalogo, tmp_path):
     stato = broadcast.carica_lo_stato()
     stato["mesi"]["2025-01"]["sha256"] = "d" * 64
     assert broadcast.gia_estratto(broadcast.Ricetta(all_anno=2024), stato) is not None
-    # Un'estrazione fermata a meta' non si riusa.
-    broadcast.estrai(ricetta, fermato=lambda: True)
+    # Un'estrazione fermata subito non tocca il file, che vale ancora.
+    assert broadcast.estrai(ricetta, fermato=lambda: True) == (None, 0, True)
+    assert broadcast.gia_estratto(ricetta, broadcast.carica_lo_stato()) == (percorso, scritte)
+    # Fermata a meta', al secondo mese, lo riscrive, e non si riusa.
+    mesi = []
+    assert broadcast.estrai(ricetta, avanzamento=lambda mese, *_altro: mesi.append(mese), fermato=lambda: len(mesi) == 2) == (percorso, 2, True)
     assert broadcast.gia_estratto(ricetta, broadcast.carica_lo_stato()) is None
     # Un file sparito, nemmeno.
     broadcast.estrai(ricetta)
@@ -718,6 +958,57 @@ def test_un_mese_rovinato_si_annuncia_e_accende_scarica(aperta, catalogo):
     assert seconda.detti == [] and seconda.suoni == []
 
 
+def test_estrai_con_un_mese_rovinato_lo_dice_e_accende_scarica(aperta, catalogo, tmp_path):
+    mesi = broadcast.carica_lo_stato()["mesi"]
+    mesi["2024-05"]["byte"] = 23_000_000
+    broadcast.salva_lo_stato({"mesi": mesi})
+    elenco = {mese: (broadcast.BASE + voce["file"], voce["sha256"]) for mese, voce in mesi.items()}
+    prova = aperta(stato=broadcast.Stato(elenco=elenco))
+    dialogo = prova.dialogo
+    _rovina(catalogo, "2024-05", troncato=True)
+    assert not dialogo.pulsante_scarica.IsEnabled()
+    dialogo.estrai()
+    assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Rovinati sul disco: 2024-05. Scarica i mesi nuovi li riprende da Lichess."]
+    assert prova.suoni == ["no"] and dialogo.uscita is None and not dialogo._chiusa
+    assert dialogo.pulsante_scarica.IsEnabled()
+    assert "Mesi nuovi o cambiati su Lichess: 1 mese, 23 MB." in dialogo.catalogo.GetValue()
+    assert not (tmp_path / "pgn").exists()
+
+
+def test_senza_rete_un_mese_rovinato_non_manda_a_un_pulsante_spento(aperta, catalogo):
+    prova = aperta(stato=broadcast.Stato(errore_dell_elenco="senza rete"))
+    dialogo = prova.dialogo
+    _rovina(catalogo, "2024-05")
+    dialogo.estrai()
+    assert pompa(lambda: prova.avvisi)
+    frase = "Rovinati sul disco: 2024-05. Lichess non risponde: per riprenderli riapri Broadcast in locale quando c'e' la rete."
+    assert prova.avvisi == [frase]
+    assert not dialogo.pulsante_scarica.IsEnabled()
+    # Chiuso l'avviso, resta scritto nel catalogo, anche riaprendo.
+    assert frase in dialogo.catalogo.GetValue().split("\n")
+    assert frase in aperta(stato=prova.stato).dialogo.catalogo.GetValue().split("\n")
+
+
+def test_un_file_occupato_non_nasconde_il_mese_rovinato(aperta, catalogo, monkeypatch):
+    elenco = {mese: (broadcast.BASE + voce["file"], voce["sha256"]) for mese, voce in broadcast.carica_lo_stato()["mesi"].items()}
+    prova = aperta(stato=broadcast.Stato(elenco=elenco))
+    _rovina(catalogo, "2024-05")
+    vera = broadcast.impronta
+
+    def occupata(percorso):
+        if "2025-01" in percorso:
+            raise PermissionError("occupato")
+        return vera(percorso)
+
+    monkeypatch.setattr(broadcast, "impronta", occupata)
+    prova.dialogo.estrai()
+    assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["occupato"]
+    assert prova.dialogo.pulsante_scarica.IsEnabled()
+    assert "Rovinati sul disco: 2024-05." in prova.dialogo.catalogo.GetValue()
+
+
 def test_un_errore_del_disco_non_azzera_il_conto(aperta, catalogo, monkeypatch):
     _conteggi_di_prima(catalogo)
     _seconda_scrittura_negata(monkeypatch)
@@ -776,6 +1067,27 @@ def test_estrai_esce_col_file(aperta):
     dialogo.estrai()
     assert os.path.basename(dialogo.uscita) == "Broadcast 2300 2024-2025.pgn"
     assert seconda.detti[-1] == "Il file Broadcast 2300 2024-2025.pgn e' gia' pronto, con 4 partite: lo apro nella ricerca PGN."
+
+
+def test_estrazione_fermata_subito_non_da_la_colpa_alla_ricetta(aperta, monkeypatch):
+    prova = aperta()
+    dialogo = prova.dialogo
+    cominciata, via = threading.Event(), threading.Event()
+    vere = broadcast.partite_del_mese
+
+    def lente(percorso, fermato=None):
+        cominciata.set()
+        via.wait(5)
+        yield from vere(percorso, fermato)
+
+    monkeypatch.setattr(broadcast, "partite_del_mese", lente)
+    dialogo.estrai()
+    assert pompa(cominciata.is_set)
+    dialogo._fermata.set()
+    via.set()
+    assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Estrazione fermata prima di trovare una partita: non ho scritto niente."]
+    assert prova.suoni == [] and dialogo.uscita is None and not dialogo._chiusa
 
 
 def test_estrai_con_gli_anni_rovesciati_dice_di_no(aperta):

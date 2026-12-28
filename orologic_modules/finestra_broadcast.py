@@ -236,6 +236,9 @@ class FinestraBroadcast(wx.Dialog):
         if vecchi:
             righe.append(_("Da ricontare per cadenza: {mesi}. Orologic lo fa da solo aprendo questa finestra, dai file che ci sono, senza riscaricarli.").format(
                 mesi=broadcast.mesi_detti(len(vecchi))))
+        rovinati = [mese for mese in broadcast.mesi_presenti(self._catalogo) if self._catalogo["mesi"][mese].get("rovinato")]
+        if rovinati:
+            righe.append(self._frase_dei_rovinati(rovinati))
         if self._controllo_in_corso:
             righe.append(_("Controllo gli aggiornamenti su Lichess..."))
         elif stato.errore_dell_elenco:
@@ -347,18 +350,30 @@ class FinestraBroadcast(wx.Dialog):
         self._ferma_la_barra()
         fatti, rovinati, errore = risultato
         self._catalogo = broadcast.carica_lo_stato()
-        # Il controllo su Lichess non li aveva pesati: valgono i byte di prima.
-        for mese in rovinati:
-            self.stato.byte_da_scaricare.setdefault(mese, self._catalogo["mesi"].get(mese, {}).get("byte"))
-        self._mostra()
         testo = _("Ricontati {fatti} su {mesi}.").format(fatti=fatti, mesi=broadcast.mesi_detti(chiesti))
         if rovinati:
-            testo += " " + _("Rovinati sul disco: {elenco}. Scarica i mesi nuovi li riprende da Lichess.").format(elenco=", ".join(rovinati))
+            testo += " " + self._dei_rovinati(rovinati)
+        self._mostra()
         if errore:
             testo += " " + errore
         if rovinati or errore:
             suona("no")
         self._annuncia([testo])
+
+    def _dei_rovinati(self, mesi):
+        """La frase dei mesi rovinati, che ora sono fra quelli da scaricare.
+        Il controllo su Lichess non li aveva pesati: valgono i byte di
+        prima."""
+        for mese in mesi:
+            self.stato.byte_da_scaricare.setdefault(mese, self._catalogo["mesi"].get(mese, {}).get("byte"))
+        return self._frase_dei_rovinati(mesi)
+
+    def _frase_dei_rovinati(self, mesi):
+        """Senza l'elenco di Lichess Scarica i mesi nuovi e' spento, e non ci
+        si puo' mandare nessuno."""
+        if self.stato.errore_dell_elenco:
+            return _("Rovinati sul disco: {elenco}. Lichess non risponde: per riprenderli riapri Broadcast in locale quando c'e' la rete.").format(elenco=", ".join(mesi))
+        return _("Rovinati sul disco: {elenco}. Scarica i mesi nuovi li riprende da Lichess.").format(elenco=", ".join(mesi))
 
     def scarica(self):
         """I mesi nuovi o cambiati, uno alla volta."""
@@ -434,6 +449,8 @@ class FinestraBroadcast(wx.Dialog):
             # Il disco puo' rifiutarsi di scrivere, e un mese di leggersi.
             except (OSError, zstd_errore()) as errore:
                 return None, 0, str(errore)
+            except broadcast.MesiRovinati as guasto:
+                return None, 0, guasto
 
         self._annuncia([_("Estrazione in corso: Esc la ferma tenendo le partite scritte.")])
         self._avvia_la_barra()
@@ -442,8 +459,13 @@ class FinestraBroadcast(wx.Dialog):
     def _estratte(self, risultato):
         self._ferma_la_barra()
         self._catalogo = broadcast.carica_lo_stato()
-        if self._da_aprire(*risultato):
-            self.uscita = risultato[0]
+        percorso, scritte, fermata = risultato
+        if isinstance(fermata, broadcast.MesiRovinati):
+            fermata = self._dei_rovinati(fermata.mesi)
+        # Anche dopo una fermata o un errore un mese puo' essere segnato.
+        self._mostra()
+        if self._da_aprire(percorso, scritte, fermata):
+            self.uscita = percorso
             self.chiudi(wx.ID_OK)
         elif self._riconto_in_sospeso:
             self.riconta()
@@ -454,6 +476,9 @@ class FinestraBroadcast(wx.Dialog):
         if isinstance(fermata, str):
             suona("no")
             self._avvisa(self, fermata)
+            return False
+        if not percorso and fermata:
+            self._avvisa(self, _("Estrazione fermata prima di trovare una partita: non ho scritto niente."))
             return False
         if not percorso:
             suona("no")

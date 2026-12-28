@@ -19,6 +19,17 @@ li { margin-bottom: 0.3em; }
 <h1>ChangeLog di Orologic</h1>
 <h2>Versione 9</h2>
 <h3>Versione 9.27</h3>
+<h4>9.27.5 (28 dicembre 2026)</h4>
+<ul>
+  <li>* [Orolichess] Broadcast in locale: si leggono anche le cadenze scritte con gli apostrofi, come 3'+2'', col nome davanti, come Game/15 + 10 sec o Blitz: 3+2, all'americana, come G/25;d5, in altre lingue, o senza l'unità dell'incremento, come 10 min + 5. Prima finivano fra quelle senza cadenza, o nella casella sbagliata. Nei sette mesi veri della prova, dal 2020 al 2026, erano quasi 3.000 partite su 104.826, e adesso ogni cadenza dichiarata si legge. I file che hai già estratto restano com'erano: per rifarne uno con la lettura nuova, cancellalo dalla cartella pgn ed estrai di nuovo.</li>
+  <li>* [Orolichess] Broadcast in locale: se un mese si è rovinato sul disco, Estrai se ne accorge, dice quale e non scrive niente; Scarica i mesi nuovi lo riprende da Lichess. Prima un file rimasto a metà poteva dare una partita monca, senza nessun avviso.</li>
+</ul>
+<h4>9.27.3 (27 dicembre 2026)</h4>
+<ul>
+  <li>* [Orolichess] Broadcast in locale: si leggono bene anche le cadenze scritte con le ore, come un orologio, 1:30:00+30, o a parole, 1 hour 30 minutes. Prima delle ore non si teneva conto, e una partita classica poteva passare per rapida o per lampo.</li>
+  <li>* [Orolichess] Broadcast in locale: se fermi l'estrazione con Esc, il file finisce con una partita intera. Prima l'ultima poteva restare a metà.</li>
+  <li>* [Orolichess] Broadcast in locale: se fermi l'estrazione prima che trovi una partita, Orologic dice che non ha scritto niente. Prima diceva, sbagliando, che nessuna partita passava la ricetta.</li>
+</ul>
 <h4>9.27.0 (27 dicembre 2026)</h4>
 <ul>
   <li>+ [Orolichess] Issue 97, da una domanda di Marcos. In Broadcast in locale scegli le cadenze delle partite da estrarre, con quattro caselle: Classiche, Rapide, Lampo e Senza cadenza dichiarata. Prendono il posto di Togli le partite lampo dichiarate, e di partenza sono tutte accese tranne Lampo, quindi chi non le tocca ha le stesse partite di prima. Il nome del file dice le cadenze scelte, come Broadcast 2300 2020-2026 solo classiche.pgn. I file già estratti valgono ancora.</li>
