@@ -402,11 +402,13 @@ _LETTURE_FALLITE = {}
 FALLITA_DI_RECENTE = 10
 
 
-def _leggi(percorso):
+def leggi_json(percorso, insisti=False):
     """Il contenuto JSON del file. Un errore di lettura si riprova, ma una
-    volta sola se la lettura e' fallita da poco; un JSON non valido solleva
-    ValueError subito, e un file che manca subito FileNotFoundError."""
-    di_recente = time.monotonic() - _LETTURE_FALLITE.get(percorso, float("-inf")) < FALLITA_DI_RECENTE
+    volta sola se la lettura e' fallita da poco; con insisti sempre, per un
+    file che si legge soltanto quando l'utente lo chiede. Un JSON non valido
+    solleva ValueError subito, e un file che manca subito
+    FileNotFoundError."""
+    di_recente = not insisti and time.monotonic() - _LETTURE_FALLITE.get(percorso, float("-inf")) < FALLITA_DI_RECENTE
     tentativi = 1 if di_recente else TENTATIVI_DI_LETTURA
     for tentativo in range(tentativi):
         try:
@@ -429,7 +431,7 @@ def _dalla_riserva():
     Un errore di lettura risale: la copia c'e', e i predefiniti scritti al
     suo posto la coprivano (R108)."""
     try:
-        dati = _leggi(copia_di_riserva())
+        dati = leggi_json(copia_di_riserva())
     except (FileNotFoundError, ValueError):
         return None
     return dati if isinstance(dati, dict) else None
@@ -545,7 +547,7 @@ def _carica():
     if not os.path.exists(config.DB_FILE):
         return _dalla_riserva_se_manca()
     try:
-        dati = _leggi(config.DB_FILE)
+        dati = leggi_json(config.DB_FILE)
     except FileNotFoundError:
         return _dalla_riserva_se_manca()
     except OSError as e:
@@ -779,7 +781,7 @@ def _leggi_il_motore():
             return None
         nel_database = db.get("engine_config")
     try:
-        dati = _leggi(file_del_motore())
+        dati = leggi_json(file_del_motore())
     except FileNotFoundError:
         return nel_database or {}
     except OSError:

@@ -86,6 +86,9 @@ class FinestraBroadcast(wx.Dialog):
     estratto da aprire nella ricerca PGN, o None."""
 
     def __init__(self, genitore, stato, chiedi_conferma, avvisa, annuncia):
+        # Prima di nascere: se il catalogo non si lascia leggere la finestra
+        # non si apre, e CatalogoNonLetto arriva a chi la apre.
+        catalogo = broadcast.carica_lo_stato()
         super().__init__(genitore, title=_("Broadcast in locale"), style=STILE_ADATTABILE)
         self.stato = stato
         self._chiedi_conferma = chiedi_conferma
@@ -102,7 +105,7 @@ class FinestraBroadcast(wx.Dialog):
         self._barra = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, lambda _evento: self._tic(), self._barra)
         self._controllo_in_corso = False
-        self._catalogo = broadcast.carica_lo_stato()
+        self._catalogo = catalogo
         self._coda = queue.Queue()
         self.filo = threading.Thread(target=self._lavoratore, name="broadcast", daemon=True)
         self.filo.start()
@@ -229,6 +232,16 @@ class FinestraBroadcast(wx.Dialog):
 
     # Il catalogo.
 
+    def _ricarica(self):
+        """Il catalogo com'e' adesso sul disco, dopo un lavoro. Se non si
+        lascia leggere resta quello di prima, e restituisce la frase che lo
+        dice: il lavoro puo' averlo cambiato. Altrimenti None."""
+        try:
+            self._catalogo = broadcast.carica_lo_stato()
+        except broadcast.CatalogoNonLetto:
+            return _("Il catalogo pero' non si lascia rileggere, forse lo tiene un altro programma: quello scritto qui e' di prima. Per averlo aggiornato chiudi e riapri Broadcast in locale.")
+        return None
+
     def righe(self):
         righe = broadcast.righe_del_catalogo(self._catalogo)
         stato = self.stato
@@ -337,7 +350,10 @@ class FinestraBroadcast(wx.Dialog):
                 mese=mese, n=numero, t=totale, pct=f", {int(frazione * 100)}%"))
 
         def lavoro():
-            return broadcast.riconta(mesi, avanzamento=avanzamento, fermato=fermata.is_set)
+            try:
+                return broadcast.riconta(mesi, avanzamento=avanzamento, fermato=fermata.is_set)
+            except broadcast.CatalogoNonLetto as guasto:
+                return 0, [], str(guasto)
 
         self._annuncia([*prima, _("Riconto {mesi} per cadenza, dai file gia' scaricati: Esc ferma tenendo quelli fatti.").format(mesi=broadcast.mesi_detti(len(mesi)))])
         self._avvia_la_barra()
@@ -349,7 +365,8 @@ class FinestraBroadcast(wx.Dialog):
         un guasto si annuncia senza aprire un avviso."""
         self._ferma_la_barra()
         fatti, rovinati, errore = risultato
-        self._catalogo = broadcast.carica_lo_stato()
+        non_letto = self._ricarica()
+        errore = errore or non_letto
         testo = _("Ricontati {fatti} su {mesi}.").format(fatti=fatti, mesi=broadcast.mesi_detti(chiesti))
         if rovinati:
             testo += " " + self._dei_rovinati(rovinati)
@@ -365,7 +382,10 @@ class FinestraBroadcast(wx.Dialog):
         Il controllo su Lichess non li aveva pesati: valgono i byte di
         prima."""
         for mese in mesi:
-            self.stato.byte_da_scaricare.setdefault(mese, self._catalogo["mesi"].get(mese, {}).get("byte"))
+            voce = self._catalogo["mesi"].get(mese, {})
+            self.stato.byte_da_scaricare.setdefault(mese, voce.get("byte"))
+            # Sul disco lo e' gia'; qui no, se il catalogo non si e' riletto.
+            voce["rovinato"] = True
         return self._frase_dei_rovinati(mesi)
 
     def _frase_dei_rovinati(self, mesi):
@@ -406,7 +426,8 @@ class FinestraBroadcast(wx.Dialog):
     def _scaricati(self, risultato, chiesti):
         self._ferma_la_barra()
         fatti, errore = risultato
-        self._catalogo = broadcast.carica_lo_stato()
+        non_letto = self._ricarica()
+        errore = errore or non_letto
         self._mostra()
         testo = _("Scaricati {fatti} su {mesi}.").format(fatti=fatti, mesi=broadcast.mesi_detti(chiesti))
         if errore:
@@ -458,7 +479,7 @@ class FinestraBroadcast(wx.Dialog):
 
     def _estratte(self, risultato):
         self._ferma_la_barra()
-        self._catalogo = broadcast.carica_lo_stato()
+        self._ricarica()
         percorso, scritte, fermata = risultato
         if isinstance(fermata, broadcast.MesiRovinati):
             fermata = self._dei_rovinati(fermata.mesi)

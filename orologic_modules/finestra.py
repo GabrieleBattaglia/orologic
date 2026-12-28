@@ -2604,8 +2604,17 @@ class Finestra(wx.Frame):
         if self.dialogo_broadcast is not None:
             return None
         from . import finestra_broadcast
+        from .broadcast import CatalogoNonLetto
 
-        with finestra_broadcast.FinestraBroadcast(self, stato, self.chiedi_conferma, self.avvisa, self.annuncia) as dialogo:
+        try:
+            aperta = finestra_broadcast.FinestraBroadcast(self, stato, self.chiedi_conferma, self.avvisa, self.annuncia)
+        # Aprirla col catalogo vuoto farebbe riscaricare tutto (issue 101).
+        except CatalogoNonLetto as guasto:
+            finestra_broadcast.suona("no")
+            self.avvisa(self, str(guasto))
+            self._rimetti_il_fuoco()
+            return None
+        with aperta as dialogo:
             self.dialogo_broadcast = dialogo
             try:
                 dialogo.ShowModal()

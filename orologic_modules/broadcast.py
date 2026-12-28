@@ -357,13 +357,24 @@ def partite_della_fascia(conti):
 # Il catalogo.
 
 
+class CatalogoNonLetto(OSError):
+    """stato.json c'e', ma Windows non lo lascia leggere. Il testo e' gia' la
+    frase per chi ascolta."""
+
+
 def carica_lo_stato(dove=None):
+    """Lo stato del catalogo, vuoto se manca o e' guasto. Se c'e' ma lo tiene
+    un altro programma si riprova per un secondo, e poi CatalogoNonLetto:
+    prima passava per vuoto, e il salvataggio dopo lo cancellava, coi mesi
+    tutti da riscaricare (issue 101)."""
     percorso = os.path.join(dove or cartella(), FILE_DELLO_STATO)
     try:
-        with open(percorso, encoding="utf-8") as file:
-            stato = json.load(file)
-    except (OSError, ValueError):
+        stato = storage.leggi_json(percorso, insisti=True)
+    except (FileNotFoundError, ValueError):
         return {"mesi": {}}
+    except OSError as guasto:
+        raise CatalogoNonLetto(_("Il catalogo di Broadcast in locale non si lascia leggere, forse lo tiene un altro programma: {errore}. Non l'ho cambiato: riprova fra un momento.").format(
+            errore=guasto.strerror or guasto)) from guasto
     if not isinstance(stato, dict) or not isinstance(stato.get("mesi"), dict):
         return {"mesi": {}}
     return stato
@@ -481,14 +492,18 @@ def aggiorna(mesi, elenco, dove=None, avanzamento=None, fermato=None):
     fermata tiene quelli completi. avanzamento(mese, numero, totale,
     arrivati, dichiarati), anche all'inizio di ogni mese, con 0 e None: un
     mese scende spesso in meno di un secondo, e senza questa chiamata la
-    finestra non saprebbe niente (Gabriele, 4 dicembre 2026). Restituisce
-    (mesi scaricati, errore)."""
+    finestra non saprebbe niente (Gabriele, 4 dicembre 2026). Un mese che
+    sul disco c'e' gia', e che la finestra non ha potuto rileggere, conta e
+    non si riscarica (issue 101). Restituisce (mesi scaricati, errore)."""
     dove = dove or cartella()
     stato = carica_lo_stato(dove)
     fatti = 0
     for numero, mese in enumerate(mesi, 1):
         if fermato is not None and fermato():
             break
+        if not da_scaricare({mese: elenco[mese]}, stato, dove):
+            fatti += 1
+            continue
         if avanzamento is not None:
             avanzamento(mese, numero, len(mesi), 0, None)
         indirizzo, attesa = elenco[mese]
@@ -693,15 +708,20 @@ def gia_estratto(ricetta, stato, dove=None, destinazione=None):
 
 
 def _ricorda_l_estratto(dove, nome, voce):
-    """Scrive, o con voce None toglie, il ricordo di un file estratto."""
-    stato = carica_lo_stato(dove)
-    estratti = stato.setdefault("estratti", {})
-    if voce is None:
-        if estratti.pop(nome, None) is None:
-            return
-    else:
-        estratti[nome] = voce
-    salva_lo_stato(stato, dove)
+    """Scrive, o con voce None toglie, il ricordo di un file estratto. Se lo
+    stato non si legge o non si scrive il file e' buono lo stesso: senza
+    ricordo si rifa' la volta dopo, e basta."""
+    try:
+        stato = carica_lo_stato(dove)
+        estratti = stato.setdefault("estratti", {})
+        if voce is None:
+            if estratti.pop(nome, None) is None:
+                return
+        else:
+            estratti[nome] = voce
+        salva_lo_stato(stato, dove)
+    except OSError:
+        return
 
 
 def estrai(ricetta, dove=None, destinazione=None, avanzamento=None, fermato=None):

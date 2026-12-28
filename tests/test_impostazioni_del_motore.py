@@ -110,7 +110,7 @@ def test_un_file_tenuto_al_primo_avvio_non_fa_perdere_niente(tenuto, monkeypatch
         _nel_database(engine_config=ALTRO)
         with open(percorso, "w", encoding="utf-8") as f:
             json.dump({"engine_config": GIGANTE}, f)
-    vera = storage._leggi
+    vera = storage.leggi_json
 
     def leggi(file):
         if file == percorso:
@@ -118,7 +118,7 @@ def test_un_file_tenuto_al_primo_avvio_non_fa_perdere_niente(tenuto, monkeypatch
         return vera(file)
 
     with monkeypatch.context() as guasto:
-        guasto.setattr(storage, "_leggi", leggi)
+        guasto.setattr(storage, "leggi_json", leggi)
         assert storage.LoadEngine() == {}
         assert storage.UpdateEngine({"hash_size": 128}) is False
         storage.SetValue("launch_count", 5)
@@ -224,7 +224,7 @@ def test_i_valori_di_partenza_non_coprono_quelli_veri(monkeypatch, tmp_path):
     """Il file si libera mentre InitEngine cerca il motore: i valori di
     partenza riempiono solo quello che manca."""
     storage.UpdateEngine(GIGANTE)
-    vera, tenuto = storage._leggi, [True]
+    vera, tenuto = storage.leggi_json, [True]
 
     def leggi(file):
         if tenuto[0] and file == storage.file_del_motore():
@@ -239,7 +239,7 @@ def test_i_valori_di_partenza_non_coprono_quelli_veri(monkeypatch, tmp_path):
     def popen(*_a, **_k):
         raise OSError("finto")
 
-    monkeypatch.setattr(storage, "_leggi", leggi)
+    monkeypatch.setattr(storage, "leggi_json", leggi)
     monkeypatch.setattr(engine, "SearchForEngine", cerca)
     monkeypatch.setattr(engine.chess.engine.SimpleEngine, "popen_uci", popen)
     monkeypatch.setattr(engine, "ENGINE", None)
@@ -317,7 +317,7 @@ def test_illeggibile_non_si_copre(monkeypatch, capsys):
         raise PermissionError("occupato")
 
     with monkeypatch.context() as guasto:
-        guasto.setattr(storage, "_leggi", chiuso)
+        guasto.setattr(storage, "leggi_json", chiuso)
         assert storage.LoadEngine() == {}
         assert storage.UpdateEngine({"num_cores": 1}) is False and not storage.salvataggio_riuscito()
     assert "Impostazioni del motore non salvate: il file non si lascia leggere" in capsys.readouterr().out

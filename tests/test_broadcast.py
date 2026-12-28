@@ -9,6 +9,7 @@ del nucleo. Issue 97: le quattro cadenze della ricetta, e i mesi contati
 prima che si ricontano dai file. Su file fatti al volo: la rete vera e il
 catalogo vero non si toccano."""
 
+import contextlib
 import hashlib
 import itertools
 import json
@@ -370,6 +371,89 @@ def test_da_scaricare(catalogo):
     assert broadcast.da_scaricare(elenco, stato) == ["2025-01", "2025-02"]
     os.remove(os.path.join(catalogo, stato["mesi"]["2024-05"]["file"]))
     assert broadcast.da_scaricare(elenco, stato) == ["2024-05", "2025-01", "2025-02"]
+
+
+FRASE_DEL_CATALOGO = "Il catalogo di Broadcast in locale non si lascia leggere, forse lo tiene un altro programma: Permission denied. Non l'ho cambiato: riprova fra un momento."
+
+
+@contextlib.contextmanager
+def _tenuto_da_un_altro(percorso):
+    """Il file aperto senza condividerlo, come fa un antivirus: e' Windows,
+    davvero, a rifiutare la lettura agli altri. Restituisce come lasciarlo."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    maniglia = kernel32.CreateFileW(str(percorso), 0x80000000, 0, None, 3, 0, None)
+    assert maniglia != wintypes.HANDLE(-1).value, ctypes.get_last_error()
+    aperto = [maniglia]
+
+    def lascia():
+        if aperto:
+            kernel32.CloseHandle(aperto.pop())
+
+    try:
+        yield lascia
+    finally:
+        lascia()
+
+
+@pytest.fixture
+def senza_pause(monkeypatch):
+    monkeypatch.setattr(broadcast.storage, "PAUSA_FRA_I_TENTATIVI", 0.0)
+    monkeypatch.setattr(broadcast.storage, "_LETTURE_FALLITE", {})
+
+
+def _il_file_dello_stato(dove):
+    return os.path.join(dove, broadcast.FILE_DELLO_STATO)
+
+
+def test_lo_stato_tenuto_un_momento_si_legge(catalogo):
+    """Anche subito dopo una lettura fallita: l'avviso dice di riprovare."""
+    vero = broadcast.carica_lo_stato()
+    broadcast.storage._LETTURE_FALLITE[_il_file_dello_stato(catalogo)] = broadcast.storage.time.monotonic()
+    with _tenuto_da_un_altro(_il_file_dello_stato(catalogo)) as lascia:
+        threading.Timer(0.25, lascia).start()
+        assert broadcast.carica_lo_stato() == vero
+
+
+def test_uno_stato_che_non_si_legge_non_passa_per_vuoto(catalogo, tmp_path, senza_pause):
+    """Issue 101: il catalogo passava per vuoto, e il primo salvataggio lo
+    scriveva sopra quello buono."""
+    vero = broadcast.carica_lo_stato()
+    elenco = {"2024-05": (broadcast.BASE + "x.pgn.zst", "a" * 64)}
+    with _tenuto_da_un_altro(_il_file_dello_stato(catalogo)):
+        for lavoro in (broadcast.carica_lo_stato, lambda: broadcast.estrai(broadcast.Ricetta()),
+                       lambda: broadcast.riconta(["2024-05"]), lambda: broadcast.aggiorna(["2024-05"], elenco)):
+            with pytest.raises(broadcast.CatalogoNonLetto) as guasto:
+                lavoro()
+            assert str(guasto.value) == FRASE_DEL_CATALOGO
+    assert broadcast.carica_lo_stato() == vero
+    assert not (tmp_path / "pgn").exists()
+
+
+def test_un_estrazione_finita_non_cancella_il_catalogo(catalogo, monkeypatch, senza_pause):
+    """La strada della issue 101: lo stato si legge all'inizio, e non piu'
+    quando il file e' scritto."""
+    vero = broadcast.carica_lo_stato()
+    salva = broadcast.salva_lo_stato
+    with contextlib.ExitStack() as pila:
+        lasciare = []
+
+        def avanzamento(mese, *_altro):
+            if mese == "2025-01":
+                lasciare.append(pila.enter_context(_tenuto_da_un_altro(_il_file_dello_stato(catalogo))))
+
+        # Il file torna libero giusto prima di un salvataggio, che riesce.
+        monkeypatch.setattr(broadcast, "salva_lo_stato", lambda stato, dove=None: (lasciare[0](), salva(stato, dove)))
+        percorso, scritte, fermata = broadcast.estrai(broadcast.Ricetta(), avanzamento=avanzamento)
+    assert (scritte, fermata) == (4, False) and os.path.isfile(percorso)
+    # Il catalogo c'e' tutto; manca solo il ricordo del file, che si rifara'.
+    assert broadcast.carica_lo_stato() == vero
+    assert broadcast.gia_estratto(broadcast.Ricetta(), vero) is None
 
 
 def test_lo_stato_rovinato_e_vuoto(tmp_path):
@@ -982,6 +1066,110 @@ def test_un_mese_rovinato_si_annuncia_e_accende_scarica(aperta, catalogo):
     seconda = aperta(stato=prova.stato)
     pompa(lambda: False, 0.1)
     assert seconda.detti == [] and seconda.suoni == []
+
+
+def test_un_catalogo_che_non_si_legge_si_dice_e_resta(aperta, catalogo, senza_pause):
+    prova = aperta()
+    dialogo = prova.dialogo
+    righe = dialogo.catalogo.GetValue()
+    with _tenuto_da_un_altro(_il_file_dello_stato(catalogo)):
+        dialogo.estrai()
+        assert pompa(lambda: prova.avvisi)
+        assert prova.avvisi == [FRASE_DEL_CATALOGO] and prova.suoni == ["no"]
+        assert dialogo.catalogo.GetValue() == righe and dialogo.uscita is None and not dialogo._chiusa
+    # Il filo e' vivo: lasciato il file, si estrae.
+    dialogo.estrai()
+    assert pompa(lambda: dialogo.uscita)
+    assert broadcast.mesi_presenti(broadcast.carica_lo_stato()) == ["2024-05", "2025-01"]
+
+
+def test_il_riconteggio_col_catalogo_che_non_si_legge(aperta, catalogo, senza_pause):
+    _conteggi_di_prima(catalogo)
+    prova = aperta(stato=broadcast.Stato(elenco={}))
+    with _tenuto_da_un_altro(_il_file_dello_stato(catalogo)):
+        assert pompa(lambda: prova.detti and prova.detti[-1].startswith("Ricontati"))
+        assert prova.detti[-1] == "Ricontati 0 su 2 mesi. " + FRASE_DEL_CATALOGO
+        assert prova.suoni == ["no"] and prova.dialogo._fermata is None
+    # Lo stesso lavoro, col file libero.
+    assert prova.dialogo.riconta()
+    assert pompa(lambda: prova.detti[-1] == "Ricontati 2 su 2 mesi.")
+
+
+def test_lo_scaricamento_col_catalogo_che_non_si_legge(aperta, catalogo, senza_pause):
+    prova = aperta(stato=broadcast.Stato(elenco={"2025-02": (broadcast.BASE + "x.pgn.zst", "a" * 64)}))
+    vero = broadcast.carica_lo_stato()
+    with _tenuto_da_un_altro(_il_file_dello_stato(catalogo)):
+        prova.dialogo.scarica()
+        assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Scaricati 0 su 1 mese. " + FRASE_DEL_CATALOGO]
+    assert broadcast.carica_lo_stato() == vero
+
+
+def test_dopo_uno_scaricamento_il_catalogo_che_non_si_rilegge(aperta, catalogo, monkeypatch, senza_pause):
+    """Il mese e' arrivato: non si dice che niente e' cambiato, e premendo
+    di nuovo Scarica non si riscarica."""
+    _percorso, nome, impronta = _mese(str(catalogo), "2025-02")
+    with open(os.path.join(catalogo, nome), "rb") as file:
+        dati = file.read()
+    os.remove(os.path.join(catalogo, nome))
+    scarica, chiamate = _scarica_finto(dati)
+    monkeypatch.setattr(broadcast, "scarica", scarica)
+    prova = aperta(stato=broadcast.Stato(elenco={"2025-02": (broadcast.BASE + nome, impronta)}))
+    vera = broadcast.aggiorna
+    with contextlib.ExitStack() as pila:
+        def aggiorna(*argomenti, **opzioni):
+            esito = vera(*argomenti, **opzioni)
+            pila.enter_context(_tenuto_da_un_altro(_il_file_dello_stato(catalogo)))
+            return esito
+
+        monkeypatch.setattr(broadcast, "aggiorna", aggiorna)
+        prova.dialogo.scarica()
+        assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Scaricati 1 su 1 mese. Il catalogo pero' non si lascia rileggere, forse lo tiene un altro programma: quello scritto qui e' di prima. Per averlo aggiornato chiudi e riapri Broadcast in locale."]
+    assert len(chiamate) == 1 and "2025-02" in broadcast.carica_lo_stato()["mesi"]
+    monkeypatch.setattr(broadcast, "aggiorna", vera)
+    prova.dialogo.scarica()
+    assert pompa(lambda: prova.detti and prova.detti[-1] == "Scaricati 1 su 1 mese.")
+    assert len(chiamate) == 1
+    assert "Il catalogo e' aggiornato." in prova.dialogo.catalogo.GetValue()
+
+
+def test_un_mese_rovinato_accende_scarica_anche_se_il_catalogo_non_si_rilegge(aperta, catalogo, monkeypatch, senza_pause):
+    elenco = {mese: (broadcast.BASE + voce["file"], voce["sha256"]) for mese, voce in broadcast.carica_lo_stato()["mesi"].items()}
+    prova = aperta(stato=broadcast.Stato(elenco=elenco))
+    _rovina(catalogo, "2024-05")
+    vera = broadcast.rovinati_sul_disco
+    with contextlib.ExitStack() as pila:
+        def rovinati(*argomenti):
+            trovati = vera(*argomenti)
+            pila.enter_context(_tenuto_da_un_altro(_il_file_dello_stato(catalogo)))
+            return trovati
+
+        monkeypatch.setattr(broadcast, "rovinati_sul_disco", rovinati)
+        prova.dialogo.estrai()
+        assert pompa(lambda: prova.avvisi)
+    assert prova.avvisi == ["Rovinati sul disco: 2024-05. Scarica i mesi nuovi li riprende da Lichess."]
+    assert prova.dialogo.pulsante_scarica.IsEnabled()
+
+
+def test_la_finestra_non_si_apre_col_catalogo_che_non_si_legge(finestra, catalogo, monkeypatch, senza_pause):
+    """Aperta col catalogo vuoto, proporrebbe di riscaricare tutto."""
+    avvisi, suoni, aperte = [], [], []
+
+    def mostra(dialogo):
+        aperte.append(dialogo)
+
+    # Col difetto la prova cade, invece di restare ferma su una modale.
+    monkeypatch.setattr(finestra_broadcast.FinestraBroadcast, "ShowModal", mostra)
+    monkeypatch.setattr(finestra, "avvisa", lambda _genitore, testo: avvisi.append(testo))
+    monkeypatch.setattr(finestra_broadcast, "suona", suoni.append)
+    with _tenuto_da_un_altro(_il_file_dello_stato(catalogo)):
+        assert finestra.broadcast(broadcast.Stato(elenco={})) is None
+    assert avvisi == [FRASE_DEL_CATALOGO] and suoni == ["no"] and aperte == []
+    assert finestra.dialogo_broadcast is None
+    # Lasciato il file, si apre.
+    finestra.broadcast(broadcast.Stato(elenco={}))
+    assert len(aperte) == 1 and avvisi == [FRASE_DEL_CATALOGO]
 
 
 def test_estrai_con_un_mese_rovinato_lo_dice_e_accende_scarica(aperta, catalogo, tmp_path):

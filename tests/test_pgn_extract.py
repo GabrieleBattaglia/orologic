@@ -5,8 +5,9 @@
 validazione dei valori, il comando nell'ordine di Orologic, il riassunto
 dell'uscita, la guida divisa in sezioni, lo scaricamento con la cartella
 che si sostituisce solo a lavoro riuscito, e la proposta di aggiornamento.
-Le prove con pe vero partono soltanto se l'eseguibile c'e' nella cartella
-pgn-extract del progetto, che non e' in git; la rete non si tocca mai."""
+Le prove con pe vero partono soltanto se l'eseguibile c'e', cercato come lo
+cerca Orologic: nella cartella pgn-extract del progetto, che non e' in git, o
+dove lo ha indicato Gabriele (issue 102); la rete non si tocca mai."""
 
 import io
 import json
@@ -18,8 +19,23 @@ from conftest import RADICE
 
 from orologic_modules import config, pgn_extract
 
-PE_VERO = os.path.join(RADICE, "pgn-extract", "pgn-extract.exe")
-con_pe = pytest.mark.skipif(not os.path.isfile(PE_VERO), reason="pgn-extract.exe non c'e' nella cartella del progetto")
+
+def _pe_vero():
+    """Come pgn_extract.eseguibile, ma nelle impostazioni vere, soltanto
+    lette: quelle delle prove sono finte. Se non c'e', dove dovrebbe stare."""
+    nostro = os.path.join(RADICE, "pgn-extract", "pgn-extract.exe")
+    if os.path.isfile(nostro):
+        return nostro
+    try:
+        with open(os.path.join(RADICE, "settings", "orologic_db.json"), encoding="utf-8") as file:
+            indicato = json.load(file).get(pgn_extract.CHIAVE_DEL_PERCORSO)
+    except (OSError, ValueError):
+        return nostro
+    return indicato if indicato and os.path.isfile(indicato) else nostro
+
+
+PE_VERO = _pe_vero()
+con_pe = pytest.mark.skipif(not os.path.isfile(PE_VERO), reason="pgn-extract.exe non c'e', ne' nella cartella del progetto ne' dove dicono le impostazioni")
 
 # Un elenco nella forma di pe -h, scritto per la prova.
 AIUTO = """pgn-extract v99-01 (prova): un elenco per le prove.
@@ -360,7 +376,9 @@ def test_la_tabella_copre_ogni_parametro_di_pe():
 
 @con_pe
 def test_pe_vero_risponde_e_lavora(tmp_path):
-    assert pgn_extract.come_numeri(pgn_extract.versione(PE_VERO)) >= (26, 4)
+    # Quello indicato nelle impostazioni puo' essere piu' vecchio della 26-04,
+    # per cui e' fatta la tabella: deve lavorare lo stesso.
+    assert pgn_extract.come_numeri(pgn_extract.versione(PE_VERO))
     sorgente = tmp_path / "prova.pgn"
     sorgente.write_text(ARCHIVIO, encoding="utf-8")
     elenco = _per_voce(pgn_extract.parametri(pgn_extract.testo_dell_aiuto(PE_VERO)))
@@ -472,7 +490,7 @@ def test_lo_scaricamento_mette_la_cartella_nuova_solo_se_pe_risponde(monkeypatch
         chiesti = _sito_finto(monkeypatch, contenuti)
         righe = []
         versione, errore = pgn_extract.scarica(righe.append, lambda: False)
-        assert errore is None and pgn_extract.come_numeri(versione) >= (26, 4)
+        assert errore is None and versione == pgn_extract.versione(PE_VERO)
         assert chiesti == [pgn_extract.SITO + nome for nome in pgn_extract.FILE_DEL_SITO] + [pgn_extract.INDIRIZZO_DEL_CATALOGO]
         # Il file messo dall'utente resta nella cartella nuova (R36).
         assert sorted(os.listdir(cartella)) == sorted((*pgn_extract.FILE_DEL_SITO, pgn_extract.CATALOGO, "vecchio.txt"))
@@ -577,6 +595,7 @@ def test_i_file_che_dividere_in_piu_file_sovrascriverebbe(tmp_path):
     assert pgn_extract.file_che_sovrascriverebbe([Scelto("-C")], str(tmp_path)) == []
 
 
+@con_pe
 def test_i_nomi_fuori_dalla_codepage_arrivano_a_pe_col_nome_corto(tmp_path):
     """R62: pgn-extract riceve gli argomenti nella codepage di Windows, e un
     sorgente come Kasparov in cirillico non si apriva."""

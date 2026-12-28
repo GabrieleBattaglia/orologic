@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orologic 6.5.0\n"
 "Report-Msgid-Bugs-To: gabriele.battaglia@gmail.com\n"
-"POT-Creation-Date: 2026-12-28 13:41+0100\n"
+"POT-Creation-Date: 2026-12-28 16:28+0100\n"
 "PO-Revision-Date: 2025-06-28 14:26+0200\n"
 "Last-Translator: Gabriele Battaglia <gabriele.battaglia@gmail.com>\n"
 "Language: es\n"
@@ -1197,75 +1197,82 @@ msgstr ""
 msgid "{a} e {b}"
 msgstr "{a} y {b}"
 
-#: orologic_modules/broadcast.py:411
+#: orologic_modules/broadcast.py:376
+#, python-brace-format
+msgid ""
+"Il catalogo di Broadcast in locale non si lascia leggere, forse lo tiene "
+"un altro programma: {errore}. Non l'ho cambiato: riprova fra un momento."
+msgstr ""
+
+#: orologic_modules/broadcast.py:422
 msgid "L'elenco del Broadcast su Lichess e' vuoto o non si capisce."
 msgstr "La lista del Broadcast en Lichess está vacía o no se entiende."
 
-#: orologic_modules/broadcast.py:459
+#: orologic_modules/broadcast.py:470
 #, python-brace-format
 msgid "Il mese {mese} non si scrive sul disco."
 msgstr "El mes {mese} no se puede escribir en el disco."
 
-#: orologic_modules/broadcast.py:460
+#: orologic_modules/broadcast.py:471
 #, python-brace-format
 msgid "Il mese {mese} non e' arrivato intero: riprova piu' tardi."
 msgstr "El mes {mese} no ha llegado entero: inténtalo más tarde."
 
-#: orologic_modules/broadcast.py:463
+#: orologic_modules/broadcast.py:474
 #, python-brace-format
 msgid "Il mese {mese} e' arrivato rovinato: l'impronta non corrisponde."
 msgstr "El mes {mese} ha llegado dañado: la huella no coincide."
 
-#: orologic_modules/broadcast.py:654
+#: orologic_modules/broadcast.py:669
 msgid " con lampo"
 msgstr " con relámpago"
 
-#: orologic_modules/broadcast.py:656
+#: orologic_modules/broadcast.py:671
 #, python-brace-format
 msgid " solo {cadenze}"
 msgstr ""
 
-#: orologic_modules/broadcast.py:658
+#: orologic_modules/broadcast.py:673
 msgid " con commenti"
 msgstr " con comentarios"
 
-#: orologic_modules/broadcast.py:772 orologic_modules/cleaner.py:38
+#: orologic_modules/broadcast.py:792 orologic_modules/cleaner.py:38
 #: orologic_modules/lichess_profiler.py:195 orologic_modules/tempo.py:174
 msgid "1 mese"
 msgstr "1 mes"
 
-#: orologic_modules/broadcast.py:772 orologic_modules/cleaner.py:38
+#: orologic_modules/broadcast.py:792 orologic_modules/cleaner.py:38
 #: orologic_modules/tempo.py:176
 #, python-brace-format
 msgid "{n} mesi"
 msgstr "{n} meses"
 
-#: orologic_modules/broadcast.py:776
+#: orologic_modules/broadcast.py:796
 #, python-brace-format
 msgid "{n} MB"
 msgstr "{n} MB"
 
-#: orologic_modules/broadcast.py:776
+#: orologic_modules/broadcast.py:796
 msgid "0 MB"
 msgstr "0 MB"
 
-#: orologic_modules/broadcast.py:783
+#: orologic_modules/broadcast.py:803
 msgid "Il catalogo locale e' vuoto: scarica i mesi da Lichess."
 msgstr "El catálogo local está vacío: descarga los meses de Lichess."
 
-#: orologic_modules/broadcast.py:786
+#: orologic_modules/broadcast.py:806
 #, python-brace-format
 msgid "Catalogo locale: {mesi}, da {da} a {a}, {partite} partite, {mb} compressi."
 msgstr ""
 "Catálogo local: {mesi}, de {da} a {a}, {partite} partidas, {mb} "
 "comprimidos."
 
-#: orologic_modules/broadcast.py:789
+#: orologic_modules/broadcast.py:809
 #, python-brace-format
 msgid "Partite per anno: {elenco}."
 msgstr "Partidas por año: {elenco}."
 
-#: orologic_modules/broadcast.py:790
+#: orologic_modules/broadcast.py:810
 #, python-brace-format
 msgid "Coi due giocatori almeno a: {elenco}."
 msgstr "Con los dos jugadores al menos en: {elenco}."
@@ -2930,7 +2937,7 @@ msgstr "{titolo}. Enter cambia la entrada, Esc cierra, Mayús con Tab va al filt
 
 #: orologic_modules/dialoghi.py:136 orologic_modules/dialoghi.py:378
 #: orologic_modules/finestra_aperture.py:63
-#: orologic_modules/finestra_broadcast.py:149
+#: orologic_modules/finestra_broadcast.py:152
 #: orologic_modules/finestra_consulta.py:167
 #: orologic_modules/finestra_disegni.py:166
 #: orologic_modules/finestra_navigatore.py:146
@@ -4170,7 +4177,7 @@ msgstr "Introduce el Move Overhead en milisegundos (mín: 0, máx: 500): "
 msgid "Configurazione del motore salvata."
 msgstr "Configuración del motor guardada."
 
-#: orologic_modules/explorer.py:122 orologic_modules/finestra_broadcast.py:203
+#: orologic_modules/explorer.py:122 orologic_modules/finestra_broadcast.py:206
 msgid "Scegli almeno una cadenza."
 msgstr "Elige al menos un ritmo."
 
@@ -4184,7 +4191,7 @@ msgid "Il mese si scrive con anno e mese, come 2024-03: {valore} non va."
 msgstr "El mes se escribe con año y mes, como 2024-03: {valore} no vale."
 
 #: orologic_modules/explorer.py:130 orologic_modules/explorer.py:136
-#: orologic_modules/finestra_broadcast.py:205
+#: orologic_modules/finestra_broadcast.py:208
 msgid "Il periodo finisce prima di cominciare."
 msgstr "El periodo termina antes de empezar."
 
@@ -4367,16 +4374,16 @@ msgstr "Otras {n} líneas en el área."
 msgid "Spazio: per accedere alla scacchiera interattiva"
 msgstr "Espacio: para acceder al tablero interactivo"
 
-#: orologic_modules/finestra.py:2859
+#: orologic_modules/finestra.py:2868
 msgid "Orologic si e' fermato per un errore."
 msgstr "Orologic se ha detenido por un error."
 
-#: orologic_modules/finestra.py:2861
+#: orologic_modules/finestra.py:2870
 #, python-brace-format
 msgid "Il testo resta nel registro degli errori: {file}"
 msgstr "El texto queda en el registro de errores: {file}"
 
-#: orologic_modules/finestra.py:2868
+#: orologic_modules/finestra.py:2877
 msgid "Errore di Orologic"
 msgstr "Error de Orologic"
 
@@ -4880,89 +4887,96 @@ msgstr "La guía no tiene una sección para {voce}."
 msgid "Guida di pgn-extract"
 msgstr "Guía de pgn-extract"
 
-#: orologic_modules/finestra_broadcast.py:89
+#: orologic_modules/finestra_broadcast.py:92
 msgid "Broadcast in locale"
 msgstr "Broadcast en local"
 
-#: orologic_modules/finestra_broadcast.py:113
-#: orologic_modules/finestra_broadcast.py:115
+#: orologic_modules/finestra_broadcast.py:116
+#: orologic_modules/finestra_broadcast.py:118
 msgid "Catalogo"
 msgstr "Catálogo"
 
-#: orologic_modules/finestra_broadcast.py:117
+#: orologic_modules/finestra_broadcast.py:120
 msgid "&Scarica i mesi nuovi"
 msgstr "&Descargar los meses nuevos"
 
-#: orologic_modules/finestra_broadcast.py:120
-#: orologic_modules/finestra_broadcast.py:122
+#: orologic_modules/finestra_broadcast.py:123
+#: orologic_modules/finestra_broadcast.py:125
 msgid "Soglia Elo, per tutti e due i giocatori"
 msgstr "Umbral de Elo, para los dos jugadores"
 
-#: orologic_modules/finestra_broadcast.py:125
-#: orologic_modules/finestra_broadcast.py:127
+#: orologic_modules/finestra_broadcast.py:128
+#: orologic_modules/finestra_broadcast.py:130
 msgid "Dall'anno"
 msgstr "Desde el año"
 
-#: orologic_modules/finestra_broadcast.py:129
-#: orologic_modules/finestra_broadcast.py:131
+#: orologic_modules/finestra_broadcast.py:132
+#: orologic_modules/finestra_broadcast.py:134
 msgid "All'anno"
 msgstr "Hasta el año"
 
-#: orologic_modules/finestra_broadcast.py:134
+#: orologic_modules/finestra_broadcast.py:137
 msgid "Cadenze"
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:141
+#: orologic_modules/finestra_broadcast.py:144
 msgid "Togli i commenti, cioe' valutazioni e orologi"
 msgstr "Quitar los comentarios, es decir valoraciones y relojes"
 
-#: orologic_modules/finestra_broadcast.py:143
-#: orologic_modules/finestra_broadcast.py:145
+#: orologic_modules/finestra_broadcast.py:146
+#: orologic_modules/finestra_broadcast.py:148
 msgid "Stima"
 msgstr "Estimación"
 
-#: orologic_modules/finestra_broadcast.py:148
+#: orologic_modules/finestra_broadcast.py:151
 msgid "&Estrai e apri nella ricerca PGN"
 msgstr "&Extraer y abrir en la búsqueda PGN"
 
-#: orologic_modules/finestra_broadcast.py:207
+#: orologic_modules/finestra_broadcast.py:210
 msgid "Nel catalogo non ci sono mesi di questo periodo."
 msgstr "En el catálogo no hay meses de este periodo."
 
-#: orologic_modules/finestra_broadcast.py:218
+#: orologic_modules/finestra_broadcast.py:221
 #, python-brace-format
 msgid "Gia' estratto: {partite} partite, {mb}, nel file {nome}"
 msgstr "Ya extraído: {partite} partidas, {mb}, en el archivo {nome}"
 
-#: orologic_modules/finestra_broadcast.py:222
+#: orologic_modules/finestra_broadcast.py:225
 #, python-brace-format
 msgid ""
 "Almeno {partite} partite, {mb}, nel file {nome}: mancano i conteggi di "
 "{mesi}"
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:224
+#: orologic_modules/finestra_broadcast.py:227
 #, python-brace-format
 msgid "Circa {partite} partite, {mb}, nel file {nome}"
 msgstr "Unas {partite} partidas, {mb}, en el archivo {nome}"
 
-#: orologic_modules/finestra_broadcast.py:237
+#: orologic_modules/finestra_broadcast.py:242
+msgid ""
+"Il catalogo pero' non si lascia rileggere, forse lo tiene un altro "
+"programma: quello scritto qui e' di prima. Per averlo aggiornato chiudi e"
+" riapri Broadcast in locale."
+msgstr ""
+
+#: orologic_modules/finestra_broadcast.py:250
 #, python-brace-format
 msgid ""
 "Da ricontare per cadenza: {mesi}. Orologic lo fa da solo aprendo questa "
 "finestra, dai file che ci sono, senza riscaricarli."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:243
+#: orologic_modules/finestra_broadcast.py:256
 msgid "Controllo gli aggiornamenti su Lichess..."
 msgstr "Compruebo las actualizaciones en Lichess..."
 
-#: orologic_modules/finestra_broadcast.py:245
+#: orologic_modules/finestra_broadcast.py:258
 #, python-brace-format
 msgid "Lichess non risponde, lavoro con i mesi che ci sono: {motivo}"
 msgstr "Lichess no responde, trabajo con los meses que hay: {motivo}"
 
-#: orologic_modules/finestra_broadcast.py:250
+#: orologic_modules/finestra_broadcast.py:263
 #, python-brace-format
 msgid ""
 "Mesi nuovi o cambiati su Lichess: {mesi}, {mb}. Scarica i mesi nuovi li "
@@ -4971,98 +4985,98 @@ msgstr ""
 "Meses nuevos o cambiados en Lichess: {mesi}, {mb}. Descargar los meses "
 "nuevos los trae aquí."
 
-#: orologic_modules/finestra_broadcast.py:253
+#: orologic_modules/finestra_broadcast.py:266
 msgid "Il catalogo e' aggiornato."
 msgstr "El catálogo está actualizado."
 
-#: orologic_modules/finestra_broadcast.py:254
+#: orologic_modules/finestra_broadcast.py:267
 msgid "Dati: Lichess Broadcast, database.lichess.org, licenza CC BY-SA 4.0."
 msgstr "Datos: Lichess Broadcast, database.lichess.org, licencia CC BY-SA 4.0."
 
-#: orologic_modules/finestra_broadcast.py:315
+#: orologic_modules/finestra_broadcast.py:328
 msgid "C'e' gia' un lavoro in corso: aspetta che finisca, o fermalo con Esc."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:336
-#: orologic_modules/finestra_broadcast.py:392
+#: orologic_modules/finestra_broadcast.py:349
+#: orologic_modules/finestra_broadcast.py:412
 #, python-brace-format
 msgid "Mese {mese}, {n} di {t}{pct}"
 msgstr "Mes {mese}, {n} de {t}{pct}"
 
-#: orologic_modules/finestra_broadcast.py:342
+#: orologic_modules/finestra_broadcast.py:358
 #, python-brace-format
 msgid ""
 "Riconto {mesi} per cadenza, dai file gia' scaricati: Esc ferma tenendo "
 "quelli fatti."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:353
+#: orologic_modules/finestra_broadcast.py:370
 #, python-brace-format
 msgid "Ricontati {fatti} su {mesi}."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:375
+#: orologic_modules/finestra_broadcast.py:395
 #, python-brace-format
 msgid ""
 "Rovinati sul disco: {elenco}. Lichess non risponde: per riprenderli "
 "riapri Broadcast in locale quando c'e' la rete."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:376
+#: orologic_modules/finestra_broadcast.py:396
 #, python-brace-format
 msgid "Rovinati sul disco: {elenco}. Scarica i mesi nuovi li riprende da Lichess."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:402
+#: orologic_modules/finestra_broadcast.py:422
 #, python-brace-format
 msgid "Scaricamento di {mesi} in corso: Esc lo ferma tenendo i mesi completi."
 msgstr "Descargando {mesi}: Esc la detiene conservando los meses completos."
 
-#: orologic_modules/finestra_broadcast.py:411
+#: orologic_modules/finestra_broadcast.py:432
 #, python-brace-format
 msgid "Scaricati {fatti} su {mesi}."
 msgstr "Descargados {fatti} de {mesi}."
 
-#: orologic_modules/finestra_broadcast.py:433
+#: orologic_modules/finestra_broadcast.py:454
 #, python-brace-format
 msgid "Il file {nome} e' gia' pronto, con {partite}: lo apro nella ricerca PGN."
 msgstr ""
 "El archivo {nome} ya está listo, con {partite}: lo abro en la búsqueda "
 "PGN."
 
-#: orologic_modules/finestra_broadcast.py:443
+#: orologic_modules/finestra_broadcast.py:464
 #, python-brace-format
 msgid "Mese {mese}, {n} di {t}: {partite} partite scritte"
 msgstr "Mes {mese}, {n} de {t}: {partite} partidas escritas"
 
-#: orologic_modules/finestra_broadcast.py:455
+#: orologic_modules/finestra_broadcast.py:476
 msgid "Estrazione in corso: Esc la ferma tenendo le partite scritte."
 msgstr "Extrayendo: Esc la detiene conservando las partidas escritas."
 
-#: orologic_modules/finestra_broadcast.py:481
+#: orologic_modules/finestra_broadcast.py:502
 msgid "Estrazione fermata prima di trovare una partita: non ho scritto niente."
 msgstr ""
 
-#: orologic_modules/finestra_broadcast.py:485
+#: orologic_modules/finestra_broadcast.py:506
 msgid "Nessuna partita passa questa ricetta."
 msgstr "Ninguna partida pasa esta receta."
 
-#: orologic_modules/finestra_broadcast.py:487
+#: orologic_modules/finestra_broadcast.py:508
 #: orologic_modules/finestra_consulta.py:558
 #, python-brace-format
 msgid "Ho scritto {partite} nel file {nome}, nella cartella pgn."
 msgstr "He escrito {partite} en el archivo {nome}, en la carpeta pgn."
 
-#: orologic_modules/finestra_broadcast.py:489
+#: orologic_modules/finestra_broadcast.py:510
 msgid "Estrazione fermata."
 msgstr "Extracción detenida."
 
-#: orologic_modules/finestra_broadcast.py:489
+#: orologic_modules/finestra_broadcast.py:510
 #: orologic_modules/finestra_consulta.py:562
 msgid "Lo apro nella ricerca PGN?"
 msgstr "¿Lo abro en la búsqueda PGN?"
 
-#: orologic_modules/finestra_broadcast.py:541
+#: orologic_modules/finestra_broadcast.py:562
 msgid "Mi fermo e tengo quello che e' fatto."
 msgstr "Me detengo y conservo lo hecho."
 
@@ -15144,8 +15158,8 @@ msgstr "La actualización falló, reinicio el motor anterior."
 msgid "Aggiornamento completato."
 msgstr "Actualización completada."
 
-#: orologic_modules/storage.py:361 orologic_modules/storage.py:442
-#: orologic_modules/storage.py:480 orologic_modules/storage.py:553
+#: orologic_modules/storage.py:361 orologic_modules/storage.py:444
+#: orologic_modules/storage.py:482 orologic_modules/storage.py:555
 msgid "Le modifiche non si salvano finche' il database non torna leggibile."
 msgstr "Los cambios no se guardan hasta que la base de datos vuelva a ser legible."
 
@@ -15153,40 +15167,40 @@ msgstr "Los cambios no se guardan hasta que la base de datos vuelva a ser legibl
 msgid "Ora il database si legge di nuovo, e le modifiche si salvano."
 msgstr "Ahora la base de datos se lee de nuevo, y los cambios se guardan."
 
-#: orologic_modules/storage.py:441
+#: orologic_modules/storage.py:443
 #, python-brace-format
 msgid "Nemmeno l'ultima copia buona si lascia leggere: {errore}"
 msgstr "Tampoco se puede leer la última copia buena: {errore}"
 
-#: orologic_modules/storage.py:453
+#: orologic_modules/storage.py:455
 #, python-brace-format
 msgid "Riparto dall'ultima copia buona: {percorso}"
 msgstr "Vuelvo a empezar desde la última copia buena: {percorso}"
 
-#: orologic_modules/storage.py:454
+#: orologic_modules/storage.py:456
 #, python-brace-format
 msgid "Riparto dall'ultima copia buona, del {quando}: {percorso}"
 msgstr "Vuelvo a empezar desde la última copia buena, del {quando}: {percorso}"
 
-#: orologic_modules/storage.py:467
+#: orologic_modules/storage.py:469
 msgid "Il database delle impostazioni manca."
 msgstr "Falta la base de datos de la configuración."
 
-#: orologic_modules/storage.py:477
+#: orologic_modules/storage.py:479
 #, python-brace-format
 msgid "Il database delle impostazioni non e' leggibile: {errore}"
 msgstr "La base de datos de configuración no es legible: {errore}"
 
-#: orologic_modules/storage.py:479
+#: orologic_modules/storage.py:481
 msgid "Attenzione: non sono riuscita a metterne da parte una copia."
 msgstr "Advertencia: no pude guardar una copia."
 
-#: orologic_modules/storage.py:482
+#: orologic_modules/storage.py:484
 #, python-brace-format
 msgid "Ne ho messo da parte una copia in {percorso}"
 msgstr "Guardé una copia en {percorso}"
 
-#: orologic_modules/storage.py:492
+#: orologic_modules/storage.py:494
 msgid ""
 "Riparto dalle impostazioni predefinite, gli orologi salvati non sono "
 "andati perduti nella copia."
@@ -15194,21 +15208,21 @@ msgstr ""
 "Reinicio desde la configuración predeterminada, los relojes guardados no "
 "se perdieron en la copia."
 
-#: orologic_modules/storage.py:552
+#: orologic_modules/storage.py:554
 #, python-brace-format
 msgid "Il database delle impostazioni non si lascia leggere: {errore}"
 msgstr "La base de datos de la configuración no se deja leer: {errore}"
 
-#: orologic_modules/storage.py:560
+#: orologic_modules/storage.py:562
 msgid "non contiene le impostazioni"
 msgstr "no contiene la configuración"
 
-#: orologic_modules/storage.py:563
+#: orologic_modules/storage.py:565
 #, python-brace-format
 msgid "Ho ignorato {numero} orologi salvati perche' incompleti."
 msgstr "Ignoré {numero} relojes guardados porque estaban incompletos."
 
-#: orologic_modules/storage.py:664
+#: orologic_modules/storage.py:666
 msgid ""
 "Modifica non salvata: il database delle impostazioni non si e' potuto "
 "leggere."
@@ -15216,12 +15230,12 @@ msgstr ""
 "Cambio no guardado: no se ha podido leer la base de datos de la "
 "configuración."
 
-#: orologic_modules/storage.py:669
+#: orologic_modules/storage.py:671
 #, python-brace-format
 msgid "Errore nel salvataggio del database: {errore}"
 msgstr "Error al guardar la base de datos: {errore}"
 
-#: orologic_modules/storage.py:794
+#: orologic_modules/storage.py:796
 #, python-brace-format
 msgid ""
 "Le impostazioni del motore non sono leggibili. Ne ho messo da parte una "
@@ -15230,11 +15244,11 @@ msgstr ""
 "No se puede leer la configuración del motor. He apartado una copia en "
 "{percorso}"
 
-#: orologic_modules/storage.py:815
+#: orologic_modules/storage.py:817
 msgid "il file non si lascia leggere"
 msgstr "no se puede leer el archivo"
 
-#: orologic_modules/storage.py:817
+#: orologic_modules/storage.py:819
 #, python-brace-format
 msgid "Impostazioni del motore non salvate: {errore}"
 msgstr "Configuración del motor no guardada: {errore}"
