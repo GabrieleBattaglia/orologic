@@ -6,10 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-4. La finestra, la plancia, il braille e NVDA. Circa 5.900 righe in 8 file.
-Dove: in orologic_modules finestra, strato, plancia, cruscotto, dialoghi, chiavi_dei_menu e richedit; in nvda_addon il componente di NVDA.
-Che cosa guardare soprattutto: i fili, cioè il nucleo che aspetta la finestra e viceversa, il fuoco che si perde, gli annunci doppi o mancanti, il cursore braille che si sposta, i tasti, la chiusura a metà di un lavoro.
-Nel manuale, resources\readme.htm: capitoli 1.2, 1.3 e 1.8. Prove, in tests: test_finestra, test_plancia, test_strato, test_cruscotto, test_chiavi_dei_menu, test_componente_nvda, test_barra_braille, test_braille_che_cambia, test_esc_nei_menu, test_collaudo_automatico, test_collaudo_sera.
 5. Il motore, l'analisi e la partita contro il computer. Circa 5.800 righe in 7 file.
 Dove: in orologic_modules engine, stockfish_installer e gioca; in orologic_modules\easyfish analysis_utils, game_mode, punteggio_motore e statistiche_motore.
 Che cosa guardare soprattutto: il motore che muore o non risponde, i conti dell'analisi automatica, cioè precisione, Elo stimato e giudizi sulle mosse, le valutazioni dal lato del Bianco, il punteggio della carriera, l'installazione di Stockfish.
