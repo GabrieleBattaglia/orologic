@@ -6,14 +6,6 @@ Ogni problema vero diventa una issue su GitHub, una per problema: il file e la r
 Per spendere poco: niente sottoagenti e niente suite intera; dei file fuori dall'area si leggono solo le funzioni che servono; le prove indicate dicono che cosa è già coperto.
 I dati veri di Gabriele non si toccano. Gli script di verifica vanno in E:\git\tmp.
 Finita un'area si cancella il suo punto da questo file, con commit e push, e gli altri tengono il loro numero. Finita l'ultima si cancella il file.
-7. Orolichess: il menu, le sfide, le partite e i puzzle. Circa 5.400 righe in 3 file.
-Dove: in orologic_modules lichess_app, lichess_board e lichess_eventi. Sono tre file soltanto, ma i primi due superano le 2.300 righe.
-Che cosa guardare soprattutto: i flussi che cadono e riprendono, le mosse doppie o perse, gli orologi, patte e ritiri, le partite osservate, le sfide, i puzzle, le richieste che Lichess rifiuta.
-Nel manuale, resources\readme.htm: capitoli da 2.2.1 a 2.2.3, e 2.2.8. Prove, in tests: test_lichess_mosse, test_lichess_sfide, test_puzzle_finestra.
-8. Orolichess: tornei, squadre, profili e statistiche. Circa 5.800 righe in 9 file.
-Dove: in orologic_modules lichess_tornei, lichess_svizzeri, lichess_attesa_svizzera, lichess_organizza, lichess_squadre, finestra_svizzero, finestra_messaggio, lichess_profiler e lichess_stats. La issue 57, ancora aperta, racconta com'è nato.
-Che cosa guardare soprattutto: l'attesa della partita e il rientro nel torneo, iscrizioni e ritiri, i permessi di chi organizza, i limiti di Lichess, gli orari, i conti delle statistiche.
-Nel manuale, resources\readme.htm: capitoli 2.2.4, 2.2.5 e 2.2.9. Prove, in tests: test_lichess_tornei, test_lichess_svizzeri, test_lichess_attesa_svizzera, test_lichess_organizza, test_lichess_squadre, test_messaggio_alla_squadra.
 9. La ricerca PGN e Consulta database. Circa 6.300 righe in 7 file.
 Dove: in orologic_modules archivio_pgn, lettura_pgn, pgn_search, finestra_ricerca, rapporto_pgn, explorer e finestra_consulta.
 Che cosa guardare soprattutto: le partite guaste o strane, la lettura divisa fra più processi, i filtri, i doppioni, i conteggi e le percentuali, la riparazione dell'archivio, le risposte dell'explorer di Lichess.
